@@ -1,24 +1,16 @@
 'use strict';
 function icons(root=document){root.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon))}
-const products=[
-  {id:'agency-starter',name:'Agency Starter',type:'Template',detail:'Studio website',price:79,image:'fVGivzFXQoz0zOnsl0jG4H8auQI.jpg'},
-  {id:'studio-folio',name:'Studio Folio',type:'Template',detail:'Portfolio site',price:69,image:'dxjqn8XQifGPfW3axanUsDTxKR0.jpg'},
-  {id:'motion-blocks',name:'Motion Blocks',type:'Component',detail:'Scroll effects',price:29,image:'CO5pN4LUSwciGPz6IQtZEtOTVc.jpg'},
-  {id:'core-ui-kit',name:'Core UI Kit',type:'UI Kit',detail:'Interface kit',price:49,image:'gaxRdhHkdMqfvaZlOFyUCSmGPcw.jpg'},
-  {id:'form-kit',name:'Form Kit',type:'Component',detail:'Website forms',price:19,image:'HvrZcpa2rvnSDCNaeekAMGUu0yc.jpg'},
-  {id:'wireframe-kit',name:'Wireframe Kit',type:'UI Kit',detail:'Fast wireframes',price:39,image:'beolGvIyj2vUPdLyziDvJbBCKU.jpg'}
-];
+const products=window.PortfolioStore.catalog.map(p=>({...p,type:'Template',detail:p.platform}));
 const assets='../sidefolio/dist/assets/';
 const navItems=[{id:'home',label:'Home'},{id:'work',label:'Work'},{id:'store',label:'Store'},{id:'about',label:'About'},{id:'more',label:'More'}];
 const destinations=[['home','Home'],['about','About'],['work','Selected work'],['services','Services'],['store','The collection'],['blog','Journal'],['contact','Contact']];
 const dock=document.querySelector('[data-dock]'),main=document.querySelector('main');
 const compact=matchMedia('(max-width:1099px)'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
-const routeFromHash=()=>{const r=location.hash.replace(/^#\/?/,'');return ['home','work','store','about','services','blog','contact'].includes(r)?r:'home'};
+const routeFromHash=()=>{const r=location.hash.replace(/^#\/?/,'');return (r.startsWith('store/')||/^services\/[a-z-]+$/.test(r)||['home','work','store','about','services','blog','contact'].includes(r))?r:'home'};
 let section=routeFromHash(),category='All',view='grid',keyboard=false,moreOpen=false,searchIndex=-1;
 const saved=new Set();
 const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-// Port of the exact Titana liquidSlots geometry; the vertical adaptation applies
-// this single axis to Y, and reserves the source's 92px minimum for the lens.
+// Match the horizontal glass dock used on the storefront.
 function liquidSlots(width,count,active,labelWidth,rtl=false){
   const pad=6,gap=2,inner=Math.max(0,width-pad*2-gap*Math.max(0,count-1));
   const base=inner/Math.max(1,count);
@@ -42,31 +34,42 @@ function setExpanded(value,focus=false){
  if(focus)(dock.querySelector('[data-selected=true]')||dock.querySelector('[data-route=more]'))?.focus({preventScroll:true});
 }
 function layoutDock(){
- const axis=compact.matches?'horizontal':'vertical';dock.dataset.axis=axis;
+ dock.dataset.axis='horizontal';
  const items=expanded?allItems:navItems;
- const value=moreOpen?'more':items.some(n=>n.id===section)?section:'more';
+ const activeSection=section.startsWith('store/')?'store':section;
+ const value=moreOpen?'more':items.some(n=>n.id===activeSection)?activeSection:'more';
  const active=Math.max(0,items.findIndex(n=>n.id===value)),buttons=[...dock.querySelectorAll('.liquid-nav-item')];
  if(!buttons.length)return;
- const extent=axis==='vertical'?dock.clientHeight:dock.clientWidth;
+ const extent=dock.clientWidth;
  const textWidth=buttons[active].querySelector('.liquid-label>span').scrollWidth;
- const expandedRow=Math.min(58,(extent-120)/7);
- const slots=expanded?buttons.map((_,i)=>({left:52+i*expandedRow,width:expandedRow-2})):liquidSlots(extent,buttons.length,active,axis==='vertical'?0:textWidth);
+ const expandedSlot=(extent-150)/buttons.length;
+ const slots=expanded
+  ? buttons.map((_,i)=>({left:6+i*expandedSlot,width:expandedSlot-2}))
+  : liquidSlots(extent,buttons.length,active,textWidth);
  const lens=dock.querySelector('.liquid-lens');
- if(axis==='vertical'){
-  lens.style.width=(expanded?dock.clientWidth-14:62)+'px';lens.style.height=slots[active].width+'px';lens.style.transform='translateY('+slots[active].left+'px)';
- }else{
-  lens.style.height='52px';lens.style.width=slots[active].width+'px';lens.style.transform='translateX('+slots[active].left+'px)';
- }
+ lens.style.height='52px';
+ lens.style.width=slots[active].width+'px';
+ lens.style.transform='translateX('+slots[active].left+'px)';
  buttons.forEach((button,i)=>{
   button.dataset.selected=i===active;
   if(i===active)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
   if(button.dataset.route==='more')button.setAttribute('aria-expanded',moreOpen);
-  button.style.height=expanded?slots[i].width+'px':axis==='vertical'?'62px':'52px';
-  button.style.width=(axis==='vertical'?(expanded?dock.clientWidth-14:62):slots[i].width)+'px';
-  button.style.transform=axis==='vertical'?'translateY('+(expanded?slots[i].left:slots[i].left+(slots[i].width-62)/2)+'px)':'translateX('+slots[i].left+'px)';
- });dock.dataset.ready='true';
+  button.style.height='52px';
+  button.style.width=slots[i].width+'px';
+  button.style.transform='translateX('+slots[i].left+'px)';
+ });dock.dataset.ready='true';updateEntryRoute?.();
 }
+let updateEntryRoute;
 buildDock();
+import('/concept-02/entry-navigation.mjs?v=12').then(({mountEntryNavigation}) => {
+  updateEntryRoute = mountEntryNavigation({
+    dock,
+    dialog: document.getElementById('more-panel'),
+    navigate,
+    openMenu: () => openDialog('more-panel'),
+    currentRoute: () => section,
+  });
+}).catch(error => console.error('Unable to load site navigation', error));
 new ResizeObserver(layoutDock).observe(dock);
 compact.addEventListener('change',()=>{setExpanded(false);if(document.querySelector('#more-panel').open)document.querySelector('#more-panel').close();layoutDock()});
 document.fonts.ready.then(()=>{layoutDock();requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.add('ui-ready')))});
@@ -74,7 +77,7 @@ dock.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&expanded){setExpanded(false);dock.querySelector('[data-route=more]').focus();return}
  const button=e.target.closest('.liquid-nav-item');if(!button)return;
  const buttons=[...dock.querySelectorAll('.liquid-nav-item')],i=buttons.indexOf(button);let next=i;
- const previous=compact.matches?'ArrowLeft':'ArrowUp',following=compact.matches?'ArrowRight':'ArrowDown';
+ const previous='ArrowLeft',following='ArrowRight';
  if(e.key==='Home')next=0;else if(e.key==='End')next=buttons.length-1;
  else if(e.key===previous)next=(i-1+buttons.length)%buttons.length;
  else if(e.key===following)next=(i+1)%buttons.length;else return;
@@ -89,18 +92,23 @@ function collectionTools(){return `<div class="toolbar"><div class="filters" rol
 const contactStrip=()=>`<section class="contact-strip"><div><h2>Make the complex work simply.</h2><p>AI systems, connected workflows, and websites built around your business.</p></div><button class="simple-link" data-route="contact">Plan a project <span>↗</span></button></section>`;
 function contact(){return profileContact()}
 function render(){
-  if(section==='home'){location.reload();return;}
-  WorkFolders.unmount();
+  if(section==='blog'){location.replace('/journal/'+location.search);return;}
+  if(section==='home'){window.showPortfolioWave?.();location.reload();return;}
+  WorkFolders.unmount();window.PortfolioStore?.unmount();
+  const servicesPage=section==='services'||section.startsWith('services/');
+  document.body.classList.toggle('services-active',servicesPage);
+  document.body.classList.toggle('about-active',section==='about');
+  document.body.classList.toggle('work-active',section==='work');
+  document.body.classList.toggle('store-active',section==='store'||section.startsWith('store/'));
   const labels={home:'Home',work:'Work',store:'Store',about:'About',services:'Services',blog:'Journal',contact:'Contact'};
-  document.title=(labels[section]||'Store')+' — Yasin Sarveghad / Concept 02';
-  if(section==='store')main.innerHTML=hero('THE COLLECTION / 06','Tools from<br><span>my own workflow.</span>','Templates, components and kits I built for client work,<br class="desktop-only"> ready for yours.','A considered starting point.')+collectionTools()+'<div class="quiet-note">Thoughtfully made. Ready to make your own.</div>'+contactStrip();
+  document.title=(section.startsWith('store/')?(window.PortfolioStore.catalog.find(p=>p.id===section.split('/')[1])?.name||'Product'):(labels[section]||'Store'))+' — Yasin Sarveghad';
+  if(section==='store'||section.startsWith('store/'))window.PortfolioStore.mount(main,section.split('/')[1]);
   else if(section==='home')main.innerHTML=profileHome();
   else if(section==='work')main.innerHTML=profileWork();
   else if(section==='about')main.innerHTML=profileAbout();
-  else if(section==='services')main.innerHTML=profileServices();
-  else if(section==='blog')main.innerHTML=profileNotes();
+  else if(servicesPage){main.innerHTML=renderServicePage(section.split('/')[1]);mountServicePage(main);document.title=main.querySelector('h1').textContent+' — Yasin Sarveghad';}
   else main.innerHTML=contact();
-  icons(main);if(section==='work')WorkFolders.mount(main.querySelector('.work-collection'));if(section==='store')renderProducts();
+  icons(main);if(section==='work')WorkFolders.mount(main.querySelector('.work-collection'));
   document.querySelectorAll('.more-links [data-route]').forEach(b=>{if(b.dataset.route===section)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   layoutDock();
 }
@@ -111,9 +119,24 @@ function renderProducts(){
   document.querySelector('.count').textContent=String(items.length).padStart(2,'0')+' objects';
 }
 function navigate(route){
-  section=route;history.replaceState(null,'',location.pathname+location.search+'#/'+route);if(expanded)setExpanded(false);document.querySelectorAll('dialog[open]').forEach(d=>d.id==='more-panel'?dismissDialog(d):d.close());moreOpen=false;render();window.scrollTo({top:0,behavior:'instant'});
-  if(keyboard)main.focus({preventScroll:true});
-  else if(!reduce.matches)main.animate([{opacity:.85},{opacity:1}],{duration:180,easing:'ease'});
+  if(route==='blog'){location.assign('/journal/'+location.search);return;}
+  const storeRoute=route.match(/^store(?:\/([a-z0-9-]+))?$/);
+  if(storeRoute&&!new URLSearchParams(location.search).has('order-preview')){
+    window.showPortfolioWave?.();
+    location.assign('/templates'+(storeRoute[1]?'/'+storeRoute[1]:''));
+    return;
+  }
+  const update=()=>{
+    section=route;if(location.hash!=='#/'+route)history.pushState(null,'',location.pathname+location.search+'#/'+route);if(expanded)setExpanded(false);document.querySelectorAll('dialog[open]').forEach(d=>d.id==='more-panel'?dismissDialog(d):d.close());moreOpen=false;render();window.scrollTo({top:0,behavior:'instant'});
+    if(keyboard)main.focus({preventScroll:true});
+  };
+  const serviceTransition=[section,route].every(path=>path==='services'||path.startsWith('services/'));
+  if(serviceTransition&&!reduce.matches&&document.startViewTransition&&CSS.supports('selector(:active-view-transition-type(services))')){
+    document.startViewTransition({update,types:['services']});
+    return;
+  }
+  update();
+  if(!keyboard&&!reduce.matches)main.animate([{opacity:.85},{opacity:1}],{duration:180,easing:'ease'});
 }
 function openDialog(id){
   document.querySelectorAll('dialog[open]').forEach(d=>d.close());
@@ -129,7 +152,7 @@ document.querySelectorAll('dialog').forEach(dialog=>{
   });
   dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismissDialog(dialog)}});
 });
-function openProduct(id){const p=products.find(x=>x.id===id);if(!p)return;document.querySelector('#product-content').innerHTML=`<img src="${assets+p.image}" alt="${p.name} enlarged preview"><div class="preview-caption"><div><h2>${p.name}</h2><p>${p.type} · ${p.detail} · $${p.price}<br>Design study. Product files and checkout are not connected.</p></div><button data-save="${p.id}" aria-pressed="${saved.has(p.id)}">${saved.has(p.id)?'Saved ✓':'Save for later'}</button></div>`;openDialog('product-panel')}
+function openProduct(id){document.querySelectorAll('dialog[open]').forEach(d=>d.close());navigate('store/'+id)}
 function pulseIcon(button){playSymbol(button)}
 let toastTimer;
 function toast(text){const t=document.querySelector('#toast');t.textContent=text;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2800)}
@@ -168,7 +191,6 @@ document.addEventListener('click',e=>{
   if(b.hasAttribute('data-details'))openDialog('details-panel');
   if(b.hasAttribute('data-theme'))switchTheme(b);
 });
-document.addEventListener('submit',e=>{if(e.target.matches('.contact-form')){e.preventDefault();previewBrief(e.target)}});
 document.querySelector('.skip-link').addEventListener('click',e=>{e.preventDefault();main.focus()});
 icons();render();
 
@@ -218,3 +240,5 @@ handle.addEventListener('pointerup',releaseCard);handle.addEventListener('pointe
 
 
 window.addEventListener('hashchange',()=>{const route=routeFromHash();if(route!==section)navigate(route)});
+
+window.addEventListener('portfolio-context-change',()=>{if(section==='store'||section.startsWith('store/')||((section==='about'||section==='services'||section.startsWith('services/'))&&main.querySelector('.obsidian-about,.av-services')?.dir!==(document.documentElement.lang==='fa'?'rtl':'ltr')))render()});

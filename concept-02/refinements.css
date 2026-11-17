@@ -1,0 +1,96 @@
+/* Portfolio refinements. The concept library remains callable from its original button. */
+.concept-library-button { display:none!important; }
+.folder-front {
+  clip-path:shape(from 0 23%,curve to 8% 9% with 0 15% / 3% 9%,line to 26% 9%,curve to 43% 1% with 34% 9% / 35% 1%,line to 94% 1%,curve to 100% 13% with 98% 1% / 100% 6%,line to 100% 100%,line to 0 100%,close);
+}
+.folder-back { border-radius:24px; inset-block-start:25px; }
+.folder-back::before {
+  width:40%; height:31px; top:-14px; left:0; transform:none;
+  clip-path:shape(from 0 100%,line to 0 55%,curve to 15% 5% with 0 20% / 5% 5%,line to 72% 5%,curve to 100% 100% with 88% 5% / 91% 96%,close);
+}
+/* Tint the full service surface while keeping the original content above it. */
+[data-framer-name="Service List"] a[name="Service Tile"] {
+  isolation:isolate;
+  position:relative;
+  --service-wash:#ffffffce;
+}
+html[data-theme="dark"] [data-framer-name="Service List"] a[name="Service Tile"] {
+  --service-wash:#171719ce;
+}
+[data-framer-name="Service List"] a[name="Service Tile"]::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  border-radius:inherit;
+  background:linear-gradient(var(--service-wash),var(--service-wash)),
+    linear-gradient(120deg,var(--service-shade-a),var(--service-shade-b));
+  opacity:0;
+  transition:opacity 320ms cubic-bezier(.2,.75,.25,1);
+}
+[data-framer-name="Service List"] a[name="Service Tile"]:focus-visible::before {opacity:1}
+@media(hover:hover) and (pointer:fine) {
+  [data-framer-name="Service List"] a[name="Service Tile"]:hover::before {opacity:1}
+}
+.language-toggle.language-picker, .shell-preferences .language-picker {
+  display:flex; align-items:center; gap:5px; width:max-content; height:auto;
+  padding:4px; border-radius:999px; background:#f8f8fcad;
+  box-shadow:inset 0 1px 0 #fff9,0 5px 20px #25253b12;
+  backdrop-filter:blur(24px) saturate(1.5);
+}
+html[data-theme="dark"] .language-picker {background:#303039c9;color:#fff}
+.language-picker .language-selection {display:none!important}
+.language-picker button {min-width:38px;min-height:34px; border-radius:999px}
+.language-picker .language-options {
+  display:flex; gap:4px; overflow:hidden; max-width:0; opacity:0;
+  transform:translateX(-6px) scale(.94);
+  transition:max-width .42s cubic-bezier(.22,.85,.22,1),opacity .25s,transform .42s cubic-bezier(.22,.85,.22,1);
+}
+.language-picker[data-open] .language-options {max-width:180px;opacity:1;transform:none}
+.language-options button {flex:none}
+@media(max-width:599px) {
+  .language-picker {flex-direction:column;align-items:start!important}
+  .language-picker .language-options {flex-direction:column;max-width:none;max-height:0;transform:translateY(-6px) scale(.94);transition:max-height .42s cubic-bezier(.22,.85,.22,1),opacity .25s,transform .42s cubic-bezier(.22,.85,.22,1)}
+  .language-picker[data-open] .language-options {max-height:120px}
+}
+.market-home-return {position:fixed;z-index:60;bottom:24px;left:24px;padding:10px 16px;border:1px solid #ddd;border-radius:99px;background:#fffffff0;color:#161619;font:500 13px system-ui;text-decoration:none}
+@media(prefers-reduced-motion:reduce){.language-options,[data-framer-name="Service List"] a[name="Service Tile"]::before {transition:none!important}}
+.market-order-return {bottom:70px}
+/* Marketly's fullscreen pointer canvas is separate from the card effects. */
+body > canvas[style*="position: fixed"][style*="pointer-events: none"][style*="z-index: 9999"] {display:none!important}
+.market-order-return[hidden]{display:none}
+[data-framer-name="Service List"] a[href$="/motion-systems"]{--service-shade-a:#32ade6;--service-shade-b:#007aff}
+[data-framer-name="Service List"] a[href$="/campaign-production"]{--service-shade-a:#ff2d55;--service-shade-b:#ff3b30}
+[data-framer-name="Service List"] a[href$="/template-design"]{--service-shade-a:#5ac8fa;--service-shade-b:#00c7be}
+[data-framer-name="Service List"] a[href$="/brand-kit-setup"]{--service-shade-a:#ffcc00;--service-shade-b:#ff9500}
+[data-framer-name="Service List"] a[href$="/localization-at-scale"]{--service-shade-a:#af52de;--service-shade-b:#5856d6}
+[data-framer-name="Service List"] a[href$="/team-onboarding"]{--service-shade-a:#30b0c7;--service-shade-b:#34c759}
+
+/* Keep the catalog and detail components inside Yasin's site chrome. */
+.portfolio-market .framer-koqrj4-container,
+.portfolio-market .framer-165xzr6-container,
+.portfolio-market [data-framer-name="Main"] > :is([data-framer-name="CTA"],[data-framer-name="FAQ"]),
+.portfolio-market[data-product-page] [data-framer-name="Hero"],
+.portfolio-market[data-product-page] [data-framer-name="Body"] > [data-framer-name="Container"] > .ssr-variant:has(img[width="1380"][height="720"]),
+.portfolio-market [data-framer-name="Body"] > [data-framer-name="Container"] > .framer-1jlnobz {display:none!important}
+.portfolio-market {padding-bottom:110px}
+.portfolio-market[data-product-page] [data-framer-name="Body"] {padding-top:clamp(24px,5vw,76px)}
+.portfolio-market .market-order-return {bottom:94px}
+.folder-scene::after {
+  content:""; position:absolute; z-index:-1; inset:auto 8% -8px;
+  height:22px; border-radius:50%; pointer-events:none;
+  background:radial-gradient(ellipse,#24243125,transparent 73%);
+}
+.folder-front,.folder-back {box-shadow:inset 0 1px 0 #ffffff5c!important;filter:none}
+.language-picker .language-trigger {
+  width:54px;min-height:36px;display:flex;align-items:center;justify-content:center;gap:5px;
+  background:transparent;border:0;color:inherit;padding:0 5px;cursor:pointer;
+}
+.language-trigger .flag, .language-options .flag {font-size:20px;line-height:1}
+.language-picker .language-trigger svg,.language-picker .language-options svg {width:24px;height:17px}
+.language-trigger .language-caret {font-size:11px;transition:transform .3s ease}
+.language-picker[data-open] .language-caret {transform:rotate(180deg)}
+.language-picker .language-options button {display:flex;align-items:center;gap:6px;padding:0 9px;width:auto}
+.portfolio-market > .language-toggle {position:fixed;top:18px;left:18px;z-index:110}
+.language-picker .language-options button[hidden]{display:none!important}

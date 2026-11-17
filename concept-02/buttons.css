@@ -1,21 +1,17 @@
 /* Shared monochrome actions. Navigation, filters and icon controls keep their own geometry. */
-:root{--action-ease:cubic-bezier(.23,1,.32,1);--action-duration:240ms}
+:root{--action-ease:cubic-bezier(.23,1,.32,1);--action-duration:320ms}
 #main a.framer-COTOK,#main button[type="submit"],.contact-button{
   --action-bg:#171719;--action-fg:#fff;--action-hover-bg:#fff;--action-hover-fg:#171719;
   position:relative!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
   flex:none!important;gap:14px!important;min-height:48px!important;height:48px!important;width:max-content;max-width:100%;
-  padding:0 24px!important;border:1px solid #171719!important;border-radius:999px!important;corner-shape:round!important;
+  padding:0 24px!important;border:1px solid var(--action-edge,transparent)!important;border-radius:999px!important;corner-shape:round!important;
   background:var(--action-bg)!important;color:var(--action-fg)!important;box-shadow:none!important;overflow:hidden!important;
   font-size:14px!important;font-weight:500;line-height:24px!important;isolation:isolate;cursor:pointer;touch-action:manipulation;
-  transition:color 180ms ease,transform 120ms var(--action-ease)!important;
+  transition:background-color var(--action-duration) var(--action-ease),color 220ms ease,border-color 220ms ease,transform 150ms var(--action-ease)!important;
 }
 #main a.framer-COTOK[data-framer-name^="Secondary"]{
   --action-bg:#fff;--action-fg:#171719;--action-hover-bg:#171719;--action-hover-fg:#fff;
-  border-color:#d8d8dd!important;
-}
-#main a.framer-COTOK:before,#main button[type="submit"]:before,.contact-button:before{
-  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
-  background:var(--action-hover-bg);transform:translateY(102%);transition:transform var(--action-duration) var(--action-ease);
+  --action-edge:#d8d8dd;
 }
 #main a.framer-COTOK:after,#main button[type="submit"]:after{
   content:"↗";display:block;position:relative;inset:auto;width:17px;height:24px;flex:0 0 17px;border:0!important;
@@ -40,15 +36,14 @@
 html[lang="fa"] #main a.framer-COTOK [data-fa-overlay]:after,
 html[lang="fa"] #main button[type="submit"] [data-fa-overlay]:after{color:var(--action-fg)!important}
 html[data-theme="dark"] #main a.framer-COTOK,html[data-theme="dark"] #main button[type="submit"],body.dark .contact-button{
-  --action-bg:#fff;--action-fg:#171719;--action-hover-bg:#171719;--action-hover-fg:#fff;border-color:#fff!important;
+  --action-bg:#fff;--action-fg:#171719;--action-hover-bg:#171719;--action-hover-fg:#fff;
 }
 html[data-theme="dark"] #main a.framer-COTOK[data-framer-name^="Secondary"]{
-  --action-bg:#171719;--action-fg:#fff;--action-hover-bg:#fff;--action-hover-fg:#171719;border-color:#5c5c65!important;
+  --action-bg:#171719;--action-fg:#fff;--action-hover-bg:#fff;--action-hover-fg:#171719;--action-edge:#5c5c65;
 }
 html[data-theme="dark"] #main a.framer-COTOK :is(p,[data-fa-overlay]:after){color:inherit!important;--locale-color:currentColor!important}
 @media(hover:hover) and (pointer:fine){
-  #main a.framer-COTOK:hover,#main button[type="submit"]:hover,.contact-button:hover{color:var(--action-hover-fg)!important;opacity:1!important}
-  #main a.framer-COTOK:hover:before,#main button[type="submit"]:hover:before,.contact-button:hover:before{transform:translateY(0)}
+  #main a.framer-COTOK:hover,#main button[type="submit"]:hover,.contact-button:hover{background-color:var(--action-hover-bg)!important;color:var(--action-hover-fg)!important;border-color:transparent!important;opacity:1!important}
   #main a.framer-COTOK:hover:after,#main button[type="submit"]:hover:after{transform:translate(2px,-2px)}
   #main a.framer-COTOK:hover [data-framer-name="Roll"]{transform:translateY(-24px)!important}
   html[lang="fa"] #main a.framer-COTOK:hover [data-fa-overlay]:after,
@@ -56,6 +51,6 @@ html[data-theme="dark"] #main a.framer-COTOK :is(p,[data-fa-overlay]:after){colo
 }
 @media(prefers-reduced-motion:reduce){
   #main a.framer-COTOK,#main button[type="submit"],.contact-button,
-  #main a.framer-COTOK:before,#main a.framer-COTOK:after,#main button[type="submit"]:before,#main button[type="submit"]:after,.contact-button:before,
+  #main a.framer-COTOK:after,#main button[type="submit"]:after,
   #main a.framer-COTOK [data-framer-name="Roll"]{transition:none!important}
 }

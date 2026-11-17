@@ -1,0 +1,131 @@
+body.work-active {
+  background:
+    radial-gradient(ellipse 69% 535px at 44% 0%, #c7b6ff 0%, transparent 96%),
+    radial-gradient(ellipse 66% 570px at 77% 0%, #aabafa 0%, transparent 96%),
+    #f8f8f8;
+}
+body.work-active.dark {
+  background:
+    radial-gradient(ellipse 69% 535px at 44% 0%, #3c325b 0%, transparent 96%),
+    radial-gradient(ellipse 66% 570px at 77% 0%, #253456 0%, transparent 96%),
+    var(--canvas);
+}
+body.work-active .page-frame {
+  width: auto;
+  max-width: 1600px;
+  padding-inline: clamp(16px, 1.5vw, 24px) clamp(20px, 3vw, 46px);
+}
+.minimal-work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.72fr);
+  align-items: start;
+  gap: 20px;
+  padding-block-start: 20px;
+  --work-glass: rgb(255 255 255 / 58%);
+  --work-rim: rgb(255 255 255 / 63%);
+  --work-card: rgb(255 255 255 / 76%);
+}
+body.dark .minimal-work {
+  --work-glass: rgb(35 34 46 / 71%);
+  --work-rim: rgb(255 255 255 / 15%);
+  --work-card: #302f3b;
+}
+.minimal-work[dir="rtl"] { font-family: Vazirmatn, system-ui, sans-serif; }
+.minimal-work a:focus-visible { outline: 2px solid #6c67de; outline-offset: 4px; }
+.minimal-work-profile {
+  position: sticky;
+  top: 20px;
+  display: grid;
+  gap: 14px;
+  padding: 26px 24px;
+  border: 1px solid var(--work-rim);
+  border-radius: 30px;
+  background: var(--work-glass);
+  box-shadow: 0 26px 52px -32px #25263738;
+  backdrop-filter: blur(22px);
+}
+.minimal-work-identity { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.minimal-work-identity img { border-radius: 17px; object-fit: cover; background: #e3e8eb; }
+.minimal-work-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #def1ea;
+  color: #236451;
+  font-size: 12px;
+}
+.minimal-work-status::before, .minimal-work-focus span::before {
+  content: '';
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: #68b69f;
+}
+.minimal-work-profile h1 {
+  margin: 0;
+  font-size: clamp(28px, 2.95vw, 42px);
+  font-weight: 550;
+  letter-spacing: -.055em;
+  line-height: 1.07;
+}
+.minimal-work-profile p { margin: 0; color: var(--secondary); line-height: 1.5; }
+.minimal-work-focus {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 6px;
+  min-height: 78px;
+  margin-block-start: 14px;
+  padding: 15px;
+  border: 1px solid var(--work-rim);
+  border-radius: 19px;
+  background: var(--work-card);
+  box-shadow: 0 13px 20px -15px #22243765, 0 -8px 0 -3px var(--work-glass), 0 -16px 0 -7px var(--work-glass);
+}
+.minimal-work-focus span { display: flex; align-items: center; gap: 8px; color: var(--secondary); font-size: 10px; letter-spacing: .08em; }
+.minimal-work-focus strong { font-size: 14px; font-weight: 550; }
+
+
+
+
+.minimal-work-main { min-width: 0; }
+.minimal-work .collection-top {
+  border-top: 0;
+  padding: 5px 4px 15px;
+  font-size: 12px;
+  letter-spacing: .07em;
+}
+.minimal-work-contact {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 36px;
+  min-height: 274px;
+  padding: clamp(24px, 3vw, 40px);
+  border-radius: 27px;
+  color: #101a27;
+  background:
+    radial-gradient(ellipse at 4% 104%, #f2a5c7, transparent 44%),
+    radial-gradient(ellipse at 32% 84%, #a690fa, transparent 47%),
+    radial-gradient(ellipse at 91% 0%, #a6aff6, transparent 54%),
+    #e8e4f9;
+}
+.minimal-work-contact h2 { margin: 0; max-width: 22ch; font-size: clamp(29px, 3.2vw, 46px); line-height: 1.08; font-weight: 500; letter-spacing: -.05em; }
+.minimal-work-contact div { display: flex; flex-wrap: wrap; gap: 10px; }
+.minimal-work-contact > div {
+  --entry-ink: #101a27;
+  --entry-store: #e8e4f9;
+  font: 500 15px/1.2 "SF Pro Display", system-ui, sans-serif;
+}
+.minimal-work[dir="rtl"] .minimal-work-contact > div { font-family: inherit; }
+.minimal-work[dir="rtl"] :is(h1,h2,.minimal-work-focus span) { letter-spacing: normal; }
+body.work-active .ys-footer { padding-block-start: clamp(56px, 7vw, 96px); }
+@media (max-width: 899px) {
+  .minimal-work { grid-template-columns: minmax(0, 1fr); }
+  .minimal-work-profile { position: static; padding: 22px; }
+
+  .minimal-work-contact { min-height: 218px; }
+}

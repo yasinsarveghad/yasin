@@ -6,10 +6,10 @@ trigger.onclick=()=>{dialog.showModal();document.body.style.overflow='hidden'};d
 let timer;function toast(message){document.querySelector('.concept-toast')?.remove();const t=document.createElement('div');t.className='concept-toast';t.setAttribute('role','status');t.textContent=message;document.body.append(t);clearTimeout(timer);timer=setTimeout(()=>t.remove(),4200)}
 const routes={product:'product',services:'services',projects:'projects',gallery:'gallery',pricing:'pricing',blog:'stories',stories:'stories',about:'team',contact:'contact',faq:'faq'};
 // The retained template also navigates on pointer release, before a click event.
-window.addEventListener('pointerdown',e=>{if(e.target.closest('a[href],[data-nested-link]'))e.stopImmediatePropagation()},true);
-window.addEventListener('pointerup',e=>{if(e.target.closest('a[href],[data-nested-link]'))e.stopImmediatePropagation()},true);
-window.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('a[href],[data-nested-link]')){e.preventDefault();e.stopImmediatePropagation();toast('Homepage concept — destination pages are not connected.')}},true);
-window.addEventListener('click',e=>{const a=e.target.closest('a[href],[data-nested-link]');if(!a||!a.getAttribute('href'))return;e.preventDefault();e.stopImmediatePropagation();toast('Homepage concept — destination pages and external links are not connected.');},true);
+window.addEventListener('pointerdown',e=>{if(e.target.closest('#main a[href],#main [data-nested-link]'))e.stopImmediatePropagation()},true);
+window.addEventListener('pointerup',e=>{if(e.target.closest('#main a[href],#main [data-nested-link]'))e.stopImmediatePropagation()},true);
+window.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('#main a[href],#main [data-nested-link]')){e.preventDefault();e.stopImmediatePropagation();toast('Homepage concept — destination pages are not connected.')}},true);
+window.addEventListener('click',e=>{const a=e.target.closest('#main a[href],#main [data-nested-link]');if(!a||!a.getAttribute('href'))return;e.preventDefault();e.stopImmediatePropagation();toast('Homepage concept — destination pages and external links are not connected.');},true);
 window.addEventListener('submit',e=>{if(e.target.id==='portfolio-navigation')return;e.preventDefault();e.stopImmediatePropagation();toast('Concept preview — your message stays on this device and has not been sent.');},true);
 const visible=new IntersectionObserver(entries=>{for(const e of entries)e.target.classList.toggle('is-resting',!e.isIntersecting)},{rootMargin:'160px'});
 new MutationObserver(()=>document.querySelectorAll('.cloud-character:not([data-observed])').forEach(el=>{el.dataset.observed='';visible.observe(el)})).observe(document.body,{childList:true,subtree:true});

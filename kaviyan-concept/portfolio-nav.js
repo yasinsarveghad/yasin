@@ -2,8 +2,8 @@
 const realDocument=window.document;
 const host=realDocument.createElement('div');host.id='portfolio-navigation';host.dataset.portfolioNavigation='';realDocument.body.append(host);
 const root=host.attachShadow({mode:'open'});
-const stylesheet=realDocument.createElement('link');stylesheet.rel='stylesheet';stylesheet.href='portfolio-nav.css?revision=1';root.append(stylesheet);
-const content=realDocument.createElement('div');content.innerHTML="<div class=\"nav-skin\"><nav class=\"liquid-nav\" aria-label=\"Primary navigation\" data-dock><span class=\"liquid-lens\" aria-hidden=\"true\"></span><div class=\"dock-buttons\"></div></nav><dialog class=\"more-panel\" id=\"more-panel\" aria-labelledby=\"more-title\"><div class=\"card-drag\" aria-hidden=\"true\"><span></span></div><button class=\"round-button card-close\" data-close aria-label=\"Close menu\" data-icon=\"close\"></button><header class=\"pairing-heading\"><span class=\"pairing-portrait\"><img src=\"../sidefolio/dist/assets/yasin-sarveghad.png\" alt=\"\"></span><h2 id=\"more-title\">Your space. Within reach.</h2><p>Yasin Sarveghad</p></header><nav class=\"more-links\" aria-label=\"All pages\"><button data-route=\"home\"><span data-icon=\"home\"></span><span>Home</span></button><button data-route=\"work\"><span data-icon=\"work\"></span><span>Work</span></button><button data-route=\"store\"><span data-icon=\"store\"></span><span>Store</span></button><button data-route=\"about\"><span data-icon=\"about\"></span><span>About</span></button><button data-route=\"services\"><span data-icon=\"services\"></span><span>Services</span></button><button data-route=\"blog\"><span data-icon=\"notes\"></span><span>Journal</span></button><button data-route=\"contact\"><span data-icon=\"mail\"></span><span>Let\u2019s talk</span></button></nav><footer class=\"pairing-footer\"><button class=\"round-button\" data-search aria-label=\"Search\" data-icon=\"search\"></button><button class=\"round-button\" data-theme aria-label=\"Switch appearance\" data-icon=\"sun\"></button><button class=\"card-done\" data-close>Done</button></footer></dialog><dialog class=\"search-panel\" id=\"search-panel\" aria-label=\"Search pages and products\"><form method=\"dialog\"><span data-icon=\"search\"></span><input id=\"search-input\" placeholder=\"Find your next starting point\u2026\" aria-label=\"Search the concept\" autocomplete=\"off\"><button aria-label=\"Close search\">esc</button></form><div class=\"search-results\" id=\"search-results\"></div><footer><span>\u2191 \u2193 to explore</span><span>\u21b5 to open</span></footer></dialog><div class=\"toast\" id=\"toast\" role=\"status\"></div></div>";root.append(content);
+const stylesheet=realDocument.createElement('link');stylesheet.rel='stylesheet';stylesheet.href='/kaviyan-concept/portfolio-nav.css?revision=portrait-1';root.append(stylesheet);
+const content=realDocument.createElement('div');content.innerHTML="<div class=\"nav-skin\"><nav class=\"liquid-nav\" aria-label=\"Primary navigation\" data-dock><span class=\"liquid-lens\" aria-hidden=\"true\"></span><div class=\"dock-buttons\"></div></nav><dialog class=\"more-panel\" id=\"more-panel\" aria-labelledby=\"more-title\"><div class=\"card-drag\" aria-hidden=\"true\"><span></span></div><button class=\"round-button card-close\" data-close aria-label=\"Close menu\" data-icon=\"close\"></button><header class=\"pairing-heading\"><span class=\"pairing-portrait\"><img src=\"/sidefolio/dist/assets/yasin-sarveghad.webp\" alt=\"\"></span><h2 id=\"more-title\">Your space. Within reach.</h2><p>Yasin Sarveghad</p></header><nav class=\"more-links\" aria-label=\"All pages\"><button data-route=\"home\"><span data-icon=\"home\"></span><span>Home</span></button><button data-route=\"work\"><span data-icon=\"work\"></span><span>Work</span></button><button data-route=\"store\"><span data-icon=\"store\"></span><span>Store</span></button><button data-route=\"about\"><span data-icon=\"about\"></span><span>About</span></button><button data-route=\"services\"><span data-icon=\"services\"></span><span>Services</span></button><button data-route=\"blog\"><span data-icon=\"notes\"></span><span>Journal</span></button><button data-route=\"contact\"><span data-icon=\"mail\"></span><span>Let\u2019s talk</span></button></nav><footer class=\"pairing-footer\"><button class=\"round-button\" data-search aria-label=\"Search\" data-icon=\"search\"></button><button class=\"round-button\" data-theme aria-label=\"Switch appearance\" data-icon=\"sun\"></button><button class=\"card-done\" data-close>Done</button></footer></dialog><dialog class=\"search-panel\" id=\"search-panel\" aria-label=\"Search pages and products\"><form method=\"dialog\"><span data-icon=\"search\"></span><input id=\"search-input\" placeholder=\"Find your next starting point\u2026\" aria-label=\"Search the concept\" autocomplete=\"off\"><button aria-label=\"Close search\">esc</button></form><div class=\"search-results\" id=\"search-results\"></div><footer><span>\u2191 \u2193 to explore</span><span>\u21b5 to open</span></footer></dialog><div class=\"toast\" id=\"toast\" role=\"status\"></div></div>";root.append(content);
 const skin=root.querySelector('.nav-skin');
 const document={querySelector:root.querySelector.bind(root),querySelectorAll:root.querySelectorAll.bind(root),getElementById:root.getElementById.bind(root),addEventListener:(type,listener,...options)=>(type==='visibilitychange'?realDocument:root).addEventListener(type,listener,...options),createElement:realDocument.createElement.bind(realDocument),body:skin,documentElement:skin,fonts:realDocument.fonts,timeline:realDocument.timeline,get hidden(){return realDocument.hidden}};
 // Original portfolio symbols, revision 06. Reduced detail, consistent geometry.
@@ -156,13 +156,13 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSymbolM
 'use strict';
 function icons(root=document){root.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon))}
 const products=[];
-const assets='../sidefolio/dist/assets/';
+const assets='/sidefolio/dist/assets/';
 const navItems=[{id:'home',label:'Home'},{id:'work',label:'Work'},{id:'store',label:'Store'},{id:'about',label:'About'},{id:'more',label:'More'}];
 const destinations=[['home','Home'],['about','About'],['work','Selected work'],['services','Services'],['store','The collection'],['blog','Journal'],['contact','Contact']];
 const dock=document.querySelector('[data-dock]'),main=document.querySelector('main');
 const compact=matchMedia('(max-width:1099px)'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const routeFromHash=()=>{const r=location.hash.replace(/^#\/?/,'');return ['home','work','store','about','services','blog','contact'].includes(r)?r:'home'};
-let section="home",category='All',view='grid',keyboard=false,moreOpen=false,searchIndex=-1;
+let section=location.pathname.startsWith("/journal")?"blog":location.pathname.startsWith("/templates")?"store":"home",category='All',view='grid',keyboard=false,moreOpen=false,searchIndex=-1;
 const saved=new Set();
 const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Port of the exact Titana liquidSlots geometry; the vertical adaptation applies
@@ -212,9 +212,19 @@ function layoutDock(){
   button.style.height='52px';
   button.style.width=(axis==='vertical'?(expanded?dock.clientWidth-14:62):slots[i].width)+'px';
   button.style.transform=axis==='vertical'?'translateY('+(expanded?slots[i].left:slots[i].left+(slots[i].width-62)/2)+'px)':'translateX('+slots[i].left+'px)';
- });dock.dataset.ready='true';
+ });dock.dataset.ready='true';updateEntryRoute?.();
 }
+let updateEntryRoute;
 buildDock();
+import('/concept-02/entry-navigation.mjs?v=12').then(({mountEntryNavigation}) => {
+  updateEntryRoute = mountEntryNavigation({
+    dock,
+    dialog: document.getElementById('more-panel'),
+    navigate,
+    openMenu: () => openDialog('more-panel'),
+    currentRoute: () => section,
+  });
+}).catch(error => console.error('Unable to load site navigation', error));
 new ResizeObserver(layoutDock).observe(dock);
 compact.addEventListener('change',()=>{setExpanded(false);if(document.querySelector('#more-panel').open)document.querySelector('#more-panel').close();layoutDock()});
 document.fonts.ready.then(()=>{layoutDock();requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.add('ui-ready')))});
@@ -232,11 +242,13 @@ document.addEventListener('pointerdown',e=>{if(expanded&&!dock.contains(e.target
 document.addEventListener('keydown',()=>{keyboard=true},true);
 document.addEventListener('pointerdown',()=>{keyboard=false},true);
 function navigate(route){
+ if(route==='blog'){if(location.pathname!=='/journal/')location.assign('/journal/');else{document.querySelectorAll('dialog[open]').forEach(d=>dismissDialog(d));window.scrollTo({top:0,behavior:reduce.matches?'instant':'smooth'});}return;}
+ if(route==='home'&&section!=='home'){window.showPortfolioWave?.();location.assign('/concept-02/#/home');return;}
  if(route==='home'){
   if(expanded)setExpanded(false);
   document.querySelectorAll('dialog[open]').forEach(d=>dismissDialog(d));
   window.scrollTo({top:0,behavior:reduce.matches?'instant':'smooth'});
- }else window.location.href='../concept-02/index.html#/'+route;
+ }else {window.showPortfolioWave?.();window.location.href=route==='store'?'/templates/':'/concept-02/#/'+route;}
 }
 function openDialog(id){
   document.querySelectorAll('dialog[open]').forEach(d=>d.close());
@@ -292,6 +304,15 @@ document.addEventListener('click',e=>{
 });
 
 icons();
+if(section==='blog' && window.PortfolioTheme){
+ const syncTheme=()=>{
+  const dark=window.PortfolioTheme.current==='dark';
+  skin.classList.toggle('dark',dark);
+  document.querySelectorAll('[data-theme]').forEach(button=>button.setAttribute('aria-pressed',String(dark)));
+ };
+ syncTheme();
+ window.addEventListener('portfolio-theme-change',syncTheme);
+}
 const card=document.querySelector('#more-panel');
 let cardY=0,cardV=0,cardTarget=0,cardFrame=0,cardLast=0,cardClosing=false,drag=null;
 function paintCard(){card.style.transform='translateY('+cardY+'px)';card.style.setProperty('--card-progress',Math.max(0,Math.min(1,1-cardY/(card.offsetHeight+30))))}
