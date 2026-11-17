@@ -1,0 +1,10 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const nav=fs.readFileSync('concept-02/design.css','utf8'),checkout=fs.readFileSync('concept-02/aspectly-checkout.css','utf8'),script=fs.readFileSync('concept-02/aspectly-checkout.js','utf8');
+const navLens=[...nav.matchAll(/^\.liquid-lens\{([^}]+)\}/gm)].find(match=>match[1].includes('box-shadow:inset 0 2px'))[1];
+const checkoutLens=checkout.match(/^\.ap-action-lens \{([^}]+)\}/m)[1];
+const property=(rule,name)=>rule.match(new RegExp('(?:^|;)'+name+':([^;]+)'))?.[1];
+for(const name of ['background','border','box-shadow']) assert.equal(property(checkoutLens,name),property(navLens,name),name+' must match the navigation lens');
+assert.match(checkoutLens,/var\(--clear-glass-refraction/);assert.match(checkoutLens,/blur\(8px\)/);assert.match(script,/<footer class="ap-actions"><span class="ap-action-lens" aria-hidden="true"><\/span>/);
+assert.match(script,/querySelector\('\.ap-action-lens'\)/);assert.match(script,/releaseActionGlass\?\.\(\)/);
+assert.ok(!checkout.includes('.ap-actions.ys-clear-glass'));
+console.log('PASS whole-card lens matches navigation fill, border and six-layer shadow; refraction, blur and independent optical layer are retained.');
