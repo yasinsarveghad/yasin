@@ -1,3 +1,4 @@
+import {glassActionContent} from '../concept-02/glass-action.mjs';
 import {mkdirSync, writeFileSync} from 'node:fs';
 
 const origin = 'https://yasin-portfolio.titanaraino.chatgpt.site';
@@ -69,7 +70,9 @@ function section(title, copy, content, action = '') {
 }
 
 const grid = entries => `<div class="journal-grid">${entries.map(post => card(post)).join('')}</div>`;
-const browse = `<a class="journal-text-link" href="${archive}"><span aria-hidden="true">+</span> See all posts</a>`;
+const journalAction = (href,label,path) => `<a class="entry-store market-glass-surface journal-action" href="${href}">${glassActionContent(label,`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`)}</a>`;
+const explore = journalAction(archive,'Explore all posts','M4 6h16M4 12h16M4 18h11');
+const about = journalAction('/concept-02/#/about','Meet Yasin','M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z');
 const topicLinks = `<nav class="journal-topics" aria-label="Journal topics"><a href="${archive}">All posts</a>${topics.map(topic => `<a href="${categoryPath(topic)}">${topic}</a>`).join('')}</nav>`;
 
 function page(path, title, summary, content, post) {
@@ -96,19 +99,19 @@ function page(path, title, summary, content, post) {
 <meta property="og:image" content="${image}">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${JSON.stringify(schema)}</script>
-<link rel="icon" href="/concept-02/favicon/favicon.svg">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/concept-02/favicon/favicon.svg?v=yasin-4"><link rel="apple-touch-icon" sizes="180x180" href="/concept-02/favicon/favicon-light-180.png?v=yasin-4">
 <script>try{const saved=localStorage.getItem('yasin-portfolio-theme');document.documentElement.dataset.theme=saved|| (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const lang=new URL(location.href).searchParams.get('lang');if(lang==='fa'||lang==='en')localStorage.setItem('yasin-portfolio-language',lang);document.documentElement.lang=localStorage.getItem('yasin-portfolio-language')==='fa'?'fa':'en'}catch{}</script>
 <link rel="stylesheet" href="/sidefolio/dist/fonts.css">
-<link rel="stylesheet" href="/journal/journal.css?v=1">
-<link rel="stylesheet" href="/concept-02/route-wave.css?v=4">
-<link rel="stylesheet" href="/concept-02/site-footer.css?v=2">
+<link rel="stylesheet" href="/journal/journal.css?v=${(path===journal||post)?'glass-actions':'1'}">
+${(path===journal||post)?'<link rel="stylesheet" href="/concept-02/glass-action.css?v=1">\n':''}<link rel="stylesheet" href="/concept-02/route-wave.css?v=4">
+<link rel="stylesheet" href="/concept-02/site-footer.css?v=social-pointer">
 <script defer src="/concept-02/route-wave.js?v=4"></script>
 <script defer src="/concept-02/shell-context.js"></script>
-<script defer src="/kaviyan-concept/portfolio-nav.js?revision=journal-1"></script>
-<script type="module" src="/journal/journal.mjs?v=1"></script>
-<script type="module" src="/concept-02/site-footer.mjs?v=3"></script>
+<script defer src="/kaviyan-concept/portfolio-nav.js?revision=shared-products-26"></script>
+<script type="module" src="/journal/journal.mjs?v=${(path===journal||post)?'glass-actions':'1'}"></script>
+<script type="module" src="/concept-02/site-footer.mjs?v=social-pointer"></script>
 </head>
-<body class="journal-page">
+<body class="journal-page${path===journal?' journal-home':''}">
 <a class="journal-skip" href="#journal-main">Skip to content</a>
 <main id="journal-main" class="journal-main" lang="en" dir="ltr">
 ${content}
@@ -126,9 +129,9 @@ page(journal, 'Journal', description, `
     <p data-enter style="--step:3">${description}</p>
   </header>
   ${card(posts[0], true)}
-  ${section('Latest notes.<br>Ideas in practice.', 'Practical ways to design better interfaces, connect tools and decide where AI can help.', grid(posts), browse)}
+  ${section('Latest notes.<br>Ideas in practice.', 'Practical ways to design better interfaces, connect tools and decide where AI can help.', grid(posts), explore)}
   ${section('Explore by topic.', 'Find notes by the kind of work you’re doing.', topicLinks)}
-  <section class="journal-editorial" data-reveal><span>About this journal</span><h2>Good systems start with a clear understanding of the work.</h2><a class="journal-text-link" href="/concept-02/#/about"><span aria-hidden="true">↗</span> About Yasin</a></section>
+  <section class="journal-editorial" data-reveal><span>About this journal</span><h2>Good systems start with a clear understanding of the work.</h2>${about}</section>
 `);
 
 for (const [path, heading, entries] of [
@@ -149,7 +152,7 @@ for (const post of posts) {
     </header>
     <figure class="journal-post-image" data-enter style="--step:3">${cover(post, true)}</figure>
     <div class="journal-prose">${post.sections.map(([heading, copy]) => `<section><h2>${heading}</h2><p>${copy}</p></section>`).join('')}</div>
-  </article>${section('Keep reading.', 'More notes from the journal.', grid(posts.filter(entry => entry !== post)), browse)}`, post);
+  </article>${section('Keep reading.', 'More notes from the journal.', grid(posts.filter(entry => entry !== post)), explore)}`, post);
 }
 
 writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>

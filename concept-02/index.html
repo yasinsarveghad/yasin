@@ -1,10 +1,18 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Yasin Sarveghad</title><link rel="stylesheet" href="/concept-02/route-wave.css?v=4"><script>try{document.documentElement.dataset.theme=localStorage.getItem('yasin-portfolio-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{}</script></head><body data-route-boot><script src="/concept-02/route-wave.js?v=4"></script><script>
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Yasin Sarveghad</title><link rel="icon" type="image/svg+xml" sizes="any" href="/concept-02/favicon/favicon.svg?v=yasin-4"><link rel="apple-touch-icon" sizes="180x180" href="/concept-02/favicon/favicon-light-180.png?v=yasin-4"><link rel="stylesheet" href="/concept-02/route-wave.css?v=4"><script>try{document.documentElement.dataset.theme=localStorage.getItem('yasin-portfolio-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{}</script><style>html[data-welcome-boot]{background:#f5f5f7}html[data-welcome-boot][data-theme=dark]{background:#1c1c1e}</style></head><body><script src="/concept-02/route-wave.js?v=4"></script><script>
 (async()=>{
   const route=location.hash.replace(/^#\/?/,'')||'home';
+  let welcomeFirst = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (welcomeFirst) {
+    try { welcomeFirst = !localStorage.getItem('yasin-welcome-signature-v2'); }
+    catch { try { welcomeFirst = !sessionStorage.getItem('yasin-welcome-signature-v2'); } catch {} }
+  }
+  if (welcomeFirst) document.documentElement.dataset.welcomeBoot = '';
+  else window.showPortfolioWave();
+
   if(route==='blog'){location.replace('/journal/'+location.search);return;}
   const product=route.match(/^store(?:\/([a-z0-9-]+))?$/);
   if(product&&!new URLSearchParams(location.search).has('order-preview')){
-    location.replace('/templates'+(product[1]?'/'+product[1]:''));
+    location.replace('/templates/'+(product[1]?product[1]+'/':'')+location.search);
     return;
   }
   try{
@@ -15,6 +23,7 @@
     document.write(html);
     document.close();
   }catch(error){
+    delete document.documentElement.dataset.welcomeBoot;
     document.body.textContent='Unable to load the page. Please refresh.';
     console.error(error);
   }

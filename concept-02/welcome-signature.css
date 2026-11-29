@@ -1,0 +1,33 @@
+html.welcome-active { overflow: hidden }
+.welcome-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: grid;
+  place-items: center;
+  background: #f5f5f7;
+  color: #48484a;
+  isolation: isolate;
+  transition: opacity 640ms cubic-bezier(.32,.72,.24,1);
+}
+html[data-theme=dark] .welcome-curtain { background: #1c1c1e; color: #b0b0b5 }
+.welcome-curtain svg {
+  width: min(76vw, 570px);
+  max-height: 66svh;
+  overflow: visible;
+  transition: transform 640ms cubic-bezier(.32,.72,.24,1);
+}
+.welcome-curtain path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 5.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: welcome-ink var(--duration) var(--delay) cubic-bezier(.35,.16,.52,1) forwards;
+}
+.welcome-curtain.is-leaving { opacity: 0; pointer-events: none }
+.welcome-curtain.is-leaving svg { transform: translateY(-8px) scale(1.035) }
+@keyframes welcome-ink { to { stroke-dashoffset: 0 } }
+@media (prefers-reduced-motion: reduce) { .welcome-curtain { display: none } }

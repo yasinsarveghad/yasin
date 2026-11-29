@@ -20,14 +20,14 @@
 #main section[data-framer-name="CTA"] [data-framer-name="Glow"]{display:none!important}
 #main section[data-framer-name="CTA"] :is(h2,p){--framer-text-color:#252528!important;color:#252528!important}
 /* Keep a single, stable label in each round button. */
-#main a.framer-COTOK,#main button[type=submit]{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;height:44px!important;min-height:44px!important;padding:0 20px!important;border-radius:999px!important;corner-shape:round!important;box-sizing:border-box!important;box-shadow:none!important;isolation:isolate}
+#main a.framer-COTOK,#main button[type=submit]:not(.home-action){display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;height:44px!important;min-height:44px!important;padding:0 20px!important;border-radius:999px!important;corner-shape:round!important;box-sizing:border-box!important;box-shadow:none!important;isolation:isolate}
 #main a.framer-COTOK{background:#252528!important;color:#fff!important;border:1px solid transparent!important}
 #main a.framer-COTOK[data-framer-name="Secondary"]{background:#fff!important;color:#252528!important;border-color:#e3e3e8!important}
 #main a.framer-COTOK :is([data-framer-name="Face"],[data-framer-name="Glow Ring"],[data-framer-name="Label Hover"]){display:none!important}
 #main a.framer-COTOK [data-framer-name="Roll"]{transform:none!important;translate:none!important;display:flex!important;align-items:center!important;height:auto!important;overflow:visible!important}
 #main a.framer-COTOK [data-framer-name="Label Wrap"]{height:auto!important;overflow:visible!important;flex:none!important}
 #main a.framer-COTOK [data-framer-name="Label"]{height:auto!important}
-#main a.framer-COTOK p,#main button[type=submit] p{font-size:12px!important;line-height:1.5!important;white-space:nowrap!important;color:inherit!important;--framer-text-color:inherit!important}
+#main a.framer-COTOK p,#main button[type=submit]:not(.home-action) p{font-size:12px!important;line-height:1.5!important;white-space:nowrap!important;color:inherit!important;--framer-text-color:inherit!important}
 #main a.framer-COTOK :is([data-framer-name="Label"],[data-framer-name="Label Wrap"],[data-framer-name="Roll"]){color:inherit!important;--extracted-r6o4lv:currentColor!important;--framer-text-color:currentColor!important}
 #main a.framer-COTOK svg{width:16px!important;height:16px!important;--21h8s6:currentColor!important;color:inherit!important;flex-shrink:0!important}
 #main section[data-framer-name="CTA"] a.framer-COTOK p{color:inherit!important;--framer-text-color:currentColor!important}

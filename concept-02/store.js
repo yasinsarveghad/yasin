@@ -14,7 +14,7 @@ const catalog=raw.map(([id,name,price,platform,category],i)=>({id,name,price,pla
 let host,observer,query='',platform='',category='',type='',faq='General';
 const catalogPageSize = 6;
 let catalogLimit = catalogPageSize;
-let stopSpotlight;
+let stopSpotlight, loadMoreTimer;
 const spotlightPicks = [
   { id: 'shoply-pro', label: ['Featured', 'منتخب'], icon: '<path d="m3 4 8 .1L21 14l-7 7L4 11z"/><circle cx="8" cy="8" r="1"/>' },
   { id: 'aspectly-pro', label: ['For storefronts', 'ویژهٔ فروشگاه'], icon: '<path d="M4 9h16l-2-5H6zM5 9v11h14V9m-10 11v-6h6v6"/>' },
@@ -35,21 +35,6 @@ const filterIcons = {
   type: '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18m0-10h12"/>',
 };
 function action(label,attrs='',secondary=false){return `<button class="ys-action ${secondary?'ys-secondary':''}" ${attrs}><span class="ys-action-label"><span>${label}</span><span aria-hidden="true">${label}</span></span>${arrow}</button>`;}
-const favoritesKey = 'yasin-template-favorites';
-const favorites = new Set();
-try {
-  const saved = JSON.parse(localStorage.getItem(favoritesKey) || '[]');
-  if (Array.isArray(saved)) catalog.forEach(({id}) => { if (saved.includes(id)) favorites.add(id); });
-} catch {}
-
-function toggleFavorite(button) {
-  const id = button.dataset.favorite;
-  if (favorites.has(id)) favorites.delete(id);
-  else favorites.add(id);
-  button.setAttribute('aria-pressed', String(favorites.has(id)));
-  try { localStorage.setItem(favoritesKey, JSON.stringify([...favorites])); } catch {}
-}
-
 function card(p, i = 0, hidden = false) {
   const href = storeUrl(p.id);
   const categoryLabel = t(p.category, {'E-Commerce':'فروشگاه', Service:'خدمات', SaaS:'نرم‌افزار'}[p.category]);
@@ -60,18 +45,13 @@ function card(p, i = 0, hidden = false) {
         <img src="${p.image}" alt="" width="800" height="1200" ${i < 4 ? '' : 'loading="lazy"'} decoding="async">
         ${standalone ? '' : `<span class="market-photo-hint" aria-hidden="true">${preview}</span>`}
       </div>
-      ${standalone ? `<span class="market-card-category market-card-glass">${esc(categoryLabel)}</span>` : ''}
+      ${standalone ? `<span class="market-card-category">${esc(categoryLabel)}</span>` : ''}
       <div class="market-card-body">
         <div class="market-card-top"><h2><span class="market-title-motion"><bdi>${p.name}</bdi></span></h2><span class="market-price market-card-glass"><bdi>${price(p)}</bdi></span></div>
         <p>${t(...categoryDescriptions[p.category])}</p>
       </div>
     </a>
-    ${standalone ? `<button type="button" class="market-card-favorite market-card-glass" data-favorite="${p.id}" aria-pressed="${favorites.has(p.id)}" aria-label="${esc(t('Favorite ', 'علاقه‌مندی: ') + p.name)}">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.6c0 4.5-8.8 10-8.8 10s-8.8-5.5-8.8-10A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.8 1.9Z"/></svg>
-    </button>
-    ${p.id === 'aspectly-pro'
-      ? `<a href="/templates/aspectly-pro/#choose-license" class="market-card-buy market-card-glass" aria-label="${esc(t('Buy ', 'خرید ') + p.name)}">${t('Buy', 'خرید')}</a>`
-      : `<button type="button" class="market-card-buy market-card-glass" data-order="${p.id}" aria-haspopup="dialog" aria-label="${esc(t('Buy ', 'خرید ') + p.name)}">${t('Buy', 'خرید')}</button>`}` : ''}
+    ${standalone ? `<a href="${href}#choose-license" class="market-card-buy" aria-label="${esc((p.price?t('Buy','خرید'):t('View','مشاهده'))+' · '+t('Get started','شروع کار')+' · '+p.name)}"><span class="market-buy-lens" aria-hidden="true"></span><span class="market-buy-default">${p.price?t('Buy','خرید'):t('View','مشاهده')}</span><span class="market-buy-hover">${t('Get started','شروع کار')}</span></a>` : ''}
   </article>`;
 }
 function icon(name) {
@@ -109,7 +89,8 @@ function collections() {
       <div class="collection-copy">
         <h2>${t(`Explore ${name} Templates`, `قالب‌های ${name} را ببینید`)}</h2>
         <p>${t(`Browse the ${name} collection and find a starting point for your next website.`, `مجموعهٔ ${name} را مرور کنید و برای وب‌سایت بعدی خود قالبی پیدا کنید.`)}</p>
-        ${action(t('Explore templates', 'مشاهدهٔ قالب‌ها'), `data-collection="${name}"`)}
+        ${standalone ? `<button type="button" class="entry-store market-glass-surface market-collection-action" data-collection="${name}">${t(`Explore ${name}`,`قالب‌های ${name}`)}</button>`
+          : action(t('Explore templates', 'مشاهدهٔ قالب‌ها'), `data-collection="${name}"`)}
       </div>
       <div class="collection-art ${second.length ? '' : 'collection-still'}" aria-hidden="true" dir="ltr">
         ${!standalone || second.length ? [first, second.length ? second : first].map((row, i) => {
@@ -128,10 +109,9 @@ const faqItems=()=>[
 [t('How does ordering work?','ثبت سفارش چطور انجام می‌شود؟'),t('You can prepare and save an order draft on this browser. Nothing is sent, no payment is taken, and no order is confirmed with Yasin.','فعلاً می‌توانید پیش‌نویس سفارش را در همین مرورگر آماده و ذخیره کنید. اطلاعات ارسال نمی‌شود، پرداختی انجام نمی‌شود و سفارشی برای یاسین ثبت نمی‌شود.')],
 [t('Can I ask for help choosing?','برای انتخاب می‌توانم کمک بگیرم؟'),t('Open the companion in the corner for a guided local demo, or use the contact page to prepare a project inquiry.','دستیار گوشه صفحه را برای راهنمای نمونه باز کنید، یا در صفحه تماس متن درخواست پروژه را آماده کنید.')]
 ];
-function faqMarkup(){return `<section class="market-faq ys-reveal"><header><h2>${t('Frequently Asked Questions','پرسش‌های متداول')}</h2><p>${t('A little clarity before you start.','قبل از شروع، کمی شفاف‌تر ببینید.')}</p></header><div><div class="faq-tabs" role="tablist" aria-label="${t('Question category','دسته پرسش‌ها')}">${standalone ? '<span class="market-faq-lens market-glass-surface" aria-hidden="true"></span>' : ''}${['General','Framer','Webflow','Figma'].map((x,i)=>`<button role="tab" id="faq-tab-${i}" aria-controls="market-faq-panel" aria-selected="${faq===x}" tabindex="${faq===x?0:-1}" data-faq-tab="${x}">${x==='General'?t('General','عمومی'):x}</button>`).join('')}</div><div id="market-faq-panel" role="tabpanel" aria-labelledby="faq-tab-${['General','Framer','Webflow','Figma'].indexOf(faq)}">${standalone ? '' : faqRows(faqEntries())}</div></div></section>`;}
+function faqMarkup(){return `<section class="market-faq ys-reveal"><header><h2>${t('Frequently Asked Questions','پرسش‌های متداول')}</h2><p>${t('A little clarity before you start.','قبل از شروع، کمی شفاف‌تر ببینید.')}</p></header><div><div class="${standalone ? 'market-faq-switch connect-switch' : 'faq-tabs'}" role="tablist" aria-label="${t('Question category','دسته پرسش‌ها')}">${standalone ? '<span class="connect-lens" aria-hidden="true"></span>' : ''}${['General','Framer','Webflow','Figma'].map((x,i)=>`<button type="button" role="tab" id="faq-tab-${i}" aria-controls="market-faq-panel" aria-selected="${faq===x}" tabindex="${faq===x?0:-1}" data-faq-tab="${x}">${x==='General'?t('General','عمومی'):x}</button>`).join('')}</div><div id="market-faq-panel" role="tabpanel" aria-labelledby="faq-tab-${['General','Framer','Webflow','Figma'].indexOf(faq)}">${standalone ? '' : faqRows(faqEntries())}</div></div></section>`;}
 function faqEntries(){let items=faqItems();if(faq!=='General')items=[[t(`Why choose ${faq}?`,`چرا ${faq}؟`),t(`${faq} products have their platform clearly listed on the product page. Filter the catalog to see this collection, and check the editable files before ordering.`,`پلتفرم ${faq} در صفحه محصول مشخص شده است. برای دیدن این مجموعه، از فیلتر پلتفرم استفاده کنید و قبل از سفارش فایل قابل ویرایش را بررسی کنید.`)],...items.slice(1,5)];return items;}
 function faqRows(items){return items.map(([q,a],i)=>`<details class="market-question" name="market-questions" ${i===0?'open':''}><summary><span class="market-question-number">${i+1}.</span>${q}<b aria-hidden="true">+</b></summary><div><p>${a}</p></div></details>`).join('');}
-function footer(){return `<section class="market-signoff ys-reveal"><span class="market-kicker">MADE TO MAKE SOMETHING</span><h2>${t('Your next chapter<br>starts here.','فصل بعدی شما<br>از اینجا شروع می‌شود.')}</h2><a class="ys-action" href="#/contact"><span>${t('Let’s build together','با هم بسازیم')}</span>${arrow}</a><span class="market-wordmark" aria-hidden="true">Yasin<span>®</span></span></section>`;}
 function spotlightRow({label, icon, product}) {
   return `<span class="market-spotlight-row"><svg viewBox="0 0 24 24">${icon}</svg><span>${t(...label)} · <strong><bdi>${esc(product.name)}</bdi></strong></span></span>`;
 }
@@ -340,6 +320,138 @@ function startSpotlight(link) {
   restart();
   return () => { pause(); settle(); backgroundFade?.cancel(); sampleFade?.cancel(); events.abort(); };
 }
+const projectCategories = [
+  {
+    key: 'website',
+    target: 'market-catalog',
+    label: ['Website templates', 'قالب‌های وب‌سایت'],
+    description: ['Ready-to-customize Framer, Webflow, and Figma layouts for storefronts, service sites, and software launches.', 'قالب‌های آمادهٔ شخصی‌سازی در Framer، Webflow و Figma برای فروشگاه‌ها، سایت‌های خدماتی و معرفی نرم‌افزار.'],
+    advice: ['Start with Aspectly Pro for a Framer storefront, Shoply Pro for a Webflow shop, Coachly for a service site, or MindSpring for a software launch.', 'برای فروشگاه Framer از Aspectly Pro، برای فروشگاه Webflow از Shoply Pro، برای سایت خدماتی از Coachly و برای معرفی نرم‌افزار از MindSpring شروع کن.'],
+    next: ['Are you building a storefront, a service site, or a software landing page? Which platform do you prefer?', 'فروشگاه می‌سازی، سایت خدماتی یا صفحهٔ معرفی نرم‌افزار؟ پلتفرم دلخواهت چیه؟'],
+  },
+  {
+    key: 'agent',
+    target: 'products-ai-agents',
+    label: ['AI agents', 'ایجنت‌های هوش مصنوعی'],
+    description: ['Assistants that answer from your own knowledge, guide customers, or help your team complete tasks inside tools you already use.', 'دستیارهایی که از اطلاعات خودت جواب می‌دن، مشتری‌ها رو راهنمایی می‌کنن یا به تیم کمک می‌کنن کارها رو در ابزارهای فعلی انجام بده.'],
+    advice: ['For repeated questions, start with a knowledge-based assistant. If it needs to change records or contact customers, start with human approval for those actions.', 'برای سؤال‌های تکراری، با دستیاری متصل به منابع دانشت شروع کن. اگر باید رکوردی را تغییر بده یا به مشتری پیام بده، اول تأیید انسانی برای این کارها در نظر بگیر.'],
+    next: ['What is the first task the assistant should handle, and where will people use it?', 'اولین کاری که دستیار باید انجام بده چیه و مخاطب کجا ازش استفاده می‌کنه؟'],
+  },
+  {
+    key: 'automation',
+    target: 'products-automation',
+    label: ['Workflow automation', 'اتوماسیون گردش‌کار'],
+    description: ['Connect forms, CRMs, and other tools so repeatable work moves from its trigger to the right outcome, with clear handling for exceptions.', 'فرم‌ها، CRM و ابزارهای دیگه رو به هم وصل کن تا کارهای تکراری از نقطهٔ شروع تا نتیجه پیش برن و موارد استثنا مسیر مشخصی داشته باشن.'],
+    advice: ['Begin with fixed rules in a tool such as n8n for repeatable steps. Add AI only where a step genuinely needs to interpret or classify information.', 'برای کارهای قابل‌پیش‌بینی با قواعد ثابت در ابزاری مثل n8n شروع کن. هوش مصنوعی رو برای مرحله‌ای اضافه کن که واقعاً به تفسیر یا دسته‌بندی نیاز داره.'],
+    next: ['What starts the process today, which tools does it touch, and what should be ready at the end?', 'چه چیزی فرایند رو شروع می‌کنه، کدوم ابزارها درگیرن و آخرش چه خروجی‌ای باید آماده باشه؟'],
+  },
+  {
+    key: 'platform',
+    target: 'products-platforms',
+    label: ['Platforms & web apps', 'پلتفرم و وب‌اپلیکیشن'],
+    description: ['Design a digital product or build a web app around its core workflow, from a prototype to a working first release.', 'یک محصول دیجیتال طراحی کن یا وب‌اپت رو حول مسیر اصلی کاربر بساز، از نمونهٔ تعاملی تا اولین نسخهٔ قابل‌استفاده.'],
+    advice: ['Choose an interactive prototype if you still need to test the workflow. Choose an MVP when the main task is clear and users need to do it with real data.', 'اگه هنوز باید مسیر کاربر رو امتحان کنی، نمونهٔ تعاملی انتخاب کن. اگه کار اصلی مشخصه و کاربران باید با دادهٔ واقعی انجامش بدن، نسخهٔ اولیهٔ قابل‌استفاده انتخاب بهتریه.'],
+    next: ['Who is the main user, and what is the one task the first version must support?', 'کاربر اصلی کیه و مهم‌ترین کاری که نسخهٔ اول باید ممکن کنه چیه؟'],
+  },
+];
+const cloudImage = key => `<img src="${root}store-assets/category-cloud-${key}.webp" alt="" width="600" height="440" loading="lazy" decoding="async">`;
+
+function projectPathsMarkup() {
+  return `<nav class="market-project-paths" id="project-categories" aria-labelledby="market-paths-title">
+    <h2 id="market-paths-title">${t('Product categories','دسته‌بندی محصولات')}</h2>
+    <div class="market-project-paths-grid">
+      ${projectCategories.map(({key,target,label}) => `<a class="market-project-path" data-product-category="${key}" href="#${target}">
+        <span class="market-category-mascot">${cloudImage(key)}</span>
+        <span class="market-category-label">${t(...label)}</span>
+      </a>`).join('')}
+    </div>
+  </nav>`;
+}
+
+function categoryCardMarkup({key, target, label, description}) {
+  const id = key === 'website' ? 'products-website-intro' : target;
+  return `<section class="market-category-destination" id="${id}" data-category-card="${key}" aria-labelledby="${id}-title" tabindex="-1" hidden>
+      <div>
+        <h2 id="${id}-title">${t(...label)}</h2>
+        <p>${t(...description)}</p>
+        <button type="button" class="entry-store market-glass-surface market-category-kai" data-ask-kai-category="${key}" aria-haspopup="dialog">${t('Ask Kai for advice','مشاوره از کای')}</button>
+      </div>
+      ${cloudImage(key)}
+    </section>`;
+}
+
+function mountProjectCategories(store) {
+  const nav = store.querySelector('.market-project-paths');
+  const links = [...nav.querySelectorAll('[data-product-category]')];
+  const panels = [...store.querySelectorAll('.market-category-destination')];
+  const events = new AbortController();
+  const options = {signal: events.signal};
+  let activatedLink;
+  let moveFrame;
+
+  function stopMove() { cancelAnimationFrame(moveFrame); }
+  function moveTo(destination) {
+    stopMove();
+    destination.focus({preventScroll:true});
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      destination.scrollIntoView({behavior:'instant'});
+      return;
+    }
+    const from = window.scrollY;
+    const offset = parseFloat(getComputedStyle(destination).scrollMarginTop) || 0;
+    const to = from + destination.getBoundingClientRect().top - offset;
+    const started = performance.now();
+    function step(now) {
+      const progress = Math.min((now - started) / 300, 1);
+      window.scrollTo({top:from + (to - from) * (1 - (1 - progress) ** 3), behavior:'instant'});
+      if (progress < 1) moveFrame = requestAnimationFrame(step);
+    }
+    moveFrame = requestAnimationFrame(step);
+  }
+
+  function syncSelection() {
+    const current = links.find(link => link.hash === location.hash);
+    if (activatedLink !== current) activatedLink = undefined;
+    for (const link of links) {
+      if (link === current) link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+      link.toggleAttribute('data-activated', link === activatedLink);
+    }
+    for (const panel of panels) panel.hidden = current?.dataset.productCategory !== panel.dataset.categoryCard;
+    return current && store.querySelector(current.hash);
+  }
+
+  nav.addEventListener('click', event => {
+    const link = event.target.closest('[data-product-category]');
+    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+    activatedLink = link;
+    moveTo(syncSelection());
+  }, options);
+  store.addEventListener('click', event => {
+    const button = event.target.closest('[data-ask-kai-category]');
+    if (!button) return;
+    const {key,label,description,advice,next} = projectCategories.find(item => item.key === button.dataset.askKaiCategory);
+    window.YasinCompanion?.openCategory({key,name:t(...label),description:t(...description),advice:t(...advice),next:t(...next)}, button);
+  }, options);
+  window.addEventListener('wheel', stopMove, {passive:true, ...options});
+  window.addEventListener('touchstart', stopMove, {passive:true, ...options});
+  window.addEventListener('hashchange', () => {
+    stopMove();
+    syncSelection()?.scrollIntoView({behavior:'instant'});
+  }, options);
+  const initial = syncSelection();
+  const frame = initial && requestAnimationFrame(() => {
+    if (initial.isConnected && location.hash === '#' + initial.id) initial.scrollIntoView({behavior:'instant'});
+  });
+  return () => {
+    events.abort();
+    stopMove();
+    if (frame) cancelAnimationFrame(frame);
+  };
+}
+
 function catalogMarkup() {
   return `<div class="ys-market" dir="${fa() ? 'rtl' : 'ltr'}">
     <section class="market-hero" aria-labelledby="market-hero-title">
@@ -348,7 +460,9 @@ function catalogMarkup() {
       <p>${t('Explore website templates for your next project in Framer, Webflow, or Figma.', 'قالب وب‌سایت پروژهٔ بعدی‌ات را برای Framer، Webflow یا Figma پیدا کن.')}</p>
       ${spotlightMarkup()}
     </section>
-    <section class="market-catalog" id="market-catalog">
+    ${standalone ? projectPathsMarkup() + projectCategories.slice(1).map(categoryCardMarkup).join('') : ''}
+    <section class="market-catalog" id="market-catalog"${standalone ? ' tabindex="-1" aria-labelledby="market-catalog-title"' : ''}>
+      ${standalone ? categoryCardMarkup(projectCategories[0]) + `<h2 id="market-catalog-title">${t('Website templates','قالب‌های وب‌سایت')}</h2>` : ''}
       <div class="market-filters">
         ${search()}
         ${select(t('Platform', 'پلتفرم'), 'platform', ['Framer', 'Webflow', 'Figma'])}
@@ -367,9 +481,10 @@ function catalogMarkup() {
           ${action(t('Clear filters', 'پاک‌کردن فیلترها'), 'data-market-reset', true)}
         </div>
       </div>
-      <div class="market-catalog-action" hidden>${action(t('Load more', 'نمایش قالب‌های بیشتر'), 'type="button" data-market-more aria-controls="market-grid"')}</div>
+      <div class="market-catalog-action" hidden>${standalone ? `<div class="minimal-work-contact"><button class="entry-contact market-load-more" type="button" data-market-more aria-controls="market-grid"><span>${t('Load more','نمایش قالب‌های بیشتر')}</span></button></div>`
+        : action(t('Load more','نمایش قالب‌های بیشتر'),'type="button" data-market-more aria-controls="market-grid"')}</div>
     </section>
-    ${collections()}${faqMarkup()}${standalone ? '' : footer()}
+    ${collections()}${faqMarkup()}
   </div>`;
 }
 const detailAssets = ['gallery-1', 'gallery-2', 'gallery-3', 'study-1', 'study-2']
@@ -404,7 +519,7 @@ function productMarkup(id) {
   const p = catalog.find(item => item.id === id);
   if (!p) return `<section class="market-notfound"><h1>${t('That template is not here.', 'این قالب پیدا نشد.')}</h1><a href="${storeUrl()}">${t('Back to the collection', 'بازگشت به فروشگاه')} ↗</a></section>`;
 
-  if (p.id === 'aspectly-pro' && window.AspectlyCheckout) {
+  if (standalone && window.AspectlyCheckout) {
     return window.AspectlyCheckout.product(p, productFrames(p), productContent[p.category]);
   }
 
@@ -579,14 +694,6 @@ function renderFaqPanel() {
     panel.innerHTML = faqRows(entries);
   }
 }
-function placeFaqLens() {
-  const lens = host?.querySelector('.market-faq-lens');
-  if (!lens) return;
-  const tab = lens.parentElement.querySelector('[aria-selected=true]');
-  lens.style.width = `${tab.offsetWidth}px`;
-  lens.style.height = `${tab.offsetHeight}px`;
-  lens.style.transform = `translate(${tab.offsetLeft}px, ${tab.offsetTop}px)`;
-}
 function handleClick(e){const b=e.target.closest('button');if(!b)return;
 if (b.hasAttribute('data-filter-option')) {
   const filter = b.closest('[data-glass-filter]');
@@ -595,11 +702,20 @@ if (b.hasAttribute('data-filter-option')) {
   filter.querySelector('summary').focus({preventScroll: true});
   return;
 }
-if (b.dataset.favorite) { toggleFavorite(b); return; }
 if (b.hasAttribute('data-market-more')) {
-  catalogLimit += catalogPageSize;
-  const firstNewCard = results(false);
-  if (document.activeElement === b) firstNewCard?.querySelector('a').focus({ preventScroll: true });
+  if (b.hasAttribute('aria-busy')) return;
+  const reveal = () => {
+    b.removeAttribute('aria-busy');
+    const restoreFocus = document.activeElement === b;
+    catalogLimit += catalogPageSize;
+    const firstNewCard = results(false);
+    if (restoreFocus) firstNewCard?.querySelector('a').focus({preventScroll:true});
+  };
+  if (!standalone || matchMedia('(prefers-reduced-motion: reduce)').matches) reveal();
+  else {
+    b.setAttribute('aria-busy','true');
+    loadMoreTimer = setTimeout(reveal,240);
+  }
   return;
 }
 if (b.hasAttribute('data-market-reset')) {
@@ -607,7 +723,7 @@ if (b.hasAttribute('data-market-reset')) {
   host.querySelector('.filter-search input').focus({ preventScroll: true });
   return;
 }
-if(b.dataset.collection){query=category=type='';platform=b.dataset.collection;host.querySelectorAll('[data-market-search]').forEach(x=>x.value='');host.querySelectorAll('[data-market-filter]').forEach(x=>x.value=x.dataset.marketFilter==='platform'?platform:'');results();host.querySelector('#market-catalog').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})}if(b.dataset.faqTab){faq=b.dataset.faqTab;host.querySelectorAll('[data-faq-tab]').forEach((x,i)=>{const yes=x===b;x.setAttribute('aria-selected',yes);x.tabIndex=yes?0:-1;if(yes)host.querySelector('#market-faq-panel').setAttribute('aria-labelledby','faq-tab-'+i)});renderFaqPanel();placeFaqLens()}if (b.dataset.gallery) openGallery(b);
+if(b.dataset.collection){query=category=type='';platform=b.dataset.collection;host.querySelectorAll('[data-market-search]').forEach(x=>x.value='');host.querySelectorAll('[data-market-filter]').forEach(x=>x.value=x.dataset.marketFilter==='platform'?platform:'');results();host.querySelector('#market-catalog').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})}if(b.dataset.faqTab && faq!==b.dataset.faqTab){const previous=faqLens?.bounds();faq=b.dataset.faqTab;host.querySelectorAll('[data-faq-tab]').forEach((x,i)=>{const yes=x===b;x.setAttribute('aria-selected',yes);x.tabIndex=yes?0:-1;if(yes)host.querySelector('#market-faq-panel').setAttribute('aria-labelledby','faq-tab-'+i)});renderFaqPanel();faqLens?.position(previous)}if (b.dataset.gallery) openGallery(b);
   if (b.dataset.order) order(b.dataset.order, b);
 }
 
@@ -640,15 +756,29 @@ function moveGallery(step) {
 }
 
 let clearStoreLenses = [];
-let faqResize;
+let stopProjectCategories;
+let faqLens;
 function mount(el,id,initialCategory=''){unmount();host=el;if(initialCategory)category=initialCategory;host.innerHTML=id?productMarkup(id):catalogMarkup();
   if (standalone) {
+    if (!id) stopProjectCategories = mountProjectCategories(el);
     const controls = [...el.querySelectorAll('.market-card-glass, .market-glass-surface')];
-    el.querySelectorAll(':is(.collection-copy, .market-catalog-action) .ys-action').forEach(button => {
-      button.classList.add('market-glass-surface', 'market-glass-action');
-      controls.push(button);
-    });
-    const tabs = el.querySelector('.faq-tabs');
+    import('/concept-02/glass-action.mjs?v=1').then(({glassActionContent}) => {
+      if (host !== el) return;
+      const paths = {
+        Framer:'M5 3h14v6h-7l7 6H5v-6h7L5 3Zm0 12h7v6L5 15Z',
+        Figma:'M12 12a3 3 0 1 1 3 3 3 3 0 0 1-3-3Zm-3 9a3 3 0 0 0 3-3v-3H9a3 3 0 0 0 0 6Zm0-6h3V9H9a3 3 0 0 0 0 6Zm3-6h3a3 3 0 0 0 0-6h-3v6ZM9 9h3V3H9a3 3 0 0 0 0 6Z',
+        Webflow:'m3 6 3 12h3l3-7 2 7h3l4-12h-4l-2 7-2-7h-3l-3 7-1-7Z',
+      };
+      el.querySelectorAll('.market-collection-action').forEach(button => {
+        const icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[button.dataset.collection]}"/></svg>`;
+        button.innerHTML = glassActionContent(button.textContent,icon);
+      });
+      const kaiIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.2-3.6A8.5 8.5 0 1 1 20.5 11.5Z"/><path d="M8 11.5h.01m4 0h.01m4 0h.01" stroke-width="2.25"/></svg>';
+      el.querySelectorAll('[data-ask-kai-category]').forEach(button => {
+        button.innerHTML = glassActionContent(button.textContent,kaiIcon);
+      });
+    }).catch(() => {});
+    const tabs = el.querySelector('.market-faq-switch');
     if (tabs) {
       renderFaqPanel();
       if (!window.ConceptFAQ) {
@@ -656,17 +786,21 @@ function mount(el,id,initialCategory=''){unmount();host=el;if(initialCategory)ca
           if (host === el && tabs.isConnected) renderFaqPanel();
         }).catch(() => {});
       }
-      placeFaqLens();
-      faqResize = new ResizeObserver(placeFaqLens);
-      faqResize.observe(tabs);
-      tabs.querySelectorAll('[role=tab]').forEach(tab => faqResize.observe(tab));
+      import('/concept-02/connect-switch.mjs?v=stable-tabs').then(({mountConnectSwitchLens}) => {
+        if (host !== el || !tabs.isConnected) return;
+        faqLens = mountConnectSwitchLens(tabs, () => tabs.querySelector('[aria-selected="true"]'));
+        faqLens.position();
+      }).catch(() => {});
       document.addEventListener('click', closeGlassFilters);
     }
     import('/concept-02/clear-glass.mjs?v=4').then(({mountClearGlass}) => {
       clearStoreLenses.push(...controls.filter(control => control.isConnected).map(mountClearGlass));
     }).catch(() => {});
   }
-  if (id === 'aspectly-pro' && window.ConceptFAQ) window.AspectlyCheckout?.mountFAQ(host, productContent['E-Commerce']);
+  if (id && window.ConceptFAQ && window.AspectlyCheckout) {
+    const item = catalog.find(item => item.id === id);
+    if (item) window.AspectlyCheckout.mountFAQ(host, productContent[item.category]);
+  }
   host.addEventListener('click',handleClick);host.addEventListener('input',handleInput);host.addEventListener('compositionend',handleInput);host.addEventListener('change',handleChange);host.addEventListener('keydown',handleKey);if(!id){stopSpotlight=startSpotlight(host.querySelector('.market-spotlight'));host.querySelectorAll('[data-market-filter]').forEach(x=>x.value=({platform,category,type})[x.dataset.marketFilter]);results()}observe();}
 function handleInput(e){if(e.target.matches('[data-market-search]')&&!e.isComposing){query=e.target.value;results()}}
 function updateFilter(key, value) {
@@ -686,7 +820,7 @@ function handleKey(e){
     filter.querySelector('summary').focus({preventScroll: true});
     return;
   }
-  if(!e.target.matches('[data-faq-tab]')||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const tabs=[...host.querySelectorAll('[data-faq-tab]')],i=tabs.indexOf(e.target);const n=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;tabs[n].click();tabs[n].focus()}
-function unmount(){clearStoreLenses.forEach(cleanup => cleanup?.());clearStoreLenses = [];faqResize?.disconnect();faqResize = undefined;document.removeEventListener('click', closeGlassFilters);stopSpotlight?.();stopSpotlight=null;observer?.disconnect();if(host){host.removeEventListener('click',handleClick);host.removeEventListener('input',handleInput);host.removeEventListener('compositionend',handleInput);host.removeEventListener('change',handleChange);host.removeEventListener('keydown',handleKey)}if(modal?.open)modal.close();}
+  if(!e.target.matches('[data-faq-tab]')||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const tabs=[...host.querySelectorAll('[data-faq-tab]')],i=tabs.indexOf(e.target);const delta=(e.key==='ArrowRight'?1:-1)*(getComputedStyle(e.target.parentElement).direction==='rtl'?-1:1);const n=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+delta+tabs.length)%tabs.length;tabs[n].click();tabs[n].focus()}
+function unmount(){stopProjectCategories?.();stopProjectCategories=undefined;clearTimeout(loadMoreTimer);clearStoreLenses.forEach(cleanup => cleanup?.());clearStoreLenses = [];faqLens?.destroy();faqLens = undefined;document.removeEventListener('click', closeGlassFilters);stopSpotlight?.();stopSpotlight=null;observer?.disconnect();if(host){host.removeEventListener('click',handleClick);host.removeEventListener('input',handleInput);host.removeEventListener('compositionend',handleInput);host.removeEventListener('change',handleChange);host.removeEventListener('keydown',handleKey)}if(modal?.open)modal.close();}
 window.PortfolioStore=Object.freeze({mount,unmount,catalog,productFrames});
 })();

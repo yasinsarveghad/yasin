@@ -18,3 +18,10 @@ if ('IntersectionObserver' in window && !preference.matches) {
 
 const activeTopic = document.querySelector(`.journal-topics a[href="${location.pathname}"]`);
 activeTopic?.setAttribute('aria-current', 'page');
+
+const actions = main.querySelectorAll('.journal-action');
+if (actions.length) {
+  import('/concept-02/glass-action.mjs?v=1').then(({mountGlassAction}) =>
+    Promise.all([...actions].map(mountGlassAction))
+  ).catch(() => {});
+}

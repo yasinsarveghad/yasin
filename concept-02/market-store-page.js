@@ -5,7 +5,7 @@
   const root = document.getElementById('store');
   const params = new URLSearchParams(location.search);
   const requested = params.get('lang');
-  const slug = location.pathname.match(/^\/templates\/([a-z0-9-]+)\/?$/)?.[1];
+  const slug = location.pathname.match(/^\/templates\/([a-z0-9-]+)(?:\/checkout)?\/?$/)?.[1];
   const category = { service: 'Service', saas: 'SaaS', 'e-commerce': 'E-Commerce', free: 'Free' }[params.get('category')];
   let language = requested;
   try {
@@ -28,8 +28,8 @@
 
   const checkout = document.querySelector('[data-aspectly-checkout]');
   if (checkout) {
-    const item = window.PortfolioStore.catalog.find(item => item.id === 'aspectly-pro');
-    window.AspectlyCheckout.mount(item, window.PortfolioStore.productFrames(item), checkout);
+    if (!product) { location.replace('/templates/'); return; }
+    window.AspectlyCheckout.mount(product, window.PortfolioStore.productFrames(product), checkout);
   } else {
     window.PortfolioStore.mount(root, slug, category);
   }

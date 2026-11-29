@@ -74,18 +74,6 @@ body.dark .work-collection .folder-back:before{border-color:#ffffff18}
 body.dark .work-collection .folder-front{border-color:#ffffff1c;box-shadow:0 18px 24px -18px #0008,inset 0 1px 1px #ffffff12}
 body.dark .work-collection .front-mark,body.dark .work-collection .front-symbol{color:#bfc1ce}
 body.dark .work-collection .folder-seam{opacity:.15}
-.work-collection dialog{width:min(560px,calc(100% - 36px));max-height:85dvh;overflow:auto;border:1px solid var(--line);border-radius:28px;padding:48px 40px 30px;background:var(--paper);color:var(--ink);box-shadow:0 25px 100px #0002}
-.work-collection dialog::backdrop{background:#1c1c242b;backdrop-filter:blur(5px)}
-.work-collection .close{position:absolute;right:18px;top:18px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--canvas);color:var(--muted)}
-.work-collection dialog h2{font-size:34px;letter-spacing:-1px;font-weight:500;line-height:1.15;margin:20px 0}
-.work-collection dialog p{font-size:14px;line-height:1.85;color:var(--muted)}
-.work-collection .detail-list{margin-top:30px}
-.work-collection .detail-list>div{display:flex;justify-content:space-between;gap:25px;padding:15px 0;border-top:1px solid var(--line);font-size:12px;line-height:1.7}
-.work-collection .detail-list span{color:var(--muted);flex-shrink:0}
-.work-collection .detail-list strong{font-weight:400;text-align:right}
-.work-collection .detail-bottom{display:grid;gap:25px;padding-top:25px}
-.work-collection .detail-bottom>span{font-size:10px;line-height:1.7;color:var(--muted)}
-.work-collection .close-text{font-size:12px;display:flex;gap:20px;text-align:left}
 @media(max-width:1099px){.work-collection .intro{padding-top:35px}
 .work-collection .intro h1{font-size:66px}
 .work-collection .folders{gap:55px 38px;padding-inline:5px}
@@ -150,9 +138,7 @@ body.dark .work-collection .folder-seam{opacity:.15}
 .work-collection .folder-caption strong{font-size:15px;letter-spacing:-.25px;line-height:1.35}
 .work-collection .folder-caption small{font-size:9px;line-height:1.6;margin-top:5px}
 .work-collection .index{display:none}
-.work-collection dialog{padding:47px 25px 28px;border-radius:25px}
-.work-collection dialog h2{font-size:28px}
-.work-collection .detail-list>div{font-size:11px;gap:20px}}
+}
 @media(max-width:370px){.work-collection .folders{gap:34px 17px}
 .work-collection .folder-scene{height:155px}
 .work-collection .folder-front{inset:51px 0 0;padding:16px 12px 14px}
@@ -208,7 +194,6 @@ body.dark .work-collection .front-mark .logo-dark{display:block}
 .work-collection .front-symbol.ai-star{font-size:0}
 .work-collection .front-symbol.ai-star svg{width:26px;height:26px;stroke-width:2.1}
 .work-collection .intro p{color:#7d7d87}
-.work-collection dialog::backdrop{backdrop-filter:none;background:#17171e30}
 body.dark .work-collection .folder-back{background:linear-gradient(145deg,#33333c80,#29293260)}
 body.dark .work-collection .folder-back:before{background:linear-gradient(125deg,#35353e,#292932)}
 body.dark .work-collection .paper{background:linear-gradient(160deg,#35353e,#2b2b33);border-color:#ffffff10}
@@ -335,17 +320,8 @@ body.dark .work-collection .avatar{border-color:#62626c;box-shadow:0 1px 2px #00
 .work-collection .web .hero-art{background:#f2eae3}
 .work-collection .strategy .hero-art{background:#eee7dc}
 .work-collection .integrations .hero-art{background:#dcebea}
-.work-collection .story-gallery{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:12px;align-items:start;margin:28px 0 32px}
-.work-collection .story-gallery figure{margin:0;min-width:0}
-.work-collection .story-gallery img{display:block;width:100%;aspect-ratio:1;object-fit:contain;border-radius:12px;background:#f4f4f6}
-.work-collection .story-gallery .story-tool{background:none}
-.work-collection .story-gallery figcaption{font-size:9px;color:var(--muted);line-height:1.5;margin-top:8px;text-align:center}
-.work-collection .story-gallery .story-main{box-shadow:0 3px 12px #00000008}
-.work-collection dialog{width:min(680px,calc(100% - 36px))}
 body.dark .work-collection .paper.hero-art{border-color:#ffffff1c}
 body.dark .work-collection .platform-name{background:#25252dd9;border-color:#ffffff20;color:#dddde7}
-body.dark .work-collection .story-gallery img{background:#eeeef2}
-body.dark .work-collection .story-gallery .story-tool{background:none}
 @media(max-width:1099px){.work-collection .folder-scene{height:296px}
 .work-collection .paper{height:239px}
 .work-collection .paper-b{height:264px}
@@ -359,9 +335,7 @@ body.dark .work-collection .story-gallery .story-tool{background:none}
 .work-collection .paper-c{top:17px;height:167px}
 .work-collection .folder-front{inset:70px 0 0}
 .work-collection .platform-name{top:7px;left:6px;font-size:5px;padding:3px 5px}
-.work-collection .story-gallery{gap:8px;margin-block:24px}
-.work-collection .story-gallery figcaption{font-size:8px}
-.work-collection .story-gallery img{border-radius:8px}}
+}
 @media(max-width:370px){.work-collection .folder-scene{height:188px}
 .work-collection .paper{height:151px}
 .work-collection .paper-b{height:169px}
@@ -369,8 +343,6 @@ body.dark .work-collection .story-gallery .story-tool{background:none}
 .work-collection .folder-front{inset:64px 0 0}}
 .work-collection .paper-c{right:5%}
 @media(max-width:599px){.work-collection .paper-c{right:7%}}
-.work-collection .story-gallery a{display:block;border-radius:12px}
-.work-collection .story-gallery a:focus-visible{outline-offset:3px}
 @media(max-width:599px){.work-collection .paper-b{width:54%;left:23%;height:auto;aspect-ratio:4/5;top:-6px}
 .work-collection .paper-a{height:auto;aspect-ratio:4/5;top:24px}
 .work-collection .paper-c{top:8px;height:145px}
@@ -394,9 +366,8 @@ body.dark .work-collection .folder-front>.folder-symbol{color:#c9cbd6}
 .work-collection .folder-front>.folder-symbol svg.interface-symbol{width:22px;height:22px;stroke-width:2}}
 @media(max-width:370px){.work-collection .folder-front>.folder-symbol{right:12px}
 .work-collection .folder-front>.folder-symbol svg.interface-symbol{width:21px;height:21px;stroke-width:2}}
-.work-collection .folder-item{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+.work-collection .folder-item{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;text-decoration:none}
 .work-collection .folder-item:active{transform:none}
 .work-collection .folder-item:focus-visible{outline:2px solid #8b9dba;outline-offset:10px;border-radius:16px}
-.work-collection dialog{position:fixed;inset:0;margin:auto;outline:none;overscroll-behavior:contain}
 .work-collection .intro h1{font-family:inherit}
 @media(prefers-reduced-motion:reduce){.work-collection *{transition:none!important;animation:none!important}}

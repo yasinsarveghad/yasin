@@ -1,3 +1,4 @@
+import {mountClearGlass} from './clear-glass.mjs?v=3';
 import {glassActionContent, mountGlassAction} from './glass-action.mjs?v=1';
 
 const destinations = [
@@ -76,7 +77,8 @@ export function mountEntryNavigation({dock, dialog, navigate, openMenu, currentR
   }
   header.hidden = true;
   header.innerHTML = `<nav aria-label="${label('Site navigation', 'ناوبری سایت')}">
-    <div class="entry-identity">${link('home', `<img src="/concept-02/favicon/favicon.svg" alt="" width="26" height="26"><span>${label('Yasin', 'یاسین')}</span>`, 'entry-brand', label('Yasin — Home', 'یاسین، صفحهٔ اصلی'))}<div class="entry-language">
+    <div class="entry-identity">${link('home', `<img src="/concept-02/favicon/favicon.svg" alt="" width="26" height="26">`, 'entry-brand', label('Yasin — Home', 'یاسین، صفحهٔ اصلی'))}<div class="entry-language">
+      <span class="entry-language-lens" aria-hidden="true"></span>
       <button class="language-trigger" type="button" aria-expanded="false" aria-controls="entry-language-options"></button>
       <div class="language-options" id="entry-language-options" inert><a></a></div>
     </div></div>
@@ -90,7 +92,7 @@ export function mountEntryNavigation({dock, dialog, navigate, openMenu, currentR
 
   const styles = document.createElement('link');
   styles.rel = 'stylesheet';
-  styles.href = '/concept-02/entry-navigation.css?v=11';
+  styles.href = '/concept-02/entry-navigation.css?v=16';
   document.head.append(styles);
   document.body.prepend(header);
   const dockRoot = dock.getRootNode();
@@ -111,9 +113,12 @@ export function mountEntryNavigation({dock, dialog, navigate, openMenu, currentR
     header.inert = scrolled;
     dock.inert = !scrolled;
   }
+  let lastRoute;
   function updateRoute() {
-    closeLanguage();
-    const route = currentRoute().split('/')[0];
+    const current = currentRoute();
+    if (current !== lastRoute) closeLanguage();
+    lastRoute = current;
+    const route = current.split('/')[0];
     for (const anchor of header.querySelectorAll('[data-entry-route]')) {
       if (anchor.dataset.entryRoute === route) anchor.setAttribute('aria-current', 'page');
       else anchor.removeAttribute('aria-current');
@@ -141,6 +146,7 @@ export function mountEntryNavigation({dock, dialog, navigate, openMenu, currentR
     updateRoute();
     document.body.classList.add('entry-navigation-ready');
     header.hidden = false;
+    mountClearGlass(header.querySelector('.entry-language-lens'));
     mountGlassAction(header.querySelector('.entry-store')).catch(() => {});
     window.addEventListener('scroll', () => {
       if (!frame) frame = requestAnimationFrame(syncScroll);
