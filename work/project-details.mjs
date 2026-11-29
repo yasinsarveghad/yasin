@@ -1,0 +1,51 @@
+// Format, methods, output and three highlights, in English and Persian.
+export const details = {
+  ys: [
+    ['Platform concept','طرح پلتفرم'],
+    ['Activity views · Approval queues · Workflow maps','نمای فعالیت‌ها، صف تأیید و نقشهٔ گردش‌کار'],
+    ['An operating view that brings activity, approvals and system health together.','یک نمای عملیاتی که فعالیت‌ها، تأییدها و سلامت سیستم را کنار هم می‌آورد.'],
+    ['Activity','فعالیت‌ها','See work across connected tools.','کارها را در ابزارهای متصل ببینید.'],
+    ['Approvals','تأییدها','Give human decisions a clear place.','برای تصمیم‌های انسانی جای مشخصی داشته باشید.'],
+    ['System health','سلامت سیستم','Surface exceptions worth reviewing.','مواردی را که نیاز به بررسی دارند پیدا کنید.'],
+  ],
+  automation: [
+    ['Workflow study','مطالعهٔ گردش‌کار'],
+    ['n8n · Workflow maps · API connections','n8n، نقشهٔ گردش‌کار و اتصال‌های API'],
+    ['A workflow map with a defined trigger, output and exception path.','نقشهٔ گردش‌کار با محرک، خروجی و مسیر استثنای مشخص.'],
+    ['Triggers','محرک‌ها','Set a clear start for each run.','برای هر اجرا شروع مشخصی تعریف کنید.'],
+    ['Rules','قواعد','Separate repeatable steps from decisions.','کارهای تکراری و تصمیم‌ها را تفکیک کنید.'],
+    ['Exceptions','موارد استثنا','Send unusual cases to the right person.','موارد خاص را به مسئول مربوط ارجاع دهید.'],
+  ],
+  ai: [
+    ['Interface study','مطالعهٔ رابط'],
+    ['Knowledge sources · Example conversations · Approval rules','منابع دانش، گفتگوهای نمونه و قواعد تأیید'],
+    ['An assistant scoped around a specific task, with clear knowledge and permissions.','دستیاری برای یک کار مشخص، با منابع دانش و اختیار روشن.'],
+    ['Knowledge','دانش','Define what the assistant can draw on.','منابع اطلاعات دستیار را مشخص کنید.'],
+    ['Actions','اقدام‌ها','Make tools and permissions explicit.','ابزارها و حدود اختیار را روشن کنید.'],
+    ['Review','بازبینی','Design the handoff to a person.','ارجاع به نیروی انسانی را طراحی کنید.'],
+  ],
+  web: [
+    ['Web design study','مطالعهٔ طراحی وب'],
+    ['Figma · Responsive layouts · Interaction prototypes','فیگما، چیدمان واکنش‌گرا و نمونه‌های تعاملی'],
+    ['A reusable interface direction that gives visitors a clear next step.','الگویی قابل‌استفادهٔ مجدد که قدم بعدی را برای بازدیدکننده روشن می‌کند.'],
+    ['Hierarchy','سلسله‌مراتب','Put the most useful information first.','مهم‌ترین اطلاعات را زودتر نشان دهید.'],
+    ['Responsive','واکنش‌گرایی','Plan a coherent layout across devices.','چیدمانی هماهنگ برای دستگاه‌های مختلف بسازید.'],
+    ['Interaction','تعامل','Give important actions clear feedback.','برای اقدام‌های مهم بازخورد روشن بدهید.'],
+  ],
+  strategy: [
+    ['Planning study','مطالعهٔ برنامه‌ریزی'],
+    ['Notion · Process maps · Prioritization','نوشن، نقشهٔ فرایند و اولویت‌بندی'],
+    ['A focused project scope the team can explain, prioritize and review.','محدوده‌ای مشخص که تیم می‌تواند توضیح دهد، اولویت‌بندی و بازبینی کند.'],
+    ['Discovery','کشف نیاز','Learn from people doing the work.','از آدم‌هایی که کار را انجام می‌دهند یاد بگیرید.'],
+    ['Mapping','ترسیم فرایند','Make constraints and handoffs visible.','محدودیت‌ها و نقاط تحویل را روشن کنید.'],
+    ['Priorities','اولویت‌ها','Name the first useful result.','اولین نتیجهٔ کاربردی را تعیین کنید.'],
+  ],
+  integrations: [
+    ['Integration study','مطالعهٔ یکپارچه‌سازی'],
+    ['Postman · Data contracts · Test examples','پست‌من، قرارداد داده و نمونه‌های تست'],
+    ['A documented connection with testable handoffs and a recovery path.','اتصالی مستند با انتقال‌های قابل‌آزمون و مسیر بازیابی.'],
+    ['Inputs','ورودی‌ها','Define what each system receives.','ورودی هر سیستم را مشخص کنید.'],
+    ['Validation','اعتبارسنجی','Test successful and incomplete exchanges.','تبادل موفق و ناقص داده را آزمایش کنید.'],
+    ['Recovery','بازیابی','Make failures easy to find and review.','خطاها را قابل‌مشاهده و بازبینی کنید.'],
+  ],
+};

@@ -29,8 +29,8 @@
   inherits: false;
   initial-value: 105deg;
 }
-a.entry-store.market-glass-surface,
-a.entry-store.market-glass-surface.ys-clear-glass {
+:is(a,button).entry-store.market-glass-surface,
+:is(a,button).entry-store.market-glass-surface.ys-clear-glass {
   position: relative;
   isolation: isolate;
   min-height: 46px;
@@ -53,8 +53,8 @@ a.entry-store.market-glass-surface.ys-clear-glass {
 }
 .entry-store.ys-clear-glass::after { content: none; }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  a.entry-store.market-glass-surface,
-  a.entry-store.market-glass-surface.ys-clear-glass {
+  :is(a,button).entry-store.market-glass-surface,
+  :is(a,button).entry-store.market-glass-surface.ys-clear-glass {
     background: var(--entry-store, Canvas);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;

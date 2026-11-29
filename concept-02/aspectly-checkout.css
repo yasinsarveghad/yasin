@@ -98,19 +98,32 @@
   color:var(--ap-ink);
   background:var(--ap-panel);
 }
-[data-theme=dark] .ap-product:not(.ap-studio) .ap-buy .ap-option-lens {
+:where(.ap-studio:not([data-theme=dark] .ap-studio), [data-theme=dark] .ap-product:not(.ap-studio)) .ap-buy .ap-option-lens {
   border-color:#ffffff55;
   box-shadow:inset 0 1px 1px #ffffff80,inset 0 -1px 1px #ffffff55,0 3px 6px #0005;
 }
 [data-theme=dark] .ap-buy fieldset + fieldset::before {border-color:var(--ap-line)}
 [data-theme=dark] .ap-buy .ap-choice small {color:var(--ap-muted)}
-:is(.ap-studio,[data-theme=dark] .ap-studio) .ap-buy {
-  --ap-line:#70480045;
-  --ap-buy-price:#0071e3;
-  background:#ff9500;
-  color:#141625;
+.ap-studio .ap-buy {
+  --ap-buy-price:#8ac1ff;
+  --ap-buy-divider:#ffffff30;
+  --ap-buy-hint:#c5c5ca;
+  background:#000;
+  color:#f5f5f7;
+  color-scheme:dark;
 }
-:is(.ap-studio,[data-theme=dark] .ap-studio) .ap-buy .ap-choice small {color:#30394b}
+[data-theme=dark] .ap-studio .ap-buy {
+  --ap-buy-price:#0059c9;
+  --ap-buy-divider:#17192228;
+  --ap-buy-hint:#44444c;
+  background:#fff;
+  color:#141625;
+  color-scheme:light;
+}
+.ap-studio .ap-buy fieldset + fieldset::before {border-color:var(--ap-buy-divider)}
+.ap-studio .ap-buy .ap-choice small {color:var(--ap-buy-hint)}
+.ap-studio .ap-buy .ap-field-tag.is-required {color:var(--ap-buy-price)}
+.ap-studio .ap-buy .ap-choice:has(input:focus-visible) {outline-color:var(--ap-buy-price)}
 :is(.ap-product,.ap-checkout) fieldset {margin:0;padding:0;border:0;min-width:0;display:grid;gap:7px}
 :is(.ap-product,.ap-checkout) legend {margin-bottom:8px;font-weight:750}
 .ap-choice {display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 12px;border:1px solid var(--ap-line);border-radius:18px;background:var(--ap-paper);cursor:pointer;transition:background .2s,border-color .2s}
@@ -624,3 +637,116 @@
 @media(max-width:600px) {.ap-checkout-page .ap-actions {bottom:8px;padding:10px 12px;border-radius:24px;gap:10px}.ap-actions strong {font-size:14px}.ap-checkout-page .ap-actions .ap-primary {padding:12px 18px}.ap-payment-methods {grid-template-columns:1fr 1fr}.ap-pay-option {gap:8px;padding:10px;font-size:13px}.ap-pay-icon {width:36px;flex-basis:36px}.ap-pay-icon :is(img,svg) {max-width:34px}.ap-step-requirements {font-size:13px}.ap-payment-field-pair {gap:10px}}
 @media(max-width:360px) {.ap-payment-methods {grid-template-columns:1fr}.ap-payment-field-pair {grid-template-columns:1fr}.ap-pay-option:first-of-type {grid-column:auto}}
 @media(prefers-reduced-motion:reduce) {.ap-checkout-page .ap-actions .ap-primary,.ap-pay-option {transition:none}.ap-checkout-page .ap-actions .ap-primary:active {transform:none}}
+
+/* Configurable storefront assembly, scoped to brand review. */
+.ap-assembly-rail {min-width:0}
+.ap-assembly,.ap-assembly-order {background:var(--ap-paper)}
+.ap-assembly-canvas {
+  --ap-assembly-face:#fcfbff;
+  --ap-assembly-tint:#e9eaf9;
+  --ap-assembly-edge:#c5c9e5;
+  --ap-assembly-line:#555d80;
+  --assembly-accent:#5264e8;
+  display:grid;place-items:center;overflow:hidden;border:1px solid var(--ap-line);border-radius:19px;
+  background:radial-gradient(ellipse at 49% 77%,#e5e7ff,transparent 73%),linear-gradient(155deg,#fdfaf7,#f1f2fb);
+}
+[data-theme=dark] .ap-assembly-canvas {
+  --ap-assembly-face:#292c42;--ap-assembly-tint:#202337;--ap-assembly-edge:#4e557b;--ap-assembly-line:#a4adce;
+  background:radial-gradient(ellipse at 49% 77%,#282e56,transparent 73%),linear-gradient(155deg,#232331,#151724);
+}
+.ap-assembly-canvas svg {display:block;width:100%;max-height:260px}
+.ap-assembly-shadow {fill:#424f9b;opacity:.22;filter:blur(9px)}
+.ap-assembly-guides {fill:none;stroke:var(--ap-assembly-line);stroke-width:.8;stroke-dasharray:3 5;opacity:.6}
+.ap-plate {translate:0 var(--plate-y);transition:translate .62s cubic-bezier(.18,.78,.25,1),opacity .4s ease;animation:ap-assemble .85s backwards cubic-bezier(.2,.75,.24,1)}
+.ap-plate-layout {--plate-y:157px}
+.ap-plate-content {--plate-y:82px;animation-delay:.11s}
+.ap-plate-brand {--plate-y:9px;animation-delay:.22s}
+.ap-assembly[data-mode=layout] .ap-plate-layout {--plate-y:169px}
+.ap-assembly[data-mode=layout] .ap-plate-content {--plate-y:80px}
+.ap-assembly[data-mode=content] .ap-plate-content {--plate-y:94px}
+.ap-assembly[data-mode=content] .ap-plate-brand {--plate-y:6px;opacity:.84}
+.ap-plate-edge {fill:var(--ap-assembly-edge);stroke:var(--ap-assembly-line);stroke-width:.8}
+.ap-plate-face {fill:url(#ap-assembly-surface)}
+.ap-plate-outline {fill:none;stroke:var(--ap-assembly-line);stroke-width:1;stroke-dasharray:1;animation:ap-assembly-trace .9s ease-out both;transition:stroke .35s}
+.ap-assembly[data-mode=brand] .ap-plate-brand .ap-plate-outline,
+.ap-assembly[data-mode=layout] .ap-plate-layout .ap-plate-outline,
+.ap-assembly[data-mode=content] .ap-plate-content .ap-plate-outline {stroke:var(--assembly-accent);stroke-width:1.8}
+.ap-assembly-line,.ap-assembly-media,.ap-assembly-tile {fill:none;stroke:var(--ap-assembly-line);stroke-width:1;stroke-linejoin:round}
+.ap-assembly-media rect,.ap-assembly-tile rect {fill:color-mix(in srgb,var(--ap-assembly-face) 84%,var(--assembly-accent))}
+.ap-assembly-media rect,.ap-assembly-swatch,.ap-assembly-cta,.ap-assembly-button {transition:fill .35s ease}
+.ap-assembly-swatch {stroke:var(--ap-assembly-line);stroke-width:.5}
+.ap-assembly-type,.ap-assembly-headline {fill:var(--ap-ink);font-family:var(--assembly-type);font-weight:700}
+.ap-assembly-type {font-size:36px}
+.ap-assembly-headline {font-size:13px;unicode-bidi:plaintext}
+.ap-assembly-cta {fill:color-mix(in srgb,var(--ap-assembly-face) 86%,var(--assembly-accent));stroke:var(--assembly-accent);stroke-width:1.4;transition:fill .35s,stroke .35s}
+.ap-assembly-button {fill:var(--ap-ink);font-size:9px;unicode-bidi:plaintext}
+.ap-assembly-copy,.ap-plate-content .ap-assembly-media,.ap-assembly-tile,.ap-assembly-grid {transition:transform .55s cubic-bezier(.2,.8,.25,1),opacity .3s}
+.ap-assembly[data-layout=stack] .ap-plate-content .ap-assembly-media {transform:translate(22px,-3px) scale(.46)}
+.ap-assembly[data-layout=stack] .ap-assembly-copy {transform:translate(61px,25px) scale(.87)}
+.ap-assembly-tile {transform:translate(var(--tile-x,14px),32px)}
+.ap-assembly-tile[data-tile="1"] {--tile-x:82px}
+.ap-assembly-tile[data-tile="2"] {--tile-x:150px}
+.ap-assembly-tile[data-tile="3"] {--tile-x:181px;opacity:0}
+.ap-assembly[data-density="2"] .ap-assembly-tile[data-tile="1"] {--tile-x:124px}
+.ap-assembly[data-density="2"] .ap-assembly-tile[data-tile="2"],
+.ap-assembly[data-grid=false] .ap-assembly-grid {opacity:0}
+.ap-assembly[data-density="4"] .ap-assembly-tile[data-tile="1"] {--tile-x:69px}
+.ap-assembly[data-density="4"] .ap-assembly-tile[data-tile="2"] {--tile-x:124px}
+.ap-assembly[data-density="4"] .ap-assembly-tile[data-tile="3"] {opacity:1}
+.ap-assembly [data-assembly-caption],.ap-assembly-order p {margin:12px 0 0;font-size:.82rem;color:var(--ap-muted)}
+.ap-assembly-order dl {display:grid;gap:5px;margin:16px 0 10px}
+.ap-assembly-order dl div {display:flex;justify-content:space-between;gap:8px;padding:9px 12px;background:var(--ap-panel);border-radius:10px;font-size:.87rem}
+.ap-assembly-order dd {margin:0;text-align:end}
+.ap-assembly-order dl div+div dd {color:var(--ap-muted)}
+.ap-assembly-order .ap-quiet {padding-inline:0;color:var(--ap-blue);background:none;text-align:start}
+.ap-assembly-order p {margin-top:0}
+@keyframes ap-assemble {from {opacity:0;transform:translateY(22px)} to {opacity:1;transform:none}}
+@keyframes ap-assembly-trace {from {stroke-dashoffset:1} to {stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce) {
+  .ap-assembly-canvas * {animation:none!important;transition:none!important}
+}
+
+/* Keep both order totals readable beside the full-width checkout actions. */
+.ap-checkout[data-stage="review"]:has(.ap-assembly-rail) .ap-actions {position:relative;bottom:auto}
+
+/* Product questions retain the existing button and visible keyboard focus. */
+.ap-product-head .ap-ask:hover {border-color:var(--ap-line);outline:none}
+.ap-product-head .ap-ask:focus-visible {outline:2px solid var(--ap-blue);outline-offset:3px}
+
+/* Payment methods share a stable row layout across all product checkouts. */
+.ap-payment-card .ap-payment-methods {grid-template-columns:minmax(0,1fr);gap:7px;margin-bottom:22px}
+.ap-payment-card .ap-pay-option {min-height:52px;padding:9px 12px;border-radius:12px}
+.ap-payment-card .ap-pay-option:hover {background:color-mix(in srgb,var(--ap-paper) 88%,var(--ap-panel));border-color:var(--ap-muted)}
+.ap-payment-card .ap-pay-option:has(input:checked) {background:color-mix(in srgb,var(--ap-paper) 93%,#0071e3);border-color:#0071e3;box-shadow:none}
+.ap-payment-card .ap-pay-check {border-color:color-mix(in srgb,var(--ap-muted) 48%,var(--ap-line))}
+.ap-payment-card .ap-pay-option:has(input:checked) .ap-pay-check {border-color:#0071e3}
+.ap-payment-card .ap-card-fields :is(input,select) {min-height:44px;border-radius:10px}
+.ap-payment-card .ap-billing-heading {margin-top:3px;padding-top:14px;border-top:1px solid var(--ap-line);font-size:1rem}
+.ap-checkout[data-stage="payment"] .ap-actions {position:relative;bottom:auto}
+
+/* Reserve the same space for symbol and wordmark during the selection transition. */
+.ap-payment-card .ap-pay-option {min-height:54px}
+.ap-payment-card .ap-pay-icon {width:68px;height:32px;flex-basis:68px;isolation:isolate}
+.ap-pay-icon > span {
+  grid-area:1/1;display:flex;align-items:center;justify-content:center;
+  width:100%;height:100%;transition:opacity .2s ease,transform .26s cubic-bezier(.2,.75,.25,1);
+}
+.ap-pay-symbol :is(img,svg) {width:29px;height:29px}
+.ap-pay-icon .ap-pay-identity {opacity:0;transform:translateY(3px) scale(.95)}
+.ap-pay-identity > img {width:64px;max-width:64px;height:28px}
+.ap-pay-identity .ap-card-brands {gap:4px}
+.ap-pay-identity .ap-card-brands img {width:26px}
+.ap-wallet-wordmark {font-size:14px;font-weight:700;letter-spacing:-.02em}
+.ap-pay-option:has(input:checked) .ap-pay-symbol {opacity:0;transform:translateY(-3px) scale(.92)}
+.ap-pay-option:has(input:checked) .ap-pay-identity {opacity:1;transform:none}
+.ap-mark-paypal .ap-pay-identity img {filter:none}
+.ap-mark-googlepay .ap-pay-symbol img {filter:invert(36%) sepia(91%) saturate(1259%) hue-rotate(193deg)}
+[data-theme=dark] .ap-mark-googlepay .ap-pay-symbol img {filter:invert(69%) sepia(42%) saturate(1393%) hue-rotate(185deg)}
+[data-theme=dark] .ap-mark-paypal .ap-pay-identity img {filter:brightness(1.65)}
+.ap-payment-card .ap-card-fields :is(input,select) {min-height:42px;padding-block:9px}
+.ap-payment-card .ap-card-fields {gap:13px}
+@media(max-width:460px) {
+  .ap-payment-card .ap-pay-icon {width:58px;flex-basis:58px}
+  .ap-pay-identity > img {width:56px}
+}
+@media(prefers-reduced-motion:reduce) {.ap-pay-icon > span {transition:none}}

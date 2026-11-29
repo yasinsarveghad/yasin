@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const handlers={};let draft;
-const source=fs.readFileSync('concept-02/aspectly-checkout.js','utf8').replace('  window.AspectlyCheckout=', '  window.test={field,brandSetup,editor,payment,paymentFields,paymentMethods,state,save,init:()=>{product={price:19};frames=[{src:"preview.webp"}];checkoutBody={querySelector:()=>window.panel};}};\n  window.AspectlyCheckout=');
-const context={window:{panel:{innerHTML:''}},document:{documentElement:{lang:'en'},addEventListener:(name,fn)=>{(handlers[name]??=[]).push(fn)}},sessionStorage:{getItem:()=>null,setItem:()=>{}},localStorage:{setItem:(key,json)=>{draft=JSON.parse(json)}},console};
+const source=fs.readFileSync('concept-02/aspectly-checkout.js','utf8').replace('  window.AspectlyCheckout=', '  window.test={field,brandSetup,editor,payment,paymentFields,paymentMethods,state,save,init:()=>{product={name:"Aspectly Pro",price:19};frames=[{src:"preview.webp"}];checkoutBody={querySelector:()=>window.panel};}};\n  window.AspectlyCheckout=');
+const context={location:{pathname:'/templates/aspectly-pro/checkout/'},window:{panel:{innerHTML:''}},document:{documentElement:{lang:'en'},addEventListener:(name,fn)=>{(handlers[name]??=[]).push(fn)}},sessionStorage:{getItem:()=>null,setItem:()=>{}},localStorage:{setItem:(key,json)=>{draft=JSON.parse(json)}},console};
 vm.runInNewContext(source,context);const api=context.window.test;api.init();
 for(const lang of ['en','fa']){
  context.document.documentElement.lang=lang;

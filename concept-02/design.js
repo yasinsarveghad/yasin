@@ -61,7 +61,7 @@ function layoutDock(){
 }
 let updateEntryRoute;
 buildDock();
-import('/concept-02/entry-navigation.mjs?v=12').then(({mountEntryNavigation}) => {
+import('/concept-02/entry-navigation.mjs?v=18').then(({mountEntryNavigation}) => {
   updateEntryRoute = mountEntryNavigation({
     dock,
     dialog: document.getElementById('more-panel'),
@@ -91,10 +91,13 @@ function productCard(p){return `<article class="product-card"><button class="pro
 function collectionTools(){return `<div class="toolbar"><div class="filters" role="group" aria-label="Product category">${['All','Template','Component','UI Kit'].map((x,i)=>`<button data-filter="${x}" class="${category===x?'active':''}" aria-pressed="${category===x}">${['All','Templates','Components','UI kits'][i]}</button>`).join('')}</div><div class="collection-controls"><span class="count" role="status"></span><div class="view-toggle" role="group" aria-label="Product layout">${['grid','list'].map(x=>`<button data-view="${x}" aria-label="${x} view" aria-pressed="${view===x}" class="${view===x?'active':''}">${icon(x)}</button>`).join('')}</div></div></div><div class="product-grid ${view}" id="product-grid"></div>`}
 const contactStrip=()=>`<section class="contact-strip"><div><h2>Make the complex work simply.</h2><p>AI systems, connected workflows, and websites built around your business.</p></div><button class="simple-link" data-route="contact">Plan a project <span>↗</span></button></section>`;
 function contact(){return profileContact()}
+let disposeAboutStoryAction;
 function render(){
   if(section==='blog'){location.replace('/journal/'+location.search);return;}
   if(section==='home'){window.showPortfolioWave?.();location.reload();return;}
   WorkFolders.unmount();window.PortfolioStore?.unmount();
+  disposeAboutStoryAction?.();
+  disposeAboutStoryAction=undefined;
   const servicesPage=section==='services'||section.startsWith('services/');
   document.body.classList.toggle('services-active',servicesPage);
   document.body.classList.toggle('about-active',section==='about');
@@ -105,7 +108,14 @@ function render(){
   if(section==='store'||section.startsWith('store/'))window.PortfolioStore.mount(main,section.split('/')[1]);
   else if(section==='home')main.innerHTML=profileHome();
   else if(section==='work')main.innerHTML=profileWork();
-  else if(section==='about')main.innerHTML=profileAbout();
+  else if(section==='about'){
+    main.innerHTML=profileAbout();
+    const action=main.querySelector('.ob-story-action');
+    mountAboutStoryAction(action).then(dispose=>{
+      if(action.isConnected)disposeAboutStoryAction=dispose;
+      else dispose?.();
+    }).catch(error=>console.error('Unable to load the About action effect',error));
+  }
   else if(servicesPage){main.innerHTML=renderServicePage(section.split('/')[1]);mountServicePage(main);document.title=main.querySelector('h1').textContent+' — Yasin Sarveghad';}
   else main.innerHTML=contact();
   icons(main);if(section==='work')WorkFolders.mount(main.querySelector('.work-collection'));
@@ -123,7 +133,7 @@ function navigate(route){
   const storeRoute=route.match(/^store(?:\/([a-z0-9-]+))?$/);
   if(storeRoute&&!new URLSearchParams(location.search).has('order-preview')){
     window.showPortfolioWave?.();
-    location.assign('/templates'+(storeRoute[1]?'/'+storeRoute[1]:''));
+    location.assign('/templates/'+(storeRoute[1]?storeRoute[1]+'/':'')+location.search);
     return;
   }
   const update=()=>{

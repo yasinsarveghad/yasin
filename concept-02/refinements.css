@@ -94,3 +94,16 @@ body > canvas[style*="position: fixed"][style*="pointer-events: none"][style*="z
 .language-picker .language-options button {display:flex;align-items:center;gap:6px;padding:0 9px;width:auto}
 .portfolio-market > .language-toggle {position:fixed;top:18px;left:18px;z-index:110}
 .language-picker .language-options button[hidden]{display:none!important}
+
+/* Let the Home agent deck flow into the logo marquee without a viewport-sized spacer. */
+#main section#timeline[data-framer-name="Timeline"] {
+  height:auto;
+  min-height:0;
+  padding-block:clamp(72px, 15svh, 152px) 40px;
+}
+@media (width < 1200px) {
+  #main section#timeline[data-framer-name="Timeline"] { padding-block:32px 40px; }
+}
+@media (width < 810px) {
+  #main section#timeline[data-framer-name="Timeline"] { padding-block:24px 28px; }
+}

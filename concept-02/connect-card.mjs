@@ -1,12 +1,15 @@
+import {mountConnectSwitchLens} from './connect-switch.mjs?v=stable-tabs';
 import {glassActionContent, mountGlassAction} from './glass-action.mjs?v=1';
 
 const address = 'viyako.designs@gmail.com';
 const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 12h15m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const mail = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>';
+const send = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m21 3-5 18-4-9-9-4 18-5ZM12 12l9-9"/></svg>';
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[char]));
 const name = ['name', 'Name', 'text', 'Your name'];
 const email = ['email', 'Email', 'email', 'you@company.com'];
 const quickFields = [name, email, ['message', 'Message', 'textarea', 'Write your message…']];
-const steps = [
+const projectSteps = [
   {label:'Project', title:'Tell me about the project.', fields:[
     ['service','Service','radio',['AI system','Workflow automation','Website design','API integration','Help me define the scope']],
     ['overview','Project overview','textarea','What would you like to build?'],
@@ -24,16 +27,26 @@ const steps = [
   ]},
   {label:'Review', title:'Review and send.', fields:[name,email]},
 ];
-const submitButton = label => `<button class="entry-store market-glass-surface connect-primary" type="submit">${glassActionContent(label, arrow)}</button>`;
-const button = (label, action, value = '') => `<button class="entry-contact connect-secondary" type="button" data-${action}="${value}">${label}</button>`;
+const submitButton = (label, icon) => `<button class="entry-store market-glass-surface connect-primary" type="submit">${glassActionContent(label, icon)}</button>`;
+const button = (label, action, value = '') => `<button class="entry-contact entry-contact--standalone connect-secondary" type="button" data-${action}="${value}">${label}</button>`;
 
 function mount(card) {
   const drafts = {quick:{}, project:{}};
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  let mode = 'quick', step = 0, editing = false, ready = false;
+  const query = new URLSearchParams(location.search);
+  const fromPlan = location.hash==='#/contact' && typeof serviceCatalog!=='undefined'
+    ? serviceCatalog.find(item=>item[0]===query.get('service')) : null;
+  const tier = fromPlan && servicePlanNames.find(plan=>plan[0]===query.get('plan'));
+  const fa = document.documentElement.lang==='fa';
+  const planName = tier ? fromPlan[fa?2:1]+' · '+tier[fa?2:1] : '';
+  const steps = tier ? [
+    {...projectSteps[0],fields:projectSteps[0].fields.filter(([key])=>key!=='service')},
+    ...projectSteps.slice(1),
+  ] : projectSteps;
+  let mode = planName ? 'project' : 'quick', step = 0, editing = false, ready = false;
   let revision = 0, motion, heightMotion, glassCleanup, outgoing;
   card.className = 'connect-card';
-  card.innerHTML = `<div class="connect-switch" role="tablist" aria-label="Contact options">
+  card.innerHTML = `${planName ? `<p class="connect-selected-plan">${escape(planName)}</p>` : ''}<div class="connect-switch" role="tablist" aria-label="Contact options">
     <span class="connect-lens" aria-hidden="true"></span>
     <button type="button" id="connect-quick" role="tab" data-mode="quick" aria-controls="connect-panel">Quick contact</button>
     <button type="button" id="connect-project" role="tab" data-mode="project" aria-controls="connect-panel">Project consultation</button>
@@ -42,27 +55,7 @@ function mount(card) {
   const panel = card.querySelector('#connect-panel');
   const tabs = [...card.querySelectorAll('[role=tab]')];
   const track = card.querySelector('.connect-switch');
-  const lens = track.querySelector('.connect-lens');
-  let lensMotion;
-
-  function positionLens(previous) {
-    lensMotion?.cancel();
-    const active = tabs.find(tab => tab.dataset.mode === mode);
-    const left = active.offsetLeft;
-    const width = active.offsetWidth;
-    lens.style.left = left + 'px';
-    lens.style.width = width + 'px';
-    if (!previous || reduce.matches) return;
-    const distance = previous.left - track.getBoundingClientRect().left - left;
-    lensMotion = lens.animate([
-      {transform: `translateX(${distance}px)`, width: previous.width + 'px'},
-      {transform: 'translateX(0)', width: width + 'px'},
-    ], {duration: 560, easing: 'cubic-bezier(.42,0,.22,1)'});
-  }
-  const trackObserver = new ResizeObserver(() => {
-    if (lensMotion?.playState !== 'running') positionLens();
-  });
-  trackObserver.observe(track);
+  const switchLens = mountConnectSwitchLens(track,()=>tabs.find(tab=>tab.dataset.mode===mode));
   const fields = () => mode === 'quick' ? quickFields : steps[step].fields;
   const title = text => `<h2 tabindex="-1">${text}</h2>`;
 
@@ -85,13 +78,13 @@ function mount(card) {
 
   function draft() {
     const definitions = mode === 'quick' ? quickFields : [name,email,...steps.slice(0,3).flatMap(item => item.fields)];
-    const body = definitions.filter(([key]) => drafts[mode][key]).map(([key,label]) => label + ': ' + drafts[mode][key]).join('\n\n');
+    const body = (planName ? 'Selected plan: '+planName+'\n\n' : '') + definitions.filter(([key]) => drafts[mode][key]).map(([key,label]) => label + ': ' + drafts[mode][key]).join('\n\n');
     const subject = mode === 'quick' ? 'Portfolio enquiry' : 'Project consultation';
     return {body, url:`mailto:${address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`};
   }
 
   function render({direction=1, focus=false, initial=false} = {}) {
-    const previousLens = card.dataset.mode && card.dataset.mode !== mode ? lens.getBoundingClientRect() : null;
+    const previousLens = card.dataset.mode && card.dataset.mode !== mode ? switchLens.bounds() : null;
     const current = ++revision;
     const height = viewport.getBoundingClientRect().height;
     motion?.cancel();
@@ -116,7 +109,7 @@ function mount(card) {
       tab.setAttribute('aria-selected', String(active));
       tab.tabIndex = active ? 0 : -1;
     });
-    if (initial || previousLens) positionLens(previousLens);
+    if (initial || previousLens) switchLens.position(previousLens);
     panel.setAttribute('aria-labelledby', 'connect-' + mode);
 
     if (ready) {
@@ -124,7 +117,7 @@ function mount(card) {
         <svg viewBox="0 0 72 72" aria-hidden="true"><circle class="connect-halo" cx="36" cy="36" r="33"/><circle class="connect-ring" cx="36" cy="36" r="28"/><path class="connect-tick" pathLength="1" d="m23 36 9 9 17-19"/></svg>
         ${title(mode === 'quick' ? 'Message ready.' : 'Project brief ready.')}
         <p>Send the draft from your email app.</p><div class="connect-actions">
-        <a class="entry-contact connect-secondary" href="${escape(draft().url)}">Open email app</a>${button('Copy draft','copy')}${button('Back','return')}</div>
+        <a class="entry-store market-glass-surface connect-primary" href="${escape(draft().url)}">${glassActionContent('Open email app', mail)}</a>${button('Copy draft','copy')}${button('Back','return')}</div>
         <small role="status" data-copy-status></small></div>`;
     } else {
       const project = mode === 'project';
@@ -132,8 +125,8 @@ function mount(card) {
       const review = project && step === 3 ? `<dl class="connect-review">${steps.slice(0,3).map(({label,fields},i) => `<div><dt>${label}</dt><dd>${fields.filter(([key]) => drafts.project[key]).map(([key]) => escape(drafts.project[key])).join(' · ')}</dd>${button('Edit '+label.toLowerCase(),'edit',i)}</div>`).join('')}</dl>` : '';
       const label = !project ? 'Prepare message' : editing ? 'Update brief' : step < 3 ? 'Next' : 'Prepare project brief';
       panel.innerHTML = `<form novalidate>${progress}${title(project ? steps[step].title : 'Send a message.')}${review}${fieldMarkup()}
-        <div class="connect-actions${project ? ' connect-step-actions' : ''}">${project && (step || editing) ? button('Back','back') : ''}${submitButton(label)}
-        ${project ? '' : `<a class="entry-contact connect-secondary" data-direct href="${escape(draft().url)}">Open email app</a>`}</div>
+        <div class="connect-actions${project ? ' connect-step-actions' : ''}">${project && (step || editing) ? button('Back','back') : ''}${submitButton(label, project && step < 3 && !editing ? arrow : send)}
+        ${project ? '' : `<a class="entry-contact entry-contact--standalone connect-secondary" data-direct href="${escape(draft().url)}">Open email app</a>`}</div>
         ${!project || step === 3 ? '<small class="connect-hint">Review the draft, then send it from your email app.</small>' : ''}</form>`;
     }
     const glass = panel.querySelector('.connect-primary');
@@ -160,7 +153,11 @@ function mount(card) {
       const error = panel.querySelector('#connect-error-' + key);
       const invalid = blank || !input.validity.valid;
       error.hidden = !invalid;
-      if (!invalid) continue;
+      if (!invalid) {
+        input.removeAttribute('aria-invalid');
+        input.removeAttribute('aria-describedby');
+        continue;
+      }
       first ??= input;
       input.setAttribute('aria-invalid','true');
       input.setAttribute('aria-describedby',error.id);
@@ -172,6 +169,9 @@ function mount(card) {
 
   function switchMode(next) {
     if (next === mode) return;
+    const form = panel.querySelector('form');
+    if (form) save(form);
+    editing = false;
     mode = next;
     ready = false;
     render({direction:mode === 'quick' ? -1 : 1});
@@ -185,7 +185,7 @@ function mount(card) {
   });
   card.addEventListener('input', event => {
     const input = event.target;
-    if (!input.form) return;
+    if (!input.form || !panel.contains(input)) return;
     save(input.form);
     const error = panel.querySelector('#connect-error-' + input.name);
     if (error) error.hidden = true;
@@ -197,6 +197,16 @@ function mount(card) {
     if (direct) direct.href = draft().url;
   });
   card.addEventListener('click', async event => {
+    const direct = event.target.closest('[data-direct]');
+    if (direct) {
+      const form = direct.closest('form');
+      if (!validate(form)) event.preventDefault();
+      else {
+        save(form);
+        direct.href = draft().url;
+      }
+      return;
+    }
     const control = event.target.closest('button');
     if (!control) return;
     if (control.dataset.mode) switchMode(control.dataset.mode);
@@ -206,6 +216,8 @@ function mount(card) {
       render({direction:-1,focus:true});
     }
     if (control.hasAttribute('data-back')) {
+      const form = control.closest('form');
+      if (form) save(form);
       step = editing ? 3 : step-1;
       editing = false;
       render({direction:-1,focus:true});
@@ -239,17 +251,27 @@ function mount(card) {
   const lifecycle = new MutationObserver(() => {
     if (card.isConnected) return;
     lifecycle.disconnect();
-    trackObserver.disconnect();
+    switchLens.destroy();
     glassCleanup?.();
   });
   lifecycle.observe(main, {childList:true, subtree:true});
   render({initial:true});
 }
 
-const main = document.querySelector('main');
+const main = document.querySelector('main, #main');
 function mountCurrent() {
-  const card = main?.querySelector('[data-connect-card]:empty');
-  if (card) mount(card);
+  main?.querySelectorAll('[data-connect-card]:empty').forEach(mount);
 }
-if (main) new MutationObserver(mountCurrent).observe(main,{childList:true,subtree:true});
-mountCurrent();
+function start() {
+  if (!main) return;
+  new MutationObserver(mountCurrent).observe(main,{childList:true,subtree:true});
+  mountCurrent();
+}
+if (window.PortfolioHome && !performance.getEntriesByName('framer-hydration-effects-end').length) {
+  const hydration = new PerformanceObserver(entries => {
+    if (!entries.getEntriesByName('framer-hydration-effects-end').length) return;
+    hydration.disconnect();
+    start();
+  });
+  hydration.observe({type: 'mark', buffered: true});
+} else start();

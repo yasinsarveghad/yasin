@@ -5,12 +5,18 @@ body:has(> .ys-footer) .page-frame > .site-footer { display: none; }
 body:has(> .ys-footer) .page-frame,
 body.market-store-page:has(> .ys-footer) #store { padding-block-end: 0; }
 
+html[data-footer-clears-dock] .liquid-nav[data-dock],
+html[data-footer-clears-dock] #portfolio-navigation::part(footer-aware-dock),
+html[data-footer-clears-kai] #yasin-companion:not([data-open]) {
+  visibility: hidden;
+}
+
 .ys-footer {
   --footer-panel: #e3e8eb;
   --footer-ink: #242321;
   --footer-muted: #625f59;
   --footer-wordmark: #d5dfe5;
-  --footer-control: #fff;
+  --footer-social-idle: #333;
   box-sizing: border-box;
   padding: clamp(64px, 8.9vw, 120px) clamp(20px, 3vw, 40px)
     max(100px, calc(84px + env(safe-area-inset-bottom)));
@@ -22,7 +28,7 @@ body.market-store-page:has(> .ys-footer) #store { padding-block-end: 0; }
   --footer-ink: #f5f4f2;
   --footer-muted: #c2bfbb;
   --footer-wordmark: #303034;
-  --footer-control: #39393d;
+  --footer-social-idle: #d2d2d7;
 }
 .ys-footer[lang="fa"] { font-family: Vazirmatn, Tahoma, sans-serif; }
 .ys-footer :where(h2, h3, p, ul) { margin: 0; padding: 0; }
@@ -63,19 +69,62 @@ body.market-store-page:has(> .ys-footer) #store { padding-block-end: 0; }
 .ys-footer nav h3 { color: inherit; font-size: 16px; font-weight: 600; }
 .ys-footer nav ul { display: grid; gap: 13px; margin-block-start: 13px; }
 .ys-footer nav a:hover { color: var(--footer-ink); text-decoration: underline; text-underline-offset: 4px; }
-.ys-footer-bottom, .ys-footer-social { display: flex; align-items: center; gap: 8px; }
-.ys-footer-bottom { justify-content: space-between; flex-wrap: wrap; gap: 18px; }
-.ys-footer-social a {
+.market-store-page:has(.ap-product) .ys-footer nav a {
+  transition: color 220ms ease;
+}
+.market-store-page:has(.ap-product) .ys-footer nav a:hover {
+  color: color-mix(in srgb, var(--footer-muted) 94%, var(--footer-panel));
+  text-decoration: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .market-store-page:has(.ap-product) .ys-footer nav a { transition: none; }
+}
+.ys-footer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.ys-footer-social {
+  --social-ease: cubic-bezier(.22, 1, .36, 1);
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(4px, 1.1vw, 8px);
+  inline-size: min(100%, 304px);
+}
+.ys-footer .ys-footer-social-item {
   display: grid;
   place-items: center;
-  inline-size: 40px;
-  block-size: 40px;
-  border-radius: 50%;
-  background: var(--footer-control);
-  color: var(--footer-ink);
-  transition: transform 180ms ease;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  -webkit-tap-highlight-color: transparent;
 }
-.ys-footer-social a:hover { transform: translateY(-3px); }
+.ys-footer-social-item[data-network="instagram"] { --social-brand: #e1306c; }
+.ys-footer-social-item[data-network="x"] { --social-brand: #000; }
+.ys-footer-social-item[data-network="linkedin"] { --social-brand: #0a66c2; }
+.ys-footer-social-item[data-network="github"] { --social-brand: #181717; }
+.ys-footer-social-item[data-network="whatsapp"] { --social-brand: #25d366; }
+.ys-footer-social-item[data-network="telegram"] { --social-brand: #26a5e4; }
+:is(html[data-theme="dark"], body.dark) .ys-footer-social-item:is([data-network="x"], [data-network="github"]) {
+  --social-brand: #fff;
+}
+/* Keep the glyph geometry fixed so changing color cannot change its edge rendering. */
+.ys-footer-social-item > svg {
+  display: block;
+  inline-size: 32px;
+  max-inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1;
+  fill: var(--social-fill, var(--footer-social-idle));
+  stroke: none;
+  pointer-events: none;
+  transition: fill 360ms var(--social-ease);
+}
+.ys-footer-social-item:is([data-social-hover], :focus-visible, :active) {
+  --social-fill: var(--social-brand);
+}
 .ys-footer-wordmark {
   color: var(--footer-wordmark);
   text-align: center;
@@ -84,6 +133,7 @@ body.market-store-page:has(> .ys-footer) #store { padding-block-end: 0; }
   padding-inline-end: .072em;
   white-space: nowrap;
   user-select: none;
+  pointer-events: none;
 }
 @media (max-width: 760px) {
   .ys-footer-top { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 12px; }
@@ -96,5 +146,5 @@ body.market-store-page:has(> .ys-footer) #store { padding-block-end: 0; }
   .ys-footer nav a { font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ys-footer-social a { transition: none; }
+  .ys-footer-social-item > svg { transition: none; }
 }

@@ -6,9 +6,11 @@
   })[char]);
   const defaults = { name: '', color: '#fa7900', font: 'system-ui', layout: 'split', density: '3', showProducts: true, headline: '', cta: '' };
   const state = { ...defaults, license: 'personal', path: 'brand', setupChoice: false, paymentMethod: 'card', tab: 'brand', device: 'wide', delivery: 'standard', email: '', notes: '', brandName: '', brandUrl: '', brandCategory: '', brandCountry: '', brandSize: '', brandGoal: '', brandPages: '', brandAssetsStatus: '', brandAudience: '', brandColors: '', brandFont: '', brandTab: 'brand', brandScope: [], logo: '', files: [] };
-  const productUrl='/templates/aspectly-pro/';
+  const productSlug = location.pathname?.match(/^\/templates\/([a-z0-9-]+)(?:\/checkout)?\/?$/)?.[1] || 'aspectly-pro';
+  const productUrl = '/templates/' + productSlug + '/';
   const checkoutUrl=productUrl+'checkout/';
-  const sessionKey='yasin-aspectly-checkout';
+  const draftSuffix = productSlug === 'aspectly-pro' ? '' : ':' + productSlug;
+  const sessionKey = 'yasin-aspectly-checkout' + draftSuffix;
   let product, frames, stage='product', checkoutBody, releaseActionGlass;
   try {
     const session=JSON.parse(sessionStorage.getItem(sessionKey));
@@ -56,7 +58,7 @@
   }
   const studio = () => state.license === 'studio';
   const amount = () => '$' + (studio() ? product.price + 40 : product.price) + ' USD';
-  const buyLabel = () => t('Buy for ', 'خرید با ') + '$' + (studio() ? product.price + 40 : product.price);
+  const buyLabel = () => !studio() && product.price === 0 ? t('Continue with free license','ادامه با مجوز رایگان') : t('Buy for ', 'خرید با ') + '$' + (studio() ? product.price + 40 : product.price);
   const license = () => studio() ? t('Studio', 'استودیو') : t('Personal', 'شخصی');
   const setupName = () => state.path === 'self' ? t('Self setup', 'راه‌اندازی شخصی') : t('Brand setup', 'راه‌اندازی سفارشی');
   const main = () => document.querySelector('.ap-product');
@@ -68,9 +70,9 @@
   const button = (label, action, primary = false) => `<button type="button" class="${primary ? 'ap-primary' : 'ap-quiet'}" data-ap-action="${action}">${label}</button>`;
   function information() {
     return `<section class="ap-card ap-info"><h2>${t('Product information', 'اطلاعات محصول')}</h2><dl>
-      ${[[t('Category','دسته‌بندی'),t('E-commerce','فروشگاه اینترنتی')],[t('Type','نوع'),t('Storefront template','قالب فروشگاهی')],
-          [t('Platform','پلتفرم'),'Framer'],[t('Format','فرمت'),t('Digital','دیجیتال')]]
-          .map(([k,v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></section>`;
+      ${[[t('Category','دسته‌بندی'),t(...({ 'E-Commerce':['E-commerce','فروشگاه اینترنتی'], Service:['Service','خدمات'], SaaS:['SaaS','نرم‌افزار'] }[product.category] || ['Website','وب‌سایت']))],[t('Type','نوع'),product.type === 'Single page' ? t('Single page','تک‌صفحه‌ای') : t('Multipage','چندصفحه‌ای')],
+          [t('Platform','پلتفرم'),product.platform],[t('Format','فرمت'),t('Digital','دیجیتال')]]
+          .map(([k,v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></section>`;
   }
   function photo(i) {
     return `<button type="button" class="ap-photo" data-gallery="${product.id}" data-frame="${i}" aria-haspopup="dialog" aria-label="${esc(frames[i].label)}">
@@ -85,8 +87,8 @@
       ? cast.character(kai,'/design-system/cloud-companions/assets/').replace('0 0 320 310','0 22 320 220')
       : '<img src="/design-system/cloud-companions/assets/kai.webp" alt="" width="30" height="30">';
     return `<div class="ys-market ap-product${studio() ? ' ap-studio' : ''}"><header class="ap-product-head"><div>
-      <a href="/templates/">${t('Store','فروشگاه')}</a><h1>Aspectly Pro</h1>
-      <p>${t('A Framer storefront template.', 'قالب فروشگاهی برای Framer.')}</p></div><button class="av-pill av-ask-service ap-ask" type="button" aria-haspopup="dialog" data-ap-action="kai">
+      <a href="/templates/">${t('Store','فروشگاه')}</a><h1>${esc(product.name)}</h1>
+      <p>${t('A '+product.platform+' website template.','قالب وب‌سایت برای '+product.platform+'.')}</p></div><button class="av-pill av-ask-service ap-ask" type="button" aria-haspopup="dialog" data-ap-action="kai">
         <span class="av-ask-avatar" aria-hidden="true">${avatar}</span><span dir="auto">${t('Ask Kai','از کای بپرسید')}</span>
       </button></header>
       <div class="ap-grid"><div class="ap-gallery">${photo(0)}<div class="ap-thumbnails">${[1,2,3].map(photo).join('')}</div></div>
@@ -108,7 +110,7 @@
     const target=root.querySelector('[data-ap-faq]');
     if(!target) return;
     const entries=[
-      [t('About the template','درباره قالب'),t('Aspectly Pro brings a storefront, collections and product detail pages together in one responsive Framer template. Customize its typography, colors and imagery to suit your brand.','Aspectly Pro یک قالب واکنش‌گرای Framer شامل ویترین، مجموعه‌ها و صفحات محصول است. تایپوگرافی، رنگ‌ها و تصاویر را متناسب با برندتان تغییر دهید.')],
+      [t('About the template','درباره قالب'),t(...content.intro)],
       [t('What’s included','محتویات قالب'),content.pages.map(page=>t(...page)).join(' · ')],
       [t('License & delivery','مجوز و تحویل'),t('Personal covers one project. Studio covers multiple projects. Checkout currently saves an order draft on this device.','مجوز شخصی برای یک پروژه و مجوز استودیو برای چند پروژه است. در حال حاضر پیش‌نویس سفارش روی همین دستگاه ذخیره می‌شود.')],
     ];
@@ -118,7 +120,7 @@
   const field = (key, label, type='text', attrs='') => `<label class="ap-field"><span class="ap-field-title">${label}${requirement(/\brequired\b/.test(attrs))}</span><input name="${key}" type="${type}" value="${esc(state[key])}" ${attrs}></label>`;
   function summary() {
     return `<section class="ap-card ap-summary"><h2>${t('Order summary','خلاصه سفارش')}</h2>
-      <div class="ap-item"><img src="${frames[0].src}" alt=""><div><strong>Aspectly Pro</strong><small>${license()} · ${setupName()}</small></div></div>
+      <div class="ap-item"><img src="${frames[0].src}" alt=""><div><strong>${esc(product.name)}</strong><small>${license()} · ${setupName()}</small></div></div>
       ${state.path === 'brand' ? `<p role="status">${t('Setup quote pending','در انتظار برآورد راه‌اندازی')}</p>` : ''}
       <div class="ap-total"><strong>${state.path === 'brand' ? t('License price','قیمت مجوز') : t('Total','مبلغ کل')}</strong><bdi>${amount()}</bdi></div></section>`;
   }
@@ -234,14 +236,15 @@
       `<label class="ap-field"><span class="ap-field-title">${t('Typography','تایپوگرافی')}${requirement(false)}</span><select name="font">${[['system-ui','System'],['Georgia','Georgia'],['Helvetica','Helvetica']].map(([v,l])=>`<option value="${v}" ${state.font===v?'selected':''}>${l}</option>`).join('')}</select></label>`;
   }
   function paintPreview() {
+    updateAssembly();
     const target = checkoutBody?.querySelector('[data-ap-preview]');
     if (!target) return;
     target.className = 'ap-mockup ap-'+state.layout+' ap-'+state.device;
     target.style.setProperty('--ap-brand',state.color);
     target.style.fontFamily = state.font;
-    const name = esc(state.name || 'Aspectly Pro');
+    const name = esc(state.name || product.name);
     target.innerHTML = `<div class="ap-mock-nav">${state.logo ? `<img src="${state.logo}" alt="">` : ''}${name}</div>
-      <div class="ap-mock-hero"><div><strong>${esc(state.headline || state.name || 'Aspectly Pro')}</strong><p>${t('A Framer storefront template.','قالب فروشگاهی برای Framer.')}</p><span>${esc(state.cta || t('Shop now','خرید'))}</span></div><img src="${frames[0].src}" alt=""></div>
+      <div class="ap-mock-hero"><div><strong>${esc(state.headline || state.name || product.name)}</strong><p>${t('Website template','قالب وب‌سایت')}</p><span>${esc(state.cta || t('Shop now','خرید'))}</span></div><img src="${frames[0].src}" alt=""></div>
       ${state.showProducts ? `<div class="ap-mock-items" style="--count:${state.density}">${Array.from({length:Number(state.density)},(_,i)=>`<img src="${frames[i%3+1].src}" alt="">`).join('')}</div>` : ''}`;
   }
   function selfSetup() {
@@ -414,8 +417,12 @@
     if(!track) return;
     const tabs=[...track.querySelectorAll('[role=tab]')];
     positionBrandLens(track);
+    let trackWidth=track.clientWidth;
     brandSwitchObserver=new ResizeObserver(()=>{
-      if(brandLensMotion?.playState!=='running') positionBrandLens(track);
+      const width=track.clientWidth;
+      if(width===trackWidth) return;
+      trackWidth=width;
+      positionBrandLens(track);
     });
     brandSwitchObserver.observe(track);
     track.addEventListener('keydown',event=>{
@@ -486,34 +493,139 @@
       </section>`;
   }
   const editRow = (label,value,action) => `<div class="ap-edit-row"><div><small>${label}</small><strong>${value}</strong></div>${action ? button(t('Edit','ویرایش'),action) : ''}</div>`;
+  function assemblyCard() {
+    const plate = (name, contents) => `<g class="ap-plate ap-plate-${name}">
+      <g transform="matrix(1 -.16 .57 .55 36 61)">
+        <rect class="ap-plate-edge" x="0" y="7" width="238" height="112" rx="10"/>
+        <rect class="ap-plate-face" width="238" height="112" rx="10"/>
+        ${contents}
+        <rect class="ap-plate-outline" width="238" height="112" rx="10" pathLength="1"/>
+      </g>
+    </g>`;
+    const tiles = Array.from({length:4}, (_, i) => `<g class="ap-assembly-tile" data-tile="${i}">
+      <rect width="42" height="62" rx="4"/><path d="M5 42V9h32v33z M5 42l13-14 8 8 5-4 6 10 M7 49h25 M7 55h17"/>
+    </g>`).join('');
+    return `<section class="ap-card ap-assembly" data-ap-assembly aria-labelledby="ap-assembly-title">
+      <h2 id="ap-assembly-title">${t('Design preview','پیش‌نمایش طراحی')}</h2>
+      <div class="ap-assembly-canvas">
+        <svg viewBox="0 0 375 288" aria-hidden="true" focusable="false">
+          <defs><linearGradient id="ap-assembly-surface" x2="1" y2="1" gradientUnits="objectBoundingBox">
+            <stop stop-color="var(--ap-assembly-face)"/><stop offset="1" stop-color="var(--ap-assembly-tint)"/>
+          </linearGradient></defs>
+          <ellipse class="ap-assembly-shadow" cx="188" cy="253" rx="124" ry="12"/>
+          <g class="ap-assembly-guides"><path d="M46 76v146 M265 29v146 M330 94v146"/></g>
+          ${plate('layout', `<path class="ap-assembly-line" d="M14 17h210 M16 11h27 M197 11h23"/>
+            <g class="ap-assembly-grid">${tiles}</g>`)}
+          ${plate('content', `<g class="ap-assembly-copy">
+            <text class="ap-assembly-headline" x="17" y="38" data-assembly-headline></text>
+            <path class="ap-assembly-line" d="M17 48h68 M17 56h47"/>
+            <rect class="ap-assembly-cta" x="17" y="66" width="93" height="24" rx="12"/>
+            <text class="ap-assembly-button" x="63.5" y="81" text-anchor="middle" data-assembly-cta></text>
+            </g><g class="ap-assembly-media"><rect x="139" y="23" width="77" height="65" rx="5"/>
+            <path d="M147 79l22-27 15 13 9-10 15 24z"/></g>`)}
+          ${plate('brand', `<text class="ap-assembly-type" x="16" y="59">Aa</text>
+            <path class="ap-assembly-line" d="M17 68h97"/>
+            ${[0,1,2].map(i=>`<rect class="ap-assembly-swatch" data-assembly-swatch x="${17+i*27}" y="77" width="21" height="12" rx="2"/>`).join('')}
+            <g class="ap-assembly-media"><rect x="136" y="17" width="84" height="77" rx="5"/>
+            <path d="M144 85l27-36 15 18 11-13 15 31z M144 85h68"/></g>`)}
+        </svg>
+      </div>
+      <p data-assembly-caption></p>
+    </section>`;
+  }
+
+  function brandOrderCard() {
+    return `<section class="ap-card ap-assembly-order">
+      <h2>${t('Order & next step','سفارش و قدم بعد')}</h2>
+      <div class="ap-item"><img src="${frames[0].src}" alt=""><div><strong>${esc(product.name)}</strong>
+        <small>${license()} · ${setupName()}</small></div></div>
+      <dl><div><dt>${t('License price','قیمت مجوز')}</dt><dd><bdi>${amount()}</bdi></dd></div>
+        <div><dt>${t('Setup quote','برآورد راه‌اندازی')}</dt><dd>${t('Pending','در انتظار برآورد')}</dd></div></dl>
+      ${button(t('Edit brand details','ویرایش مشخصات برند'),'setup')}
+      <p>${t('Choose a payment method and save your draft in the next step.','در مرحلهٔ بعد روش پرداخت را انتخاب کنید و پیش‌نویس را ذخیره کنید.')}</p>
+    </section>`;
+  }
+
+  function updateAssembly() {
+    const preview = checkoutBody?.querySelector('[data-ap-assembly]');
+    if (!preview) return;
+    const colors = state.brandColors.split(',').map(hexColor).filter(Boolean);
+    preview.dataset.mode = state.brandTab;
+    preview.dataset.layout = state.layout;
+    preview.dataset.density = [2,3,4].includes(Number(state.density)) ? state.density : '3';
+    preview.dataset.grid = String(state.showProducts);
+    preview.style.setProperty('--assembly-accent', colors.at(-1) || '#5264e8');
+    const font = state.brandFont.trim().toLowerCase();
+    const families = {inter:'Inter, system-ui', vazirmatn:'Vazirmatn, system-ui', georgia:'Georgia, serif', helvetica:'Helvetica, sans-serif'};
+    preview.style.setProperty('--assembly-type', Object.hasOwn(families,font) ? families[font] : 'inherit');
+    const fit = (value, max) => {
+      const chars = Array.from(value);
+      return chars.length > max ? chars.slice(0,max-1).join('')+'…' : value;
+    };
+    const headline = preview.querySelector('[data-assembly-headline]');
+    const rtl = document.documentElement.lang === 'fa';
+    headline.setAttribute('direction', rtl ? 'rtl' : 'ltr');
+    headline.setAttribute('text-anchor', 'start');
+    headline.setAttribute('x', rtl ? '122' : '17');
+    headline.textContent = fit(state.headline || t('Your headline','تیتر شما'), 17);
+    const cta = preview.querySelector('[data-assembly-cta]');
+    cta.setAttribute('direction', rtl ? 'rtl' : 'ltr');
+    cta.textContent = fit(state.cta || t('Shop now','خرید کنید'), 15);
+    headline.removeAttribute('textLength');
+    cta.removeAttribute('textLength');
+    for (const [label, width] of [[headline, 108], [cta, 79]]) {
+      if (label.getComputedTextLength() > width) {
+        label.setAttribute('textLength', String(width));
+        label.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+      }
+    }
+    preview.querySelectorAll('[data-assembly-swatch]').forEach((swatch,i) => {
+      swatch.style.fill = colors.at(-1-i) || ['var(--assembly-accent)','#a5acc7','#e2e4f0'][i];
+    });
+    const captions = {
+      brand:t('Color and type shape your brand layer.','رنگ و فونت، لایهٔ هویت برند را شکل می‌دهند.'),
+      layout:t('Arrange the header and product grid.','سربرگ و شبکهٔ محصولات را بچینید.'),
+      content:t('See your headline and button in place.','تیتر و متن دکمه را در جای خود ببینید.'),
+    };
+    preview.querySelector('[data-assembly-caption]').textContent = captions[state.brandTab] || captions.brand;
+  }
+
   function review() {
     if(state.path==='brand') {
-      const details=[
-        [t('Brand name','نام برند'),state.brandName],
-        [t('Business category','دستهٔ کسب‌وکار'),localeOptions(brandCategories).find(([id])=>id===state.brandCategory)?.[1]],
-        [t('Country','کشور'),countryCodes.includes(state.brandCountry)?regionNames.of(state.brandCountry):''],
-        [t('Team size','اندازهٔ تیم'),localeOptions(teamSizes).find(([id])=>id===state.brandSize)?.[1]],
-        [t('Delivery','تحویل'),state.delivery==='priority'?t('Priority','اولویت‌دار'):t('Standard','عادی')],
-      ];
-      return `<div class="ap-brand-form">${brandCustomization()}</div><aside class="ap-rail">${summary()}<section class="ap-card">
-        <h2>${t('Brand details','مشخصات برند')}</h2>
-        ${details.filter(([,value])=>value).map(([label,value])=>editRow(label,esc(value),'setup')).join('')}
-        </section></aside>`;
+      return `<div class="ap-brand-form">${brandCustomization()}</div>
+        <aside class="ap-rail ap-assembly-rail">${assemblyCard()}${brandOrderCard()}</aside>`;
     }
     return `<div class="ap-card ap-editor">${field('email',t('Contact email','ایمیل تماس'),'email','autocomplete="email" required maxlength="180"')}
       ${editRow(t('License','مجوز'),license(),'license')}${editRow(t('Setup','راه‌اندازی'),setupName(),'setup')}
       ${editRow(t('Delivery','تحویل'),t('Digital access','دسترسی دیجیتال'))}</div><aside>${summary()}</aside>`;
   }
   const paymentMethods = [
-    ['card','Credit or debit card','کارت اعتباری یا نقدی','visa'],
+    ['card','Credit or debit card','کارت اعتباری یا نقدی','card'],
     ['applepay','Apple Pay','Apple Pay','applepay'],
     ['googlepay','Google Pay','Google Pay','googlepay'],
     ['paypal','PayPal','PayPal','paypal'],
     ['wallet','Wallet','کیف پول','wallet'],
   ];
   function paymentIcon(id) {
+    if(id==='card') return '<svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="3" width="28" height="18" rx="4"/><path d="M2 9h28M7 15h7"/></svg>';
     if(id==='wallet') return '<svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="3" width="28" height="19" rx="4"/><path d="M3 7h24M23 12h7v6h-7a3 3 0 0 1 0-6Z"/><circle cx="24" cy="15" r=".8" fill="currentColor"/></svg>';
     return `<img src="/concept-02/assets/payment/${id}.svg" alt="" aria-hidden="true">`;
+  }
+  function paymentMarks(id, fallback) {
+    const services = {
+      applepay: ['apple-mark','applepay'],
+      googlepay: ['google-mark','googlepay'],
+      paypal: ['paypal-mark','paypal-wordmark'],
+    };
+    const pair = services[id];
+    const symbol = paymentIcon(pair ? pair[0] : fallback);
+    const identity = pair ? paymentIcon(pair[1]) : id==='card'
+      ? `<span class="ap-card-brands">${paymentIcon('visa')}${paymentIcon('mastercard')}</span>`
+      : `<span class="ap-wallet-wordmark">${t('Wallet','کیف پول')}</span>`;
+    return `<span class="ap-pay-icon ap-mark-${id}" aria-hidden="true">
+      <span class="ap-pay-symbol">${symbol}</span>
+      <span class="ap-pay-identity">${identity}</span>
+    </span>`;
   }
   function paymentFields() {
     const method=paymentMethods.find(([id])=>id===state.paymentMethod)||paymentMethods[0];
@@ -522,17 +634,18 @@
       <fieldset class="ap-card-fields" disabled aria-describedby="ap-card-preview-note"><legend class="ap-sr-only">${t('Card details preview','پیش‌نمایش مشخصات کارت')}</legend>
         <label>${t('Card number','شماره کارت')} ${requirement(true)}<input type="text" placeholder="0000 0000 0000 0000" inputmode="numeric" autocomplete="off"></label>
         <div class="ap-payment-field-pair"><label>${t('Expiration date','تاریخ انقضا')} ${requirement(true)}<input type="text" placeholder="MM / YY" autocomplete="off"></label><label>${t('Security code','کد امنیتی')} ${requirement(true)}<input type="text" placeholder="CVV" autocomplete="off"></label></div>
+        <h3 class="ap-billing-heading">${t('Billing details','اطلاعات صورتحساب')}</h3>
         <label>${t('Name on card','نام روی کارت')} ${requirement(true)}<input type="text" placeholder="${t('Full name','نام و نام خانوادگی')}" autocomplete="off"></label>
         <label>${t('Billing country or region','کشور یا منطقهٔ صورتحساب')} ${requirement(true)}<select><option>${t('Select country or region','انتخاب کشور یا منطقه')}</option></select></label>
         <label>${t('Billing address','آدرس صورتحساب')} ${requirement(true)}<input type="text" placeholder="${t('Street address','آدرس خیابان')}" autocomplete="off"></label>
         <label>${t('Apartment, suite or unit','آپارتمان، طبقه یا واحد')} ${requirement(false)}<input type="text" placeholder="${t('Address line 2','خط دوم آدرس')}" autocomplete="off"></label>
         <div class="ap-payment-field-pair"><label>${t('City','شهر')} ${requirement(true)}<input type="text" placeholder="${t('City','شهر')}" autocomplete="off"></label><label>${t('Postal code','کد پستی')} ${requirement(true)}<input type="text" placeholder="${t('Postal code','کد پستی')}" autocomplete="off"></label></div>
       </fieldset></div>`;
-    return `<div class="ap-payment-panel ap-digital-payment" id="ap-payment-panel"><span class="ap-digital-mark ap-mark-${method[0]}">${paymentIcon(method[3])}</span><h3>${t(method[1],method[2])}</h3><p>${method[0]==='wallet'?t('A connected wallet will show your available balance and request your confirmation.','پس از اتصال کیف پول، موجودی قابل استفاده و تأیید شما نمایش داده می‌شود.'):t('Authorize your payment securely with your selected provider. Availability depends on your device, region and payment provider.','پرداخت را در محیط امن سرویس انتخابی تأیید خواهید کرد. دسترسی به دستگاه، منطقه و درگاه بستگی دارد.')}</p><button type="button" class="ap-provider-button ap-provider-${method[0]}" disabled>${paymentIcon(method[3])}<span>${t('Not connected','متصل نیست')}</span></button><small>${t('No account or payment information is requested here.','در اینجا اطلاعات حساب یا پرداخت دریافت نمی‌شود.')}</small></div>`;
+    return `<div class="ap-payment-panel ap-digital-payment" id="ap-payment-panel"><span class="ap-digital-mark ap-mark-${method[0]}">${paymentIcon(method[0]==='paypal'?'paypal-wordmark':method[3])}</span><h3>${t(method[1],method[2])}</h3><p>${method[0]==='wallet'?t('A connected wallet will show your available balance and request your confirmation.','پس از اتصال کیف پول، موجودی قابل استفاده و تأیید شما نمایش داده می‌شود.'):t('Authorize your payment securely with your selected provider. Availability depends on your device, region and payment provider.','پرداخت را در محیط امن سرویس انتخابی تأیید خواهید کرد. دسترسی به دستگاه، منطقه و درگاه بستگی دارد.')}</p><button type="button" class="ap-provider-button ap-provider-${method[0]}" disabled>${paymentIcon(method[0]==='paypal'?'paypal-wordmark':method[3])}<span>${t('Not connected','متصل نیست')}</span></button><small>${t('No account or payment information is requested here.','در اینجا اطلاعات حساب یا پرداخت دریافت نمی‌شود.')}</small></div>`;
   }
   function payment() {
     return `<div class="ap-payment-column"><section class="ap-card ap-payment-card"><header><span class="ap-payment-eyebrow">${t('CHECKOUT','تکمیل سفارش')}</span><h2>${t('How would you like to pay?','چطور می‌خواهید پرداخت کنید؟')}</h2><p class="ap-muted">${t('Choose your preferred payment method.','روش پرداخت دلخواهتان را انتخاب کنید.')}</p></header>
-      <fieldset class="ap-payment-methods"><legend class="ap-sr-only">${t('Payment method','روش پرداخت')}</legend>${paymentMethods.map(([id,en,fa,icon])=>`<label class="ap-pay-option"><input type="radio" name="paymentMethod" value="${id}" ${state.paymentMethod===id?'checked':''} aria-controls="ap-payment-panel"><span class="ap-pay-icon ap-mark-${id}">${paymentIcon(icon)}</span><span>${t(en,fa)}</span><span class="ap-pay-check" aria-hidden="true"></span></label>`).join('')}</fieldset>
+      <fieldset class="ap-payment-methods"><legend class="ap-sr-only">${t('Payment method','روش پرداخت')}</legend>${paymentMethods.map(([id,en,fa,icon])=>`<label class="ap-pay-option"><input type="radio" name="paymentMethod" value="${id}" ${state.paymentMethod===id?'checked':''} aria-controls="ap-payment-panel">${paymentMarks(id,icon)}<span>${t(en,fa)}</span><span class="ap-pay-check" aria-hidden="true"></span></label>`).join('')}</fieldset>
       <div data-payment-fields aria-live="polite">${paymentFields()}</div></section>
       <section class="ap-card ap-payment-availability"><span aria-hidden="true">ⓘ</span><div><h3>${t('Payment is not connected yet','درگاه پرداخت هنوز متصل نیست')}</h3><p>${t('You can choose a method and save an order draft. No payment will be collected. Brand setup pricing must be confirmed before purchase.','می‌توانید روش دلخواه را انتخاب و پیش‌نویس سفارش را ذخیره کنید. مبلغی دریافت نمی‌شود. هزینهٔ راه‌اندازی سفارشی پیش از خرید باید تأیید شود.')}</p></div></section></div>
       <aside class="ap-rail">${summary()}<section class="ap-card ap-payment-contact"><h2>${t('Contact details','اطلاعات تماس')}</h2>${editRow(t('Contact email','ایمیل تماس'),esc(state.email),state.path==='brand'?'setup':'review')}<p class="ap-muted">${t('Digital delivery · No shipping address needed.','تحویل دیجیتال · آدرس ارسال لازم نیست.')}</p></section></aside>`;
@@ -558,12 +671,12 @@
     const [title,body,action,nextAction]=options[next];
     const step = next==='payment'?2:next==='review'?1:0;
     const stepCount=3;
-    document.title=title+' · Aspectly Pro · Yasin Store';
+    document.title=title+' · '+product.name+' · Yasin Store';
     checkoutBody.dataset.stage=next;
-    checkoutBody.innerHTML = `<header class="ap-check-head"><div class="entry-actions"><button type="button" class="entry-contact ap-back" data-ap-action="back"><span aria-hidden="true">${t('←','→')}</span> ${t('Back','بازگشت')}</button></div><a class="ap-check-brand" href="${productUrl}"><img src="/concept-02/favicon/favicon.svg" width="26" height="26" alt=""><span>Aspectly Pro</span></a><nav class="connect-progress" aria-label="${t('Checkout progress','پیشرفت سفارش')}">
+    checkoutBody.innerHTML = `<header class="ap-check-head"><div class="entry-actions"><button type="button" class="entry-contact ap-back" data-ap-action="back"><span aria-hidden="true">${t('←','→')}</span> ${t('Back','بازگشت')}</button></div><a class="ap-check-brand" href="${productUrl}"><img src="/concept-02/favicon/favicon.svg" width="26" height="26" alt=""><span>${esc(product.name)}</span></a><nav class="connect-progress" aria-label="${t('Checkout progress','پیشرفت سفارش')}">
       <span aria-current="step">${step+1} ${t('of','از')} ${stepCount} · ${[t('Setup','راه‌اندازی'),state.path==='brand'?t('Customize','شخصی‌سازی'):t('Review','مرور'),t('Payment','پرداخت')][step]}</span>
       <span class="ap-step-dots" aria-hidden="true">${Array.from({length:stepCount},(_,i)=>`<i data-step-state="${i===step?'current':i<step?'done':'upcoming'}"></i>`).join('')}</span></nav></header>
-      <form class="ap-flow"><div class="ap-flow-title"><h1 tabindex="-1">${title}</h1><p class="ap-step-requirements">${next==='brand'?t('Brand name and contact email are required. All other details are optional.','نام برند و ایمیل تماس اجباری هستند؛ سایر اطلاعات اختیاری است.'):next==='self'?t('All customization fields are optional. You can continue with the defaults.','تمام تنظیمات اختیاری هستند؛ می‌توانید با پیش‌فرض‌ها ادامه دهید.'):next==='review'&&state.path==='brand'?t('All design preferences are optional. Share only what matters to your brand.','همهٔ ترجیحات طراحی اختیاری‌اند؛ فقط موارد مهم برای برندتان را مشخص کنید.'):next==='review'?t('A contact email is required for digital delivery.','ایمیل تماس برای تحویل دیجیتال اجباری است.'):t('Payment preview · Save your preferred method with your draft.','پیش‌نمایش پرداخت · روش دلخواه را همراه پیش‌نویس ذخیره کنید.')}</p>${next==='brand'? `<p>${t('Tell us how Aspectly Pro should look and work for your brand.','بگویید Aspectly Pro برای برندتان چه ظاهر و عملکردی داشته باشد.')}</p>`:''}</div><div class="ap-check-grid">${body()}</div><footer class="ap-actions"><span class="ap-action-lens" aria-hidden="true"></span>
+      <form class="ap-flow"><div class="ap-flow-title"><h1 tabindex="-1">${title}</h1><p class="ap-step-requirements">${next==='brand'?t('Brand name and contact email are required. All other details are optional.','نام برند و ایمیل تماس اجباری هستند؛ سایر اطلاعات اختیاری است.'):next==='self'?t('All customization fields are optional. You can continue with the defaults.','تمام تنظیمات اختیاری هستند؛ می‌توانید با پیش‌فرض‌ها ادامه دهید.'):next==='review'&&state.path==='brand'?t('All design preferences are optional. Share only what matters to your brand.','همهٔ ترجیحات طراحی اختیاری‌اند؛ فقط موارد مهم برای برندتان را مشخص کنید.'):next==='review'?t('A contact email is required for digital delivery.','ایمیل تماس برای تحویل دیجیتال اجباری است.'):t('Payment preview · Save your preferred method with your draft.','پیش‌نمایش پرداخت · روش دلخواه را همراه پیش‌نویس ذخیره کنید.')}</p>${next==='brand'? `<p>${t('Tell us how the template should look and work for your brand.','بگویید قالب برای برندتان چه ظاهر و عملکردی داشته باشد.')}</p>`:''}</div><div class="ap-check-grid">${body()}</div><footer class="ap-actions"><span class="ap-action-lens" aria-hidden="true"></span>
       ${next==='self'?button(t('Use defaults','تنظیمات پیش‌فرض'),'defaults'):''}
       <strong><bdi>${state.path==='brand'?t('Pending','در انتظار'):amount()}</bdi></strong>
       <button type="submit" class="ap-primary" data-next="${nextAction}">${action}</button></footer><p role="status" class="ap-status" tabindex="-1"></p></form>`;
@@ -589,7 +702,7 @@
   function save(status) {
     try {
       const {name,color,font,layout,density,showProducts,headline,cta,license,path,paymentMethod,delivery,email,notes,files,brandName,brandUrl,brandCategory,brandCountry,brandSize,brandGoal,brandPages,brandAssetsStatus,brandAudience,brandColors,brandFont,brandScope}=state;
-      localStorage.setItem('yasin-aspectly-draft', JSON.stringify({name,color,font,layout,density,showProducts,headline,cta,license,path,paymentMethod,delivery,email,notes,files,brandName,brandUrl,brandCategory,brandCountry,brandSize,brandGoal,brandPages,brandAssetsStatus,brandAudience,brandColors,brandFont,brandScope}));
+      localStorage.setItem('yasin-aspectly-draft'+draftSuffix, JSON.stringify({name,color,font,layout,density,showProducts,headline,cta,license,path,paymentMethod,delivery,email,notes,files,brandName,brandUrl,brandCategory,brandCountry,brandSize,brandGoal,brandPages,brandAssetsStatus,brandAudience,brandColors,brandFont,brandScope}));
       status.textContent=t('Draft saved on this device. Nothing was sent or charged.','پیش‌نویس روی این دستگاه ذخیره شد. اطلاعات ارسال نشد و مبلغی دریافت نشد.');
     } catch {
       status.textContent=t('This browser could not save your draft.','ذخیره پیش‌نویس در این مرورگر ممکن نبود.');
@@ -623,6 +736,7 @@
     state.brandColors=next.join(', ');
     const palette=checkoutBody.querySelector('[data-ap-palette]');
     palette.innerHTML=colorChoices();
+    updateAssembly();
     remember();
     (palette.querySelector(`[data-ap-color="${hex}"]`)||checkoutBody.querySelector('.ap-custom-color'))?.focus();
   }

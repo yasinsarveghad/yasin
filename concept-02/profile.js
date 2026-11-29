@@ -47,7 +47,7 @@ function profileAbout(){
     </section>
     <section class="ob-split ob-reveal">
       <div>${title(t('Story behind','داستان من'),t('A little more about me','کمی بیشتر درباره من'))}
-      <button class="ob-action" data-route="work">${t('View selected work','مشاهده نمونه‌کارها')} <span aria-hidden="true">↗</span></button></div>
+      <button class="ob-story-action entry-store market-glass-surface" type="button" data-route="work">${t('Explore my work','دیدن نمونه‌کارها')}</button></div>
       <div class="ob-story">
         <p>${t('I’m Yasin Sarveghad, an AI specialist, automation designer and website builder. At YS AI Syndicate, I explore how AI and connected tools can support day-to-day business operations.','من یاسین سروقد هستم، متخصص هوش مصنوعی، طراح اتوماسیون و سازندهٔ وب‌سایت. در YS AI Syndicate بررسی می‌کنم که هوش مصنوعی و ابزارهای متصل چطور می‌توانند به کار روزمرهٔ کسب‌وکارها کمک کنند.')}</p>
         <p>${t('I’ve learned by building, testing and refining ideas. Working through the details of APIs and eCommerce workflows taught me to understand each handoff before deciding what to automate.','با ساختن، آزمودن و اصلاح ایده‌ها یاد گرفته‌ام. کار با APIها و گردش‌کارهای فروش آنلاین به من یاد داد قبل از تصمیم‌گیری دربارهٔ اتوماسیون، بفهمم هر مرحله چطور به مرحلهٔ بعد وصل می‌شود.')}</p>
@@ -57,18 +57,18 @@ function profileAbout(){
     <section class="ob-contact ob-reveal">
       ${title(t('Contact','تماس'),t('Let’s build something useful.','با هم چیزی کاربردی بسازیم.'))}
       <div class="ob-split">
-        <p>${t('Tell me what you’re building and what you want to improve. You can review and download a draft before sharing it.','بگویید چه می‌سازید و چه چیزی باید بهتر شود. می‌توانید پیش‌نویس درخواست را قبل از اشتراک‌گذاری بررسی و دانلود کنید.')}</p>
-        <form class="contact-form ob-form">
-          <label>${t('Name','نام')}<input name="name" autocomplete="name" required maxlength="100"></label>
-          <label>${t('Email','ایمیل')}<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
-          <label>${t('Message','پیام')}<textarea name="message" required maxlength="5000" rows="5"></textarea></label>
-          <button class="ob-action" type="submit">${t('Review project brief','بررسی پیش‌نویس پروژه')} <span aria-hidden="true">↗</span></button>
-          <small>${t('The draft stays in your browser. Nothing is sent.','پیش‌نویس در مرورگر شما می‌ماند و چیزی ارسال نمی‌شود.')}</small>
-          <section id="brief-preview" class="brief-preview" hidden aria-live="polite" tabindex="-1"><h3>${t('Your project brief','پیش‌نویس پروژه')}</h3><pre></pre><button type="button" class="ob-action" data-download-brief>${t('Download brief','دانلود پیش‌نویس')} ↓</button></section>
-        </form>
+        <p>${t('Tell me what you’re building and what you want to improve. Choose quick contact or tell me more about your project.','بگویید چه می‌سازید و چه چیزی باید بهتر شود. برای یک پیام کوتاه یا مشاورهٔ پروژه، گزینهٔ مناسب را انتخاب کنید.')}</p>
+        <div data-connect-card></div>
       </div>
     </section>
   </article>`;
+}
+async function mountAboutStoryAction(action){
+  const {glassActionContent,mountGlassAction}=await import('/concept-02/glass-action.mjs?v=1');
+  if(!action.isConnected)return;
+  const folder='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>';
+  action.innerHTML=glassActionContent(action.textContent,folder);
+  return mountGlassAction(action);
 }
 function profileServices(){return hero('EXPERTISE / WAYS TO WORK TOGETHER','Less manual work.<br><span>More possibility.</span>','Focused support across AI, automation, and web design — shaped around the process you want to improve.')+serviceRows()+processSteps()+`<section class="scope-note"><span class="eyebrow">START WITH THE RIGHT QUESTION</span><h2>What should work better?</h2><p>A repetitive task, disconnected tools, a new website, or an AI idea. A clear starting point helps define the right scope.</p></section>`+contactStrip()}
 function profileWork(){

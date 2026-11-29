@@ -62,21 +62,15 @@ body.dark .obsidian-about{--ob-ink:#f6f6f6;--ob-muted:#ababaf;--ob-line:#303035;
 .ob-practice h3{font-size:clamp(23px,3vw,38px);margin:5px 0 8px}
 .ob-practice article div>p:last-child,.ob-story,.ob-contact .ob-split>p{color:var(--ob-muted)}
 .ob-story p+p{margin-top:1.4em}
-.ob-action{display:inline-flex;align-items:center;justify-content:center;gap:13px;min-height:46px;padding:0 19px;border:1px solid var(--ob-line);border-radius:999px;color:var(--ob-ink);transition:color .24s,background-color .24s,border-color .24s}
-.ob-section-title+.ob-action{margin-top:24px}
-.ob-action:focus-visible{outline:2px solid var(--ob-accent);outline-offset:4px}
+.ob-story-action{
+  margin-block-start:24px;
+  font-family:inherit;
+  font-size:14px;
+  font-weight:550;
+}
+.ob-story-action:focus-visible{outline:2px solid var(--ob-accent);outline-offset:4px}
 .ob-contact{padding-block:0 40px}
 .ob-contact>.ob-section-title{margin-bottom:30px}
-.ob-contact .ob-form{display:grid;gap:13px;border:0;padding:0;background:none;box-shadow:none;min-width:0}
-.ob-form label{display:grid;gap:6px;color:var(--ob-muted)}
-.ob-form :is(input,textarea){width:100%;background:var(--ob-field);color:var(--ob-ink);border:1px solid var(--ob-line);border-radius:12px;padding:10px 14px;font-size:16px}
-.ob-form :is(input,textarea):focus-visible{outline:2px solid var(--ob-accent);outline-offset:1px}
-.ob-form .ob-action[type=submit]{width:100%}
-.ob-form small{color:var(--ob-muted)}
-.ob-form pre{white-space:pre-wrap;overflow-wrap:anywhere}
-@media(hover:hover){
-  .ob-action:hover{color:var(--canvas);background:var(--ob-ink);border-color:transparent}
-}
 @keyframes ob-rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 @keyframes ob-portrait{from{opacity:0;transform:translateY(24px) scale(1.035)}to{opacity:1;transform:none}}
 @supports (animation-timeline:view()){
@@ -99,5 +93,4 @@ body.dark .obsidian-about{--ob-ink:#f6f6f6;--ob-muted:#ababaf;--ob-line:#303035;
 }
 @media(prefers-reduced-motion:reduce){
   .ob-hero img,.ob-hero-copy,.ob-reveal{animation:none}
-  .ob-action{transition:none}
 }

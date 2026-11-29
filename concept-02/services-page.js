@@ -1,24 +1,5 @@
 'use strict';
 
-const serviceCatalog = [
-  ['websites','Websites','وب‌سایت‌ها','Responsive sites built around clear content and useful interactions.','وب‌سایت واکنش‌گرا با محتوای روشن و تعامل‌های کاربردی.','Web · CMS','web'],
-  ['interface-design','Web UI/UX','طراحی رابط و تجربهٔ کاربری','Marketing sites and product interfaces that are easy to use.','صفحه‌های معرفی و رابط‌هایی که کار با آن‌ها ساده است.','UI · UX','web'],
-  ['ai-systems','AI systems','سیستم‌های هوش مصنوعی','Assistants and workflows shaped around the work your team does.','دستیارها و گردش‌کارهایی متناسب با کار تیم شما.','AI · Agents','ai'],
-  ['dashboards','SaaS & dashboards','پلتفرم و داشبورد','Clear data views for operations and internal tools.','نمای روشن داده‌ها برای عملیات و ابزارهای داخلی.','Data · SaaS','strategy'],
-  ['motion','Motion for UI','موشن رابط کاربری','Motion that explains a change or guides the next action.','حرکتی که تغییر را توضیح می‌دهد یا قدم بعدی را نشان می‌دهد.','Motion','ys'],
-  ['automation','Workflow automation','اتوماسیون گردش‌کار','Connect tools, reduce repetitive work and keep reviews visible.','اتصال ابزارها، کاهش کار تکراری و مشخص‌کردن نقاط بازبینی.','APIs · Workflows','automation'],
-  ['consulting','Systems consulting','مشاورهٔ طراحی سیستم','Map the process and choose what to improve first.','فرایند را ترسیم کنید و اولویت بهبود را مشخص کنید.','Strategy','integrations']
-];
-
-const serviceFavoritesKey = 'yasin-service-favorites';
-const serviceFavorites = new Set();
-try {
-  const saved = JSON.parse(localStorage.getItem(serviceFavoritesKey) || '[]');
-  if (Array.isArray(saved)) serviceCatalog.forEach(([id]) => {
-    if (saved.includes(id)) serviceFavorites.add(id);
-  });
-} catch {}
-
 const serviceGroups = [
   ['all', 'All', 'همه'],
   ['design', 'Design & Web', 'طراحی و وب'],
@@ -46,8 +27,147 @@ const serviceBriefs = [
   [['A walkthrough with the people doing the work', 'Current constraints and recurring problems', 'A prioritized plan your team can act on'], ['مرور فرایند با افراد مسئول اجرا', 'محدودیت‌ها و مشکلات تکرارشونده', 'برنامه‌ای اولویت‌بندی‌شده برای اقدام']],
 ];
 
+const servicePlanExtras = {
+  websites: [
+    ['Single-page scope','محدودهٔ تک‌صفحه‌ای','Mobile and desktop layouts','چیدمان موبایل و دسکتاپ'],
+    ['Multi-page structure','ساختار چندصفحه‌ای','Reusable CMS sections','بخش‌های محتوایی قابل استفادهٔ مجدد'],
+    ['Custom integrations','اتصال‌های سفارشی','Migration and launch plan','برنامهٔ مهاجرت و انتشار'],
+  ],
+  'interface-design': [
+    ['One priority user flow','یک مسیر اولویت‌دار کاربر','Wireframe review','بازبینی وایرفریم'],
+    ['Reusable UI components','کامپوننت‌های قابل استفادهٔ مجدد','Interactive prototype','نمونهٔ تعاملی'],
+    ['Design system foundations','پایه‌های دیزاین سیستم','Developer handoff','مستند تحویل به توسعه‌دهنده'],
+  ],
+  'ai-systems': [
+    ['One assistant use case','یک کاربرد مشخص دستیار','Sample response tests','آزمون پاسخ‌های نمونه'],
+    ['Knowledge source design','طراحی منابع دانش','Human escalation flow','مسیر ارجاع به انسان'],
+    ['Tool access and approval rules','دسترسی ابزارها و قواعد تأیید','Evaluation and rollout plan','برنامهٔ ارزیابی و راه‌اندازی'],
+  ],
+  dashboards: [
+    ['One dashboard view','یک نمای داشبورد','Metric definitions','تعریف شاخص‌ها'],
+    ['Multiple views and states','چند نما و وضعیت رابط','Interactive dashboard prototype','نمونهٔ تعاملی داشبورد'],
+    ['Role and access model','مدل نقش‌ها و دسترسی','Data integration plan','برنامهٔ اتصال داده‌ها'],
+  ],
+  motion: [
+    ['One key interaction','یک تعامل کلیدی','Timing and easing specs','مشخصات زمان‌بندی و منحنی حرکت'],
+    ['Motion across several states','حرکت میان چند وضعیت','Interactive motion prototype','نمونهٔ تعاملی موشن'],
+    ['Reusable motion guidelines','راهنمای یکپارچهٔ موشن','Implementation handoff','تحویل مشخصات پیاده‌سازی'],
+  ],
+  automation: [
+    ['One trigger and output','یک محرک و یک خروجی','Workflow map','نقشهٔ گردش‌کار'],
+    ['Multi-tool workflow','گردش‌کار چندابزاری','Validation and exception paths','مسیرهای اعتبارسنجی و خطا'],
+    ['Agent and human review steps','مراحل بررسی ایجنت و انسان','Monitoring and recovery plan','برنامهٔ پایش و بازیابی'],
+  ],
+  consulting: [
+    ['Focused process review','بازبینی یک فرایند مشخص','Priority recommendations','پیشنهادهای اولویت‌بندی‌شده'],
+    ['Stakeholder walkthrough','مرور فرایند با افراد درگیر','Prioritized implementation roadmap','نقشهٔ راه اولویت‌دار اجرا'],
+    ['Cross-team process mapping','ترسیم فرایند میان تیم‌ها','Phased delivery and metrics','تحویل مرحله‌ای و معیارهای سنجش'],
+  ],
+};
+
+function renderServicePlans(item,t,check) {
+  const panels = servicePlanExtras[item[0]];
+  const descriptions = [
+    ['Define a focused first scope.','یک محدودهٔ مشخص برای شروع تعریف کنید.'],
+    ['Develop the core scope across more than one requirement.','محدودهٔ اصلی را برای چند نیاز توسعه دهید.'],
+    ['Scope the project around your team and systems.','محدوده را متناسب با تیم و سیستم‌هایتان مشخص کنید.'],
+  ];
+  const art = ['fold','ribbon','arc'];
+  const context = new URLSearchParams(location.search);
+  const requested = context.get('service') === item[0] ? servicePlanNames.findIndex(([id]) => id === context.get('plan')) : -1;
+  const selected = requested < 0 ? 1 : requested;
+  const image = (name, eager=false) => `<img src="/concept-02/work-assets/plan-art/${name}.webp" alt="" decoding="async"${eager?'':' loading="lazy"'}>`;
+  return `<section class="av-panel av-plans" aria-labelledby="av-plans-title">
+    <h2 id="av-plans-title">${t('Pick your Plan','پلن خود را انتخاب کنید')}</h2>
+    <div class="connect-switch" data-service-plan-switch role="tablist" aria-labelledby="av-plans-title"><span class="connect-lens" aria-hidden="true"></span>${servicePlanNames.map(([id,en,fa],i)=>
+      `<button type="button" role="tab" id="av-plan-tab-${id}" aria-selected="${i===selected}" tabindex="${i===selected?0:-1}" aria-controls="av-plan-${id}">${t(en,fa)}</button>`).join('')}</div>
+    <div class="av-plan-stage">${servicePlanNames.map(([id,en,fa],i)=>{
+      const [first,firstFa,second,secondFa]=panels[i];
+      const params=new URLSearchParams({service:item[0],plan:id});
+      const bullets=[t(first,firstFa),t(second,secondFa)];
+      const extra=serviceDeliverables[serviceCatalog.indexOf(item)][t(0,1)][i];
+      const included=[...bullets,extra,t('Scope and handoff review','بازبینی محدوده و تحویل')];
+      return `<div class="av-plan-pane" id="av-plan-${id}" data-tier="${id}" role="tabpanel" tabindex="0" aria-labelledby="av-plan-tab-${id}" ${i===selected?'':'hidden'}>
+        <div class="av-plan-hero">
+          <div class="av-plan-intro">
+            <h3>${t(en,fa)}</h3>
+            <div class="av-plan-quote"><span aria-hidden="true">${t('Quote','برآورد')}</span><strong>${t('Quote','برآورد')}</strong><em>${t('/ project','برای پروژه')}</em></div>
+            <p class="av-plan-description">${t(...descriptions[i])}</p>
+            <ul class="av-plan-highlights">${bullets.map(line=>`<li>${check}<span>${line}</span></li>`).join('')}</ul>
+            <a class="entry-store market-glass-surface" data-service-plan-action href="/services/request/?${params}">${t('Request this plan','درخواست این پلن')}</a>
+          </div>
+          <div class="av-plan-art" aria-hidden="true">${image(art[i],i===selected)}</div>
+        </div>
+        <div class="av-plan-included"><h4>${t('What’s included','چه چیزهایی تحویل می‌گیرید؟')}</h4>
+          <ul>${included.map(line=>`<li>${check}<span>${line}</span></li>`).join('')}</ul></div>
+      </div>`;
+    }).join('')}</div></section>`;
+}
+
+function mountServiceGlassActions(page) {
+  const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h7l4 4v12H7zM14 4v5h4M10 12h5m-5 4h5"/></svg>';
+  import('/concept-02/glass-action.mjs?v=1').then(({glassActionContent,mountGlassAction})=>{
+    return Promise.all([...page.querySelectorAll('[data-service-plan-action],[data-service-request-action]')].map(async action=>{
+      if(!action.isConnected) return;
+      action.innerHTML=glassActionContent(action.textContent,icon);
+      const cleanup=await mountGlassAction(action);
+      if(action.isConnected) clearServiceLenses.push(cleanup);
+      else cleanup?.();
+    }));
+  }).catch(()=>{});
+}
+
+function mountServicePlans(page) {
+  const track=page.querySelector('[data-service-plan-switch]');
+  if (!track) return;
+  const tabs=[...track.querySelectorAll('[role=tab]')];
+  const stage=track.nextElementSibling;
+  const paneFor=tab=>page.querySelector('#'+tab.getAttribute('aria-controls'));
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  let current=tabs.find(tab=>tab.getAttribute('aria-selected')==='true');
+  let resizeMotion;
+  let switchLens;
+  import('/concept-02/connect-switch.mjs').then(({mountConnectSwitchLens})=>{
+    if(!track.isConnected) return;
+    switchLens=mountConnectSwitchLens(track,()=>current);
+    switchLens.position();
+    clearServiceLenses.push(()=>switchLens.destroy());
+  }).catch(()=>{});
+  function select(tab) {
+    if(tab===current) return;
+    const previousLens=switchLens?.bounds();
+    const before=stage.getBoundingClientRect().height;
+    resizeMotion?.cancel();
+    current=tab;
+    tabs.forEach(button=>{
+      const active=button===tab;
+      button.tabIndex=active?0:-1;
+      button.setAttribute('aria-selected',String(active));
+      paneFor(button).hidden=!active;
+    });
+    switchLens?.position(previousLens);
+    paneFor(tab).querySelector('.av-plan-art img').loading='eager';
+    if(motion.matches) return;
+    const after=stage.getBoundingClientRect().height;
+    if(Math.abs(before-after)>1) resizeMotion=stage.animate([{height:before+'px'},{height:after+'px'}],{duration:480,easing:'cubic-bezier(.22,1,.36,1)'});
+  }
+  track.addEventListener('click',event=>{
+    const tab=event.target.closest('[role=tab]');
+    if(tab) select(tab);
+  });
+  track.addEventListener('keydown',event=>{
+    const index=tabs.indexOf(event.target);
+    if(index<0||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+    event.preventDefault();
+    const direction=page.dir==='rtl'?-1:1;
+    const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:
+      (index+tabs.length+direction*(event.key==='ArrowRight'?1:-1))%tabs.length;
+    select(tabs[next]);
+    tabs[next].focus();
+  });
+}
+
 let serviceFilter = 'all';
-let serviceGalleryObserver;
 let serviceFilterObserver;
 let clearServiceLenses = [];
 
@@ -64,7 +184,6 @@ function renderServicePage(slug) {
   const group = entry => serviceGroups.find(([id]) => id === serviceGroupByIndex[serviceCatalog.indexOf(entry)]);
   const groupName = entry => t(...group(entry).slice(1));
   const svg = (path) => `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${path}</svg>`;
-  const heart = svg('<path d="M20.8 8.6c0 4.5-8.8 10-8.8 10s-8.8-5.5-8.8-10A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.8 1.9Z"/>');
   const bag = svg('<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 13h18m-11 0v2h4v-2"/>');
   const arrow = svg('<path d="M6 18 18 6M8 6h10v10"/>');
   const home = svg('<path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-6h6v6"/>');
@@ -78,57 +197,50 @@ function renderServicePage(slug) {
   const badge = (text, icon = '') => `<span class="av-badge">${icon}${text}</span>`;
   const topics = entry => `<div class="av-tags av-service-topics">${badge(groupName(entry), bag)}${badge(`<bdi>${entry[5]}</bdi>`, tag)}</div>`;
   const outputs = entry => serviceDeliverables[serviceCatalog.indexOf(entry)][fa ? 1 : 0];
-  const gradientIcon = icon => {
-    const mask = encodeURIComponent(icon.replace('stroke="currentColor"', 'stroke="white"')
-      .replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
-    return `<span class="av-fact-icon" aria-hidden="true" style="--av-fact-mask: url(&quot;data:image/svg+xml,${mask}&quot;)"></span>`;
-  };
-  const facts = (entry, onCard = false) => {
-    const paint = onCard ? gradientIcon : icon => icon;
-    return `<ul class="av-facts">
-      <li>${paint(layers)}<bdi>${entry[5]}</bdi></li>
-      ${outputs(entry).slice(0, 2).map((line, index) => `<li>${paint(index === 0 ? scope : deliverable)}${line}</li>`).join('')}
-    </ul>`;
-  };
+  const facts = entry => `<ul class="av-facts">
+    <li>${layers}<bdi>${entry[5]}</bdi></li>
+    ${outputs(entry).slice(0, 2).map((line, index) => `<li>${index === 0 ? scope : deliverable}${line}</li>`).join('')}
+  </ul>`;
   const card = (entry, index, compact = false) => {
     const href = '#/services/' + entry[0];
-    return `<article class="av-card${compact ? ' av-card-compact' : ' av-enter'}" ${compact ? `dir="${fa ? 'rtl' : 'ltr'}"` : `data-service-group="${group(entry)[0]}" style="--delay:${Math.min(index, 5) * 45}ms"`}>
-      <div class="av-card-cover" aria-hidden="true">${image(entry, entry[0] === 'interface-design' ? 'platform' : 'hero', index < 3)}</div>
-      <span class="av-card-category av-card-glass market-card-category market-card-glass">${groupName(entry)}</span>
-      <button type="button" class="av-card-favorite av-card-glass market-card-favorite market-card-glass"
-        data-service-favorite="${entry[0]}" aria-pressed="${serviceFavorites.has(entry[0])}"
-        aria-label="${t('Favorite', 'علاقه‌مندی:')} ${name(entry)}">${heart}</button>
-      <a class="av-media" href="${href}" aria-label="${t('Preview', 'پیش‌نمایش')} ${name(entry)}">
-        <span class="av-pill av-overlay market-glass-surface">${t('Preview service', 'پیش‌نمایش خدمت')}</span>
-      </a>
-      <h2><a href="${href}">${name(entry)}</a></h2>
-      <p class="av-card-description">${description(entry)}</p>
-      ${compact ? '' : facts(entry, true)}
-      <a class="av-pill av-primary" href="${href}">${t('Explore service', 'مشاهدهٔ جزئیات')}</a>
+    const preview = entry[0] === 'interface-design' ? 'platform' : 'hero';
+    return `<article class="ys-offer-card${compact ? ' av-card-compact' : ' av-enter'}" ${compact ? '' : `data-service-group="${group(entry)[0]}"`} style="--delay:${Math.min(index, 5) * 45}ms">
+      <header class="ys-offer-head"><h2>${name(entry)}</h2><a class="entry-contact entry-contact--standalone ys-offer-action" href="${href}">${t('View service','مشاهدهٔ خدمت')}</a></header>
+      <div class="ys-offer-media">
+        <span class="ys-offer-tag">${groupName(entry)}</span>
+        <a class="ys-offer-art ys-offer-stack" href="${href}" aria-label="${t('Preview', 'پیش‌نمایش')} ${name(entry)}">
+          <span class="ys-offer-shot ys-offer-shot--left" aria-hidden="true"><span class="ys-offer-rear-lens"></span></span>
+          <span class="ys-offer-shot ys-offer-shot--right" aria-hidden="true"><span class="ys-offer-rear-lens"></span></span>
+          <span class="ys-offer-shot ys-offer-shot--front">${image(entry, preview, index < 3)}</span>
+        </a>
+      </div>
+      <dl class="ys-offer-facts">
+        <div><dt>${t('Starting price','شروع قیمت')}</dt><dd>${t('By quote','پس از برآورد')}</dd></div>
+        <div><dt>${t('Delivery','زمان تحویل')}</dt><dd>${t('After scoping','پس از تعیین محدوده')}</dd></div>
+      </dl>
+      <p class="ys-offer-description">${description(entry)}</p>
     </article>`;
   };
   const contact = label => `<a class="av-pill av-primary" href="#/contact">${label}${arrow}</a>`;
 
-  const gallery = (items, variant) => `<div class="av-gallery-track">${[...items, ...items].map(entry => image(entry, variant, false)).join('')}</div>`;
-  const closing = `<section class="av-catalog-end" aria-labelledby="av-catalog-end-title">
-    <div class="av-gallery" aria-hidden="true">
-      <div class="av-gallery-reels">
-        ${gallery(serviceCatalog.slice(0, 4), 'platform')}
-        ${gallery(serviceCatalog.slice(3), 'hero')}
-      </div>
-    </div>
-    <div class="av-catalog-end-copy">
-      <h2 id="av-catalog-end-title">${t('Have a project in mind?', 'پروژه‌ای در ذهن دارید؟')}</h2>
-      <p>${t('Tell me what you want to build or improve. We can start with the goal, the scope and the right next step.', 'بگویید چه می‌خواهید بسازید یا بهبود بدهید. از هدف، محدودهٔ کار و قدم بعدی شروع می‌کنیم.')}</p>
-      ${contact(t('Discuss a project', 'گفت‌وگو دربارهٔ پروژه'))}
-    </div>
-  </section>`;
-
   if (!slug) return `<article class="av-store av-services av-services-catalog" dir="${fa ? 'rtl' : 'ltr'}">
-    <section class="av-intro av-enter">
-      <h1>${t('All Services', 'همهٔ خدمات')}</h1>
-      <p>${t('Explore services for websites, digital products, AI systems and connected workflows.', 'خدمات طراحی وب‌سایت و محصول دیجیتال، سیستم‌های هوش مصنوعی و گردش‌کارهای متصل را بررسی کنید.')}</p>
+    <section class="av-services-hero" aria-labelledby="av-services-hero-title">
+      <img class="av-services-hero-photo" src="/concept-02/assets/services-cloud-hero.webp" width="1536" height="1024" alt="" fetchpriority="high" decoding="async">
+      <div class="av-services-hero-inner">
+        <div class="av-services-hero-title">
+          <span class="av-hero-pill"><span class="av-hero-lens" aria-hidden="true"></span><span>${t('Services', 'خدمات')}</span></span>
+          <h1 id="av-services-hero-title">${t('Design and build', 'طراحی و ساخت')} <span>${t('for how you work.', 'برای شیوهٔ کار شما')}</span></h1>
+        </div>
+        <div class="av-services-hero-side">
+          <p>${t('Websites, digital products, AI agents and automations. Explore the services below to find the right starting point for your project.', 'وب‌سایت، محصول دیجیتال، ایجنت هوش مصنوعی و اتوماسیون. خدمات پایین صفحه را ببینید تا نقطهٔ شروع مناسب پروژه‌تان را پیدا کنید.')}</p>
+          <div class="av-services-hero-chips">
+            <span class="av-hero-pill"><span class="av-hero-lens" aria-hidden="true"></span><span>${t(`${serviceCatalog.length} services`, `${serviceCatalog.length.toLocaleString('fa-IR')} خدمت`)}</span></span>
+            <a class="av-hero-pill" href="#/contact"><span class="av-hero-lens" aria-hidden="true"></span><span>${t('Project consultation', 'مشاورهٔ پروژه')}</span></a>
+          </div>
+        </div>
+      </div>
     </section>
+    <div class="av-services-catalog-body">
     <div class="av-filters av-enter">
       <div class="av-filter-bar" role="group" aria-label="${t('Service categories', 'دسته‌بندی خدمات')}">
         <span class="liquid-lens" aria-hidden="true"></span>
@@ -137,7 +249,8 @@ function renderServicePage(slug) {
     </div>
     <p class="av-sr" data-service-count role="status"></p>
     <div class="av-grid">${serviceCatalog.map((entry, index) => card(entry, index)).join('')}</div>
-    ${closing}
+    ${portfolioNextSteps(t)}
+    </div>
   </article>`;
 
   if (!item) return `<article class="av-store av-services" dir="${fa ? 'rtl' : 'ltr'}">
@@ -145,6 +258,7 @@ function renderServicePage(slug) {
       <a class="av-pill av-primary" href="#/services">${t('All services', 'همهٔ خدمات')}</a>
     </section></article>`;
 
+  const requestCategory = {'ai-systems':'agent',automation:'automation',dashboards:'platform'}[item[0]];
   const deliverables = outputs(item);
   const brief = serviceBriefs[serviceCatalog.indexOf(item)][fa ? 1 : 0];
   const related = [
@@ -186,6 +300,7 @@ function renderServicePage(slug) {
         <button type="button" class="av-media av-feature av-enter" data-service-preview aria-label="${t('View full preview', 'مشاهدهٔ پیش‌نمایش کامل')}">
           ${image(item, visual, true)}
         </button>
+        ${renderServicePlans(item,t,check)}
         <section class="av-panel av-enter"><h2>${t('What you get', 'آنچه تحویل می‌گیرید')} <span class="av-section-icon">${check}</span></h2>
           <ul>${deliverables.map(line => `<li>${line}</li>`).join('')}</ul>
         </section>
@@ -200,7 +315,7 @@ function renderServicePage(slug) {
         </section>
         <section class="av-panel av-service-next av-enter">
           <div><h2>${t('Let’s plan your project', 'پروژه‌تان را برنامه‌ریزی کنیم')}</h2><p>${t('Share your goal so we can define the next step.', 'هدفتان را بگویید تا قدم بعدی را مشخص کنیم.')}</p></div>
-          ${contact(t('Get in touch', 'تماس'))}
+          <a class="entry-store market-glass-surface" data-service-request-action href="${requestCategory ? '/templates/request/?category='+requestCategory : '#/contact'}">${t('Request a project', 'ارسال درخواست پروژه')}</a>
         </section>
       </div>
     </div>
@@ -295,7 +410,6 @@ function mountRelatedServices(page, reduceMotion) {
 }
 
 function mountServicePage(root) {
-  serviceGalleryObserver?.disconnect();
   serviceFilterObserver?.disconnect();
   clearServiceLenses.forEach(cleanup => cleanup?.());
   clearServiceLenses = [];
@@ -320,7 +434,7 @@ function mountServicePage(root) {
   const filters = [...page.querySelectorAll('button[data-service-filter]')];
   const filterBar = page.querySelector('.av-filter-bar');
   const lens = filterBar?.querySelector('.liquid-lens');
-  const glass = [...page.querySelectorAll('.av-card :is(.av-overlay, .av-card-glass)')];
+  const glass = [...page.querySelectorAll('.av-hero-lens, .ys-offer-rear-lens, .ys-next-lens, .av-card :is(.av-overlay, .av-card-glass)')];
   if (glass.length) import('/concept-02/clear-glass.mjs?v=3').then(({mountClearGlass}) => {
     clearServiceLenses.push(...glass.filter(surface => surface.isConnected).map(mountClearGlass));
   }).catch(() => {});
@@ -344,15 +458,8 @@ function mountServicePage(root) {
 
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   mountRelatedServices(page, reduceMotion);
-  const gallery = page.querySelector('.av-gallery');
-  if (gallery) {
-    serviceGalleryObserver = new IntersectionObserver(([entry], observer) => {
-      if (!page.isConnected) observer.disconnect();
-      else gallery.toggleAttribute('data-moving', entry.isIntersecting);
-    });
-    serviceGalleryObserver.observe(gallery);
-  }
-
+  mountServicePlans(page);
+  if (stages) mountServiceGlassActions(page);
   function updateFilter() {
     let visible = 0;
     cards.forEach(card => {
@@ -384,28 +491,6 @@ function mountServicePage(root) {
   });
   const dialog = page.querySelector('.av-dialog');
   page.addEventListener('click', event => {
-    const favorite = event.target.closest('[data-service-favorite]');
-    if (favorite) {
-      const id = favorite.dataset.serviceFavorite;
-      const selected = !serviceFavorites.has(id);
-      if (selected) serviceFavorites.add(id);
-      else serviceFavorites.delete(id);
-      page.querySelectorAll(`[data-service-favorite="${id}"]`).forEach(button => {
-        button.setAttribute('aria-pressed', String(selected));
-      });
-      try { localStorage.setItem(serviceFavoritesKey, JSON.stringify([...serviceFavorites])); } catch {}
-      const heart = favorite.querySelector('svg');
-      heart.getAnimations().forEach(animation => animation.cancel());
-      if (selected && !reduceMotion.matches) {
-        heart.animate([
-          {transform: 'scale(.83) rotate(-8deg)'},
-          {transform: 'scale(1.23) rotate(8deg)', offset: .47},
-          {transform: 'scale(.96) rotate(-3deg)', offset: .76},
-          {transform: 'none'},
-        ], {duration: 390, easing: 'cubic-bezier(.2,.7,.3,1)'});
-      }
-      return;
-    }
     const filter = event.target.closest('[data-service-filter]');
     if (filter && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
       serviceFilter = filter.dataset.serviceFilter;

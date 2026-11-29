@@ -1,0 +1,31 @@
+#main :is(a.framer-COTOK, button.framer-Pvqjx)[data-home-replaced] { display: none !important; }
+
+#main .home-action {
+  --entry-ink: #171719;
+  --entry-store: #fff;
+  box-sizing: border-box;
+  position: relative;
+  max-inline-size: 100%;
+  border: 0;
+  font: 500 15px/1.2 "SF Pro Display", system-ui, sans-serif;
+  text-decoration: none;
+  white-space: normal;
+  text-align: start;
+  cursor: pointer;
+}
+html[data-theme="dark"] #main .home-action {
+  --entry-ink: #f5f5f7;
+  --entry-store: #222329;
+}
+html[data-theme="dark"] #main section[data-framer-name="CTA"] .home-action {
+  --entry-ink: #171719;
+  --entry-store: #fff;
+}
+html[lang="fa"] #main .home-action { font-family: Vazirmatn, Tahoma, sans-serif; }
+#main .home-action.entry-contact:not(:is(:hover, :focus-visible)) { color: var(--entry-ink); }
+#main #services [data-framer-name="Custom Scope"] .home-action.entry-contact {
+  --entry-ink: #f5f5f7;
+  --connect-rest-ink: var(--entry-ink);
+}
+#main .home-action:focus-visible { outline: 2px solid #4777db; outline-offset: 3px; }
+#main .home-action > span { pointer-events: none; }

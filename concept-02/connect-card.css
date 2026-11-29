@@ -1,4 +1,4 @@
-@import url('./glass-action.css?v=1');
+@import url('/concept-02/glass-action.css?v=1');
 
 .connect-card {
   --connect-paper: #fbfbfc;
@@ -54,15 +54,15 @@ body.dark .connect-card, html[data-theme="dark"] .connect-card {
   border: 0;
   border-radius: 999px;
   background: none;
-  color: #777780;
+  color: #696970;
   font: 400 15px/1.25 "SF Pro Display", system-ui, sans-serif;
   letter-spacing: .01em;
   cursor: pointer;
-  white-space: nowrap;
+  white-space: normal;
   -webkit-tap-highlight-color: transparent;
   transition: color 300ms ease;
 }
-.connect-switch button[aria-selected="true"] {color: #111116; font-weight: 500;}
+.connect-switch button[aria-selected="true"] {color: #111116;}
 .connect-lens {
   position: absolute;
   top: 5px;
@@ -93,6 +93,7 @@ body.dark .connect-card, html[data-theme="dark"] .connect-card {
   .connect-switch button[aria-selected="true"] {color: HighlightText; background: Highlight;}
 }
 .connect-card form, .connect-pair, .connect-field {display: grid; gap: 15px;}
+.connect-card form {grid-template-columns: minmax(0, 1fr);}
 .connect-pair {grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start;}
 .connect-field {gap: 6px; min-width: 0;}
 .connect-field > span, .connect-services legend {font-size: 13px; font-weight: 600;}
@@ -115,7 +116,7 @@ body.dark .connect-card, html[data-theme="dark"] .connect-card {
 .connect-field :is(input,textarea,select):focus {border-color: var(--connect-focus); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb,var(--connect-focus) 18%,transparent);}
 .connect-field [aria-invalid="true"] {border-color: var(--connect-error-color);}
 .connect-error {color: var(--connect-error-color); font-size: 12px;}
-.connect-hint {color: var(--connect-muted); font-size: 12px;}
+.connect-hint {color: var(--connect-muted); font-size: 12px; overflow-wrap: anywhere;}
 .connect-services {margin: 0; padding: 0; border: 0; min-inline-size: 0;}
 .connect-services > div {display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px;}
 .connect-services label {position: relative; cursor: pointer;}
@@ -130,36 +131,30 @@ body.dark .connect-card, html[data-theme="dark"] .connect-card {
 .connect-bars .filled {background: var(--connect-ink);}
 .connect-actions {display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px;}
 .connect-step-actions .connect-primary {margin-inline-start: auto;}
-.connect-card button.connect-primary {
-  --entry-ink: #fff;
-  --entry-store: #1d1d1f;
-  position: relative;
-  isolation: isolate;
-  min-height: 46px;
-  border: 0;
-  background: var(--entry-store);
-  color: var(--entry-ink);
-  font-weight: 620;
-  box-shadow: inset 0 1px 1px #ffffff36, 0 2px 6px #15152124;
-  transition: translate 320ms cubic-bezier(.22,1,.36,1), box-shadow .24s, scale .2s;
-}
-.connect-card .connect-primary::before {opacity: .32;}
-.connect-card .connect-primary:active {scale: .97;}
+.connect-card .connect-primary,
 .connect-card .connect-secondary {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
+  max-inline-size: 100%;
   border: 0;
-  border-radius: 999px;
-  padding-inline: 12px;
-  background: transparent;
-  color: var(--connect-ink);
-  font-size: 13px;
-  font-weight: 550;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
+  font-family: inherit;
+  text-align: start;
+  text-decoration: none;
+  white-space: normal;
   cursor: pointer;
-  transition: background-color 180ms ease, color 180ms ease;
 }
-.connect-card .connect-secondary:is(:hover,:focus-visible) {background: #fff; color: #171719;}
+.connect-card .connect-primary {
+  --entry-ink: var(--connect-ink);
+  --entry-store: var(--connect-paper);
+}
+.connect-card .connect-primary > span:not([aria-hidden]) {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.connect-card .connect-secondary {
+  --connect-rest-ink: var(--connect-ink);
+}
 .connect-review {display: grid; gap: 6px; margin: 0;}
 .connect-review > div {display: grid; grid-template-columns: 53px minmax(0,1fr) auto; align-items: start; gap: 8px; padding: 5px 8px; border-radius: 12px; background: var(--connect-track); font-size: 13px;}
 .connect-review dt,.connect-review dd {margin: 0; padding-block: 10px; overflow-wrap: anywhere;}
@@ -169,7 +164,7 @@ body.dark .connect-card, html[data-theme="dark"] .connect-card {
 .connect-ready {display: grid; justify-items: center; text-align: center; gap: 12px; padding-block: 28px;}
 .connect-ready p {margin: 0; color: var(--connect-muted);}
 .connect-ready .connect-actions {justify-content: center;}
-.connect-ready svg {width: 76px; overflow: visible; color: var(--connect-green);}
+.connect-ready > svg {width: 76px; overflow: visible; color: var(--connect-green);}
 .connect-halo {fill: currentColor; opacity: .12; transform-origin: center; animation: connect-halo 760ms cubic-bezier(.2,.8,.2,1) both;}
 .connect-ring {fill: none; stroke: currentColor; stroke-width: 2; transform-origin: center; animation: connect-ring 530ms cubic-bezier(.2,.85,.25,1.3) both;}
 .connect-tick {fill: none; stroke: currentColor; stroke-width: 4.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: connect-tick 380ms 180ms cubic-bezier(.25,.7,.2,1) both;}

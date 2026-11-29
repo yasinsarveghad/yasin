@@ -1,0 +1,119 @@
+/* Shared service and product card. The preview is contained entirely inside the media panel. */
+.ys-offer-card {
+  --offer-paper:#fff;
+  --offer-ink:#191b2a;
+  --offer-muted:#52596d;
+  --offer-edge:#dce0ee;
+  --offer-panel:#eff0fa;
+  --offer-halo:#405ce715;
+  display:grid;align-content:start;gap:14px;min-width:0;padding:16px;
+  border-radius:24px;border:1px solid var(--offer-edge);background:var(--offer-paper);color:var(--offer-ink);
+  box-shadow:0 6px 16px #23264e09;
+  font-family:'SF Pro Display',Vazirmatn,system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  transition:box-shadow .28s,border-color .28s;
+}
+:is([data-theme=dark],body.dark) .ys-offer-card {
+  --offer-paper:#23252b;--offer-ink:#f3f4f7;--offer-muted:#b9bfd0;
+  --offer-edge:#3f4456;--offer-panel:#2d3041;--offer-halo:#7890ff24;
+}
+[dir=rtl] .ys-offer-card {font-family:Vazirmatn,system-ui,sans-serif}
+.ys-offer-card[hidden] {display:none!important}
+.ys-offer-card :is(a,button):focus-visible {outline:2px solid #4687ef;outline-offset:3px}
+.ys-offer-head {display:flex;align-items:center;justify-content:space-between;gap:9px;min-width:0}
+:is(.av-services,.market-store-page) .ys-offer-card .ys-offer-head h2 {
+  margin:0;font-size:clamp(.95rem,1.45vw,1.35rem);line-height:1.26;letter-spacing:normal;font-weight:500;min-width:0;overflow-wrap:anywhere;
+}
+.av-services .ys-offer-action {flex:none;font-size:.85rem;font-weight:500}
+.market-store-page .ys-offer-action {
+  display:inline-flex;align-items:center;justify-content:center;min-height:40px;flex:none;
+  border:1px solid var(--offer-edge);border-radius:999px;padding-inline:12px;
+  color:var(--offer-ink);font-size:.78rem;font-weight:600;white-space:nowrap;
+  background:var(--offer-panel);text-decoration:none;transition:background .2s,border-color .2s;
+}
+.ys-offer-media {
+  position:relative;display:grid;place-items:center;aspect-ratio:1.65;padding:47px 10% 18px;
+  border:1px solid var(--offer-edge);border-radius:19px;background:var(--offer-panel);
+}
+.ys-offer-tag {
+  position:absolute;top:10px;left:10px;max-width:calc(100% - 58px);z-index:2;
+  padding:5px 9px;border:1px solid #fff;border-radius:999px;
+  background:var(--offer-paper);color:var(--offer-ink);font-size:.78rem;font-weight:500;line-height:1.3;overflow-wrap:anywhere;
+}
+.ys-offer-art {
+  display:block;position:relative;width:min(100%,270px);aspect-ratio:1.7;overflow:hidden;
+  border:2px solid #6ba9ff;border-radius:15px;background:var(--offer-paper);box-shadow:0 12px 20px #10183736;
+  transition:transform .36s cubic-bezier(.2,.7,.27,1),box-shadow .36s;
+}
+.ys-offer-art.ys-offer-stack {
+  width:min(80%,250px);overflow:visible;isolation:isolate;
+  border:0;background:none;box-shadow:none;
+}
+.ys-offer-shot {
+  position:absolute;inset:0;overflow:hidden;border-radius:15px;
+  background:var(--offer-paper);
+  opacity:0;transform:translateY(9%) scale(.88);
+  transition:transform .58s cubic-bezier(.2,.8,.2,1),opacity .28s,box-shadow .35s;
+}
+.ys-offer-shot--left {
+  --preview-open:translate(-34%,-9%) rotate(-11deg) scale(.87);
+  background:#f06400;
+}
+.ys-offer-shot--right {
+  --preview-open:translate(34%,-9%) rotate(11deg) scale(.87);
+  background:#0056e6;
+}
+.ys-offer-shot--front {
+  border:1px solid #fff;
+  --preview-open:translateY(-13%) scale(1.015);
+  z-index:1;opacity:1;transform:none;box-shadow:0 12px 20px #10183736;
+}
+.ys-offer-card:has(:is(.ys-offer-action,.ys-offer-stack):focus-visible) .ys-offer-shot {
+  transform:var(--preview-open);opacity:1;box-shadow:0 9px 19px #10183738;
+}
+.ys-offer-art img {display:block;width:100%;height:100%;object-fit:cover;object-position:center 35%;transition:filter .25s,transform .4s}
+.ys-offer-overlay {
+  position:absolute;inset:auto 8px 8px;display:grid;place-items:center;padding:6px;
+  color:white;background:#131b38e8;border-radius:8px;font-size:.76rem;
+  opacity:0;transform:translateY(5px);transition:opacity .24s,transform .24s;pointer-events:none;
+}
+.ys-offer-art:focus-visible .ys-offer-overlay {opacity:1;transform:none}
+.ys-offer-card:focus-within {border-color:#6c8bd0}
+.ys-offer-facts {margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.ys-offer-facts div {display:flex;flex-direction:column-reverse;gap:4px;padding:10px 12px;border:1px solid var(--offer-edge);border-radius:13px;background:var(--offer-panel)}
+.ys-offer-facts dt {color:var(--offer-muted);font-size:.75rem}
+.ys-offer-facts dd {margin:0;font-size:clamp(.84rem,1.3vw,1.08rem);line-height:1.35;font-weight:700;overflow-wrap:anywhere}
+.ys-offer-facts dd {color:#1d1d1f}
+:is([data-theme=dark],body.dark) .ys-offer-facts dd {color:#f5f5f7}
+
+.ys-offer-description {margin:0;color:var(--offer-muted);font-size:.94rem;line-height:1.55}
+@media(hover:hover) and (pointer:fine) {
+  .ys-offer-card:hover {box-shadow:0 12px 27px var(--offer-halo)}
+  .ys-offer-card:hover .ys-offer-shot {
+    transform:var(--preview-open);opacity:1;box-shadow:0 9px 19px #10183738;
+  }
+  .market-store-page .ys-offer-art:hover,
+  .market-store-page .ys-offer-card:has(.ys-offer-action:hover) .ys-offer-art {transform:translateY(-3px);box-shadow:0 15px 23px #1018374a}
+  .market-store-page .ys-offer-art:hover img {transform:scale(1.045);filter:brightness(.8)}
+  .ys-offer-art:hover .ys-offer-overlay {opacity:1;transform:none}
+  .market-store-page .ys-offer-action:hover {background:color-mix(in srgb,var(--offer-panel),#6985ff 14%);border-color:#8ea4eb}
+}
+body.market-store-page {background:#f3f4f6}
+html[data-theme=dark] body.market-store-page {background:#1b1d21}
+.market-store-page .market-grid:has(.ys-offer-card),.av-services-catalog .av-grid:has(.ys-offer-card) {grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.market-store-page .market-card.ys-offer-card {padding:16px;min-width:0;border-radius:24px}
+.av-related-track .ys-offer-card {flex:0 0 calc((100% - (var(--related-total) - 1) * var(--related-gap)) / var(--related-total))}
+@media(max-width:1000px) {
+  .market-store-page .market-grid:has(.ys-offer-card),.av-services-catalog .av-grid:has(.ys-offer-card) {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:620px) {
+  .market-store-page .market-grid:has(.ys-offer-card),.av-services-catalog .av-grid:has(.ys-offer-card) {grid-template-columns:minmax(0,1fr)}
+  .ys-offer-card,.market-store-page .market-card.ys-offer-card {padding:12px;gap:12px}
+  .ys-offer-media {padding-inline:9%}
+}
+@media(prefers-reduced-motion:reduce) {
+  .ys-offer-card,.ys-offer-card * {transition:none!important;animation:none!important}
+  .market-store-page .ys-offer-art:hover,
+  .market-store-page .ys-offer-art:hover img {transform:none}
+}
