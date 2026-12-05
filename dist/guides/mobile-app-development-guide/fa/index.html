@@ -37,7 +37,7 @@
 <link rel="stylesheet" href="/concept-02/avanza-store.css?v=2">
 <link rel="stylesheet" href="/concept-02/mobile-glow.css?v=4">
 <link rel="stylesheet" href="/concept-02/iphone-mockup.css?v=1">
-<link rel="stylesheet" href="/guides/mobile-guide-glow.css?v=3">
+<link rel="stylesheet" href="/guides/mobile-guide-glow.css?v=4">
 <link rel="stylesheet" href="/guides/website-related-services.css?v=4">
 <link rel="stylesheet" href="/kaviyan-concept/faq.css?v=question-box">
 <link rel="stylesheet" href="/guides/guide-materials.css?v=1">
@@ -50,6 +50,7 @@
 <script type="module" src="/concept-02/site-scroll.mjs?v=guide-mobile"></script>
 <script type="module" src="/guides/layouts/shared-ui.mjs?v=2"></script>
 <script type="module" src="/guides/layouts/experience-ui.mjs?v=4"></script>
+<script type="module" src="/guides/layouts/glow-preview.mjs?v=1"></script>
 <script type="module" src="/concept-02/reference-motion.mjs?v=2"></script>
 <script type="module" src="/guides/related-guides-expandable.mjs?v=1"></script>
 </head>
@@ -58,7 +59,7 @@
 <main class="guide-wrap" id="guide-main" tabindex="-1">
   <article aria-labelledby="guide-title" class="guide-bespoke">
 <div class="exp-app exp-app--glow">
-    <div class="av-store av-mobile-glow" dir="rtl">
+    <div class="av-store av-mobile-glow av-mobile-glow--reference" dir="rtl">
       <header class="glow-hero" aria-labelledby="guide-title">
     <div class="glow-hero-copy">
       <h1 id="guide-title">قبل از طراحی و ساخت اپلیکیشن موبایل چه چیزهایی را مشخص کنیم؟</h1>
@@ -74,19 +75,89 @@
       <div class="guide-byline"><a href="/about/?lang=fa"><img src="/sidefolio/dist/assets/yasin-sarveghad.webp" alt="" width="32" height="32">یاسین سروقد</a><time datetime="2026-12-02">۲ دسامبر ۲۰۲۶</time></div>
     </div>
     <figure class="glow-hero-device">
-      <div class="glow-phone iphone-18-frame" aria-hidden="true">
-      <div class="glow-device-camera iphone-18-island"></div>
-      <div class="glow-device-screen iphone-18-screen">
-        <div class="glow-device-status"><time dir="ltr">9:41</time><span>● ▰</span></div>
-        <div class="glow-device-intro"><span class="glow-device-mark">YS</span><strong>رزرو نوبت</strong></div>
-        <div class="glow-device-tabs"><b>جست‌وجو</b><span>رزروها</span><span>پروفایل</span></div>
-        <div class="glow-device-summary"><small>نوبت</small><strong>یک زمان آزاد انتخاب کنید</strong></div>
-
-        <div class="glow-device-rows"><div><img src="/concept-02/assets/glow/card-blue.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>انتخاب خدمت</span><b>›</b></div><div><img src="/concept-02/assets/glow/card-gold.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>انتخاب زمان</span><b>›</b></div><div><img src="/concept-02/assets/glow/card-black.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>دیدن زمان‌های آزاد</span><b>›</b></div></div>
-      </div>
-    </div><figcaption class="glow-demo-label">نمونهٔ اپلیکیشن رزرو</figcaption>
+      <div class="glow-phone iphone-18-frame glow-bank-phone" aria-hidden="true">
+    <div class="glow-device-camera iphone-18-island"></div>
+    <div class="glow-device-screen iphone-18-screen"><div class="glow-bank-screen" data-glow-bank-view="overview" lang="en" dir="ltr" translate="no">
+    <div class="glow-bank-status"><time datetime="09:41">9:41</time><span>▴ ▰ ▰</span></div>
+    <div class="glow-bank-navigation"><span class="glow-bank-avatar">JM</span><strong>Welcome, Jeff</strong><div><img src="/concept-02/assets/glow/bank-bell.svg" width="24" height="24" alt="" decoding="async" loading="lazy"><img src="/concept-02/assets/glow/bank-settings.svg" width="24" height="24" alt="" decoding="async" loading="lazy"></div></div>
+    <div class="glow-bank-tabs"><span data-active>Overview</span><span>Cards</span><span>Stocks</span><span>Cryptos</span><span>Cashback</span></div>
+    <div class="glow-bank-account"><small>Personal Account ⌄</small><strong><sup>$</sup> 467.20</strong></div>
+    <div class="glow-bank-panel"><div class="glow-bank-panel-title">Balance<span>›</span></div><div class="glow-bank-row glow-bank-row--cash">
+    <img src="/concept-02/assets/glow/bank-cash.svg" width="40" height="40" alt="" decoding="async" loading="lazy"><div><div><b>Cash</b><b>$467.20</b></div><small><span>Dollar</span><span>$370.13</span></small><small><span>Euro</span><span>€98.07</span></small></div>
+  </div><div class="glow-bank-row glow-bank-row--cash">
+    <img src="/concept-02/assets/glow/bank-stocks.svg" width="40" height="40" alt="" decoding="async" loading="lazy"><div><div><b>Stocks</b><b>$2067.83</b></div><small><span>3 stocks</span><span class="glow-bank-gain">3.17%</span></small></div>
+  </div></div>
+    <div class="glow-bank-panel"><div class="glow-bank-panel-title">Cards<span>›</span></div><div class="glow-bank-row glow-bank-row--card">
+    <img src="/concept-02/assets/glow/card-blue.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><div><b>Main</b><small>Debit - 2424</small></div><b>$368.13</b>
+  </div><div class="glow-bank-row glow-bank-row--card">
+    <img src="/concept-02/assets/glow/card-gold.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><div><b>Gold</b><small>Virtual - 6589</small></div><b>$2.07</b>
+  </div><div class="glow-bank-row glow-bank-row--card">
+    <img src="/concept-02/assets/glow/card-black.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><div><b>Black</b><small>Credit - 3476</small></div><b>$120.000</b>
+  </div></div><div class="glow-bank-panel"><div class="glow-bank-panel-title">Stocks<span>›</span></div><div class="glow-bank-row glow-bank-row--equity">
+    <span class="glow-bank-stock-mark" data-stock="0"><img src="/concept-02/assets/glow/stock-apple.svg" width="20" height="24" alt="" decoding="async" loading="lazy"></span><div><b>Apple</b><small>AAPL</small></div>
+    <div class="glow-bank-quote"><b>219.62</b><small class="glow-bank-gain">+6.38 · +2.99%</small></div>
+  </div><div class="glow-bank-row glow-bank-row--equity">
+    <span class="glow-bank-stock-mark" data-stock="1"><img src="/concept-02/assets/glow/stock-amd.svg" width="20" height="20" alt="" decoding="async" loading="lazy"></span><div><b>AMD</b><small>AMD</small></div>
+    <div class="glow-bank-quote"><b>173.34</b><small class="glow-bank-gain">+10.05 · +6.23%</small></div>
+  </div><div class="glow-bank-row glow-bank-row--equity">
+    <span class="glow-bank-stock-mark" data-stock="2"><img src="/concept-02/assets/glow/stock-intel.svg" width="32" height="12" alt="" decoding="async" loading="lazy"></span><div><b>Intel</b><small>INTC</small></div>
+    <div class="glow-bank-quote"><b>19.84</b><small class="glow-bank-loss">-0.56 · -2.79%</small></div>
+  </div></div>
+  </div></div>
+  </div>
+      <figcaption class="glow-guide-visual-caption">
+        <button class="entry-contact entry-contact--standalone glow-guide-preview-trigger" type="button" data-glow-preview-open aria-haspopup="dialog" aria-controls="glow-app-preview" hidden>پیش‌نمایش Glow</button>
+      </figcaption>
     </figure>
   </header>
+  <dialog class="glow-guide-preview" id="glow-app-preview" aria-labelledby="glow-app-preview-title">
+    <div class="glow-guide-preview-header">
+      <h2 id="glow-app-preview-title">پیش‌نمایش اپ Glow</h2>
+      <form method="dialog"><button type="submit" class="entry-contact entry-contact--standalone" autofocus>بستن</button></form>
+    </div>
+    <div class="glow-preview-switch" role="group" aria-label="صفحه‌های اپ">
+      <button type="button" class="entry-contact entry-contact--standalone" data-glow-preview-tab="0" aria-pressed="true" aria-controls="glow-preview-overview">نمای کلی حساب بانکی</button>
+      <button type="button" class="entry-contact entry-contact--standalone" data-glow-preview-tab="1" aria-pressed="false" aria-controls="glow-preview-cashback">جزئیات پاداش خرید</button>
+    </div>
+    <div class="glow-bank-preview" id="glow-preview-overview" data-glow-preview-panel="0" role="region" tabindex="0" aria-label="نمای کلی حساب"><div class="glow-bank-screen" data-glow-bank-view="overview" lang="en" dir="ltr" translate="no">
+    <div class="glow-bank-status"><time datetime="09:41">9:41</time><span>▴ ▰ ▰</span></div>
+    <div class="glow-bank-navigation"><span class="glow-bank-avatar">JM</span><strong>Welcome, Jeff</strong><div><img src="/concept-02/assets/glow/bank-bell.svg" width="24" height="24" alt="" decoding="async" loading="lazy"><img src="/concept-02/assets/glow/bank-settings.svg" width="24" height="24" alt="" decoding="async" loading="lazy"></div></div>
+    <div class="glow-bank-tabs"><span data-active>Overview</span><span>Cards</span><span>Stocks</span><span>Cryptos</span><span>Cashback</span></div>
+    <div class="glow-bank-account"><small>Personal Account ⌄</small><strong><sup>$</sup> 467.20</strong></div>
+    <div class="glow-bank-panel"><div class="glow-bank-panel-title">Balance<span>›</span></div><div class="glow-bank-row glow-bank-row--cash">
+    <img src="/concept-02/assets/glow/bank-cash.svg" width="40" height="40" alt="" decoding="async" loading="lazy"><div><div><b>Cash</b><b>$467.20</b></div><small><span>Dollar</span><span>$370.13</span></small><small><span>Euro</span><span>€98.07</span></small></div>
+  </div><div class="glow-bank-row glow-bank-row--cash">
+    <img src="/concept-02/assets/glow/bank-stocks.svg" width="40" height="40" alt="" decoding="async" loading="lazy"><div><div><b>Stocks</b><b>$2067.83</b></div><small><span>3 stocks</span><span class="glow-bank-gain">3.17%</span></small></div>
+  </div></div>
+    <div class="glow-bank-panel"><div class="glow-bank-panel-title">Cards<span>›</span></div><div class="glow-bank-row glow-bank-row--card">
+    <img src="/concept-02/assets/glow/card-blue.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><div><b>Main</b><small>Debit - 2424</small></div><b>$368.13</b>
+  </div><div class="glow-bank-row glow-bank-row--card">
+    <img src="/concept-02/assets/glow/card-gold.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><div><b>Gold</b><small>Virtual - 6589</small></div><b>$2.07</b>
+  </div><div class="glow-bank-row glow-bank-row--card">
+    <img src="/concept-02/assets/glow/card-black.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><div><b>Black</b><small>Credit - 3476</small></div><b>$120.000</b>
+  </div></div><div class="glow-bank-panel"><div class="glow-bank-panel-title">Stocks<span>›</span></div><div class="glow-bank-row glow-bank-row--equity">
+    <span class="glow-bank-stock-mark" data-stock="0"><img src="/concept-02/assets/glow/stock-apple.svg" width="20" height="24" alt="" decoding="async" loading="lazy"></span><div><b>Apple</b><small>AAPL</small></div>
+    <div class="glow-bank-quote"><b>219.62</b><small class="glow-bank-gain">+6.38 · +2.99%</small></div>
+  </div><div class="glow-bank-row glow-bank-row--equity">
+    <span class="glow-bank-stock-mark" data-stock="1"><img src="/concept-02/assets/glow/stock-amd.svg" width="20" height="20" alt="" decoding="async" loading="lazy"></span><div><b>AMD</b><small>AMD</small></div>
+    <div class="glow-bank-quote"><b>173.34</b><small class="glow-bank-gain">+10.05 · +6.23%</small></div>
+  </div><div class="glow-bank-row glow-bank-row--equity">
+    <span class="glow-bank-stock-mark" data-stock="2"><img src="/concept-02/assets/glow/stock-intel.svg" width="32" height="12" alt="" decoding="async" loading="lazy"></span><div><b>Intel</b><small>INTC</small></div>
+    <div class="glow-bank-quote"><b>19.84</b><small class="glow-bank-loss">-0.56 · -2.79%</small></div>
+  </div></div>
+  </div></div><div class="glow-bank-preview" id="glow-preview-cashback" data-glow-preview-panel="1" role="region" tabindex="0" aria-label="پیشنهادهای پاداش خرید" hidden><div class="glow-bank-screen" data-glow-bank-view="cashback" lang="en" dir="ltr" translate="no">
+    <div class="glow-bank-status"><time datetime="09:41">9:41</time><span>▴ ▰ ▰</span></div>
+    <div class="glow-bank-navigation"><span class="glow-bank-avatar">JM</span><strong>Welcome, Jeff</strong><div><img src="/concept-02/assets/glow/bank-bell.svg" width="24" height="24" alt="" decoding="async" loading="lazy"><img src="/concept-02/assets/glow/bank-settings.svg" width="24" height="24" alt="" decoding="async" loading="lazy"></div></div>
+    <div class="glow-bank-tabs"><span>Overview</span><span>Cards</span><span>Stocks</span><span>Cryptos</span><span data-active>Cashback</span></div>
+
+    <div class="glow-bank-panel"><div class="glow-bank-panel-title">Balance<span>›</span></div><div class="glow-bank-row glow-bank-row--cash">
+    <img src="/concept-02/assets/glow/bank-cash.svg" width="40" height="40" alt="" decoding="async" loading="lazy"><div><div><b>Cash</b><b>$467.20</b></div><small><span>Dollar</span><span>$370.13</span></small><small><span>Euro</span><span>€98.07</span></small></div>
+  </div><div class="glow-bank-row glow-bank-row--cash">
+    <img src="/concept-02/assets/glow/bank-stocks.svg" width="40" height="40" alt="" decoding="async" loading="lazy"><div><div><b>Stocks</b><b>$2067.83</b></div><small><span>3 stocks</span><span class="glow-bank-gain">3.17%</span></small></div>
+  </div></div>
+    <div class="glow-bank-panel"><div class="glow-bank-panel-title">Featured<span>›</span></div><div class="glow-bank-offers"><div><img src="/concept-02/assets/glow/rewards-abstract.webp" width="600" height="337" alt="" decoding="async" loading="lazy"><b>Listenify</b><small>10% cashback</small></div><div><img src="/concept-02/assets/glow/rewards-green.webp" width="363" height="480" alt="" decoding="async" loading="lazy"><b>Lumecosta</b><small>3% cashback</small></div><div><img src="/concept-02/assets/glow/rewards-purple.webp" width="452" height="600" alt="" decoding="async" loading="lazy"><b>Pinpoint</b><small>3% cashback</small></div><div><img src="/concept-02/assets/glow/rewards-orange.webp" width="387" height="480" alt="" decoding="async" loading="lazy"><b>Lumecosta</b><small>3% cashback</small></div></div></div>
+  </div></div>
+  </dialog>
 
   <section class="glow-foundations" aria-labelledby="glow-foundations">
     <header class="glow-section-header"><h2 id="glow-foundations">چه چیزی اپ را به انتخاب کاربر تبدیل می‌کند؟</h2><p>با کاری شروع کنید که کاربر از قبل می‌خواهد با گوشی انجام دهد. نسخهٔ اولِ متمرکز به شما کمک می‌کند قبل از اضافه کردن صفحه‌های بیشتر، همان مسیر را امتحان کنید.</p></header>
@@ -103,7 +174,21 @@
   </section>
 
   <section class="glow-approaches" id="platforms" aria-labelledby="glow-approaches">
-    <div class="glow-approach-art"><div class="glow-card-stack" data-reference-reveal="replay" aria-hidden="true"><div class="glow-pass glow-pass--black"><span>وب‌اپ موبایل</span><b>YS</b></div><div class="glow-pass glow-pass--gold"><span>اپ بومی</span><b>YS</b></div><div class="glow-pass glow-pass--blue"><span>اپ چندسکویی</span><b>YS</b></div></div></div>
+    <div class="glow-approach-art"><div class="glow-card-stack glow-visa-stack" data-reference-reveal="replay" aria-hidden="true" lang="en" dir="ltr">
+    <div class="glow-pass glow-pass--black">
+      <img src="/concept-02/assets/glow/card-texture.webp" width="404" height="229" alt="" decoding="async" class="glow-visa-texture" loading="lazy">
+      <small>One-time card</small>
+      <div class="glow-visa-brand"><strong>Glow Black</strong><img src="/concept-02/assets/glow/visa.svg" width="77" height="25" alt="" decoding="async" loading="lazy"></div>
+    </div><div class="glow-pass glow-pass--gold">
+      <img src="/concept-02/assets/glow/card-texture.webp" width="404" height="229" alt="" decoding="async" class="glow-visa-texture" loading="lazy">
+      <small>One-time card</small>
+      <div class="glow-visa-brand"><strong>Glow Gold</strong><img src="/concept-02/assets/glow/visa.svg" width="77" height="25" alt="" decoding="async" loading="lazy"></div>
+    </div><div class="glow-pass glow-pass--blue">
+      <img src="/concept-02/assets/glow/card-texture.webp" width="404" height="229" alt="" decoding="async" class="glow-visa-texture" loading="lazy">
+      <small>One-time card</small>
+      <div class="glow-visa-brand"><strong>Glow</strong><img src="/concept-02/assets/glow/visa.svg" width="77" height="25" alt="" decoding="async" loading="lazy"></div>
+    </div>
+  </div></div>
     <div class="glow-approach-copy">
       <h2 id="glow-approaches">سه مسیر برای ساخت اپلیکیشن موبایل</h2>
       <p>کم‌هزینه‌ترین گزینه برای نگهداری را انتخاب کنید که کار اصلی را انجام می‌دهد. قابلیتی را تست کنید که ممکن است آن گزینه را کنار بزند.</p>
@@ -116,53 +201,97 @@
       <div class="glow-showcase-copy"><span class="ys-section-tag" data-section-icon="process">پروتوتایپ</span><h2>اولین رزرو را قابل‌آزمایش کنید.</h2><p>یک نوبت را از انتخاب زمان تا تأیید نمونه‌سازی کنید. ببینید کاربر کجا مکث می‌کند و پیش از اضافه‌کردن صفحه‌های بیشتر، تغییر زمان را هم امتحان کنید.</p>
         <ul><li class="glow-lens">کار کاربر</li><li class="glow-lens">ظرفیت</li><li class="glow-lens">تأیید</li></ul>
         <a class="entry-store market-glass-surface guide-action guide-action--jump" data-guide-glass href="#journey"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></span><span>امتحان کردن دموی رزرو</span></a></div>
-      <div class="glow-showcase-device"><div class="glow-phone iphone-18-frame" aria-hidden="true">
-      <div class="glow-device-camera iphone-18-island"></div>
-      <div class="glow-device-screen iphone-18-screen">
-        <div class="glow-device-status"><time dir="ltr">9:41</time><span>● ▰</span></div>
-        <div class="glow-device-intro"><span class="glow-device-mark">YS</span><strong>در انتظار تأیید رزرو</strong></div>
-        <div class="glow-device-tabs"><b>جست‌وجو</b><span>رزروها</span><span>پروفایل</span></div>
-        <div class="glow-device-summary"><small>نوبت</small><strong>اطلاعات برای ارسال دوباره حفظ شد</strong></div>
-        <div class="glow-device-collage"><img src="/concept-02/assets/glow/rewards-abstract.webp" width="600" height="337" alt="" decoding="async" loading="lazy"><img src="/concept-02/assets/glow/rewards-green.webp" width="363" height="480" alt="" decoding="async" loading="lazy"><img src="/concept-02/assets/glow/rewards-purple.webp" width="452" height="600" alt="" decoding="async" loading="lazy"><img src="/concept-02/assets/glow/rewards-orange.webp" width="387" height="480" alt="" decoding="async" loading="lazy"></div>
-        <div class="glow-device-rows"><div><img src="/concept-02/assets/glow/card-blue.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>نوبت انتخاب‌شده</span><b>›</b></div><div><img src="/concept-02/assets/glow/card-gold.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>اطلاعات روی گوشی ذخیره شد</span><b>›</b></div><div><img src="/concept-02/assets/glow/card-black.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>تلاش دوباره پس از اتصال</span><b>›</b></div></div>
-      </div>
-    </div><span class="glow-demo-label">نمای نمونهٔ اپلیکیشن</span></div>
+      <div class="glow-showcase-device" data-reference-reveal="replay" data-reference-threshold="0"><div class="glow-phone iphone-18-frame glow-bank-phone" aria-hidden="true">
+    <div class="glow-device-camera iphone-18-island"></div>
+    <div class="glow-device-screen iphone-18-screen"><div class="glow-bank-screen" data-glow-bank-view="cashback" lang="en" dir="ltr" translate="no">
+    <div class="glow-bank-status"><time datetime="09:41">9:41</time><span>▴ ▰ ▰</span></div>
+    <div class="glow-bank-navigation"><span class="glow-bank-avatar">JM</span><strong>Welcome, Jeff</strong><div><img src="/concept-02/assets/glow/bank-bell.svg" width="24" height="24" alt="" decoding="async" loading="lazy"><img src="/concept-02/assets/glow/bank-settings.svg" width="24" height="24" alt="" decoding="async" loading="lazy"></div></div>
+    <div class="glow-bank-tabs"><span>Overview</span><span>Cards</span><span>Stocks</span><span>Cryptos</span><span data-active>Cashback</span></div>
+
+    <div class="glow-bank-panel"><div class="glow-bank-panel-title">Balance<span>›</span></div><div class="glow-bank-row glow-bank-row--cash">
+    <img src="/concept-02/assets/glow/bank-cash.svg" width="40" height="40" alt="" decoding="async" loading="lazy"><div><div><b>Cash</b><b>$467.20</b></div><small><span>Dollar</span><span>$370.13</span></small><small><span>Euro</span><span>€98.07</span></small></div>
+  </div><div class="glow-bank-row glow-bank-row--cash">
+    <img src="/concept-02/assets/glow/bank-stocks.svg" width="40" height="40" alt="" decoding="async" loading="lazy"><div><div><b>Stocks</b><b>$2067.83</b></div><small><span>3 stocks</span><span class="glow-bank-gain">3.17%</span></small></div>
+  </div></div>
+    <div class="glow-bank-panel"><div class="glow-bank-panel-title">Featured<span>›</span></div><div class="glow-bank-offers"><div><img src="/concept-02/assets/glow/rewards-abstract.webp" width="600" height="337" alt="" decoding="async" loading="lazy"><b>Listenify</b><small>10% cashback</small></div><div><img src="/concept-02/assets/glow/rewards-green.webp" width="363" height="480" alt="" decoding="async" loading="lazy"><b>Lumecosta</b><small>3% cashback</small></div><div><img src="/concept-02/assets/glow/rewards-purple.webp" width="452" height="600" alt="" decoding="async" loading="lazy"><b>Pinpoint</b><small>3% cashback</small></div><div><img src="/concept-02/assets/glow/rewards-orange.webp" width="387" height="480" alt="" decoding="async" loading="lazy"><b>Lumecosta</b><small>3% cashback</small></div></div></div>
+  </div></div>
+  </div><span class="glow-demo-label">نمونهٔ اپ Glow</span></div>
     </article><article class="glow-showcase-card">
       <div class="glow-showcase-copy"><span class="ys-section-tag" data-section-icon="process">توسعه</span><h2>با قطع اتصال اطلاعات رزرو را نگه دارید.</h2><p>زمان انتخابی و اطلاعات لازم فرم را در صورت نیاز روی گوشی ذخیره کنید. تا سرور دوباره ظرفیت را بررسی و رزرو را تأیید نکرده، وضعیت را در انتظار تأیید نشان بدهید.</p>
         <ul><li class="glow-lens">ورودی ذخیره‌شده</li><li class="glow-lens">در انتظار تأیید</li><li class="glow-lens">پاسخ سرور</li></ul>
         <a class="entry-store market-glass-surface guide-action guide-action--jump" data-guide-glass href="#platforms"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></span><span>مقایسهٔ پلتفرم‌ها</span></a></div>
-      <div class="glow-showcase-device"><div class="glow-phone iphone-18-frame" aria-hidden="true">
-      <div class="glow-device-camera iphone-18-island"></div>
-      <div class="glow-device-screen iphone-18-screen">
-        <div class="glow-device-status"><time dir="ltr">9:41</time><span>● ▰</span></div>
-        <div class="glow-device-intro"><span class="glow-device-mark">YS</span><strong>نوبت رزرو شد</strong></div>
-        <div class="glow-device-tabs"><b>جست‌وجو</b><span>رزروها</span><span>پروفایل</span></div>
-        <div class="glow-device-summary"><small>نوبت</small><strong>شمارهٔ رزرو در دسترس است</strong></div>
+      <div class="glow-showcase-device" data-reference-reveal="replay" data-reference-threshold="0"><div class="glow-phone iphone-18-frame glow-bank-phone" aria-hidden="true">
+    <div class="glow-device-camera iphone-18-island"></div>
+    <div class="glow-device-screen iphone-18-screen"><div class="glow-bank-screen" data-glow-bank-view="stocks" lang="en" dir="ltr" translate="no">
+    <div class="glow-bank-status"><time datetime="09:41">9:41</time><span>▴ ▰ ▰</span></div>
+    <div class="glow-bank-navigation"><span class="glow-bank-avatar">JM</span><strong>Welcome, Jeff</strong><div><img src="/concept-02/assets/glow/bank-bell.svg" width="24" height="24" alt="" decoding="async" loading="lazy"><img src="/concept-02/assets/glow/bank-settings.svg" width="24" height="24" alt="" decoding="async" loading="lazy"></div></div>
+    <div class="glow-bank-tabs"><span>Overview</span><span>Cards</span><span data-active>Stocks</span><span>Cryptos</span><span>Cashback</span></div>
 
-        <div class="glow-device-rows"><div><img src="/concept-02/assets/glow/card-blue.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>ظرفیت بررسی شد</span><b>›</b></div><div><img src="/concept-02/assets/glow/card-gold.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>تأیید سرور</span><b>›</b></div><div><img src="/concept-02/assets/glow/card-black.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>شمارهٔ رزرو</span><b>›</b></div></div>
-      </div>
-    </div><span class="glow-demo-label">نمای نمونهٔ اپلیکیشن</span></div>
+    <div class="glow-bank-panel"><div class="glow-bank-panel-title">Balance<span>›</span></div><div class="glow-bank-row glow-bank-row--cash">
+    <img src="/concept-02/assets/glow/bank-cash.svg" width="40" height="40" alt="" decoding="async" loading="lazy"><div><div><b>Cash</b><b>$467.20</b></div><small><span>Dollar</span><span>$370.13</span></small><small><span>Euro</span><span>€98.07</span></small></div>
+  </div><div class="glow-bank-row glow-bank-row--cash">
+    <img src="/concept-02/assets/glow/bank-stocks.svg" width="40" height="40" alt="" decoding="async" loading="lazy"><div><div><b>Stocks</b><b>$2067.83</b></div><small><span>3 stocks</span><span class="glow-bank-gain">3.17%</span></small></div>
+  </div></div>
+    <div class="glow-bank-panel"><div class="glow-bank-panel-title">Cards<span>›</span></div><div class="glow-bank-row glow-bank-row--card">
+    <img src="/concept-02/assets/glow/card-blue.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><div><b>Main</b><small>Debit - 2424</small></div><b>$368.13</b>
+  </div><div class="glow-bank-row glow-bank-row--card">
+    <img src="/concept-02/assets/glow/card-gold.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><div><b>Gold</b><small>Virtual - 6589</small></div><b>$2.07</b>
+  </div><div class="glow-bank-row glow-bank-row--card">
+    <img src="/concept-02/assets/glow/card-black.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><div><b>Black</b><small>Credit - 3476</small></div><b>$120.000</b>
+  </div></div><div class="glow-bank-panel"><div class="glow-bank-panel-title">Stocks<span>›</span></div><div class="glow-bank-row glow-bank-row--equity">
+    <span class="glow-bank-stock-mark" data-stock="0"><img src="/concept-02/assets/glow/stock-apple.svg" width="20" height="24" alt="" decoding="async" loading="lazy"></span><div><b>Apple</b><small>AAPL</small></div>
+    <div class="glow-bank-quote"><b>219.62</b><small class="glow-bank-gain">+6.38 · +2.99%</small></div>
+  </div><div class="glow-bank-row glow-bank-row--equity">
+    <span class="glow-bank-stock-mark" data-stock="1"><img src="/concept-02/assets/glow/stock-amd.svg" width="20" height="20" alt="" decoding="async" loading="lazy"></span><div><b>AMD</b><small>AMD</small></div>
+    <div class="glow-bank-quote"><b>173.34</b><small class="glow-bank-gain">+10.05 · +6.23%</small></div>
+  </div><div class="glow-bank-row glow-bank-row--equity">
+    <span class="glow-bank-stock-mark" data-stock="2"><img src="/concept-02/assets/glow/stock-intel.svg" width="32" height="12" alt="" decoding="async" loading="lazy"></span><div><b>Intel</b><small>INTC</small></div>
+    <div class="glow-bank-quote"><b>19.84</b><small class="glow-bank-loss">-0.56 · -2.79%</small></div>
+  </div></div>
+  </div></div>
+  </div><span class="glow-demo-label">نمونهٔ اپ Glow</span></div>
     </article><article class="glow-showcase-card">
       <div class="glow-showcase-copy"><span class="ys-section-tag" data-section-icon="process">تست و انتشار</span><h2>اپ را روی گوشی‌هایی که کاربران دارند تست کنید.</h2><p>مسیر اصلی را روی صفحهٔ کوچک، هنگام درخواست مجوز و با اینترنت کند امتحان کنید. بعد مشخص کنید چه کسی خطاها را پیگیری می‌کند و نسخه‌های بعدی را منتشر می‌کند.</p>
         <ul><li class="glow-lens">تست روی دستگاه</li><li class="glow-lens">آمادگی انتشار</li><li class="glow-lens">نگهداری</li></ul>
         <a class="entry-store market-glass-surface guide-action guide-action--jump" data-guide-glass href="#launch"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></span><span>آماده‌سازی برای انتشار</span></a></div>
-      <div class="glow-showcase-device"><div class="glow-phone iphone-18-frame" aria-hidden="true">
-      <div class="glow-device-camera iphone-18-island"></div>
-      <div class="glow-device-screen iphone-18-screen">
-        <div class="glow-device-status"><time dir="ltr">9:41</time><span>● ▰</span></div>
-        <div class="glow-device-intro"><span class="glow-device-mark">YS</span><strong>نوبت بعدی شما</strong></div>
-        <div class="glow-device-tabs"><b>جست‌وجو</b><span>رزروها</span><span>پروفایل</span></div>
-        <div class="glow-device-summary"><small>نوبت</small><strong>مشاهدهٔ جزئیات یا تغییر نوبت</strong></div>
+      <div class="glow-showcase-device" data-reference-reveal="replay" data-reference-threshold="0"><div class="glow-phone iphone-18-frame glow-bank-phone" aria-hidden="true">
+    <div class="glow-device-camera iphone-18-island"></div>
+    <div class="glow-device-screen iphone-18-screen"><div class="glow-bank-screen" data-glow-bank-view="cryptos" lang="en" dir="ltr" translate="no">
+    <div class="glow-bank-status"><time datetime="09:41">9:41</time><span>▴ ▰ ▰</span></div>
+    <div class="glow-bank-navigation"><span class="glow-bank-avatar">JM</span><strong>Welcome, Jeff</strong><div><img src="/concept-02/assets/glow/bank-bell.svg" width="24" height="24" alt="" decoding="async" loading="lazy"><img src="/concept-02/assets/glow/bank-settings.svg" width="24" height="24" alt="" decoding="async" loading="lazy"></div></div>
+    <div class="glow-bank-tabs"><span>Overview</span><span>Cards</span><span>Stocks</span><span data-active>Cryptos</span><span>Cashback</span></div>
 
-        <div class="glow-device-rows"><div><img src="/concept-02/assets/glow/card-blue.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>زمان و آدرس</span><b>›</b></div><div><img src="/concept-02/assets/glow/card-gold.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>تغییر نوبت</span><b>›</b></div><div><img src="/concept-02/assets/glow/card-black.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>تنظیمات یادآوری</span><b>›</b></div></div>
-      </div>
-    </div><span class="glow-demo-label">نمای نمونهٔ اپلیکیشن</span></div>
+    <div class="glow-bank-panel"><div class="glow-bank-panel-title">Balance<span>›</span></div><div class="glow-bank-row glow-bank-row--cash">
+    <img src="/concept-02/assets/glow/bank-cash.svg" width="40" height="40" alt="" decoding="async" loading="lazy"><div><div><b>Cash</b><b>$467.20</b></div><small><span>Dollar</span><span>$370.13</span></small><small><span>Euro</span><span>€98.07</span></small></div>
+  </div><div class="glow-bank-row glow-bank-row--cash">
+    <img src="/concept-02/assets/glow/bank-stocks.svg" width="40" height="40" alt="" decoding="async" loading="lazy"><div><div><b>Stocks</b><b>$2067.83</b></div><small><span>3 stocks</span><span class="glow-bank-gain">3.17%</span></small></div>
+  </div></div>
+    <div class="glow-bank-panel"><div class="glow-bank-panel-title">Stocks<span>›</span></div><div class="glow-bank-row glow-bank-row--equity">
+    <span class="glow-bank-stock-mark" data-stock="0"><img src="/concept-02/assets/glow/stock-apple.svg" width="20" height="24" alt="" decoding="async" loading="lazy"></span><div><b>Apple</b><small>AAPL</small></div>
+    <div class="glow-bank-quote"><b>219.62</b><small class="glow-bank-gain">+6.38 · +2.99%</small></div>
+  </div><div class="glow-bank-row glow-bank-row--equity">
+    <span class="glow-bank-stock-mark" data-stock="1"><img src="/concept-02/assets/glow/stock-amd.svg" width="20" height="20" alt="" decoding="async" loading="lazy"></span><div><b>AMD</b><small>AMD</small></div>
+    <div class="glow-bank-quote"><b>173.34</b><small class="glow-bank-gain">+10.05 · +6.23%</small></div>
+  </div><div class="glow-bank-row glow-bank-row--equity">
+    <span class="glow-bank-stock-mark" data-stock="2"><img src="/concept-02/assets/glow/stock-intel.svg" width="32" height="12" alt="" decoding="async" loading="lazy"></span><div><b>Intel</b><small>INTC</small></div>
+    <div class="glow-bank-quote"><b>19.84</b><small class="glow-bank-loss">-0.56 · -2.79%</small></div>
+  </div></div><div class="glow-bank-panel"><div class="glow-bank-panel-title">Cryptos<span>›</span></div><div class="glow-bank-row glow-bank-row--equity">
+    <span class="glow-bank-coin-mark" data-coin="0"><img src="/concept-02/assets/glow/coin-bitcoin.svg" width="24" height="24" alt="" decoding="async" loading="lazy"></span><div><b>Bitcoin</b><small>BTC</small></div><div class="glow-bank-quote"><b>$117,153.55</b><small class="glow-bank-gain">+1.82%</small></div>
+  </div><div class="glow-bank-row glow-bank-row--equity">
+    <span class="glow-bank-coin-mark" data-coin="1"><img src="/concept-02/assets/glow/coin-ethereum.svg" width="16" height="24" alt="" decoding="async" loading="lazy"></span><div><b>Ethereum</b><small>ETH</small></div><div class="glow-bank-quote"><b>$3,871.20</b><small class="glow-bank-gain">+5.52%</small></div>
+  </div><div class="glow-bank-row glow-bank-row--equity">
+    <span class="glow-bank-coin-mark" data-coin="2"><img src="/concept-02/assets/glow/coin-dogecoin.svg" width="16" height="16" alt="" decoding="async" loading="lazy"></span><div><b>Dogecoin</b><small>DOGE</small></div><div class="glow-bank-quote"><b>$0.2190</b><small class="glow-bank-gain">+6.7%</small></div>
+  </div></div>
+  </div></div>
+  </div><span class="glow-demo-label">نمونهٔ اپ Glow</span></div>
     </article>
   </section>
 
   <section class="glow-use-cases" aria-labelledby="glow-use-cases">
+    <div class="glow-use-cases-inner">
     <header><h2 id="glow-use-cases">کاربر کجا به اپ شما نیاز دارد؟</h2><p>به لحظه‌ای فکر کنید که کسی می‌خواهد با گوشی رزرو کند، سفارش بدهد، وضعیت کاری را ببیند یا به حسابش برگردد.</p></header>
-    <div class="glow-editorial-grid"><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/editorial-style.webp" width="660" height="497" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">فروشگاه</figcaption></figure><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/editorial-shop.webp" width="660" height="660" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">سفارش‌ها</figcaption></figure><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/rewards-purple.webp" width="452" height="600" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">عضویت</figcaption></figure><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/editorial-listen.webp" width="480" height="480" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">رسانه</figcaption></figure><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/editorial-health.webp" width="453" height="600" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">نوبت‌گیری</figcaption></figure><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/editorial-travel.webp" width="336" height="600" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">سفر</figcaption></figure><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/rewards-orange.webp" width="387" height="480" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">خدمات محلی</figcaption></figure></div>
+    <div class="glow-editorial-grid" role="region" tabindex="0" aria-labelledby="glow-use-cases"><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/editorial-style.webp" width="660" height="497" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">فروشگاه</figcaption></figure><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/editorial-shop.webp" width="660" height="660" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">سفارش‌ها</figcaption></figure><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/rewards-purple.webp" width="452" height="600" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">عضویت</figcaption></figure><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/editorial-vectorgrid.webp" width="400" height="86" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">ابزارهای کسب‌وکار</figcaption></figure><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/editorial-listen.webp" width="480" height="480" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">رسانه</figcaption></figure><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/editorial-health.webp" width="453" height="600" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">نوبت‌گیری</figcaption></figure><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/editorial-travel.webp" width="336" height="600" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">سفر</figcaption></figure></div>
+    </div>
   </section>
 
   <section class="glow-delivery" id="launch" aria-labelledby="glow-delivery">
@@ -170,7 +299,21 @@
     <div class="glow-delivery-grid">
       <article class="glow-output glow-output--1">
         <div class="glow-output-copy"><h3>بازبینی مسیر اصلی</h3><p>در یک نوبت تست، از اولین صفحه تا تأیید پیش بروید. مسیر را با یک زمان پر تکرار کنید و ببینید آیا اپ زمان دیگری پیشنهاد می‌دهد.</p></div>
-        <div class="glow-output-art" aria-hidden="true"><div class="glow-card-stack" data-reference-reveal="replay" aria-hidden="true"><div class="glow-pass glow-pass--black"><span>وب‌اپ موبایل</span><b>YS</b></div><div class="glow-pass glow-pass--gold"><span>اپ بومی</span><b>YS</b></div><div class="glow-pass glow-pass--blue"><span>اپ چندسکویی</span><b>YS</b></div></div></div>
+        <div class="glow-output-art" aria-hidden="true"><div class="glow-card-stack glow-visa-stack" data-reference-reveal="replay" aria-hidden="true" lang="en" dir="ltr">
+    <div class="glow-pass glow-pass--black">
+      <img src="/concept-02/assets/glow/card-texture.webp" width="404" height="229" alt="" decoding="async" class="glow-visa-texture" loading="lazy">
+      <small>One-time card</small>
+      <div class="glow-visa-brand"><strong>Glow Black</strong><img src="/concept-02/assets/glow/visa.svg" width="77" height="25" alt="" decoding="async" loading="lazy"></div>
+    </div><div class="glow-pass glow-pass--gold">
+      <img src="/concept-02/assets/glow/card-texture.webp" width="404" height="229" alt="" decoding="async" class="glow-visa-texture" loading="lazy">
+      <small>One-time card</small>
+      <div class="glow-visa-brand"><strong>Glow Gold</strong><img src="/concept-02/assets/glow/visa.svg" width="77" height="25" alt="" decoding="async" loading="lazy"></div>
+    </div><div class="glow-pass glow-pass--blue">
+      <img src="/concept-02/assets/glow/card-texture.webp" width="404" height="229" alt="" decoding="async" class="glow-visa-texture" loading="lazy">
+      <small>One-time card</small>
+      <div class="glow-visa-brand"><strong>Glow</strong><img src="/concept-02/assets/glow/visa.svg" width="77" height="25" alt="" decoding="async" loading="lazy"></div>
+    </div>
+  </div></div>
       </article><article class="glow-output glow-output--2">
         <div class="glow-output-copy"><h3>برنامه‌ای برای اتصال ضعیف</h3><p>با گوشی تست و اتصال کند یا قطع بررسی کنید اپ چه اطلاعاتی نگه می‌دارد و برای تأیید کدام کار به سرور نیاز دارد.</p></div>
         <div class="glow-output-art" aria-hidden="true"><img src="/concept-02/assets/glow/global.webp" width="600" height="323" alt="" decoding="async" loading="lazy"></div>

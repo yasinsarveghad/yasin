@@ -135,9 +135,15 @@ test('each service has a bilingual guide and a preselected enquiry route', () =>
           for (const id of ['journey', 'booking-preview', 'platforms', 'launch', 'prepare']) assert.ok(ids.includes(id));
           assert.ok(source.includes('/concept-02/mobile-glow.css'));
           assert.ok(source.includes('/concept-02/iphone-mockup.css'));
+          assert.ok(source.includes('/guides/layouts/glow-preview.mjs'));
           assert.equal(source.match(/\biphone-18-frame\b/g)?.length, 5);
           assert.equal(source.match(/data-exp-progress-step=/g)?.length, 5);
-          assert.doesNotMatch(source, /data-glow-plans|data-ask-service=|data-glow-bank-view=/);
+          assert.deepEqual([...source.matchAll(/class="glow-bank-screen" data-glow-bank-view="(\w+)"/g)]
+            .map(([, view]) => view), ['overview', 'overview', 'cashback', 'cashback', 'stocks', 'cryptos']);
+          assert.equal(source.match(/src="\/concept-02\/assets\/glow\/visa\.svg"/g)?.length, 6);
+          assert.equal(source.match(/class="glow-showcase-device" data-reference-reveal="replay"/g)?.length, 3);
+          assert.match(source, /<dialog class="glow-guide-preview" id="glow-app-preview"/);
+          assert.doesNotMatch(source, /data-glow-plans|data-ask-service=|data-service-plan-switch/);
         } else if (service === 'motion') {
           assert.match(source, /data-janeb-hero[\s\S]*?id="motion-studies"[\s\S]*?id="motion-principles"[\s\S]*?id="lab"/);
           assert.equal(source.match(/class="motion-janeb-project"/g)?.length, 6);

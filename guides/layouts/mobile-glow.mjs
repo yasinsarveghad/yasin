@@ -1,37 +1,65 @@
 const glowAsset = (name, width, height, attributes = 'loading="lazy"') =>
   `<img src="/concept-02/assets/glow/${name}" width="${width}" height="${height}" alt="" decoding="async" ${attributes}>`;
 
+function renderGlowVisaStack() {
+  return `<div class="glow-card-stack glow-visa-stack" data-reference-reveal="replay" aria-hidden="true" lang="en" dir="ltr">
+    ${[['black','Glow Black'],['gold','Glow Gold'],['blue','Glow']].map(([color,label]) => `<div class="glow-pass glow-pass--${color}">
+      ${glowAsset('card-texture.webp',404,229,'class="glow-visa-texture" loading="lazy"')}
+      <small>One-time card</small>
+      <div class="glow-visa-brand"><strong>${label}</strong>${glowAsset('visa.svg',77,25)}</div>
+    </div>`).join('')}
+  </div>`;
+}
+
+function renderGlowBankScreen(view) {
+  const enabledTab = ['Overview','Cashback','Stocks','Cryptos'][view];
+  const asset = glowAsset;
+  const panel = (heading, content) => `<div class="glow-bank-panel"><div class="glow-bank-panel-title">${heading}<span>›</span></div>${content}</div>`;
+  const balance = panel('Balance', `<div class="glow-bank-row glow-bank-row--cash">
+    ${asset('bank-cash.svg',40,40)}<div><div><b>Cash</b><b>$467.20</b></div><small><span>Dollar</span><span>$370.13</span></small><small><span>Euro</span><span>€98.07</span></small></div>
+  </div><div class="glow-bank-row glow-bank-row--cash">
+    ${asset('bank-stocks.svg',40,40)}<div><div><b>Stocks</b><b>$2067.83</b></div><small><span>3 stocks</span><span class="glow-bank-gain">3.17%</span></small></div>
+  </div>`);
+  const cards = () => panel('Cards', [
+    ['blue','Main','Debit','2424','$368.13'],['gold','Gold','Virtual','6589','$2.07'],['black','Black','Credit','3476','$120.000'],
+  ].map(([color,name,kind,number,price]) => `<div class="glow-bank-row glow-bank-row--card">
+    ${asset('card-'+color+'.webp',128,80)}<div><b>${name}</b><small>${kind} - ${number}</small></div><b>${price}</b>
+  </div>`).join(''));
+  const stocks = () => panel('Stocks', [
+    ['stock-apple.svg',20,24,'Apple','AAPL','+6.38','219.62','+2.99%'],['stock-amd.svg',20,20,'AMD','AMD','+10.05','173.34','+6.23%'],['stock-intel.svg',32,12,'Intel','INTC','-0.56','19.84','-2.79%'],
+  ].map(([icon,w,h,name,ticker,change,price,gain],i) => `<div class="glow-bank-row glow-bank-row--equity">
+    <span class="glow-bank-stock-mark" data-stock="${i}">${asset(icon,w,h)}</span><div><b>${name}</b><small>${ticker}</small></div>
+    <div class="glow-bank-quote"><b>${price}</b><small class="${gain.startsWith('-')?'glow-bank-loss':'glow-bank-gain'}">${change} · ${gain}</small></div>
+  </div>`).join(''));
+  const cryptos = () => panel('Cryptos', [
+    ['coin-bitcoin.svg',24,24,'Bitcoin','BTC','$117,153.55','+1.82%'],['coin-ethereum.svg',16,24,'Ethereum','ETH','$3,871.20','+5.52%'],['coin-dogecoin.svg',16,16,'Dogecoin','DOGE','$0.2190','+6.7%'],
+  ].map(([mark,w,h,name,ticker,price,gain],i) => `<div class="glow-bank-row glow-bank-row--equity">
+    <span class="glow-bank-coin-mark" data-coin="${i}">${asset(mark,w,h)}</span><div><b>${name}</b><small>${ticker}</small></div><div class="glow-bank-quote"><b>${price}</b><small class="glow-bank-gain">${gain}</small></div>
+  </div>`).join(''));
+  const cashback = () => panel('Featured', `<div class="glow-bank-offers">${[
+    ['rewards-abstract.webp',600,337,'Listenify','10%'],['rewards-green.webp',363,480,'Lumecosta','3%'],
+    ['rewards-purple.webp',452,600,'Pinpoint','3%'],['rewards-orange.webp',387,480,'Lumecosta','3%'],
+  ].map(([src,w,h,label,reward]) => `<div>${asset(src,w,h)}<b>${label}</b><small>${reward} cashback</small></div>`).join('')}</div>`);
+
+  return `<div class="glow-bank-screen" data-glow-bank-view="${enabledTab.toLowerCase()}" lang="en" dir="ltr" translate="no">
+    <div class="glow-bank-status"><time datetime="09:41">9:41</time><span>▴ ▰ ▰</span></div>
+    <div class="glow-bank-navigation"><span class="glow-bank-avatar">JM</span><strong>Welcome, Jeff</strong><div>${asset('bank-bell.svg',24,24)}${asset('bank-settings.svg',24,24)}</div></div>
+    <div class="glow-bank-tabs">${['Overview','Cards','Stocks','Cryptos','Cashback'].map(tab => `<span${tab===enabledTab?' data-active':''}>${tab}</span>`).join('')}</div>
+    ${view===0 ? `<div class="glow-bank-account"><small>Personal Account ⌄</small><strong><sup>$</sup> 467.20</strong></div>` : ''}
+    ${balance}
+    ${view===1 ? cashback() : `${view!==3 ? cards() : ''}${stocks()}${view===3 ? cryptos() : ''}`}
+  </div>`;
+}
+
+function renderGlowBankPhone(view) {
+  return `<div class="glow-phone iphone-18-frame glow-bank-phone" aria-hidden="true">
+    <div class="glow-device-camera iphone-18-island"></div>
+    <div class="glow-device-screen iphone-18-screen">${renderGlowBankScreen(view)}</div>
+  </div>`;
+}
+
 export function renderMobileAppGlow({t, guide}) {
   const asset = glowAsset;
-  const cardStack = () => `<div class="glow-card-stack" data-reference-reveal="replay" aria-hidden="true">${[
-    ['black', t('Mobile web', 'وب‌اپ موبایل')],
-    ['gold', t('Native app', 'اپ بومی')],
-    ['blue', t('Cross-platform', 'اپ چندسکویی')],
-  ].map(([color,label]) => `<div class="glow-pass glow-pass--${color}"><span>${label}</span><b>YS</b></div>`).join('')}</div>`;
-  const phoneContent = guide.d.workflow.map(([, , , title, detail], i) => [
-    guide.e(title), guide.e(detail), [
-      [t('Find a service','انتخاب خدمت'),t('Choose a time','انتخاب زمان'),t('View availability','دیدن زمان‌های آزاد')],
-      [t('Selected appointment','نوبت انتخاب‌شده'),t('Details saved on device','اطلاعات روی گوشی ذخیره شد'),t('Retry when online','تلاش دوباره پس از اتصال')],
-      [t('Availability checked','ظرفیت بررسی شد'),t('Confirmed by server','تأیید سرور'),t('Booking reference','شمارهٔ رزرو')],
-      [t('Time and location','زمان و آدرس'),t('Change appointment','تغییر نوبت'),t('Reminder preferences','تنظیمات یادآوری')],
-    ][i],
-  ]);
-  const phone = index => {
-    const [title, description, rows] = phoneContent[index];
-    return `<div class="glow-phone iphone-18-frame" aria-hidden="true">
-      <div class="glow-device-camera iphone-18-island"></div>
-      <div class="glow-device-screen iphone-18-screen">
-        <div class="glow-device-status"><time dir="ltr">9:41</time><span>● ▰</span></div>
-        <div class="glow-device-intro"><span class="glow-device-mark">YS</span><strong>${title}</strong></div>
-        <div class="glow-device-tabs"><b>${t('Explore','جست‌وجو')}</b><span>${t('Bookings','رزروها')}</span><span>${t('Profile','پروفایل')}</span></div>
-        <div class="glow-device-summary"><small>${t('Appointment','نوبت')}</small><strong>${description}</strong></div>
-        ${index === 1 ? `<div class="glow-device-collage">${[
-          ['rewards-abstract.webp',600,337], ['rewards-green.webp',363,480], ['rewards-purple.webp',452,600], ['rewards-orange.webp',387,480],
-        ].map(([src,w,h]) => asset(src,w,h)).join('')}</div>` : ''}
-        <div class="glow-device-rows">${rows.map((row,i) => `<div>${asset(['card-blue.webp','card-gold.webp','card-black.webp'][i],128,80)}<span>${row}</span><b>›</b></div>`).join('')}</div>
-      </div>
-    </div>`;
-  };
   const foundations = guide.d.essentials.slice(0,3).map(([, title, body]) => [guide.e(title), guide.e(body)]);
   const approaches = guide.d.types.map(({label, body}) => [guide.e(label), guide.e(body)]);
   const showcases = [
@@ -43,10 +71,10 @@ export function renderMobileAppGlow({t, guide}) {
     ['editorial-style.webp',660,497,t('Retail','فروشگاه')],
     ['editorial-shop.webp',660,660,t('Orders','سفارش‌ها')],
     ['rewards-purple.webp',452,600,t('Membership','عضویت')],
+    ['editorial-vectorgrid.webp',400,86,t('Business tools','ابزارهای کسب‌وکار')],
     ['editorial-listen.webp',480,480,t('Media','رسانه')],
     ['editorial-health.webp',453,600,t('Appointments','نوبت‌گیری')],
     ['editorial-travel.webp',336,600,t('Travel','سفر')],
-    ['rewards-orange.webp',387,480,t('Local services','خدمات محلی')],
   ];
   const outputs = [
     [t('A reviewed first journey','بازبینی مسیر اصلی'),t('Get from the first screen to confirmation in one run. Repeat with a full slot and make sure the app offers another time.','در یک نوبت تست، از اولین صفحه تا تأیید پیش بروید. مسیر را با یک زمان پر تکرار کنید و ببینید آیا اپ زمان دیگری پیشنهاد می‌دهد.')],
@@ -55,7 +83,18 @@ export function renderMobileAppGlow({t, guide}) {
     [guide.e(guide.d.essentials[3][1]), guide.e(guide.d.essentials[3][2])],
   ];
   const sectionHeader = (id, title, lead) => `<header class="glow-section-header"><h2 id="${id}">${title}</h2><p>${lead}</p></header>`;
-  const phoneDemo = label => `<span class="glow-demo-label">${label}</span>`;
+  const preview = `<dialog class="glow-guide-preview" id="glow-app-preview" aria-labelledby="glow-app-preview-title">
+    <div class="glow-guide-preview-header">
+      <h2 id="glow-app-preview-title">${t('Glow app preview','پیش‌نمایش اپ Glow')}</h2>
+      <form method="dialog"><button type="submit" class="entry-contact entry-contact--standalone" autofocus>${t('Close','بستن')}</button></form>
+    </div>
+    <div class="glow-preview-switch" role="group" aria-label="${t('App screens','صفحه‌های اپ')}">
+      <button type="button" class="entry-contact entry-contact--standalone" data-glow-preview-tab="0" aria-pressed="true" aria-controls="glow-preview-overview">${t('Banking overview','نمای کلی حساب بانکی')}</button>
+      <button type="button" class="entry-contact entry-contact--standalone" data-glow-preview-tab="1" aria-pressed="false" aria-controls="glow-preview-cashback">${t('Cashback details','جزئیات پاداش خرید')}</button>
+    </div>
+    ${[[0,'overview',t('Account overview','نمای کلی حساب')],[1,'cashback',t('Cashback offers','پیشنهادهای پاداش خرید')]].map(([index,id,label]) =>
+      `<div class="glow-bank-preview" id="glow-preview-${id}" data-glow-preview-panel="${index}" role="region" tabindex="0" aria-label="${label}"${index ? ' hidden' : ''}>${renderGlowBankScreen(index)}</div>`).join('')}
+  </dialog>`;
   const platforms = `<div class="glow-platforms" aria-label="${t('App store platforms','فروشگاه‌های اپلیکیشن')}">
         <span>${asset('app-store.svg',40,40,'')}<strong>iOS</strong><small>App Store</small></span>
         <span>${asset('play-store.svg',40,40,'')}<strong>Android</strong><small>Google Play</small></span>
@@ -77,9 +116,13 @@ export function renderMobileAppGlow({t, guide}) {
       ${guide.byline()}
     </div>
     <figure class="glow-hero-device">
-      ${phone(0)}<figcaption class="glow-demo-label">${t('Example appointment app','نمونهٔ اپلیکیشن رزرو')}</figcaption>
+      ${renderGlowBankPhone(0)}
+      <figcaption class="glow-guide-visual-caption">
+        <button class="entry-contact entry-contact--standalone glow-guide-preview-trigger" type="button" data-glow-preview-open aria-haspopup="dialog" aria-controls="glow-app-preview" hidden>${t('Preview Glow','پیش‌نمایش Glow')}</button>
+      </figcaption>
     </figure>
   </header>
+  ${preview}
 
   <section class="glow-foundations" aria-labelledby="glow-foundations">
     ${sectionHeader('glow-foundations',t('What makes an app worth opening?','چه چیزی اپ را به انتخاب کاربر تبدیل می‌کند؟'),t('Start with a job people already want to do on their phones. A focused first version gives you something real to test before you commit to more screens.','با کاری شروع کنید که کاربر از قبل می‌خواهد با گوشی انجام دهد. نسخهٔ اولِ متمرکز به شما کمک می‌کند قبل از اضافه کردن صفحه‌های بیشتر، همان مسیر را امتحان کنید.'))}
@@ -94,7 +137,7 @@ export function renderMobileAppGlow({t, guide}) {
   </section>
 
   <section class="glow-approaches" id="platforms" aria-labelledby="glow-approaches">
-    <div class="glow-approach-art">${cardStack()}</div>
+    <div class="glow-approach-art">${renderGlowVisaStack()}</div>
     <div class="glow-approach-copy">
       <h2 id="glow-approaches">${t('Three ways to build a mobile app','سه مسیر برای ساخت اپلیکیشن موبایل')}</h2>
       <p>${guide.e(guide.d.decision.lead)}</p>
@@ -107,13 +150,15 @@ export function renderMobileAppGlow({t, guide}) {
       <div class="glow-showcase-copy"><span class="ys-section-tag" data-section-icon="process">${label}</span><h2>${title}</h2><p>${copy}</p>
         <ul>${tags.map(tag => `<li class="glow-lens">${tag}</li>`).join('')}</ul>
         ${guide.jump(...showcaseLinks[i])}</div>
-      <div class="glow-showcase-device">${phone(i+1)}${phoneDemo(t('Illustrative app screen','نمای نمونهٔ اپلیکیشن'))}</div>
+      <div class="glow-showcase-device" data-reference-reveal="replay" data-reference-threshold="0">${renderGlowBankPhone(i+1)}<span class="glow-demo-label">${t('Glow app example','نمونهٔ اپ Glow')}</span></div>
     </article>`).join('')}
   </section>
 
   <section class="glow-use-cases" aria-labelledby="glow-use-cases">
+    <div class="glow-use-cases-inner">
     <header><h2 id="glow-use-cases">${t('Where do people need your app?','کاربر کجا به اپ شما نیاز دارد؟')}</h2><p>${t('Think about the moment someone needs to book, order, check progress or return to an account on the go.','به لحظه‌ای فکر کنید که کسی می‌خواهد با گوشی رزرو کند، سفارش بدهد، وضعیت کاری را ببیند یا به حسابش برگردد.')}</p></header>
-    <div class="glow-editorial-grid">${editorial.map(([src,w,h,label]) => `<figure data-reference-reveal="replay">${asset(src,w,h)}<figcaption class="glow-lens">${label}</figcaption></figure>`).join('')}</div>
+    <div class="glow-editorial-grid" role="region" tabindex="0" aria-labelledby="glow-use-cases">${editorial.map(([src,w,h,label]) => `<figure data-reference-reveal="replay">${asset(src,w,h)}<figcaption class="glow-lens">${label}</figcaption></figure>`).join('')}</div>
+    </div>
   </section>
 
   <section class="glow-delivery" id="launch" aria-labelledby="glow-delivery">
@@ -121,7 +166,7 @@ export function renderMobileAppGlow({t, guide}) {
     <div class="glow-delivery-grid">
       ${outputs.map(([title,copy],i) => `<article class="glow-output glow-output--${i+1}">
         <div class="glow-output-copy"><h3>${title}</h3><p>${copy}</p></div>
-        <div class="glow-output-art" aria-hidden="true">${i===0 ? cardStack() : i===1 ? asset('global.webp',600,323) : i===2
+        <div class="glow-output-art" aria-hidden="true">${i===0 ? renderGlowVisaStack() : i===1 ? asset('global.webp',600,323) : i===2
           ? `<div class="glow-preview-receipt glow-lens" data-reference-reveal="replay"><span>✓</span><strong>${t('Build ready for testing','نسخه آمادهٔ تست است')}</strong><small>iOS · Android</small></div>`
           : `<div class="glow-release-steps">${[t('Test','تست'),t('Prepare','آماده‌سازی'),t('Release','انتشار')].map(step=>`<span class="glow-lens">${guide.e(step)} ✓</span>`).join('')}</div>`}</div>
       </article>`).join('')}

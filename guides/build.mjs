@@ -42,8 +42,9 @@ const designs = {
   software: {render:software, family:'operations', style:'software-flowlink', extraRuntime:'software-flowlink-ui', referenceRevision:3, cover:'ys-hero', related:['dashboards','mobile-apps','automation']},
   'mobile-apps': {
     render:mobileApps, family:'experience', runtime:'experience-ui', style:'mobile-guide-glow', cover:'ai-hero',
-    related:['interface-design','software','motion'], motion:true, referenceRevision:3,
+    related:['interface-design','software','motion'], motion:true, referenceRevision:4,
     extraStyles:['/concept-02/avanza-store.css?v=2', '/concept-02/mobile-glow.css?v=4', '/concept-02/iphone-mockup.css?v=1'],
+    extraModules:['/guides/layouts/glow-preview.mjs?v=1'],
   },
   motion: {
     render:motion, family:'experience', runtime:'experience-ui', style:'motion-janeb', extraRuntime:'motion-janeb-ui',
