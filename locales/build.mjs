@@ -97,11 +97,15 @@ for (const {pack, ...job} of pageJobs) {
 for (const [path, document] of routeAliasDocuments(origin, knownPaths)) documents.set(path, document);
 
 for (const [language, code] of Object.entries(directoryLanguages)) {
-  documents.set(directoryPath(language), directory(getMarket(code), languagePacks[language], origin, paths));
+  const region = getMarket(code);
+  const copy = languagePacks[language];
+  const strings = translatedStrings({region, copy, path: 'markets'});
+  documents.set(directoryPath(language), await directory(region, copy, origin, knownPaths, strings));
 }
 const publicAssets = [
   'regional.css', 'regional.mjs', 'project-brief.mjs', 'markets.mjs',
   'locale-preference.mjs', 'locale-entry.mjs', 'locale-detection.mjs', 'market-suggestion.mjs', 'portfolio-routes.mjs',
+  'market-directory.css', 'market-directory.mjs',
   'approved-routes.mjs', 'approved-dock.css', 'approved-dock-client.mjs',
   'approved-home.css', 'approved-home-ui.mjs', 'service-index.css', 'service-index-ui.mjs',
   'locale-flags.mjs', 'flags/LICENSE.txt', ...marketFlagFiles.map(name => 'flags/' + name),

@@ -22,7 +22,7 @@
   letter-spacing: -.037em;
   text-wrap: balance;
 }
-html[lang='fa'] .website-services-intro h2 {
+html[dir='rtl'] .website-services-intro h2 {
   font-size: clamp(1.7rem, 4.1vw, 2.7rem);
   line-height: 1.35;
   letter-spacing: normal;
@@ -83,7 +83,7 @@ html[lang='fa'] .website-services-intro h2 {
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
-html[lang='fa'] .website-service-copy h3 { letter-spacing: normal; line-height: 1.43; }
+html[dir='rtl'] .website-service-copy h3 { letter-spacing: normal; line-height: 1.43; }
 .website-service-copy p {
   color: var(--guide-muted);
   font-size: .94rem;

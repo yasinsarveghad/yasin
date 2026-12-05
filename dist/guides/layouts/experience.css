@@ -12,7 +12,7 @@
   line-height: 1.1;
   text-wrap: balance;
 }
-[lang='fa'] :is(.exp-app,.exp-motion) :is(h1,h2,h3) { letter-spacing: normal; line-height: 1.35; }
+[dir='rtl'] :is(.exp-app,.exp-motion) :is(h1,h2,h3) { letter-spacing: normal; line-height: 1.35; }
 :is(.exp-app,.exp-motion) h1 {
   font-size: clamp(2.95rem, 6.4vw, 6.25rem);
   font-weight: 650;
@@ -419,7 +419,7 @@
 .exp-price-display > p:nth-child(1) { color: var(--exp-accent); font-weight: 650; }
 .exp-price-amount { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 6px; }
 .exp-price-amount strong { font-size: clamp(2.15rem,6.3vw,5.25rem); font-weight: 650; letter-spacing: -.07em; line-height: 1.1; font-variant-numeric: tabular-nums; }
-[lang='fa'] .exp-price-amount strong { letter-spacing: normal; }
+[dir='rtl'] .exp-price-amount strong { letter-spacing: normal; }
 .exp-price-amount > span, .exp-price-display [data-exp-price-detail] { color: var(--exp-ink); }
 .exp-billing-rhythm {
   --rhythm-gap: clamp(2px,.55vw,6px);

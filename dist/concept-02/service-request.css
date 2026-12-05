@@ -180,6 +180,23 @@ html[lang="fa"] .service-request { font-family: Vazirmatn, system-ui, sans-serif
 .sr-actions { display: grid; grid-template-columns: minmax(0,max-content) minmax(0,1fr); align-items: center; gap: .6rem 1rem; border-block-start: 1px solid var(--sr-line); padding-block-start: 1rem; }
 .sr-actions p, .sr-status { font-size: .9rem; color: var(--sr-muted); }
 .sr-status:empty { display: none; }
+.sr-draft { display: grid; gap: .55rem; min-inline-size: 0; font-size: .9rem; color: var(--sr-muted); overflow-wrap: anywhere; }
+.sr-draft [hidden], .sr-draft[hidden] { display: none; }
+.sr-draft-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; }
+.sr-draft-actions :is(a,button) {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: .25rem;
+  background: none;
+  color: var(--sr-accent);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  cursor: pointer;
+}
+.sr-draft textarea { font-size: 1rem; }
 .service-request .entry-store { min-block-size: 46px; border: 0; text-decoration: none; font-weight: 500; cursor: pointer; }
 .service-request .entry-store:disabled { cursor: progress; opacity: .7; }
 

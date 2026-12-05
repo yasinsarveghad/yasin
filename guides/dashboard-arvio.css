@@ -40,7 +40,7 @@ html[data-theme='dark'] .arvio-guide { --arvio-shadow: 0 15px 44px -22px #000b; 
   letter-spacing: -.055em;
   text-wrap: balance;
 }
-html[lang='fa'] .arvio-hero h1 { font-size: clamp(2.15rem,11.8cqi,4.125rem); line-height: 1.26; }
+html[dir='rtl'] .arvio-hero h1 { font-size: clamp(2.15rem,11.8cqi,4.125rem); line-height: 1.26; }
 .arvio-hero-lead { max-inline-size: 42ch; margin-block-start: 20px; font-size: clamp(1.05rem,2vw,1.225rem); line-height: 1.55; text-wrap: pretty; }
 .arvio-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 12px; margin-block-start: 25px; }
 .arvio-actions a { text-decoration: none; }
@@ -109,9 +109,9 @@ html[dir='rtl'] .arvio-hero-media::before { mask-image: radial-gradient(ellipse 
   letter-spacing: -.051em;
   line-height: 1.09;
 }
-html[lang='fa'] .arvio-guide .guide-section h2 { font-size: clamp(1.75rem,3.67vw,3.25rem); letter-spacing: normal; line-height: 1.36; }
+html[dir='rtl'] .arvio-guide .guide-section h2 { font-size: clamp(1.75rem,3.67vw,3.25rem); letter-spacing: normal; line-height: 1.36; }
 .arvio-guide h3 { font-size: clamp(1.15rem,1.8vw,1.43rem); font-weight: 630; line-height: 1.23; letter-spacing: -.024em; text-wrap: balance; }
-html[lang='fa'] .arvio-guide h3 { line-height: 1.44; }
+html[dir='rtl'] .arvio-guide h3 { line-height: 1.44; }
 .arvio-badge { display: inline-flex; align-items: center; gap: 8px; margin-block-end: 14px; padding: 6px 12px; border-radius: 999px; font-size: .76rem; font-weight: 660; }
 .arvio-badge i { inline-size: 7px; block-size: 7px; flex: none; border-radius: 50%; background: var(--guide-accent); }
 
@@ -356,7 +356,7 @@ html[dir='rtl'] .arvio-feature--reverse .arvio-visual-frame > div { transform: p
 @media (max-width: 650px) {
   .arvio-hero { padding-block: clamp(38px,12vw,80px) 25px; }
   .arvio-hero h1 { font-size: clamp(2.36rem,12.5cqi,4.4rem); }
-  html[lang='fa'] .arvio-hero h1 { font-size: clamp(1.95rem,11.1cqi,3.9rem); }
+  html[dir='rtl'] .arvio-hero h1 { font-size: clamp(1.95rem,11.1cqi,3.9rem); }
   .arvio-hero-media { padding: 9px 4px 17px; }
   .arvio-hero-frame { --arvio-perspective: none; }
   .arvio-guide .arvio-heading { display: grid; align-items: start; gap: 8px; }

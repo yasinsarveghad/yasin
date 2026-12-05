@@ -33,7 +33,7 @@
   line-height: 1.52;
 }
 
-html[lang='fa'] .sys-ai .ai-crew-heading h2 { font-size: clamp(2rem, 4.4vw, 3.65rem); letter-spacing: normal; line-height: 1.3; }
+html[dir='rtl'] .sys-ai .ai-crew-heading h2 { font-size: clamp(2rem, 4.4vw, 3.65rem); letter-spacing: normal; line-height: 1.3; }
 
 .ai-crew-grid,
 .ai-crew-steps {
@@ -157,7 +157,7 @@ html[lang='fa'] .sys-ai .ai-crew-heading h2 { font-size: clamp(2rem, 4.4vw, 3.65
   text-wrap: pretty;
 }
 
-html[lang='fa'] :is(.ai-crew-role,.ai-crew-step) h3 { letter-spacing: normal; line-height: 1.38; }
+html[dir='rtl'] :is(.ai-crew-role,.ai-crew-step) h3 { letter-spacing: normal; line-height: 1.38; }
 
 .ai-crew-role > p,
 .ai-crew-step > p { color: var(--guide-muted); font-size: .92rem; line-height: 1.46; }

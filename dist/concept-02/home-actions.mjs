@@ -1,7 +1,8 @@
 import {glassActionContent, mountGlassAction} from './glass-action.mjs?v=1';
+import {whenHomeReady} from './home-ready.mjs?v=1';
 
 const regional = window.PortfolioRegional;
-const portfolio = route => regional?.href(route) ?? '/concept-02/#/' + route;
+const portfolio = route => regional?.href(route) ?? '/' + route + '/';
 const journal = regional?.href('journal') ?? '/journal/';
 const store = regional?.href('templates') ?? '/templates/';
 const icon = path => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
@@ -109,14 +110,4 @@ function mount() {
   new MutationObserver(scheduleSync).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
 }
 
-if (main) {
-  if (performance.getEntriesByName('framer-hydration-effects-end').length) mount();
-  else {
-    const observer = new PerformanceObserver(entries => {
-      if (!entries.getEntriesByName('framer-hydration-effects-end').length) return;
-      observer.disconnect();
-      mount();
-    });
-    observer.observe({type: 'mark', buffered: true});
-  }
-}
+if (main) whenHomeReady(mount);

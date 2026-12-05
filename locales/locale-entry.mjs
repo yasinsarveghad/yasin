@@ -1,7 +1,7 @@
 import {detectMarket, detectedCountry} from './locale-detection.mjs?v=1';
 import {preferredLocale, rememberSessionLocale, sessionLocale} from './locale-preference.mjs?v=1';
 import {directoryLanguages, getMarket, routeFor} from './markets.mjs?v=2';
-import {isLegacyOrderPreview, isPortfolioEntry, portfolioLocation} from './portfolio-routes.mjs?v=1';
+import {isLegacyOrderPreview, isPortfolioEntry, portfolioLocation} from './portfolio-routes.mjs?v=2';
 
 const deadline = 750;
 

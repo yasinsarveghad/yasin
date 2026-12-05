@@ -70,3 +70,12 @@ test('region-directory choices return to the source page with approved filters, 
   assert.equal(invalid.anchor, '');
   assert.equal(invalid.forwarded.toString(), 'theme=dark');
 });
+
+test('approved header choices on the directory use the original page context', async () => {
+  const {legacyMarketPickerURL, regionalSwitchPath} = await bridge;
+  const location = new URL('/markets/es/?from=services%2Fsoftware&service=software&plan=professional&view=plans&theme=dark&anchor=plans#regional-market-grid', origin);
+  assert.equal(regionalSwitchPath(location, 'markets', 'light', 'markets'),
+    'services/software?service=software&plan=professional&view=plans&theme=light#plans');
+  assert.equal(legacyMarketPickerURL(location, 'markets', 'es', 'light', 'markets'),
+    '/markets/es/?service=software&plan=professional&view=plans&theme=light&from=services%2Fsoftware&anchor=plans#regional-market-grid');
+});

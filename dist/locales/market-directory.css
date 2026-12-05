@@ -1,0 +1,60 @@
+.market-directory-hero {
+  min-height: auto;
+  gap: 20px;
+  padding-block: clamp(120px, 12vw, 190px) clamp(36px, 6vw, 80px);
+}
+.market-directory-content [id] { scroll-margin-block-start: 100px; }
+.market-directory-content ul { list-style: none; margin: 0; padding: 0; }
+.market-directory-content li { min-inline-size: 0; }
+.market-directory-content h2 { margin-block: clamp(32px, 6vw, 72px) 20px; font-size: clamp(25px, 3vw, 38px); }
+.market-directory-content h3 { margin-block-end: 10px; font-size: 20px; }
+.market-directory-content .regional-quick-languages,
+.market-directory-content .regional-market-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.market-directory-content .regional-quick-languages a,
+.market-directory-content .regional-language-group {
+  background: var(--journal-card);
+  border-radius: 20px;
+  box-shadow: var(--journal-shadow);
+  padding: clamp(14px, 2vw, 22px);
+}
+.market-directory-content .regional-language-group a,
+.market-directory-content .regional-quick-languages a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  transition: background-color .24s ease;
+}
+.market-directory-content .regional-language-group a { padding: 6px; border-radius: 10px; }
+.market-directory-content .regional-quick-languages a:hover,
+.market-directory-content .regional-language-group a:hover,
+.market-directory-content .regional-language-group a[data-suggested-market] { background: var(--journal-soft); }
+.market-directory-content .locale-flag { flex: 0 0 auto; border-radius: 4px; }
+.market-directory-content bdi { flex: 1 1 0; overflow-wrap: anywhere; }
+.market-directory-content :lang(fa), .market-directory-content :lang(ar) {
+  font-family: Vazirmatn, system-ui, sans-serif;
+}
+.market-directory-content small, .market-directory-content .regional-suggestion-label {
+  color: var(--journal-muted);
+  font-size: .79rem;
+}
+.market-directory-content .market-directory-language {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  margin-block-start: 20px;
+  color: var(--journal-muted);
+  transition: opacity .24s ease;
+}
+.market-directory-content .market-directory-language:hover { opacity: .7; }
+@media (max-width: 860px) {
+  .market-directory-content .regional-quick-languages,
+  .market-directory-content .regional-market-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .market-directory-content .regional-market-grid { grid-template-columns: minmax(0, 1fr); }
+}

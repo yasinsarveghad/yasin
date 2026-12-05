@@ -177,9 +177,11 @@ function mountMotion(root) {
     ticker?.updatePlaybackRate(1);
   });
   if ('ResizeObserver' in window) {
-    new ResizeObserver(() => {
+    const tickerResize = new ResizeObserver(() => {
       if (ticker && tickerRegion.visible) updateRegion(tickerRegion);
-    }).observe(tickerElement);
+    });
+    tickerResize.observe(tickerElement);
+    tickerResize.observe(tickerItemSet);
   }
 
   function updateMotion() {

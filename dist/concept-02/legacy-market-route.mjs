@@ -88,6 +88,14 @@ export function marketDirectoryContext(query, routes = localePaths) {
 }
 
 export function legacyMarketPickerURL(location, activeRoute = '', locale = 'en', fallbackTheme = '', exactPath) {
+  if (exactPath === 'markets') {
+    const current = new URLSearchParams(location.search);
+    const {route, forwarded, anchor} = marketDirectoryContext(current);
+    if (route) forwarded.set('from', route);
+    if (anchor) forwarded.set('anchor', anchor.slice(1));
+    forwardTheme(current, forwarded, fallbackTheme);
+    return directoryPath(locale) + (forwarded.size ? '?' + forwarded : '') + '#regional-market-grid';
+  }
   const params = new URLSearchParams();
   const route = exactPath ?? availableRegionalRoute(location, activeRoute);
   const current = new URLSearchParams(location.search);
@@ -111,8 +119,13 @@ export function legacyRegionalPath(location, activeRoute = '', fallbackTheme = '
 }
 
 export function regionalSwitchPath(location, activeRoute = '', fallbackTheme = '', exactPath) {
-  const route = exactPath ?? availableRegionalRoute(location, activeRoute);
   const params = new URLSearchParams(location.search);
+  if (exactPath === 'markets') {
+    const {route, forwarded, anchor} = marketDirectoryContext(params);
+    forwardTheme(params, forwarded, fallbackTheme);
+    return route + (forwarded.size ? '?' + forwarded : '') + anchor;
+  }
+  const route = exactPath ?? availableRegionalRoute(location, activeRoute);
   params.delete('lang');
   forwardTheme(params, params, fallbackTheme);
   const anchor = !location.hash.startsWith('#/') ? location.hash : '';

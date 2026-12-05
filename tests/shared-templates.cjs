@@ -91,7 +91,7 @@ test('regional standalone variants keep their original scripts, designs and rout
     assert.ok(html.includes(resource), path);
     assert.equal(context.template, '/' + path + suffix, path);
     assert.equal(context.route, route, path);
-    assert.ok(html.includes('/locales/shared-locale-ui.mjs?v=3'), path);
+    assert.ok(html.includes('/locales/shared-locale-ui.mjs?v=4'), path);
     if (path.startsWith('templates') || path === 'services/request') assert.match(html, /<noscript><section class="av-intro"><h1>/);
     else assert.doesNotMatch(html, /<noscript><section class="av-intro"><h1>/);
   }
@@ -100,6 +100,7 @@ test('regional standalone variants keep their original scripts, designs and rout
 test('the guide directory uses original approved editorial card styles and nine local links', async () => {
   const {html, context} = await render('es-MX', 'guides');
   assert.equal(context.template, '/journal/index.html');
+  assert.equal(context.route, 'services');
   assert.match(html, /class="journal-card journal-featured"/);
   assert.equal((html.match(/href="\/es-mx\/guides\/[a-z0-9-]+\/"/g) ?? []).length, 9);
 });
@@ -113,4 +114,38 @@ test('initial substitutions escape translated markup and avoid scripts and unrel
   assert.match(html, /id="wk-title"/);
   assert.equal(context.strings.script, '</script><img src=x>');
   assert.doesNotMatch(html, /<img src=x>/);
+});
+
+test('guide localization preserves demo artwork while translating the surrounding interface', async () => {
+  const {html} = await render('es-ES', 'guides/mobile-app-development-guide', {strings: {
+    'Overview': 'Vista general', 'Welcome, Jeff': 'Hola, Jeff', '9:41': '09:41',
+    'What to plan before building a mobile app': 'Qué planificar antes de crear una app',
+    'Preview Glow': 'Vista previa de Glow',
+  }});
+  const content = html.slice(html.indexOf('<body'));
+  assert.match(content, /<strong>Welcome, Jeff<\/strong>/);
+  assert.match(content, /<time datetime="09:41">9:41<\/time>/);
+  assert.equal((content.match(/>Overview<\/span>/g) ?? []).length, 6);
+  assert.doesNotMatch(content, /Vista general|Hola, Jeff/);
+  assert.match(content, /<h1 id="guide-title">Qué planificar antes de crear una app<\/h1>/);
+  assert.match(content, />Vista previa de Glow<\/button>/);
+  assert.match(content, /href="\/es-es\/services\/mobile-apps\/"/);
+});
+
+test('market directory shares the approved navigation, footer and metadata in every language', async () => {
+  const [{directory}, {localePaths}, {directoryLanguages, directoryPath, getMarket, markets: editions}] = await Promise.all([
+    import('../locales/render.mjs'), import('../locales/locale-paths.mjs'), markets,
+  ]);
+  for (const [language, code] of Object.entries(directoryLanguages)) {
+    const region = getMarket(code);
+    const {default: copy} = await import('../locales/content/' + language + '.mjs');
+    const html = await directory(region, copy, origin, localePaths, {'Skip to content': 'Translated skip link'});
+    assert.match(html, /\/kaviyan-concept\/portfolio-nav\.js\?v=mobile-locale-221/, language);
+    assert.match(html, /data-yasin-footer/, language);
+    assert.doesNotMatch(html, /class="regional-header"|\/locales\/approved-dock/, language);
+    assert.match(html, /Translated skip link/, language);
+    assert.ok(html.includes('rel="canonical" href="' + origin + directoryPath(language) + '"'), language);
+    assert.equal((html.match(/data-quick-language/g) ?? []).length, 6, language);
+    for (const edition of editions) assert.ok(html.includes(`data-locale-choice="${edition.code}"`), `${language}: ${edition.code}`);
+  }
 });

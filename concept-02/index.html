@@ -17,7 +17,7 @@
       let timeout;
       try {
         const destination = await Promise.race([
-          import('/locales/locale-entry.mjs?v=4').then(({entryDestination}) => entryDestination(window)),
+          import('/locales/locale-entry.mjs?v=5').then(({entryDestination}) => entryDestination(window)),
           new Promise(resolve => {timeout = setTimeout(resolve, 2000);}),
         ]);
         if (destination) {

@@ -16,8 +16,8 @@ const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>'
 // Match the horizontal glass dock used on the storefront.
 function liquidSlots(width,count,active,labelWidth,rtl=false){
   const pad=6,gap=2,inner=Math.max(0,width-pad*2-gap*Math.max(0,count-1));
-  const base=inner/Math.max(1,count);
-  const selected=active<0?base:Math.min(Math.max(92,labelWidth+54),Math.max(base,inner-Math.max(0,count-1)*40));
+  const base=inner/Math.max(1,count),minimumTarget=Math.min(44,base);
+  const selected=active<0?base:Math.min(Math.max(92,labelWidth+54),Math.max(base,inner-Math.max(0,count-1)*minimumTarget));
   const other=count>1?(inner-(active>=0?selected:base))/(count-1):inner;
   let cursor=pad;
   return Array.from({length:count},(_,i)=>{const w=active<0?base:i===active?selected:other;const left=rtl?width-cursor-w:cursor;cursor+=w+gap;return {left,width:w}});
@@ -71,7 +71,7 @@ function revealShell() {
   }
 }
 buildDock();
-import('/concept-02/entry-navigation.mjs?v=30').then(({mountEntryNavigation}) => {
+import('/concept-02/entry-navigation.mjs?v=31').then(({mountEntryNavigation}) => {
   updateEntryRoute = mountEntryNavigation({
     dock,
     dialog: document.getElementById('more-panel'),
@@ -85,6 +85,9 @@ import('/concept-02/entry-navigation.mjs?v=30').then(({mountEntryNavigation}) =>
   console.error('Unable to load site navigation', error);
 });
 new ResizeObserver(layoutDock).observe(dock);
+if (regional) new MutationObserver(layoutDock).observe(dock.querySelector('.dock-buttons'), {
+ childList: true, subtree: true, characterData: true,
+});
 compact.addEventListener('change',()=>{setExpanded(false);if(document.querySelector('#more-panel').open)document.querySelector('#more-panel').close();layoutDock()});
 document.fonts.ready.then(()=>{layoutDock();requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.add('ui-ready')))});
 dock.addEventListener('keydown',e=>{

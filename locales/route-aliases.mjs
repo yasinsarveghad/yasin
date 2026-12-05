@@ -1,7 +1,7 @@
 import {markets, routeFor} from './markets.mjs';
 import {portfolioLocation, primaryAliasPaths, regionalAliasPaths} from './portfolio-routes.mjs';
 
-const entryAsset = '/locales/locale-entry.mjs?v=4';
+const entryAsset = '/locales/locale-entry.mjs?v=5';
 
 function renderAlias(origin, fallback) {
   return `<!doctype html>

@@ -1,5 +1,6 @@
 import {glassActionContent, mountGlassAction} from './glass-action.mjs?v=1';
 import {mountClearGlass} from './clear-glass.mjs?v=3';
+import {whenHomeReady} from './home-ready.mjs?v=1';
 
 const main = document.getElementById('main');
 const regional = window.PortfolioRegional;
@@ -13,13 +14,13 @@ const cards = [
     fa: ['محصولات', 'با یک قالب آماده شروع کن و اون رو برای خودت شخصی‌سازی کن.', 'مشاهدهٔ فروشگاه'],
   },
   {
-    key: 'services', href: regional?.href('services') ?? '/concept-02/#/services',
+    key: 'services', href: regional?.href('services') ?? '/services/',
     icon: 'M5 7h14v12H5zM9 7V5h6v2M5 12h14m-8 0v2h2v-2',
     en: ['Services', 'Find the right service for your website, AI agent, workflow or platform.', 'Explore services'],
     fa: ['خدمات', 'برای وب‌سایت، ایجنت، اتوماسیون یا پلتفرمت خدمات مناسب رو پیدا کن.', 'مشاهدهٔ خدمات'],
   },
   {
-    key: 'collaboration', href: regional?.href('contact', '?intent=collaboration') ?? '/concept-02/?intent=collaboration#/contact',
+    key: 'collaboration', href: regional?.href('contact', '?intent=collaboration') ?? '/contact/?intent=collaboration',
     icon: 'M21 11.5a8 8 0 0 1-8 8H9l-5 2 1.2-4.1A8 8 0 0 1 3 11.5a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8ZM8 11.5h.01m4 0h.01m4 0h.01',
     en: ['Direct collaboration', 'Already working on a project? Get help with a specific part of design or development.', 'Discuss your project'],
     fa: ['همکاری مستقیم', 'پروژه‌ای در حال اجرا دارید؟ برای یک بخش مشخص از طراحی یا توسعه کمک بگیرید.', 'درخواست همکاری'],
@@ -116,14 +117,4 @@ function mount() {
   new MutationObserver(updateLanguage).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
 }
 
-if (main) {
-  if (performance.getEntriesByName('framer-hydration-effects-end').length) mount();
-  else {
-    const observer = new PerformanceObserver(entries => {
-      if (!entries.getEntriesByName('framer-hydration-effects-end').length) return;
-      observer.disconnect();
-      mount();
-    });
-    observer.observe({type: 'mark', buffered: true});
-  }
-}
+if (main) whenHomeReady(mount);

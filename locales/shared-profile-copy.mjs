@@ -362,9 +362,7 @@ export function sharedProfileCopy({region, copy, path = ''}) {
   }
   const format = new Intl.NumberFormat(region.code);
   if (!route) {
-    for (let page = 1; page <= 3; page++) {
-      messages.set(`Products, page ${page} of 3`, productPageIn[language](format.format(page), format.format(3)));
-    }
+    messages.set('Product page {page} of {total}', productPageIn[language]('{page}', '{total}'));
     for (let week = 1; week <= 6; week++) {
       const numeral = format.format(week);
       const label = {

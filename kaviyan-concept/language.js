@@ -1,8 +1,7 @@
 (()=>{'use strict';
-const regional=window.PortfolioRegional;
-if(regional&&regional.language!=='fa')return;
+if(window.PortfolioRegional)return;
 const STORE='yasin-portfolio-language',supported=new Set(['en','fa']);
-const query=new URL(location.href).searchParams.get('lang');let language=regional?'fa':supported.has(query)?query:(()=>{try{return localStorage.getItem(STORE)==='fa'?'fa':'en'}catch{return'en'}})();
+const query=new URL(location.href).searchParams.get('lang');let language=supported.has(query)?query:(()=>{try{return localStorage.getItem(STORE)==='fa'?'fa':'en'}catch{return'en'}})();
 if(supported.has(query)){try{localStorage.setItem(STORE,language)}catch{}}
 const toggle=document.createElement('div');toggle.className='language-toggle';toggle.setAttribute('role','group');toggle.setAttribute('aria-label','Language / زبان');
 const iran='<svg viewBox="0 0 30 22" aria-hidden="true"><rect width="30" height="22" rx="5" fill="#fff"/><path fill="#239f40" d="M0 0h30v7.33H0z"/><path fill="#da0000" d="M0 14.67h30V22H0z"/><g fill="none" stroke="#da0000" stroke-width=".75"><path d="M15 8.3v5.5m-1.2-4.5q-3 2 .2 4m2.2-4q3 2-.2 4m-2.2-4q1.2 2 2.4 0m-2.5 4h2.6"/></g></svg>';

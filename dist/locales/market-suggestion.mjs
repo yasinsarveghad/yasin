@@ -1,4 +1,4 @@
-import {chooseEntryLocale} from './locale-entry.mjs?v=3';
+import {chooseEntryLocale} from './locale-entry.mjs?v=5';
 import {preferredLocale} from './locale-preference.mjs?v=1';
 import {directoryLanguages, directoryPath, getMarket} from './markets.mjs?v=2';
 

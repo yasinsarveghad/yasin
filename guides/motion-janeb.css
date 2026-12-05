@@ -73,7 +73,7 @@ html[data-theme='dark'] .motion-janeb-flower { opacity: .32; }
   letter-spacing: -.07em;
   text-wrap: balance;
 }
-html[lang='fa'] .motion-janeb-heading h1 {
+html[dir='rtl'] .motion-janeb-heading h1 {
   font-size: clamp(2.55rem, 6.75vw, 6.9rem);
   line-height: 1.32;
   letter-spacing: normal;

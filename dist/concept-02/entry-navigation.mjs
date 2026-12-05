@@ -3,7 +3,7 @@ import {glassActionContent, mountGlassAction} from './glass-action.mjs?v=1';
 import {legacyMarketPickerURL, regionalSwitchPath} from './legacy-market-route.mjs?v=6';
 import {getMarket, routeFor} from '../locales/markets.mjs?v=1';
 import {wireLocaleChoices} from '../locales/locale-preference.mjs?v=1';
-import {chooseEntryLocale} from '../locales/locale-entry.mjs?v=3';
+import {chooseEntryLocale} from '../locales/locale-entry.mjs?v=5';
 import {wireMarketSuggestion} from '../locales/market-suggestion.mjs?v=3';
 import {localeFlag, shortLanguage} from '../locales/locale-flags.mjs?v=1';
 
@@ -59,9 +59,11 @@ const languageChoices = languages.map(({title, locale, legacy, flag = locale}) =
   </a>`
 ).join('');
 
-function unstoredTheme() {
+function themeForLinks() {
   const theme = document.documentElement.dataset.theme;
   if (theme !== 'light' && theme !== 'dark') return '';
+  const requested = new URLSearchParams(location.search).get('theme');
+  if (requested === 'light' || requested === 'dark') return theme;
   try {
     if (window.localStorage.getItem('yasin-portfolio-theme') === theme) return '';
   } catch {
@@ -95,7 +97,7 @@ function mountLanguagePicker(picker, currentRoute, syncMarketMenu) {
     syncMarketMenu();
   }
   function updateLinks(active) {
-    const theme = unstoredTheme();
+    const theme = themeForLinks();
     const path = regionalSwitchPath(location, currentRoute(), theme, regional?.path);
     for (const [index, option] of options.entries()) {
       if (currentMarket) {
@@ -125,9 +127,11 @@ function mountLanguagePicker(picker, currentRoute, syncMarketMenu) {
       const url = new URL(alternate?.href ?? location.href);
       if (!alternate) url.searchParams.set('lang', legacy);
       else {
+        url.search = location.search;
+        url.searchParams.delete('lang');
         url.hash = location.hash;
-        if (theme) url.searchParams.set('theme', theme);
       }
+      if (theme) url.searchParams.set('theme', theme);
       option.href = url.href;
     }
   }
@@ -196,7 +200,7 @@ export function mountEntryNavigation({dock, dialog, navigate, openMenu, currentR
   </nav>`;
   wireLocaleChoices(header);
 
-  const stylesPath = '/concept-02/entry-navigation.css?v=20';
+  const stylesPath = '/concept-02/entry-navigation.css?v=21';
   let styles = document.head.querySelector(`link[href="${stylesPath}"]`);
   if (!styles) {
     styles = document.createElement('link');
@@ -218,7 +222,7 @@ export function mountEntryNavigation({dock, dialog, navigate, openMenu, currentR
   function updateMarketMenu() {
     if (!menuFooter) return;
     const locale = regional?.language ?? document.documentElement.lang;
-    menuMarketLink.href = legacyMarketPickerURL(location, currentRoute(), locale, unstoredTheme(), regional?.path);
+    menuMarketLink.href = legacyMarketPickerURL(location, currentRoute(), locale, themeForLinks(), regional?.path);
     const [caption, name] = regionLabels[locale] ?? regionLabels.en;
     menuMarketLink.textContent = caption;
     menuMarketLink.setAttribute('aria-label', name);

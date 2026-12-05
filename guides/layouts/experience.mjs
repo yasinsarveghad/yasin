@@ -57,7 +57,7 @@ export function mobileApps(ctx) {
     ...d.workflow.slice(2),
   ];
   return `<div class="exp-app exp-app--glow">
-    <div class="av-store av-mobile-glow av-mobile-glow--reference" dir="${lang === 'fa' ? 'rtl' : 'ltr'}">
+    <div class="av-store av-mobile-glow av-mobile-glow--reference">
       ${renderMobileAppGlow({t, guide: ctx})}
     </div>
     <div class="exp-app-guide-reading">

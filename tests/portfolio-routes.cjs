@@ -14,14 +14,16 @@ test('clean alias output leaves existing service, guide, journal and product det
   const docs = routeAliasDocuments(origin, localePaths);
   const byPath = new Map(docs);
   assert.equal(byPath.size, docs.length);
-  for (const name of ['/about/', '/contact/', '/work/', '/guides/', '/services/', '/services/software/', '/fa-ir/store/']) {
+  for (const name of ['/about/', '/contact/', '/work/', '/guides/', '/services/', '/services/software/', '/fa-ir/store/',
+    '/concept-01/', '/kaviyan-concept/', '/work-folder-concept/', '/sidefolio/dist/']) {
     assert.ok(byPath.has(name), name);
     assert.match(byPath.get(name), /noindex,follow/);
-    assert.match(byPath.get(name), /locale-entry\.mjs\?v=4/);
+    assert.match(byPath.get(name), /locale-entry\.mjs\?v=5/);
   }
   assert.ok(byPath.get('/fa-ir/store/').includes('rel="canonical" href="' + origin + '/fa-ir/templates/"'));
   for (const name of ['/services/mobile-apps/', '/services/request/', '/journal/', '/templates/', '/templates/aspectly-pro/',
-    '/guides/modern-business-websites/', '/en-us/services/', '/en-us/guides/modern-business-websites/']) {
+    '/guides/modern-business-websites/', '/en-us/services/', '/en-us/guides/modern-business-websites/',
+    '/concept-01/components.html', '/sidefolio/dist/fonts.css', '/kaviyan-concept/portfolio-nav.js']) {
     assert.equal(byPath.has(name), false, name);
   }
 });

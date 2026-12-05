@@ -73,7 +73,7 @@ test('a deliberate language choice overrides region detection on future entries'
 
 test('the compatibility entry resolves clean URLs and retains the approved application fallback', () => {
   const html = readFileSync(join(__dirname, '../concept-02/index.html'), 'utf8');
-  assert.match(html, /locale-entry\.mjs\?v=4/);
+  assert.match(html, /locale-entry\.mjs\?v=5/);
   assert.match(html, /entryDestination\(window\)/);
   assert.match(html, /fetch\('\/concept-02\/' \+ source\)/);
   assert.match(html, /document\.write\(html\)/);
@@ -151,6 +151,10 @@ test('aliases and old hash service URLs preserve market, plans, tracking and gui
     ['/concept-02/?lang=fa#services/mobile-apps', '/fa-ir/services/mobile-apps/'],
     ['/blog/', '/es-mx/journal/'],
     ['/store/?category=service#market-catalog', '/es-mx/templates/?category=service#market-catalog'],
+    ['/concept-01/?theme=dark#faq', '/es-mx/?theme=dark#faq'],
+    ['/kaviyan-concept/?lang=fa#/services/software#plans', '/fa-ir/services/software/#plans'],
+    ['/work-folder-concept/index.html?lang=de#gallery', '/de-de/work/#gallery'],
+    ['/sidefolio/dist/?category=service&order-preview=1#market-catalog', '/es-mx/templates/?category=service&order-preview=1#market-catalog'],
     ...markets.map(({code}) => [`/${code}/portfolio/?lang=fa&utm_term=a&utm_term=b#gallery`,
       `/${code.toLowerCase()}/work/?utm_term=a&utm_term=b#gallery`]),
   ];
@@ -166,7 +170,7 @@ test('the entry bootstrap uses one history replacement and tolerates module dela
   const {entryDestination} = await entry;
   const html = readFileSync(join(__dirname, '../index.html'), 'utf8');
   const boot = html.match(/<script>([\s\S]*?)<\/script>/)[1]
-    .replace("import('/locales/locale-entry.mjs?v=4')", 'loadEntry()');
+    .replace("import('/locales/locale-entry.mjs?v=5')", 'loadEntry()');
   assert.match(html, /html\[data-entry-pending\] body \{visibility:hidden\}/);
   assert.match(html, /<a href="\/en-us\/">/);
   function bootstrap(path, loadEntry) {

@@ -30,7 +30,7 @@
   text-wrap: balance;
 }
 
-html[lang='fa'] .guide-section.website-tools .website-tools__summary {
+html[dir='rtl'] .guide-section.website-tools .website-tools__summary {
   letter-spacing: normal;
   line-height: 1.58;
 }

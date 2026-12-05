@@ -79,7 +79,7 @@ html[data-theme='dark'] .guide-page:is([data-guide-service='mobile-apps'], [data
   --guide-accent: #f4cba3;
   --guide-blue: #453628;
 }
-html[lang='fa'] :is(.guide-page, .guide-wrap .connect-switch button) {
+html[dir='rtl'] :is(.guide-page, .guide-wrap .connect-switch button) {
   font-family: Vazirmatn, Tahoma, sans-serif;
 }
 .guide-wrap *, .guide-wrap *::before, .guide-wrap *::after { box-sizing: border-box; }
@@ -127,8 +127,8 @@ html[lang='fa'] :is(.guide-page, .guide-wrap .connect-switch button) {
 @supports (background-clip:text) {
   #guide-title :is(span, em) { color: transparent; }
 }
-html[lang='fa'] .guide-wrap :is(h1,h2,h3) { letter-spacing: normal; line-height: 1.32; }
-html[lang='fa'] .guide-hero h1 { font-size: clamp(2.2rem, 6.5vw, 5.85rem); }
+html[dir='rtl'] .guide-wrap :is(h1,h2,h3) { letter-spacing: normal; line-height: 1.32; }
+html[dir='rtl'] .guide-hero h1 { font-size: clamp(2.2rem, 6.5vw, 5.85rem); }
 .guide-lead {
   max-width: 53ch;
   margin: 22px auto 0;
@@ -177,7 +177,7 @@ html[lang='fa'] .guide-hero h1 { font-size: clamp(2.2rem, 6.5vw, 5.85rem); }
   margin-block: clamp(35px, 7vw, 95px);
 }
 .guide-overview > p { font-size: clamp(1.25rem, 2.8vw, 2rem); font-weight: 500; line-height: 1.37; }
-html[lang='fa'] .guide-overview > p { line-height: 1.65; }
+html[dir='rtl'] .guide-overview > p { line-height: 1.65; }
 .guide-toc, .guide-faq details { border-radius: 19px; }
 .guide-toc summary, .guide-faq summary {
   list-style: none;
@@ -253,7 +253,7 @@ html[lang='fa'] .guide-overview > p { line-height: 1.65; }
 }
 .guide-metric-list div { padding: 12px 4px; border-radius: 12px; background: var(--guide-paper); text-align: center; }
 .guide-metric-list dt { font-size: .78rem; color: var(--guide-muted); }
-.guide-metric-list dd { font-size: clamp(.83rem, 2.1vw, 1.2rem); font-weight: 650; white-space: nowrap; }
+.guide-metric-list dd { font-size: clamp(.83rem, 2.1vw, 1.2rem); font-weight: 650; overflow-wrap: anywhere; }
 .guide-search-preview, .guide-form-preview {
   width: min(100%, 380px);
   display: grid;

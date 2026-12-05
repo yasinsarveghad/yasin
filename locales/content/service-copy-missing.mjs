@@ -15,6 +15,7 @@ const requestLabels = [
   'Yasin · Home', 'Back to plans', 'Back to services', 'Service request', 'Optional', 'Required',
   'Continue to email', 'Send request', 'Sending…', 'Send the draft from your email app to complete your request.',
   'Change', 'Your request', 'Enter a valid email address.', 'Choose a project goal.',
+  'Select and copy the draft, then paste it into your email.',
 ];
 
 const requestText = {
@@ -33,6 +34,7 @@ const requestText = {
     'Yasin · Inicio', 'Volver a los planes', 'Volver a servicios', 'Solicitud de servicio', 'Opcional', 'Obligatorio',
     'Continuar al correo', 'Enviar solicitud', 'Enviando…', 'Envía el borrador desde tu aplicación de correo para completar la solicitud.',
     'Cambiar', 'Tu solicitud', 'Introduce un correo electrónico válido.', 'Elige un objetivo para el proyecto.',
+    'Selecciona y copia el borrador y luego pégalo en tu correo.',
   ],
   de: [
     'Leistungsanfrage · Yasin', 'Anfrage gesendet · Yasin', 'Anfrage gesendet.', 'Danke für die Informationen zu Ihrem Projekt.',
@@ -49,6 +51,7 @@ const requestText = {
     'Yasin · Startseite', 'Zurück zu den Paketen', 'Zurück zu den Leistungen', 'Leistungsanfrage', 'Optional', 'Erforderlich',
     'Weiter zur E-Mail-App', 'Anfrage senden', 'Wird gesendet…', 'Senden Sie den Entwurf aus Ihrer E-Mail-App, um die Anfrage abzuschließen.',
     'Ändern', 'Ihre Anfrage', 'Geben Sie eine gültige E-Mail-Adresse ein.', 'Wählen Sie ein Projektziel.',
+    'Markieren und kopieren Sie den Entwurf und fügen Sie ihn in Ihre E-Mail ein.',
   ],
   ar: [
     'طلب خدمة · ياسين', 'أُرسل الطلب · ياسين', 'أُرسل الطلب.', 'شكراً لمشاركتك تفاصيل مشروعك.',
@@ -65,6 +68,7 @@ const requestText = {
     'ياسين · الرئيسية', 'العودة إلى الباقات', 'العودة إلى الخدمات', 'طلب خدمة', 'اختياري', 'مطلوب',
     'المتابعة إلى البريد الإلكتروني', 'إرسال الطلب', 'جارٍ الإرسال…', 'أرسل المسودة من تطبيق البريد الإلكتروني لإكمال الطلب.',
     'تغيير', 'طلبك', 'أدخل عنوان بريد إلكتروني صالحاً.', 'اختر هدف المشروع.',
+    'حدّد المسوّدة وانسخها، ثم ألصقها في بريدك الإلكتروني.',
   ],
   'zh-cn': [
     '服务咨询 · Yasin', '需求已提交 · Yasin', '需求已提交。', '感谢分享你的项目。',
@@ -81,6 +85,7 @@ const requestText = {
     'Yasin · 首页', '返回方案列表', '返回服务列表', '服务咨询', '选填', '必填',
     '转到邮件应用', '提交需求', '正在发送…', '请在邮件应用中发送草稿，以完成咨询。',
     '更改', '你的需求', '请输入有效的邮箱地址。', '请选择项目目标。',
+    '选中并复制草稿，然后粘贴到你的电子邮件中。',
   ],
   'zh-tw': [
     '服務詢問 · Yasin', '需求已送出 · Yasin', '需求已送出。', '謝謝你分享專案資訊。',
@@ -97,6 +102,7 @@ const requestText = {
     'Yasin · 首頁', '返回方案列表', '返回服務列表', '服務詢問', '選填', '必填',
     '前往電子郵件應用程式', '送出需求', '正在寄送…', '請在電子郵件應用程式中寄出草稿，完成詢問。',
     '變更', '你的需求', '請輸入有效的電子郵件地址。', '請選擇專案目標。',
+    '選取並複製草稿，再貼到你的電子郵件中。',
   ],
 };
 

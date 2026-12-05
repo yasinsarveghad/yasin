@@ -22,7 +22,7 @@ function dashboardTrace({lang,t,e}) {
     <div class="zenvix-trace-stage" aria-hidden="true">
       <div class="zenvix-orbit zenvix-orbit--outer"></div><div class="zenvix-orbit zenvix-orbit--inner"></div>
       <div class="zenvix-readout zenvix-trace-tally">
-        <div><span>${t('Test requests delivered','درخواست‌های آزمایشی رسیده')}</span><strong>${e(number.format(7))} <small>/ ${e(number.format(8))}</small></strong></div>
+        <div><span>${t('Test requests delivered','درخواست‌های آزمایشی رسیده')}</span><strong><bdi dir="ltr">${e(number.format(7))} <small>/ ${e(number.format(8))}</small></bdi></strong></div>
         <span class="zenvix-trace-status"><i></i>${t('One missing','یک مورد نرسیده')}</span>
       </div>
       <div class="zenvix-trace-connector"></div>

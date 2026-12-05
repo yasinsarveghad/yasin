@@ -20,7 +20,7 @@
       location.replace(destination || fallback());
     };
     const timer = setTimeout(() => finish(), 2500);
-    import("/locales/locale-entry.mjs?v=4")
+    import("/locales/locale-entry.mjs?v=5")
       .then(({entryDestination}) => entryDestination(window))
       .then(finish, () => finish());
   })();

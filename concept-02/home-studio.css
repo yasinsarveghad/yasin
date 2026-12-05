@@ -30,7 +30,6 @@
 .home-studio-window {
   --studio-gap: clamp(10px, 1.7cqw, 22px);
   --studio-radius: clamp(16px, 3cqw, 30px);
-  --studio-columns: 3;
   overflow: clip;
   position: relative;
   border-radius: var(--studio-radius);
@@ -46,7 +45,7 @@
 }
 .home-studio-page {
   display: grid;
-  grid-template-columns: repeat(var(--studio-columns), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--studio-columns, 3), minmax(0, 1fr));
   gap: var(--studio-gap);
   flex: 0 0 100%;
   min-width: 0;
@@ -105,6 +104,9 @@ html #main #services .home-studio-actions .home-action {
   --entry-store: #25262a;
   font-size: 13px;
   justify-content: center;
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 #main #services .home-studio-actions .entry-contact {
   --connect-rest: transparent;
@@ -222,9 +224,7 @@ html[data-theme="dark"] .home-studio-dots i { background: #fff; }
   outline-offset: -2px;
 }
 
-@media (width < 1200px) {
-  .home-studio-window { --studio-columns: 2; }
-  .home-studio-page > :nth-child(3) { display: none; }
+@media (max-width: 1199px) {
   .home-studio-slide { min-height: clamp(285px, 45cqw, 400px); }
 }
 @container (width < 480px) {
@@ -241,8 +241,10 @@ html[data-theme="dark"] .home-studio-dots i { background: #fff; }
   .home-studio-actions .entry-store:focus-visible .entry-store-icon { inline-size: 18px; }
   .home-studio-actions .entry-store-icon svg { inline-size: 15px; block-size: 15px; }
 }
-html[lang="fa"] #main #services .home-studio-slide h3 { letter-spacing: normal; }
-html[lang="fa"] #main #services :is(.home-studio-switch button, .home-studio-slide p) { font-family: Vazirmatn, system-ui, sans-serif; }
+html:dir(rtl) #main #services .home-studio-slide h3 { letter-spacing: normal; }
+html:dir(rtl) #main #services :is(.home-studio-switch button, .home-studio-slide h3, .home-studio-slide p) {
+  font-family: Vazirmatn, system-ui, sans-serif;
+}
 @media (prefers-reduced-motion: reduce) {
   .home-studio-products *, .home-studio-switch * { transition: none !important; animation: none !important; }
 }

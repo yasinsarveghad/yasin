@@ -1,7 +1,7 @@
 import {localePaths} from './locale-paths.mjs?v=3';
 import {copyAttributes} from './shared-copy-targets.mjs?v=1';
 import {routeFor} from './markets.mjs?v=2';
-import {isLegacyOrderPreview, portfolioLocation} from './portfolio-routes.mjs?v=1';
+import {isLegacyOrderPreview, portfolioLocation} from './portfolio-routes.mjs?v=2';
 
 const context = globalThis.window?.PortfolioRegional;
 
@@ -27,6 +27,8 @@ const priceFields = '[class*="price"],[class*="total"],[class*="offer"],[data-ap
 export function mountSharedLocale(doc = document, regional = context) {
   if (!regional || !doc.body) return;
   const view = doc.defaultView;
+  const html = doc.documentElement;
+  const language = regional.language === 'fa' ? 'fa' : regional.code;
   const watched = new Set();
   const changed = new Set();
   const translated = new WeakMap();
@@ -83,6 +85,7 @@ export function mountSharedLocale(doc = document, regional = context) {
   }
 
   const observe = () => {
+    observer.observe(html, {attributes: true, attributeFilter: ['dir', 'lang']});
     for (const root of watched) {
       observer.observe(root, {childList: true, subtree: true, characterData: true, attributes: true,
         attributeFilter: ['href', ...copyAttributes]});
@@ -92,6 +95,8 @@ export function mountSharedLocale(doc = document, regional = context) {
   function flush() {
     scheduled = false;
     observer.disconnect();
+    if (regional.dir && html.dir !== regional.dir) html.dir = regional.dir;
+    if (language && html.lang !== language) html.lang = language;
     const dock = doc.getElementById('portfolio-navigation')?.shadowRoot;
     if (dock && !watched.has(dock)) {
       watched.add(dock);
@@ -109,7 +114,7 @@ export function mountSharedLocale(doc = document, regional = context) {
     for (const record of records) {
       if (record.type === 'childList') {
         for (const node of record.addedNodes) changed.add(node);
-      } else changed.add(record.target);
+      } else if (record.target !== html) changed.add(record.target);
     }
     if (!scheduled) {
       scheduled = true;
@@ -138,4 +143,8 @@ export function mountSharedLocale(doc = document, regional = context) {
   }, {once: true});
 }
 
-if (context) mountSharedLocale();
+if (context?.route === 'home') {
+  import('../concept-02/home-ready.mjs?v=1').then(({whenHomeReady}) => {
+    whenHomeReady(mountSharedLocale);
+  }, () => mountSharedLocale());
+} else if (context) mountSharedLocale();

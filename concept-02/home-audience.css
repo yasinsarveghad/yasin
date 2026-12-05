@@ -162,6 +162,7 @@
   font: 500 clamp(27px, 4.7cqw, 38px)/1.12 Inter, system-ui, sans-serif;
   letter-spacing: -.05em;
   color: #fff;
+  overflow-wrap: anywhere;
   transform-origin: left bottom;
   transform: scale(.64);
   transition: transform var(--audience-duration) var(--audience-ease);
@@ -216,6 +217,8 @@ html #main #product .home-audience .home-action {
   --entry-ink: #fff;
   --entry-store: #222329;
   font-size: 14px;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .home-audience-card[data-active="true"] .home-action { pointer-events: auto; }
 #main #product .home-audience .home-action:focus-visible { outline-color: #ddfc90; outline-offset: -3px; }

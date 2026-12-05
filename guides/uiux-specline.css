@@ -26,7 +26,7 @@
   line-height: 1.5;
 }
 
-html[lang='fa'] .gd-specline-hero .gd-specline-intro > h1 {
+html[dir='rtl'] .gd-specline-hero .gd-specline-intro > h1 {
   font-size: clamp(2.6rem, 5.2vw, 5.5rem);
 }
 
@@ -225,7 +225,7 @@ html[lang='fa'] .gd-specline-hero .gd-specline-intro > h1 {
 }
 
 .gd-specline-gallery-heading h2 > span { display: block; }
-html[lang='fa'] .gd-specline-gallery-heading h2 { font-size: clamp(2rem, 4.65vw, 4.6rem); }
+html[dir='rtl'] .gd-specline-gallery-heading h2 { font-size: clamp(2rem, 4.65vw, 4.6rem); }
 .gd-specline-gallery-heading p { max-inline-size: 45ch; color: #bdc1ce; line-height: 1.6; }
 
 .gd-specline-shots {

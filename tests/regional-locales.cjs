@@ -237,11 +237,15 @@ test('twenty market folders cover the approved locale and regional content matri
   }
 });
 
-test('the directory keeps all six direct language choices in the compact picker', () => {
+test('the directory uses the approved navigation and keeps its six quick language links', () => {
   const languageCodes = ['en', 'es', 'de', 'zh', 'ar', 'fa'];
   for (const [route] of marketDirectories) {
     const html = readPage(route);
-    const picker = html.slice(html.indexOf('id="regional-language-options"'), html.indexOf('class="regional-primary"'));
+    assert.equal(sharedContext(html).template, '/journal/index.html', route);
+    assert.match(html, /\/kaviyan-concept\/portfolio-nav\.js\?/);
+    assert.match(html, /\/concept-02\/site-footer\.mjs\?/);
+    assert.doesNotMatch(html, /class="regional-header"|\/locales\/approved-dock/);
+    const picker = html.slice(html.indexOf('class="regional-quick-languages"'), html.indexOf('id="all-regions"'));
     const choices = [...picker.matchAll(/<a\b[^>]*\bdata-quick-language\b[^>]*>/g)]
       .map(([markup]) => tags(markup, 'a')[0]);
     assert.equal(choices.length, 6, route);

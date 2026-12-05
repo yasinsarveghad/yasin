@@ -8,7 +8,7 @@
   padding-block-start: clamp(72px, 10vw, 118px);
   font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
-.av-mobile-glow[dir='rtl'] { font-family: Vazirmatn, Tahoma, sans-serif; }
+.av-mobile-glow:dir(rtl) { font-family: Vazirmatn, Tahoma, sans-serif; }
 .av-mobile-glow :where(figure, dl, dd, h3) { margin: 0; }
 .av-mobile-glow :where(section, .glow-hero-copy, .glow-showcase-copy, .glow-output-copy) { min-inline-size: 0; }
 .av-mobile-glow :where(p, h2, h3) { overflow-wrap: anywhere; }
@@ -63,7 +63,7 @@
   text-wrap: balance;
   overflow-wrap: normal;
 }
-.av-mobile-glow[dir='rtl'] .glow-hero h1 {
+.av-mobile-glow:dir(rtl) .glow-hero h1 {
   max-inline-size: 16ch;
   font-size: clamp(2.55rem, 5vw, 4.35rem);
   letter-spacing: normal;
@@ -215,7 +215,7 @@
   font-weight: 620;
   text-wrap: balance;
 }
-.av-mobile-glow[dir='rtl'] :is(.glow-section-header h2, .glow-approach-copy h2, .glow-use-cases h2, .glow-showcase-copy h2) {
+.av-mobile-glow:dir(rtl) :is(.glow-section-header h2, .glow-approach-copy h2, .glow-use-cases h2, .glow-showcase-copy h2) {
   letter-spacing: normal;
   line-height: 1.38;
 }
@@ -416,7 +416,7 @@
 .glow-output--1, .glow-output--4 { grid-column: span 2; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .glow-output-copy { display: grid; gap: 9px; padding: 24px; }
 .glow-output h3 { font-size: clamp(1.2rem, 2.2vw, 1.75rem); line-height: 1.18; letter-spacing: -.025em; }
-.av-mobile-glow[dir='rtl'] .glow-output h3 { letter-spacing: normal; line-height: 1.42; }
+.av-mobile-glow:dir(rtl) .glow-output h3 { letter-spacing: normal; line-height: 1.42; }
 .glow-output-art { display: grid; place-items: center; min-inline-size: 0; }
 .glow-output .glow-card-stack { min-block-size: 245px; }
 .glow-output-art > img { display: block; inline-size: min(100%, 270px); block-size: auto; object-fit: contain; }
@@ -479,7 +479,7 @@
   .glow-hero { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 20px; }
   .glow-hero-copy { justify-items: center; padding: 40px 0 0; text-align: center; }
   .av-mobile-glow .glow-hero h1 { font-size: clamp(2.7rem, 8.5vw, 4.35rem); }
-  .av-mobile-glow[dir='rtl'] .glow-hero h1 { font-size: clamp(2.2rem, 7.7vw, 3.55rem); }
+  .av-mobile-glow:dir(rtl) .glow-hero h1 { font-size: clamp(2.2rem, 7.7vw, 3.55rem); }
   .av-mobile-glow .glow-hero-actions { justify-content: center; }
   .av-mobile-glow .glow-hero-device { inline-size: min(100%, 390px); block-size: 460px; }
   .glow-hero-device .glow-phone {
@@ -823,7 +823,7 @@
     inset-inline: 50% auto;
     translate: -50% 0;
   }
-  .av-mobile-glow--reference[dir='rtl'] .glow-showcase-device .glow-phone { translate: 50% 0; }
+  .av-mobile-glow--reference:dir(rtl) .glow-showcase-device .glow-phone { translate: 50% 0; }
   .av-mobile-glow--reference .glow-showcase-card:nth-child(2) .glow-phone { inset-inline: 50% auto; }
   .av-mobile-glow--reference .glow-use-cases { display: none; }
 }

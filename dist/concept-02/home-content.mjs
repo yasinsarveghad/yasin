@@ -1,7 +1,8 @@
 import {mountClearGlass} from './clear-glass.mjs?v=3';
+import {whenHomeReady} from './home-ready.mjs?v=1';
 
 const artwork = '/concept-02/work-assets/artwork/';
-const portfolio = route => '/concept-02/#/' + route;
+const portfolio = route => '/' + route + '/';
 const projects = [
   ['ys-ai-syndicate', 'ys', 'AI operations workspace', 'طرحی برای هماهنگی ابزارهای هوش مصنوعی و تیم‌ها در یک محیط.', 'An operating concept for AI, connected tools and the people running the business.', 'محیط مدیریت عملیات هوش مصنوعی'],
   ['workflow-automation', 'automation', 'Workflow automation', 'اتصال کارهای تکراری به ابزارها و افراد مسئول.', 'Connect repetitive tasks to the tools and people that keep work moving.', 'اتوماسیون گردش‌کار'],
@@ -46,9 +47,7 @@ function destination(anchor, href, variant = 'route') {
   if (regional) {
     const target = new URL(href, location.href);
     if (target.pathname !== location.pathname) {
-      const route = target.pathname === '/concept-02/'
-        ? target.hash.replace(/^#\/(?:home$)?/, '') : target.pathname;
-      href = regional.href(route, target.search, target.pathname === '/concept-02/' ? '' : target.hash);
+      href = regional.href(target.pathname === '/home/' ? '' : target.pathname, target.search, target.hash);
     }
   }
   if (anchor.getAttribute('href') !== href) anchor.setAttribute('href', href);
@@ -345,12 +344,4 @@ function start() {
   new MutationObserver(schedule).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
 }
 
-if (performance.getEntriesByName('framer-hydration-effects-end').length) start();
-else {
-  const hydration = new PerformanceObserver(entries => {
-    if (!entries.getEntriesByName('framer-hydration-effects-end').length) return;
-    hydration.disconnect();
-    start();
-  });
-  hydration.observe({type:'mark', buffered:true});
-}
+if (main) whenHomeReady(start);

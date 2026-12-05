@@ -2,6 +2,9 @@ import {localePaths} from './locale-paths.mjs?v=3';
 import {getMarket} from './markets.mjs?v=2';
 
 const aliases = {home: '', portfolio: 'work', store: 'templates', blog: 'journal'};
+const demoEntries = new Map([
+  ['concept-01', ''], ['kaviyan-concept', ''], ['work-folder-concept', 'work'], ['sidefolio/dist', 'templates'],
+]);
 const homeLinks = {projects: 'work', gallery: 'work', pricing: 'services', services: 'services'};
 const appGuideAnchors = {
   '#app-roadmap': '#journey', '#app-platforms': '#platforms', '#app-resilience': '#booking-preview',
@@ -12,7 +15,7 @@ const directServices = new Set(['services/mobile-apps', 'services/request']);
 export const regionalAliasPaths = Object.keys(aliases);
 
 export function primaryAliasPaths(knownPaths = localePaths) {
-  return [...regionalAliasPaths, 'about', 'contact', 'guides', 'services', 'work',
+  return [...regionalAliasPaths, ...demoEntries.keys(), 'about', 'contact', 'guides', 'services', 'work',
     ...Array.from(knownPaths).filter(path => path.startsWith('services/') && !directServices.has(path))];
 }
 
@@ -39,8 +42,9 @@ export function portfolioLocation(url, knownPaths = localePaths) {
   const [section, ...rest] = original.split('/');
   const market = getMarket(section);
   const shell = section === 'concept-02' || section === 'kaviyan-concept';
-  const tail = market || shell ? rest.join('/') : original;
-  const legacy = !tail && !market;
+  const demo = demoEntries.get(original);
+  const tail = market || shell ? rest.join('/') : demo ?? original;
+  const legacy = (!tail || demo !== undefined) && !market;
   let [path, anchor] = locationRoute(tail, url.hash, legacy, knownPaths);
   path = officialPath(path).replace(/^(guides\/[a-z\d-]+|services\/mobile-apps)\/fa$/, '$1');
   if (section === 'kaviyan-concept' && !knownPaths.has(path)) {
@@ -65,5 +69,6 @@ export function isPortfolioEntry(url) {
 }
 
 export function isLegacyOrderPreview(url, destination) {
-  return Boolean(destination?.legacy && /^templates(?:\/|$)/.test(destination.path) && url.searchParams.has('order-preview'));
+  return Boolean(destination?.legacy && !demoEntries.has(trimRoute(url.pathname))
+    && /^templates(?:\/|$)/.test(destination.path) && url.searchParams.has('order-preview'));
 }

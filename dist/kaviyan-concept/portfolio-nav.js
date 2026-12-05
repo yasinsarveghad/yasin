@@ -4,7 +4,7 @@ const regional=window.PortfolioRegional;
 const regionalPathFor=route=>route==='home'?'':route==='blog'?'journal':route.replace(/^store(?=\/|$)/,'templates');
 const host=realDocument.createElement('div');host.id='portfolio-navigation';host.dataset.portfolioNavigation='';realDocument.body.append(host);
 const root=host.attachShadow({mode:'open'});
-const stylesheet=realDocument.createElement('link');stylesheet.rel='stylesheet';stylesheet.href='/kaviyan-concept/portfolio-nav.css?revision=shared-dock-lens';root.append(stylesheet);
+const stylesheet=realDocument.createElement('link');stylesheet.rel='stylesheet';stylesheet.href='/kaviyan-concept/portfolio-nav.css?revision=shared-dock-safe-area';root.append(stylesheet);
 const content=realDocument.createElement('div');content.innerHTML="<div class=\"nav-skin\"><nav class=\"liquid-nav\" aria-label=\"Primary navigation\" data-dock><span class=\"liquid-lens\" aria-hidden=\"true\"></span><div class=\"dock-buttons\"></div></nav><dialog class=\"more-panel\" id=\"more-panel\" aria-labelledby=\"more-title\"><div class=\"card-drag\" aria-hidden=\"true\"><span></span></div><button class=\"round-button card-close\" data-close aria-label=\"Close menu\" data-icon=\"close\"></button><header class=\"pairing-heading\"><span class=\"pairing-portrait\"><img src=\"/sidefolio/dist/assets/yasin-sarveghad.webp\" alt=\"\"></span><h2 id=\"more-title\">Your space. Within reach.</h2><p>Yasin Sarveghad</p></header><nav class=\"more-links\" aria-label=\"All pages\"><button data-route=\"home\"><span data-icon=\"home\"></span><span>Home</span></button><button data-route=\"work\"><span data-icon=\"work\"></span><span>Work</span></button><button data-route=\"store\"><span data-icon=\"store\"></span><span>Store</span></button><button data-route=\"about\"><span data-icon=\"about\"></span><span>About</span></button><button data-route=\"services\"><span data-icon=\"services\"></span><span>Services</span></button><button data-route=\"blog\"><span data-icon=\"notes\"></span><span>Journal</span></button><button data-route=\"contact\"><span data-icon=\"mail\"></span><span>Let\u2019s talk</span></button></nav><footer class=\"pairing-footer\"><button class=\"round-button\" data-search aria-label=\"Search\" data-icon=\"search\"></button><button class=\"round-button\" data-theme aria-label=\"Switch appearance\" data-icon=\"sun\"></button><button class=\"card-done\" data-close>Done</button></footer></dialog><dialog class=\"search-panel\" id=\"search-panel\" aria-label=\"Search pages and products\"><form method=\"dialog\"><span data-icon=\"search\"></span><input id=\"search-input\" placeholder=\"Find your next starting point\u2026\" aria-label=\"Search the concept\" autocomplete=\"off\"><button aria-label=\"Close search\">esc</button></form><div class=\"search-results\" id=\"search-results\"></div><footer><span>\u2191 \u2193 to explore</span><span>\u21b5 to open</span></footer></dialog><div class=\"toast\" id=\"toast\" role=\"status\"></div></div>";root.append(content);
 const skin=root.querySelector('.nav-skin');
 const document={querySelector:root.querySelector.bind(root),querySelectorAll:root.querySelectorAll.bind(root),getElementById:root.getElementById.bind(root),addEventListener:(type,listener,...options)=>(type==='visibilitychange'?realDocument:root).addEventListener(type,listener,...options),createElement:realDocument.createElement.bind(realDocument),body:skin,documentElement:skin,fonts:realDocument.fonts,timeline:realDocument.timeline,get hidden(){return realDocument.hidden}};
@@ -171,8 +171,8 @@ const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>'
 // this single axis to Y, and reserves the source's 92px minimum for the lens.
 function liquidSlots(width,count,active,labelWidth,rtl=false){
   const pad=6,gap=2,inner=Math.max(0,width-pad*2-gap*Math.max(0,count-1));
-  const base=inner/Math.max(1,count);
-  const selected=active<0?base:Math.min(Math.max(92,labelWidth+54),Math.max(base,inner-Math.max(0,count-1)*40));
+  const base=inner/Math.max(1,count),minimumTarget=Math.min(44,base);
+  const selected=active<0?base:Math.min(Math.max(92,labelWidth+54),Math.max(base,inner-Math.max(0,count-1)*minimumTarget));
   const other=count>1?(inner-(active>=0?selected:base))/(count-1):inner;
   let cursor=pad;
   return Array.from({length:count},(_,i)=>{const w=active<0?base:i===active?selected:other;const left=rtl?width-cursor-w:cursor;cursor+=w+gap;return {left,width:w}});
@@ -218,7 +218,7 @@ function layoutDock(){
 }
 let updateEntryRoute;
 buildDock();
-import('/concept-02/entry-navigation.mjs?v=30').then(({mountEntryNavigation}) => {
+import('/concept-02/entry-navigation.mjs?v=31').then(({mountEntryNavigation}) => {
   updateEntryRoute = mountEntryNavigation({
     dock,
     dialog: document.getElementById('more-panel'),
@@ -228,6 +228,9 @@ import('/concept-02/entry-navigation.mjs?v=30').then(({mountEntryNavigation}) =>
   });
 }).catch(error => console.error('Unable to load site navigation', error));
 new ResizeObserver(layoutDock).observe(dock);
+if (regional) new MutationObserver(layoutDock).observe(dock.querySelector('.dock-buttons'), {
+ childList: true, subtree: true, characterData: true,
+});
 compact.addEventListener('change',()=>{setExpanded(false);if(document.querySelector('#more-panel').open)document.querySelector('#more-panel').close();layoutDock()});
 document.fonts.ready.then(()=>{layoutDock();requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.add('ui-ready')))});
 dock.addEventListener('keydown',e=>{

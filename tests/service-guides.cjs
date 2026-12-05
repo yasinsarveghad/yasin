@@ -28,6 +28,21 @@ const addedReferences = {
   'technical-support': 'support-zenvix',
 };
 
+test('regional RTL guides inherit page direction while keeping illustrations and ratios isolated', () => {
+  for (const [region, language] of [['fa-ir', 'fa-IR'], ['ar-ae', 'ar-AE']]) {
+    const directory = `dist/${region}/guides/`;
+    const glow = read(directory + 'mobile-app-development-guide/index.html');
+    const support = read(directory + 'website-troubleshooting-guide/index.html');
+
+    for (const page of [glow, support]) {
+      assert.match(page, new RegExp(`<html lang="${language}" dir="rtl"`));
+    }
+    assert.match(glow, /<div class="av-store av-mobile-glow av-mobile-glow--reference">/);
+    assert.match(glow, /class="glow-bank-screen"[^>]+lang="en" dir="ltr" translate="no"/);
+    assert.match(support, /<strong><bdi dir="ltr">[7۷٧] <small>\/ [8۸٨]<\/small><\/bdi><\/strong>/);
+  }
+});
+
 test('each service has a bilingual guide and a preselected enquiry route', () => {
   const shell = read('concept-02/portfolio-shell.html');
   assert.match(shell, /service-guide-routes\.js[^>]+><\/script><script defer src="services-page\.js/);

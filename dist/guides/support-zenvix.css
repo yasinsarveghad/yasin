@@ -56,7 +56,7 @@ html[data-theme='dark'] .zenvix {
   letter-spacing: -.057em;
   overflow-wrap: normal;
 }
-html[lang='fa'] .ops-support .zenvix-hero h1 { max-inline-size: 17ch; font-size: clamp(2.2rem, 4.8vw, 4.55rem); line-height: 1.32; letter-spacing: normal; }
+html[dir='rtl'] .ops-support .zenvix-hero h1 { max-inline-size: 17ch; font-size: clamp(2.2rem, 4.8vw, 4.55rem); line-height: 1.32; letter-spacing: normal; }
 .zenvix-title-line { display: block; }
 .zenvix-hero-copy > p { max-inline-size: 49ch; color: var(--guide-muted); font-size: clamp(1rem, 1.55vw, 1.21rem); line-height: 1.55; text-wrap: pretty; }
 .zenvix-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-block-start: 16px; }
@@ -187,7 +187,7 @@ html[lang='fa'] .ops-support .zenvix-hero h1 { max-inline-size: 17ch; font-size:
 .zenvix-pillars-head { display: grid; justify-items: center; gap: 16px; text-align: center; }
 .zenvix-pillars-head h2 { max-inline-size: 24ch; font-size: clamp(2.22rem, 5vw, 4.3rem); line-height: 1.07; font-weight: 650; letter-spacing: -.049em; text-wrap: balance; }
 .zenvix-pillars-head p { max-inline-size: 69ch; color: var(--guide-muted); line-height: 1.6; text-wrap: pretty; }
-html[lang='fa'] .zenvix-pillars-head h2 { font-size: clamp(1.8rem, 4.1vw, 3.7rem); line-height: 1.36; letter-spacing: normal; }
+html[dir='rtl'] .zenvix-pillars-head h2 { font-size: clamp(1.8rem, 4.1vw, 3.7rem); line-height: 1.36; letter-spacing: normal; }
 .zenvix-pillar-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .zenvix-pillar {
   display: grid;
@@ -232,7 +232,7 @@ html[lang='fa'] .zenvix-pillars-head h2 { font-size: clamp(1.8rem, 4.1vw, 3.7rem
 @media (max-width: 767px) {
   .zenvix-hero { gap: 40px; padding-block: 52px 30px; }
   .ops-support .zenvix-hero h1 { font-size: clamp(2.44rem, 9.8vw, 4.4rem); }
-  html[lang='fa'] .ops-support .zenvix-hero h1 { font-size: clamp(1.95rem, 8.2vw, 3.65rem); }
+  html[dir='rtl'] .ops-support .zenvix-hero h1 { font-size: clamp(1.95rem, 8.2vw, 3.65rem); }
   .zenvix-hero-actions { margin-block-start: 8px; }
   .zenvix-trace { inline-size: min(100%, 475px); }
   .zenvix-readout { inline-size: 85%; }

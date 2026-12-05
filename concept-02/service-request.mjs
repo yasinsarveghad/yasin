@@ -20,6 +20,7 @@ const label = ([, en, per]) => t(en, per);
 const fill = (pattern, fields) => pattern.replace(/\{([a-z]+)\}/g, (token, key) => fields[key] ?? token);
 const root = document.querySelector('[data-service-request]');
 const deliveryEndpoint = document.querySelector('meta[name="service-request-endpoint"]')?.content.trim();
+const mailbox = 'viyako.designs@gmail.com';
 const svg = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
 const check = svg('<path d="m4 12 5 5L20 6"/>');
 const mail = svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>');
@@ -101,6 +102,13 @@ function renderForm() {
           <button class="entry-store market-glass-surface" type="submit">${glassActionContent(t(deliveryEndpoint ? 'Send request' : 'Continue to email',deliveryEndpoint ? 'ارسال درخواست' : 'ادامه در برنامهٔ ایمیل'),send)}</button>
           <p>${deliveryEndpoint ? t('I’ll use your email to reply.','پاسخ را به ایمیل شما می‌فرستم.') : t('Review and send the draft in your email app.','پیش‌نویس را در برنامهٔ ایمیل بازبینی و ارسال کنید.')}</p>
         </div>
+        ${deliveryEndpoint ? '' : `<div class="sr-draft" hidden>
+          <div class="sr-draft-actions"><a data-draft-email>${t('Open email app','باز کردن برنامهٔ ایمیل')}</a>
+          <button type="button" data-copy-draft>${t('Copy draft','کپی پیش‌نویس')}</button></div>
+          <p>${t('Email','ایمیل')} <bdi>${mailbox}</bdi></p>
+          <label class="sr-field" hidden><span>${t('Select and copy the draft, then paste it into your email.','پیش‌نویس را انتخاب و کپی کنید و در ایمیل خود بچسبانید.')}</span>
+          <textarea data-draft-text readonly dir="auto" rows="4"></textarea></label>
+        </div>`}
         <p class="sr-status" role="status" aria-live="polite"></p>
       </form>
     </div>
@@ -127,6 +135,9 @@ function renderForm() {
   const email = form.elements.email;
   const reference = form.elements.reference;
   const firstGoal = form.querySelector('input[name="goal"]');
+  const draft = form.querySelector('.sr-draft');
+  const draftEmail = draft?.querySelector('[data-draft-email]');
+  const draftText = draft?.querySelector('[data-draft-text]');
   let pending = false;
   let requestId;
   let lastPayload;
@@ -152,11 +163,33 @@ function renderForm() {
       ? t('Use a link that starts with https:// or http://.','یک لینک معتبر که با https:// یا http:// شروع می‌شود وارد کنید.') : '');
   }
 
-  form.addEventListener('change', () => {
+  function onEdit() {
     validateText();
+    if (draft && !draft.hidden) {
+      draft.hidden = true;
+      draftEmail.removeAttribute('href');
+      draftText.value = '';
+      status.textContent = '';
+    }
+  }
+
+  form.addEventListener('change', () => {
+    onEdit();
     syncSummary();
   });
-  form.addEventListener('input', validateText);
+  form.addEventListener('input', onEdit);
+  draft?.querySelector('[data-copy-draft]').addEventListener('click', async () => {
+    const text = draftText.value;
+    try {
+      await navigator.clipboard.writeText(text);
+      if (!draft.hidden && draftText.value === text) status.textContent = t('Draft copied.','پیش‌نویس کپی شد.');
+    } catch {
+      if (draft.hidden || draftText.value !== text) return;
+      draftText.closest('label').hidden = false;
+      draftText.focus();
+      draftText.select();
+    }
+  });
   reference.addEventListener('invalid', () => { reference.closest('details').open = true; });
   form.querySelector('.sr-reference').addEventListener('toggle', event => {
     if (event.currentTarget.open && document.activeElement === event.currentTarget.querySelector('summary')) reference.focus();
@@ -169,7 +202,8 @@ function renderForm() {
     if (!form.reportValidity()) return;
     const fields = new FormData(form);
     const payload = {
-      service: service[0], plan: plan[0], language: fa ? 'fa' : 'en',
+      service: service[0], plan: plan[0], language: regional?.language ?? (fa ? 'fa' : 'en'),
+      locale: regional?.code ?? (fa ? 'fa-IR' : 'en-US'),
       name: name.value.trim(), email: fields.get('email').trim(), brief: brief.value.trim(),
       goal: fields.get('goal'), scope: fields.getAll('scope'), reference: reference.value.trim(),
     };
@@ -187,37 +221,46 @@ function renderForm() {
         `${t('Name','نام')}: ${payload.name}`,
         `${t('Email','ایمیل')}: ${payload.email}`,
         ...(payload.reference ? [`${t('Reference','مرجع')}: ${payload.reference}`] : []),
-      ].join('\r\n');
+      ].join('\n').replace(/\r?\n/g, '\r\n');
       const subject = fill(t('Service request for {service}','درخواست خدمت {service}'), {service: label(service)});
-      location.href = 'mailto:viyako.designs@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+      draftText.value = subject + '\n\n' + body;
+      draftText.closest('label').hidden = true;
+      draftEmail.href = `mailto:${mailbox}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      draft.hidden = false;
       status.textContent = t('Send the draft from your email app to complete your request.','برای تکمیل درخواست، پیش‌نویس را از برنامهٔ ایمیل بفرستید.');
+      draftEmail.focus();
+      draftEmail.click();
       return;
     }
 
     const button = form.querySelector('[type="submit"]');
     const buttonLabel = button.querySelector('.entry-store-icon + span');
-    const serialized = JSON.stringify(payload);
-    if (serialized !== lastPayload) requestId = crypto.randomUUID();
-    lastPayload = serialized;
+    const controls = form.querySelectorAll('input:enabled, textarea:enabled, button:enabled');
     pending = true;
-    button.disabled = true;
+    controls.forEach(control => { control.disabled = true; });
     form.setAttribute('aria-busy','true');
     status.textContent = '';
     buttonLabel.textContent = t('Sending…','در حال ارسال…');
 
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
     try {
+      const serialized = JSON.stringify(payload);
+      if (serialized !== lastPayload) requestId = crypto.randomUUID();
+      lastPayload = serialized;
       const response = await fetch(deliveryEndpoint, {
         method: 'POST', headers: {'Content-Type':'application/json'},
         body: JSON.stringify({...payload, requestId}),
-        signal: AbortSignal.timeout(12000),
+        signal: controller.signal,
       });
       if (!response.ok || (await response.json()).accepted !== true) throw new Error('Request not accepted');
       showConfirmation();
     } catch {
       status.textContent = t('We couldn’t confirm delivery. Try again.','ارسال تأیید نشد. دوباره تلاش کنید.');
     } finally {
+      clearTimeout(timeout);
       pending = false;
-      button.disabled = false;
+      controls.forEach(control => { control.disabled = false; });
       form.removeAttribute('aria-busy');
       buttonLabel.textContent = t('Send request','ارسال درخواست');
     }

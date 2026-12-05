@@ -7,7 +7,7 @@
   text-wrap: balance;
 }
 :is(.gd-ux-hero, .gd-dash-hero) h1 > span { display: block; color: var(--guide-accent); }
-html[lang='fa'] :is(.gd-ux-hero, .gd-dash-hero) h1 { font-size: clamp(2.45rem, 5vw, 5.2rem); }
+html[dir='rtl'] :is(.gd-ux-hero, .gd-dash-hero) h1 { font-size: clamp(2.45rem, 5vw, 5.2rem); }
 :is(.gd-ux-hero, .gd-dash-hero) .guide-byline { justify-content: flex-start; margin-block: 0; }
 :is(.gd-ux-hero, .gd-dash-hero) .guide-action { display: inline-flex; }
 :is(.gd-ux-hero, .gd-dash-hero) h1 + p,

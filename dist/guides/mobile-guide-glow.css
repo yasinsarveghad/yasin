@@ -92,7 +92,7 @@ html[data-theme='dark'] .exp-app--glow .av-store.av-mobile-glow {
   --glow-gradient-angle: 90deg;
   --glow-showcase-bg: linear-gradient(var(--glow-gradient-angle), #0661b2 18%, #1066b5 49%, #71bff5 100%);
 }
-.exp-app--glow .av-mobile-glow:where([dir='rtl']) .glow-showcase-card:first-child { --glow-gradient-angle: 270deg; }
+.exp-app--glow .av-mobile-glow:where(:dir(rtl)) .glow-showcase-card:first-child { --glow-gradient-angle: 270deg; }
 .exp-app--glow .glow-showcase-card:first-child .ys-section-tag { color: #fff; }
 .exp-app--glow .glow-showcase-card:first-child .glow-lens {
   color: #162640;
@@ -183,14 +183,17 @@ html[data-theme='dark'] .exp-app--glow .av-mobile-glow .glow-showcase-card:first
   background: linear-gradient(var(--guide-wash), var(--guide-wash)), var(--product-card-gradient);
 }
 .exp-app--glow .exp-phone-mockup .exp-phone-scene {
+  color: var(--glow-device-ink);
   background: var(--glow-device-bg);
 }
 .exp-app--glow .exp-phone-status { color: var(--glow-device-accent); }
 .exp-app--glow .exp-phone-status > span { background: var(--glow-device-tint); }
 .exp-app--glow :is(.exp-phone-copy, .exp-phone-record span) { color: var(--glow-device-muted); }
-.exp-app--glow :is(.exp-phone-times > span, .exp-phone-record) { background: var(--glow-device-card); }
+.guide-wrap .exp-app--glow .exp-phone-mockup :is(.exp-phone-times > span, .exp-phone-record) {
+  background: var(--glow-device-card);
+}
 .exp-app--glow .exp-phone-record strong { color: var(--glow-device-accent); }
-.exp-app--glow .exp-phone-times strong {
+.guide-wrap .exp-app--glow .exp-phone-mockup .exp-phone-times strong {
   color: var(--glow-device-bg);
   background: var(--glow-device-ink);
 }

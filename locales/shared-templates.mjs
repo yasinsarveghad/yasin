@@ -12,6 +12,8 @@ const head = /<head(?:\s[^>]*)?>[\s\S]*?<\/head>/i;
 const headTokens = /<(script|style|title|noscript)\b(?:[^>"']|"[^"]*"|'[^']*')*>[\s\S]*?<\/\1>|<(?:meta|link)\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi;
 const body = /(<body\b(?:[^>"']|"[^"]*"|'[^']*')*>)([\s\S]*?)(<\/body>)/i;
 const bodyTokens = /<!--[\s\S]*?-->|<(script|style|pre|code|svg)\b(?:[^>"']|"[^"]*"|'[^']*')*>[\s\S]*?<\/\1>|<(?:option|time)\b[^>]*>[^<]*<\/(?:option|time)>|<\/?[a-z][\w:-]*\b(?:[^>"']|"[^"]*"|'[^']*')*>|[^<]+|</gi;
+const blockTokens = /^(?:script|style|pre|code|svg)$/;
+const voidElements = /^(?:area|base|br|col|embed|hr|img|input|link|meta|param|source|track|wbr)$/;
 const translatableAttributes = new Set(copyAttributes);
 const htmlToken = /<html\b(?:[^>"']|"[^"]*"|'[^']*')*>/i;
 const main = /(<main\b(?:[^>"']|"[^"]*"|'[^']*')*>)([\s\S]*?)(<\/main>)/i;
@@ -27,6 +29,10 @@ const sharedScripts = new Set([
   'dashboard-arvio-ui.mjs', 'software-flowlink-ui.mjs', 'experience-ui.mjs', 'work-folders.js',
 ]);
 const routeScripts = new Set(['design.js', 'portfolio-nav.js', 'service-request.mjs', 'services-page.js', 'site-footer.mjs']);
+const releaseScripts = new Set([
+  'design.js', 'portfolio-nav.js', 'companion.js', 'service-request.mjs', 'aspectly-checkout.js', 'store.js',
+  'language.js', 'home-content.mjs', 'home-actions.mjs', 'home-audience.mjs', 'home-studio.mjs', 'site-scroll.mjs', 'kit-polish.js',
+]);
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char =>
   ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[char]));
@@ -47,7 +53,8 @@ function templateFor(path, language) {
   if (path === 'services/request') return {file: 'services/request/index.html', route: 'contact', dynamic: true};
   if (spaPages.test(path)) return {file: 'concept-02/portfolio-shell.html', route: path, dynamic: true};
   if (guidesPath.test(path)) return {file: path + (language === 'fa' ? '/fa' : '') + '/index.html', route: 'services'};
-  if (path === 'guides') return {file: 'journal/index.html', route: 'blog'};
+  if (path === 'guides') return {file: 'journal/index.html', route: 'services'};
+  if (path === 'markets') return {file: 'journal/index.html', route: 'markets'};
   if (!standalones.test(path)) throw new RangeError('No original template for ' + path);
   const [section, item] = path.split('/');
   const route = section === 'templates' ? (item ? 'store/' + item : 'store') : section === 'journal' ? 'blog' : section;
@@ -60,7 +67,7 @@ function loadTemplate(file) {
 }
 
 function attribute(tag, name) {
-  const pattern = new RegExp('\\s' + name + '=\\s*(?:"([^"]*)"|\'([^\']*)\'|([^\\s>]+))', 'i');
+  const pattern = new RegExp('\\s' + name + '\\s*=\\s*(?:"([^"]*)"|\'([^\']*)\'|([^\\s>]+))', 'i');
   return pattern.exec(tag)?.slice(1).find(value => value !== undefined)?.toLowerCase();
 }
 
@@ -91,6 +98,7 @@ function sharedHead(original, seoDocument, context) {
     replaced.has(seoKey(tag)) || (/^<meta\b/i.test(tag) && attribute(tag, 'charset')) ? '' : tag);
   const title = tags.find(tag => seoKey(tag) === 'title');
   context.title = decode(title.replace(/^<title\b[^>]*>|<\/title>$/gi, '').trim());
+  const directoryAssets = context.path === 'markets' ? '\n<link rel="stylesheet" href="/locales/market-directory.css?v=1">\n<script type="module" src="/locales/market-directory.mjs?v=1"></script>' : '';
   const contextScripts = `
 <meta charset="utf-8">
 ${tags.join('\n')}
@@ -99,7 +107,7 @@ ${context.stringsAsset ? `<script src="${escape(context.stringsAsset)}"></script
 <script src="/locales/shared-locale-bootstrap.js?v=2"></script>
 `;
   return originalHead.replace(/^<head(?:\s[^>]*)?>/i, opening => opening + contextScripts)
-    .replace(/<\/head>$/i, '\n<script type="module" src="/locales/shared-locale-ui.mjs?v=3"></script>\n</head>');
+    .replace(/<\/head>$/i, directoryAssets + '\n<script type="module" src="/locales/shared-locale-ui.mjs?v=4"></script>\n</head>');
 }
 
 function regionalRoot(tag, region) {
@@ -148,22 +156,34 @@ function localizeText(raw, strings) {
 
 function localizeBody(html, strings, region, path, base, knownPaths) {
   const dates = new Intl.DateTimeFormat(region.code, {dateStyle: 'long', calendar: 'gregory', timeZone: 'UTC'});
+  const untranslatedTags = [];
   const regional = {code: region.code, path, href(route, search, hash) {
     const params = new URLSearchParams(search);
     params.delete('lang');
     return routeFor(region, route + (params.size ? '?' + params : '') + hash);
   }};
   return html.replace(body, (_, opening, content, closing) => opening + content.replace(bodyTokens, token => {
-    if (!token.startsWith('<')) return localizeText(token, strings);
-    if (!/^<(?!script\b|style\b|pre\b|code\b|svg\b)[a-z]/i.test(token)) return token;
+    if (!token.startsWith('<')) return untranslatedTags.length ? token : localizeText(token, strings);
+    const tag = /^<(\/?)([a-z][\w:-]*)\b/i.exec(token);
+    if (!tag) return token;
+    const name = tag[2].toLowerCase();
+    if (blockTokens.test(name)) return token;
+    if (tag[1]) {
+      const depth = untranslatedTags.lastIndexOf(name);
+      if (depth !== -1) untranslatedTags.length = depth;
+      return token;
+    }
     const option = /^(<option\b[^>]*>)([^<]*)(<\/option>)$/i.exec(token);
+    const time = /^(<time\b[^>]*>)([^<]*)(<\/time>)$/i.exec(token);
+    const untranslated = untranslatedTags.length > 0 || attribute(option?.[1] ?? time?.[1] ?? token, 'translate') === 'no';
+    if (untranslated && (option || time)) return token;
+    if (untranslated && !voidElements.test(name)) untranslatedTags.push(name);
     if (option) {
       const [, opener, label, closer] = option;
       const localized = localizeText(label, strings);
       const value = localized !== label && !/\svalue\s*=/i.test(opener) ? ` value="${escape(decode(label.trim()))}"` : '';
       return opener.slice(0, -1) + value + '>' + localized + closer;
     }
-    const time = /^(<time\b[^>]*>)([^<]*)(<\/time>)$/i.exec(token);
     if (time) {
       const instant = /\sdatetime=["'](\d{4}-\d{2}-\d{2})["']/i.exec(time[1]);
       if (instant) {
@@ -180,7 +200,7 @@ function localizeBody(html, strings, region, path, base, knownPaths) {
           const target = localizeApprovedHref(href, base, regional, knownPaths);
           if (target !== href) return space + name + equals + quote + escape(target) + quote;
         }
-        return translatableAttributes.has(name.toLowerCase())
+        return !untranslated && translatableAttributes.has(name.toLowerCase())
           ? space + name + equals + quote + localizeText(raw, strings) + quote : attributeText;
       });
   }) + closing);
@@ -196,9 +216,8 @@ export async function renderSharedPage({region, path, page, seoDocument, copy, s
   let document = original.replace(/<script\b[^>]*>/gi, tag => tag.replace(/\bsrc=(["'])([^"'?#]+)(?:\?[^"']*)?\1/i,
     (source, quote, asset) => {
       const script = asset.split('/').at(-1);
-      if (!sharedScripts.has(script)) return source;
-      const version = routeScripts.has(script) ? 'portfolio-routes-219'
-        : script === 'home-content.mjs' ? 'regional-entry-218' : 'regional-copy-217';
+      if (!sharedScripts.has(script) && !releaseScripts.has(script)) return source;
+      const version = releaseScripts.has(script) ? 'mobile-locale-221' : routeScripts.has(script) ? 'portfolio-routes-219' : 'regional-copy-217';
       return `src=${quote}${asset}?v=${version}${quote}`;
     }))
     .replace(htmlToken, tag => regionalRoot(tag, region))
@@ -215,6 +234,7 @@ export async function renderSharedPage({region, path, page, seoDocument, copy, s
     document = localizeOperationsMarkup(document, {region, path, strings});
   }
   if (path === 'guides') document = document.replace(main, () => guideDirectory(region, copy));
+  if (path === 'markets') document = document.replace(main, page.render);
   if (template.dynamic) {
     const fallback = fallbackContent(region, path, page, copy);
     document = document.replace(path === 'services/request' ? body : main, (_, opening, content, closing) =>

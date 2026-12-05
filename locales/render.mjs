@@ -11,6 +11,7 @@ import {approvedRoute} from './approved-routes.mjs';
 import {renderApprovedDock} from './approved-dock.mjs';
 import {renderApprovedHome} from './approved-home.mjs';
 import {regionalServiceIndexHead, renderRegionalServiceIndex} from './service-index.mjs';
+import {renderSharedPage} from './shared-templates.mjs';
 
 const author = 'Yasin Sarveghad';
 const svg = path => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
@@ -371,27 +372,35 @@ export function pagesFor(region, copy) {
   return pages;
 }
 
-export function directory(region, copy, origin, knownRoutes) {
+export function directory(region, copy, origin, knownPaths, strings) {
   const text = listCopy[region.language];
   const otherDirectory = region.language === 'en'
     ? {path: '/markets/fa/', lang: 'fa', label: 'فارسی'}
     : {path: '/markets/', lang: 'en', label: 'English'};
-  const content = `${intro(copy.ui.language, text.fromLanguage, copy.ui.marketSelect)}
-    <a class="regional-directory-language" href="${otherDirectory.path}" lang="${otherDirectory.lang}" hreflang="${otherDirectory.lang}" data-market-directory-crosslink>
-      <bdi>${otherDirectory.label}</bdi>
-    </a>
-    <div class="regional-directory" data-market-directory data-routes="${escape(JSON.stringify(knownRoutes))}">
+  const content = `<main id="journal-main" class="journal-main market-directory" lang="${region.code}" dir="${region.dir}" tabindex="-1">
+    <header class="journal-hero market-directory-hero">
+      <h1 data-enter>${escape(text.fromLanguage)}</h1>
+      <p data-enter style="--step:1">${escape(copy.ui.marketSelect)}</p>
+    </header>
+    <section class="journal-section market-directory-content" aria-labelledby="all-regions" data-market-directory>
       ${quickLanguages(null, '', copy.ui.language)}
-      <h2 class="regional-directory-heading">${escape(allRegions[region.language])}</h2>
+      <h2 id="all-regions">${escape(allRegions[region.language])}</h2>
       <div class="regional-market-grid" id="regional-market-grid">${regionLinks(null, '')}</div>
-    </div>`;
+      <a class="market-directory-language" href="${otherDirectory.path}" lang="${otherDirectory.lang}" hreflang="${otherDirectory.lang}" data-market-directory-crosslink>
+        <bdi>${otherDirectory.label}</bdi>
+      </a>
+    </section>
+  </main>`;
   const alternateLinks = Object.keys(directoryLanguages).map(language => [
     language.startsWith('zh-') ? language.replace(/-.+$/, suffix => suffix.toUpperCase()) : language,
     origin + directoryPath(language),
   ]);
   alternateLinks.push(['x-default', origin + '/markets/']);
-  return pageDocument({region, copy, path: '', title: text.fromLanguage, description: copy.ui.marketSelect, canonical: origin + directoryPath(region.language),
-    origin, cover: portrait, content, isDirectory: true, alternateLinks});
+  const path = 'markets';
+  const page = {title: text.fromLanguage, description: copy.ui.marketSelect, render: () => content};
+  const seoDocument = pageDocument({region, copy, path, title: page.title, description: page.description, canonical: origin + directoryPath(region.language),
+    origin, cover: portrait, isDirectory: true, alternateLinks});
+  return renderSharedPage({region, path, page, seoDocument, copy, strings, knownPaths});
 }
 
 export function pageDocument({region, copy, path, title, description, canonical, origin, cover, content, alternateLinks, noindex, isDirectory}) {

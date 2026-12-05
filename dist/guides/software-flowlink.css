@@ -131,7 +131,7 @@ html[data-theme='dark'] .flowlink-guide {
   text-shadow: 0 2px 18px #0b234045;
   overflow-wrap: normal;
 }
-html[lang='fa'] .flowlink-hero .flowlink-hero-copy h1 {
+html[dir='rtl'] .flowlink-hero .flowlink-hero-copy h1 {
   max-inline-size: 20ch;
   font-size: clamp(2.15rem, 5.8vw, 4.65rem);
   line-height: 1.29;
@@ -245,7 +245,7 @@ html[lang='fa'] .flowlink-hero .flowlink-hero-copy h1 {
   line-height: 1.35;
   letter-spacing: -.025em;
 }
-html[lang='fa'] .flowlink-topic-set > li { letter-spacing: normal; }
+html[dir='rtl'] .flowlink-topic-set > li { letter-spacing: normal; }
 .flowlink-topic-set > li:nth-child(2n) { color: var(--guide-muted); font-weight: 530; }
 .flowlink-topic-set--repeat { display: none; }
 .flowlink-motion {
@@ -309,7 +309,7 @@ html[lang='fa'] .flowlink-topic-set > li { letter-spacing: normal; }
   letter-spacing: -.045em;
   text-wrap: balance;
 }
-html[lang='fa'] .flowlink-features h2 { font-size: clamp(1.9rem, 4.4vw, 3.8rem); line-height: 1.34; }
+html[dir='rtl'] .flowlink-features h2 { font-size: clamp(1.9rem, 4.4vw, 3.8rem); line-height: 1.34; }
 .flowlink-features-head > p { text-wrap: pretty; }
 .flowlink-feature-grid {
   display: grid;
@@ -354,7 +354,7 @@ html[lang='fa'] .flowlink-features h2 { font-size: clamp(1.9rem, 4.4vw, 3.8rem);
 .flowlink-feature-media video[data-flowlink-ready] { opacity: 1; }
 .flowlink-feature-copy { display: grid; gap: 7px; max-inline-size: 48ch; }
 .flowlink-feature-copy h3 { font-weight: 640; line-height: 1.2; }
-html[lang='fa'] .flowlink-feature-copy h3 { line-height: 1.45; }
+html[dir='rtl'] .flowlink-feature-copy h3 { line-height: 1.45; }
 .flowlink-feature-copy > :last-child { font-size: .96rem; line-height: 1.55; text-wrap: pretty; }
 @media (prefers-reduced-motion: no-preference) {
   .flowlink-feature-media :is(img,video) { transition: opacity 180ms ease-out; }

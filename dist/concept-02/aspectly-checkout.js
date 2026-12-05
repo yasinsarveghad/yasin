@@ -23,17 +23,38 @@
   }
   const draftSuffix = productSlug === 'aspectly-pro' ? '' : ':' + productSlug;
   const sessionKey = 'yasin-aspectly-checkout' + draftSuffix;
+  const savedKey = 'yasin-aspectly-draft' + draftSuffix;
   let product, frames, stage='product', checkoutBody, releaseActionGlass;
-  try {
-    const session=JSON.parse(sessionStorage.getItem(sessionKey));
-    if(session) {
-      Object.keys(state).filter(key=>!['logo','path','setupChoice'].includes(key) && Object.hasOwn(session,key)).forEach(key=>{state[key]=session[key]});
-      // Older drafts stored the implicit self default as if the user had chosen it.
-      if(session.setupChoice===true && ['brand','self'].includes(session.path)) {
-        state.path=session.path;state.setupChoice=true;
+  function readDraft(storageType, key) {
+    try {
+      const storage = storageType === 'session' ? sessionStorage : localStorage;
+      const draft = JSON.parse(storage.getItem(key));
+      if (draft && typeof draft === 'object' && !Array.isArray(draft)) return draft;
+    } catch {}
+  }
+  const session = readDraft('session', sessionKey);
+  const saved = session ?? readDraft('local', savedKey);
+  if (saved) {
+    for (const [key, value] of Object.entries(state)) {
+      if (['logo', 'path', 'setupChoice'].includes(key) || !Object.hasOwn(saved, key)) continue;
+      const field = saved[key];
+      if (Array.isArray(value) ? Array.isArray(field) && field.every(item => typeof item === 'string') : typeof field === typeof value) {
+        state[key] = field;
       }
     }
-  } catch {}
+    // Older session drafts stored an implicit setup value. The saved order was an explicit action.
+    const explicit = saved.setupChoice === true || (!session && !Object.hasOwn(saved, 'setupChoice'));
+    if (explicit && ['brand', 'self'].includes(saved.path)) {
+      state.path = saved.path;
+      state.setupChoice = true;
+    }
+  }
+  function selectLicense() {
+    const requested = new URLSearchParams(location.search).get('license');
+    if (requested === 'personal' || requested === 'studio') state.license = requested;
+  }
+  if (!['personal', 'studio'].includes(state.license)) state.license = 'personal';
+  selectLicense();
   if(!['card','applepay','googlepay','paypal','wallet'].includes(state.paymentMethod)) state.paymentMethod='card';
   function remember() {
     try {
@@ -41,16 +62,18 @@
       sessionStorage.setItem(sessionKey,JSON.stringify(draft));
     } catch {}
   }
-  const checkoutHref = () => localizedHref(checkoutUrl, {setup:state.path}, '#' + state.path);
+  const checkoutHref = () => localizedHref(checkoutUrl, {setup:state.path, license:state.license}, '#' + state.path);
   function navigate(step) {
     remember();
     const url=new URL(location.href);
     url.searchParams.set('setup',state.path);
+    url.searchParams.set('license',state.license);
     url.hash=step;
     if(location.href!==url.href) history.pushState(null,'',url.href);
     show(step);
   }
   function restoreStage() {
+    selectLicense();
     const setup=new URLSearchParams(location.search).get('setup');
     const selectedSetup=setup==='template' ? 'self' : setup==='branding' ? 'brand' : setup;
     const explicitSetup=selectedSetup==='brand'||selectedSetup==='self';
@@ -64,6 +87,7 @@
     }
     const url=new URL(location.href);
     url.searchParams.set('setup',state.path);
+    url.searchParams.set('license',state.license);
     url.hash=next;
     if(location.href!==url.href) history.replaceState(null,'',url.href);
     remember();
@@ -721,8 +745,8 @@
   }
   function save(status) {
     try {
-      const {name,color,font,layout,density,showProducts,headline,cta,license,path,paymentMethod,delivery,email,notes,files,brandName,brandUrl,brandCategory,brandCountry,brandSize,brandGoal,brandPages,brandAssetsStatus,brandAudience,brandColors,brandFont,brandScope}=state;
-      localStorage.setItem('yasin-aspectly-draft'+draftSuffix, JSON.stringify({name,color,font,layout,density,showProducts,headline,cta,license,path,paymentMethod,delivery,email,notes,files,brandName,brandUrl,brandCategory,brandCountry,brandSize,brandGoal,brandPages,brandAssetsStatus,brandAudience,brandColors,brandFont,brandScope}));
+      const {name,color,font,layout,density,showProducts,headline,cta,license,path,setupChoice,paymentMethod,delivery,email,notes,files,brandName,brandUrl,brandCategory,brandCountry,brandSize,brandGoal,brandPages,brandAssetsStatus,brandAudience,brandColors,brandFont,brandScope}=state;
+      localStorage.setItem(savedKey, JSON.stringify({name,color,font,layout,density,showProducts,headline,cta,license,path,setupChoice,paymentMethod,delivery,email,notes,files,brandName,brandUrl,brandCategory,brandCountry,brandSize,brandGoal,brandPages,brandAssetsStatus,brandAudience,brandColors,brandFont,brandScope}));
       status.textContent=t('Draft saved on this device. Nothing was sent or charged.','پیش‌نویس روی این دستگاه ذخیره شد. اطلاعات ارسال نشد و مبلغی دریافت نشد.');
     } catch {
       status.textContent=t('This browser could not save your draft.','ذخیره پیش‌نویس در این مرورگر ممکن نبود.');

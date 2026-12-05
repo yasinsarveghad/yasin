@@ -1,12 +1,13 @@
 import {mountClearGlass} from './clear-glass.mjs?v=3';
 import {mountConnectSwitchLens} from './connect-switch.mjs';
 import {glassActionContent, mountGlassAction} from './glass-action.mjs?v=1';
+import {whenHomeReady} from './home-ready.mjs?v=1';
 
 const main = document.getElementById('main');
 const regional = window.PortfolioRegional;
 const indexSelector = '#services [data-framer-name="Service Index"]';
 const storeIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l1 12H3L4 8Zm4 0V6a4 4 0 0 1 8 0v2"/></svg>';
-const pages = [
+const products = [
   [
     ['Aspectly Pro', 'aspectly-pro', 'Storefront layouts', 'چیدمان فروشگاه', 'phone'],
     ['MindSpring', 'mindspring', 'Software website template', 'قالب وب‌سایت نرم‌افزار', 'mac'],
@@ -22,9 +23,11 @@ const pages = [
     ['Yogast', 'yogast', 'Wellness website template', 'قالب وب‌سایت سلامت'],
     ['StorlyPro Premium', 'storlypro-premium', 'E-commerce template', 'قالب فروشگاه آنلاین'],
   ],
-];
+].flat();
 const translate = (en, fa) => regional?.t?.(en, fa) ?? (document.documentElement.lang === 'fa' ? fa : en);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const compactProducts = matchMedia('(max-width: 1199px)');
+const canAnimate = typeof Element.prototype.animate === 'function';
 const ease = 'cubic-bezier(.22,1,.36,1)';
 const slideDuration = 5600;
 const tablist = document.createElement('div');
@@ -43,9 +46,7 @@ panel.setAttribute('aria-labelledby', tabs[1].id);
 panel.innerHTML = `
   <div class="home-studio-window" tabindex="0" role="region" dir="ltr">
     <div class="home-studio-rail">
-      ${pages.map((products, index) => `
-        <div class="home-studio-page" ${index ? 'inert' : ''}>
-          ${products.map(([title, slug, en, , image]) => `
+      ${products.map(([title, slug, en, , image]) => `
             <article class="home-studio-slide">
               <img src="/concept-02/${image ? 'assets/studio-products/' + image + '.webp' : 'store-assets/' + slug + '.webp'}" alt="" draggable="false" loading="lazy" decoding="async">
               <div class="home-studio-copy"><h3>${title}</h3><p>${en}</p></div>
@@ -54,50 +55,79 @@ panel.innerHTML = `
                 <a class="entry-store market-glass-surface home-action" data-home-action="explore" href="${regional?.href('templates') ?? '/templates/'}">${glassActionContent('Store', storeIcon)}</a>
               </div>
             </article>`).join('')}
-        </div>`).join('')}
     </div>
   </div>
   <div class="home-studio-controls">
     <div class="home-studio-dots" role="group">
       <span class="home-studio-pagination-lens" aria-hidden="true"></span>
-      ${pages.map(() => '<button type="button"><span aria-hidden="true"><i></i></span></button>').join('')}
     </div>
   </div>
   <p class="home-studio-status" role="status"></p>`;
 
 const viewport = panel.querySelector('.home-studio-window');
 const rail = panel.querySelector('.home-studio-rail');
-const pageNodes = [...rail.children];
 const cards = [...rail.querySelectorAll('article')];
-const dots = [...panel.querySelectorAll('.home-studio-dots button')];
+const dotsContainer = panel.querySelector('.home-studio-dots');
 const paginationLens = panel.querySelector('.home-studio-pagination-lens');
 const status = panel.querySelector('[role="status"]');
+let pageNodes = [], dots = [];
 let serviceIndex, switchLens, section, currentTab = 0, currentSlide = 0;
 let fade, height, exit, outgoing, pointer, progress;
 let entrances = [];
 let glassMounted = false, inView = false;
+
+function layoutProducts() {
+  const activeCard = pageNodes[currentSlide]?.firstElementChild;
+  const hadFocus = panel.contains(document.activeElement);
+  const perPage = compactProducts.matches ? 2 : 3;
+  clearProgress();
+  entrances.forEach(motion => motion.cancel());
+  entrances = [];
+  pageNodes = [];
+  dots = [];
+  for (let start = 0; start < cards.length; start += perPage) {
+    const page = document.createElement('div');
+    page.className = 'home-studio-page';
+    const group = cards.slice(start, start + perPage);
+    page.style.setProperty('--studio-columns', group.length);
+    page.append(...group);
+    const index = pageNodes.push(page) - 1;
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.innerHTML = '<span aria-hidden="true"><i></i></span>';
+    dot.addEventListener('click', () => showSlide(index, true));
+    dots.push(dot);
+  }
+  rail.replaceChildren(...pageNodes);
+  dotsContainer.replaceChildren(paginationLens, ...dots);
+  localize();
+  showSlide(Math.floor(Math.max(cards.indexOf(activeCard), 0) / perPage));
+  if (hadFocus) viewport.focus({preventScroll: true});
+}
 
 function localize() {
   tablist.setAttribute('aria-label', translate('Studio offerings', 'خدمات و محصولات استودیو'));
   tabs[0].textContent = translate('Services', 'خدمات');
   tabs[1].textContent = translate('Products', 'محصولات');
   viewport.setAttribute('aria-label', translate('Featured products', 'محصولات منتخب'));
-  panel.querySelector('.home-studio-dots').setAttribute('aria-label', translate('Product pages', 'صفحه‌های محصولات'));
-  const descriptions = pages.flat();
+  dotsContainer.setAttribute('aria-label', translate('Product pages', 'صفحه‌های محصولات'));
   cards.forEach((card, index) => {
     card.dir = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
-    card.querySelector('p').textContent = translate(descriptions[index][2], descriptions[index][3]);
+    card.querySelector('p').textContent = translate(products[index][2], products[index][3]);
     card.querySelector('.entry-contact > span').textContent = translate('View product', 'مشاهدهٔ محصول');
     card.querySelector('.entry-store > span:nth-child(3)').textContent = translate('Store', 'فروشگاه');
   });
-  dots.forEach((dot, index) => dot.setAttribute('aria-label', translate(`Products, page ${index + 1} of ${pages.length}`, `محصولات، صفحهٔ ${index + 1} از ${pages.length}`)));
+  const format = new Intl.NumberFormat(regional?.code ?? document.documentElement.lang);
+  const pageLabel = translate('Product page {page} of {total}', 'صفحهٔ {page} از {total} محصولات');
+  dots.forEach((dot, index) => dot.setAttribute('aria-label',
+    pageLabel.replace('{page}', format.format(index + 1)).replace('{total}', format.format(dots.length))));
   switchLens?.position();
 }
 
 function showSlide(index, manual = false) {
   clearProgress();
   const previous = currentSlide;
-  currentSlide = (index + pages.length) % pages.length;
+  currentSlide = (index + pageNodes.length) % pageNodes.length;
   if (manual && previous !== currentSlide) {
     if (pageNodes[previous].contains(document.activeElement)) viewport.focus({preventScroll: true});
     status.textContent = dots[currentSlide].getAttribute('aria-label');
@@ -119,14 +149,14 @@ function clearProgress() {
 }
 
 function syncAutoplay() {
-  const enabled = currentTab === 1 && !reduced.matches;
+  const enabled = currentTab === 1 && canAnimate && !reduced.matches;
   panel.dataset.autoplay = String(enabled);
   if (!enabled) {
     clearProgress();
     return;
   }
   const focused = document.activeElement;
-  const keyboardFocus = panel.contains(focused) && focused.matches(':focus-visible');
+  const keyboardFocus = panel.contains(focused);
   if (!inView || document.hidden || pointer || keyboardFocus) {
     progress?.pause();
     return;
@@ -170,7 +200,7 @@ function selectTab(next, animate = true) {
   const from = tracks[currentTab];
   const to = tracks[next];
   const bounds = switchLens?.bounds();
-  const duration = animate && !reduced.matches ? 420 : 0;
+  const duration = animate && canAnimate && !reduced.matches ? 420 : 0;
   fade?.cancel();
   height?.cancel();
   entrances.forEach(motion => motion.cancel());
@@ -223,7 +253,6 @@ tablist.addEventListener('keydown', event => {
   selectTab(next);
   tabs[next].focus();
 });
-dots.forEach((dot, index) => dot.addEventListener('click', () => showSlide(index, true)));
 viewport.addEventListener('keydown', event => {
   const step = {ArrowLeft: -1, ArrowRight: 1}[event.key];
   if (!step) return;
@@ -255,13 +284,16 @@ panel.addEventListener('focusin', syncAutoplay);
 panel.addEventListener('focusout', () => queueMicrotask(syncAutoplay));
 document.addEventListener('visibilitychange', syncAutoplay);
 reduced.addEventListener('change', syncAutoplay);
+compactProducts.addEventListener('change', layoutProducts);
+layoutProducts();
 
 function mount() {
-  const visibility = new IntersectionObserver(([entry]) => {
-    inView = entry.intersectionRatio >= .3;
-    syncAutoplay();
-  }, {threshold: .3});
-  visibility.observe(viewport);
+  if (typeof IntersectionObserver === 'function') {
+    new IntersectionObserver(([entry]) => {
+      inView = entry.intersectionRatio >= .3;
+      syncAutoplay();
+    }, {threshold: .3}).observe(viewport);
+  }
   function attach() {
     const index = main.querySelector(indexSelector);
     if (!index || (index === serviceIndex && panel.isConnected && tablist.isConnected)) return;
@@ -284,14 +316,4 @@ function mount() {
   new MutationObserver(localize).observe(document.documentElement, {attributes: true, attributeFilter: ['lang', 'dir']});
 }
 
-if (main) {
-  if (performance.getEntriesByName('framer-hydration-effects-end').length) mount();
-  else {
-    const observer = new PerformanceObserver(entries => {
-      if (!entries.getEntriesByName('framer-hydration-effects-end').length) return;
-      observer.disconnect();
-      mount();
-    });
-    observer.observe({type: 'mark', buffered: true});
-  }
-}
+if (main) whenHomeReady(mount);

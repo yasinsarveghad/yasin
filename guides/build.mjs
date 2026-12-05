@@ -31,32 +31,32 @@ const designs = {
   websites: {render:website, cover:'web-hero', related:['interface-design','automation','technical-support']},
   'interface-design': {
     render:interfaceDesign, family:'design', runtime:'design-ui', style:'uiux-specline', cover:'web-platform',
-    related:['websites','motion','mobile-apps'], motion:true,
+    related:['websites','motion','mobile-apps'], motion:true, referenceRevision:3,
   },
   'ai-systems': {
     render:aiSystems, family:'systems', runtime:'systems-ui', style:'ai-tinycrew', extraRuntime:'ai-tinycrew-ui',
-    extraStyles:['/guides/ai-promptdiff.css?v=1'], extraModules:['/guides/ai-promptdiff-ui.mjs?v=1'],
-    cover:'ai-platform', related:['automation','software','dashboards'],
+    extraStyles:['/guides/ai-promptdiff.css?v=2'], extraModules:['/guides/ai-promptdiff-ui.mjs?v=1'],
+    cover:'ai-platform', related:['automation','software','dashboards'], referenceRevision:3,
   },
-  dashboards: {render:dashboards, family:'design', runtime:'design-ui', style:'dashboard-arvio', extraRuntime:'dashboard-arvio-ui', referenceRevision:3, cover:'ys-platform', related:['automation','software','ai-systems']},
-  software: {render:software, family:'operations', style:'software-flowlink', extraRuntime:'software-flowlink-ui', referenceRevision:3, cover:'ys-hero', related:['dashboards','mobile-apps','automation']},
+  dashboards: {render:dashboards, family:'design', runtime:'design-ui', style:'dashboard-arvio', extraRuntime:'dashboard-arvio-ui', referenceRevision:4, cover:'ys-platform', related:['automation','software','ai-systems']},
+  software: {render:software, family:'operations', style:'software-flowlink', extraRuntime:'software-flowlink-ui', referenceRevision:4, cover:'ys-hero', related:['dashboards','mobile-apps','automation']},
   'mobile-apps': {
     render:mobileApps, family:'experience', runtime:'experience-ui', style:'mobile-guide-glow', cover:'ai-hero',
-    related:['interface-design','software','motion'], motion:true, referenceRevision:4,
-    extraStyles:['/concept-02/avanza-store.css?v=2', '/concept-02/mobile-glow.css?v=4', '/concept-02/iphone-mockup.css?v=1'],
+    related:['interface-design','software','motion'], motion:true, referenceRevision:5,
+    extraStyles:['/concept-02/avanza-store.css?v=2', '/concept-02/mobile-glow.css?v=5', '/concept-02/iphone-mockup.css?v=1'],
     extraModules:['/guides/layouts/glow-preview.mjs?v=1'],
   },
   motion: {
     render:motion, family:'experience', runtime:'experience-ui', style:'motion-janeb', extraRuntime:'motion-janeb-ui',
-    referenceRevision:1, modified:'2026-12-04', cover:'strategy-hero', related:['interface-design','websites','mobile-apps'],
+    referenceRevision:2, modified:'2026-12-04', cover:'strategy-hero', related:['interface-design','websites','mobile-apps'],
   },
   automation: {
     render:automation, family:'systems', runtime:'systems-ui', style:'automation-aoutive', extraRuntime:'automation-aoutive-ui',
-    referenceRevision:1, modified:'2026-12-04', cover:'automation-hero', related:['ai-systems','dashboards','software'],
+    referenceRevision:2, modified:'2026-12-04', cover:'automation-hero', related:['ai-systems','dashboards','software'],
   },
   'technical-support': {
     render:technicalSupport, family:'operations', style:'support-zenvix', extraRuntime:'support-zenvix-ui',
-    referenceRevision:1, modified:'2026-12-04', cover:'integrations-hero', related:['websites','software','automation'],
+    referenceRevision:2, modified:'2026-12-04', cover:'integrations-hero', related:['websites','software','automation'],
   },
 };
 if (catalog.length !== Object.keys(guides).length || catalog.some(([id]) => !guides[id] || !designs[id])) {
@@ -110,8 +110,8 @@ function page(lang, service) {
     author:{'@type':'Person',name:bylineName,url:origin+t('/en-us/about/', '/fa-ir/about/')},
   };
   const stylesheets = design.family
-    ? ['layouts/shared.css?v=1', `layouts/${design.family}.css?v=4`]
-    : ['website-marquee.css?v=2', 'website-tools.css?v=2'];
+    ? ['layouts/shared.css?v=1', `layouts/${design.family}.css?v=${design.family === 'operations' ? 4 : 5}`]
+    : ['website-marquee.css?v=2', 'website-tools.css?v=3'];
   const styles = [
     ...stylesheets.map(path => `/guides/${path}`),
     ...(design.extraStyles ?? []),
@@ -165,21 +165,21 @@ ${alternateTags(editorialAlternates('guides/' + guides[service].slug, guidePath(
 <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<','\\u003c')}</script>
 <script>try { const theme=localStorage.getItem('yasin-portfolio-theme'); document.documentElement.dataset.theme=['light','dark'].includes(theme)?theme:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'; } catch {}</script>
 <link rel="stylesheet" href="/sidefolio/dist/fonts.css">
-<link rel="stylesheet" href="/concept-02/entry-navigation.css?v=20">
+<link rel="stylesheet" href="/concept-02/entry-navigation.css?v=21">
 <link rel="stylesheet" href="/concept-02/connect-card.css?v=header-actions">
 <link rel="stylesheet" href="/concept-02/route-wave.css?v=4">
 <link rel="stylesheet" href="/concept-02/site-footer.css?v=text-fade">
-<link rel="stylesheet" href="/guides/website-guide.css?v=5">${styles ? '\n'+styles : ''}
-<link rel="stylesheet" href="/guides/website-related-services.css?v=4">
+<link rel="stylesheet" href="/guides/website-guide.css?v=6">${styles ? '\n'+styles : ''}
+<link rel="stylesheet" href="/guides/website-related-services.css?v=5">
 <link rel="stylesheet" href="/kaviyan-concept/faq.css?v=question-box">
 <link rel="stylesheet" href="/guides/guide-materials.css?v=1">
 <link rel="stylesheet" href="/concept-02/section-tags.css?v=1">
 <link rel="stylesheet" href="/guides/related-guides-expandable.css?v=1">
 <script defer src="/concept-02/route-wave.js?v=4"></script>
 <script defer src="/concept-02/shell-context.js?v=guide-locale"></script>
-<script defer src="/kaviyan-concept/portfolio-nav.js?v=portfolio-routes-219"></script>
+<script defer src="/kaviyan-concept/portfolio-nav.js?v=mobile-locale-221"></script>
 <script type="module" src="/concept-02/site-footer.mjs?v=portfolio-routes-219"></script>
-<script type="module" src="/concept-02/site-scroll.mjs?v=guide-mobile"></script>
+<script type="module" src="/concept-02/site-scroll.mjs?v=mobile-locale-221"></script>
 ${scripts}
 </head>
 <body class="guide-page" data-site-scroll-anchors data-guide-service="${service}">
