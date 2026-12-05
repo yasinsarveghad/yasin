@@ -1,0 +1,183 @@
+@import url('/concept-02/glass-action.css?v=1');
+
+.connect-card {
+  --connect-paper: #fbfbfc;
+  --connect-input: #fff;
+  --connect-track: #eeeef0;
+  --connect-line: #dedee3;
+  --connect-ink: #1d1d1f;
+  --connect-muted: #65656d;
+  --connect-green: #34c759;
+  --connect-focus: #0071e3;
+  --connect-error-color: #b42318;
+  align-self: start;
+  min-width: 0;
+  padding: clamp(16px, 2vw, 28px);
+  background: var(--connect-paper);
+  color: var(--connect-ink);
+  border: 1px solid var(--connect-line);
+  border-radius: 25px;
+  box-shadow: 0 2px 5px #15152108, 0 16px 38px #1515210a;
+}
+body.dark .connect-card, html[data-theme="dark"] .connect-card {
+  --connect-paper: #202025;
+  --connect-input: #26262c;
+  --connect-track: #303037;
+  --connect-line: #424249;
+  --connect-ink: #f5f5f7;
+  --connect-muted: #b8b8c0;
+  --connect-focus: #78baff;
+  --connect-error-color: #ff9b93;
+  color-scheme: dark;
+}
+.connect-card :focus-visible {outline: 2px solid var(--connect-focus); outline-offset: 3px;}
+.connect-card h2 {margin: 0; font-size: clamp(24px, 2.35vw, 33px); line-height: 1.1; letter-spacing: -.045em;}
+.connect-card h2:focus {outline: none;}
+/* Pricing reference: compact track, white selection, and violet ambient shadow. */
+.connect-switch {
+  display: flex;
+  position: relative;
+  isolation: isolate;
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px;
+  margin: 0 auto 27px;
+  border-radius: 999px;
+  background: #f2f2f5;
+}
+.connect-switch button {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  min-height: 42px;
+  padding: 12px clamp(9px, 2vw, 23px);
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: #696970;
+  font: 400 15px/1.25 "SF Pro Display", system-ui, sans-serif;
+  letter-spacing: .01em;
+  cursor: pointer;
+  white-space: normal;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 300ms ease;
+}
+.connect-switch button[aria-selected="true"] {color: #111116;}
+.connect-lens {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 0;
+  border-radius: 999px;
+  border: 1px solid rgb(40 32 55 / 7.5%);
+  background: #fff;
+  box-shadow: 0 6px 48px #8a62e6;
+  pointer-events: none;
+}
+:is(body.dark, html[data-theme="dark"]) .connect-switch {background: #34343d;}
+:is(body.dark, html[data-theme="dark"]) .connect-switch button:not([aria-selected="true"]) {color: #c2c2cb;}
+@media (max-width: 385px) {
+  .connect-switch button {font-size: 12px; white-space: normal;}
+}
+.connect-hero {padding-bottom: clamp(24px, 3vw, 44px);}
+.connect-hero h1 span {
+  background: linear-gradient(90deg, #1769c7, #a54ac8 52%, #cc2863);
+  background-clip: text;
+  color: transparent;
+}
+:is(body.dark, html[data-theme="dark"]) .connect-hero h1 span {
+  background-image: linear-gradient(90deg, #268efd, #ca6fff 52%, #ff3b7d);
+}
+@media (forced-colors: active) {
+  .connect-hero h1 span {color: CanvasText;}
+  .connect-switch button[aria-selected="true"] {color: HighlightText; background: Highlight;}
+}
+.connect-card form, .connect-pair, .connect-field {display: grid; gap: 15px;}
+.connect-card form {grid-template-columns: minmax(0, 1fr);}
+.connect-pair {grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start;}
+.connect-field {gap: 6px; min-width: 0;}
+.connect-field > span, .connect-services legend {font-size: 13px; font-weight: 600;}
+.connect-field > span small {color: var(--connect-muted); font-weight: 400;}
+.connect-field :is(input,textarea,select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  border: 1px solid var(--connect-line);
+  border-radius: 12px;
+  padding: 11px 13px;
+  background: var(--connect-input);
+  color: var(--connect-ink);
+  font: inherit;
+  font-size: 16px;
+  transition: border-color .2s, box-shadow .2s;
+}
+.connect-field textarea {resize: vertical; min-height: 104px;}
+.connect-field :is(input,textarea,select):hover {border-color: var(--connect-muted);}
+.connect-field :is(input,textarea,select):focus {border-color: var(--connect-focus); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb,var(--connect-focus) 18%,transparent);}
+.connect-field [aria-invalid="true"] {border-color: var(--connect-error-color);}
+.connect-error {color: var(--connect-error-color); font-size: 12px;}
+.connect-hint {color: var(--connect-muted); font-size: 12px; overflow-wrap: anywhere;}
+.connect-services {margin: 0; padding: 0; border: 0; min-inline-size: 0;}
+.connect-services > div {display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px;}
+.connect-services label {position: relative; cursor: pointer;}
+.connect-services input {position: absolute; opacity: 0; width: 1px; height: 1px;}
+.connect-services label span {display: flex; align-items: center; min-height: 42px; padding: 6px 11px; border: 1px solid var(--connect-line); border-radius: 999px; font-size: 13px; transition: background .2s,color .2s;}
+.connect-services label:hover span {background: var(--connect-track);}
+.connect-services input:checked + span {background: var(--connect-ink); color: var(--connect-paper);}
+.connect-services input:focus-visible + span {outline: 2px solid var(--connect-focus); outline-offset: 2px;}
+.connect-progress {display: flex; justify-content: space-between; align-items: center; gap: 10px; color: var(--connect-muted); font-size: 13px;}
+.connect-bars {display: flex; gap: 5px;}
+.connect-bars i {width: clamp(15px, 2.3vw, 32px); height: 4px; background: var(--connect-line); border-radius: 8px;}
+.connect-bars .filled {background: var(--connect-ink);}
+.connect-actions {display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px;}
+.connect-step-actions .connect-primary {margin-inline-start: auto;}
+.connect-card .connect-primary,
+.connect-card .connect-secondary {
+  max-inline-size: 100%;
+  border: 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.2;
+  font-family: inherit;
+  text-align: start;
+  text-decoration: none;
+  white-space: normal;
+  cursor: pointer;
+}
+.connect-card .connect-primary {
+  --entry-ink: var(--connect-ink);
+  --entry-store: var(--connect-paper);
+}
+.connect-card .connect-primary > span:not([aria-hidden]) {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.connect-card .connect-secondary {
+  --connect-rest-ink: var(--connect-ink);
+}
+.connect-review {display: grid; gap: 6px; margin: 0;}
+.connect-review > div {display: grid; grid-template-columns: 53px minmax(0,1fr) auto; align-items: start; gap: 8px; padding: 5px 8px; border-radius: 12px; background: var(--connect-track); font-size: 13px;}
+.connect-review dt,.connect-review dd {margin: 0; padding-block: 10px; overflow-wrap: anywhere;}
+.connect-review dt {font-weight: 650;}
+.connect-review dd {color: var(--connect-muted); white-space: pre-wrap; max-height: 112px; overflow: auto;}
+.connect-review .connect-secondary {padding-inline: 6px; font-size: 12px;}
+.connect-ready {display: grid; justify-items: center; text-align: center; gap: 12px; padding-block: 28px;}
+.connect-ready p {margin: 0; color: var(--connect-muted);}
+.connect-ready .connect-actions {justify-content: center;}
+.connect-ready > svg {width: 76px; overflow: visible; color: var(--connect-green);}
+.connect-halo {fill: currentColor; opacity: .12; transform-origin: center; animation: connect-halo 760ms cubic-bezier(.2,.8,.2,1) both;}
+.connect-ring {fill: none; stroke: currentColor; stroke-width: 2; transform-origin: center; animation: connect-ring 530ms cubic-bezier(.2,.85,.25,1.3) both;}
+.connect-tick {fill: none; stroke: currentColor; stroke-width: 4.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: connect-tick 380ms 180ms cubic-bezier(.25,.7,.2,1) both;}
+@keyframes connect-halo {from {opacity: 0; transform: scale(.35);} 50% {opacity: .23;} to {opacity: .12; transform: scale(1);}}
+@keyframes connect-ring {from {opacity: 0; transform: scale(.55);} to {opacity: 1; transform: scale(1);}}
+@keyframes connect-tick {from {stroke-dashoffset: 1;} to {stroke-dashoffset: 0;}}
+@media (max-width: 520px) {
+  .connect-pair {grid-template-columns: 1fr;}
+  .connect-review > div {grid-template-columns: minmax(0,1fr) auto;}
+  .connect-review dd {grid-column: 1/-1; grid-row: 2; padding-block: 0 8px;}
+}
+@media (prefers-reduced-motion: reduce) {
+  .connect-card *, .connect-card *::before {animation: none !important; transition: none !important;}
+}
+.connect-viewport {position: relative;}
+.connect-outgoing {position: absolute; inset: 0 0 auto; pointer-events: none;}

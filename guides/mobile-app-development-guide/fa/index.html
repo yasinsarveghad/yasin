@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-fixed-locale="fa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>قبل از طراحی و ساخت اپلیکیشن موبایل چه چیزهایی را مشخص کنیم؟ · یاسین سروقد</title>
+<meta name="description" content="کوچک‌ترین نسخهٔ مفید را تعریف کنید، ببینید چه زمانی وب‌اپ کافی است و برای شرایط واقعی مثل قطع اینترنت و نیمه‌کاره ماندن یک کار طراحی کنید.">
+<link rel="canonical" href="https://yasin.titanaraino.chatgpt.site/guides/mobile-app-development-guide/fa/">
+<link rel="alternate" hreflang="en-US" href="https://yasin.titanaraino.chatgpt.site/guides/mobile-app-development-guide/">
+<link rel="alternate" hreflang="es-ES" href="https://yasin.titanaraino.chatgpt.site/es-es/guides/mobile-app-development-guide/">
+<link rel="alternate" hreflang="de-DE" href="https://yasin.titanaraino.chatgpt.site/de-de/guides/mobile-app-development-guide/">
+<link rel="alternate" hreflang="zh-CN" href="https://yasin.titanaraino.chatgpt.site/zh-cn/guides/mobile-app-development-guide/">
+<link rel="alternate" hreflang="zh-TW" href="https://yasin.titanaraino.chatgpt.site/zh-tw/guides/mobile-app-development-guide/">
+<link rel="alternate" hreflang="fa-IR" href="https://yasin.titanaraino.chatgpt.site/guides/mobile-app-development-guide/fa/">
+<link rel="alternate" hreflang="ar-AE" href="https://yasin.titanaraino.chatgpt.site/ar-ae/guides/mobile-app-development-guide/">
+<link rel="alternate" hreflang="en" href="https://yasin.titanaraino.chatgpt.site/guides/mobile-app-development-guide/">
+<link rel="alternate" hreflang="fa" href="https://yasin.titanaraino.chatgpt.site/guides/mobile-app-development-guide/fa/">
+<link rel="alternate" hreflang="x-default" href="https://yasin.titanaraino.chatgpt.site/guides/mobile-app-development-guide/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="قبل از طراحی و ساخت اپلیکیشن موبایل چه چیزهایی را مشخص کنیم؟">
+<meta property="og:description" content="کوچک‌ترین نسخهٔ مفید را تعریف کنید، ببینید چه زمانی وب‌اپ کافی است و برای شرایط واقعی مثل قطع اینترنت و نیمه‌کاره ماندن یک کار طراحی کنید.">
+<meta property="og:image" content="https://yasin.titanaraino.chatgpt.site/concept-02/work-assets/artwork/ai-hero.webp">
+<meta property="og:url" content="https://yasin.titanaraino.chatgpt.site/guides/mobile-app-development-guide/fa/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/concept-02/favicon/favicon.svg?v=yasin-4">
+<link rel="apple-touch-icon" sizes="180x180" href="/concept-02/favicon/favicon-light-180.png?v=yasin-4">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"قبل از طراحی و ساخت اپلیکیشن موبایل چه چیزهایی را مشخص کنیم؟","description":"کوچک‌ترین نسخهٔ مفید را تعریف کنید، ببینید چه زمانی وب‌اپ کافی است و برای شرایط واقعی مثل قطع اینترنت و نیمه‌کاره ماندن یک کار طراحی کنید.","image":"https://yasin.titanaraino.chatgpt.site/concept-02/work-assets/artwork/ai-hero.webp","mainEntityOfPage":"https://yasin.titanaraino.chatgpt.site/guides/mobile-app-development-guide/fa/","inLanguage":"fa","dateModified":"2026-12-02","author":{"@type":"Person","name":"یاسین سروقد","url":"https://yasin.titanaraino.chatgpt.site/concept-02/#/about"}}</script>
+<script>try { const theme=localStorage.getItem('yasin-portfolio-theme'); document.documentElement.dataset.theme=['light','dark'].includes(theme)?theme:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'; } catch {}</script>
+<link rel="stylesheet" href="/sidefolio/dist/fonts.css">
+<link rel="stylesheet" href="/concept-02/entry-navigation.css?v=19">
+<link rel="stylesheet" href="/concept-02/connect-card.css?v=header-actions">
+<link rel="stylesheet" href="/concept-02/route-wave.css?v=4">
+<link rel="stylesheet" href="/concept-02/site-footer.css?v=text-fade">
+<link rel="stylesheet" href="/guides/website-guide.css?v=5">
+<link rel="stylesheet" href="/guides/layouts/shared.css?v=1">
+<link rel="stylesheet" href="/guides/layouts/experience.css?v=4">
+<link rel="stylesheet" href="/concept-02/avanza-store.css?v=2">
+<link rel="stylesheet" href="/concept-02/mobile-glow.css?v=4">
+<link rel="stylesheet" href="/concept-02/iphone-mockup.css?v=1">
+<link rel="stylesheet" href="/guides/mobile-guide-glow.css?v=2">
+<link rel="stylesheet" href="/guides/website-related-services.css?v=4">
+<link rel="stylesheet" href="/kaviyan-concept/faq.css?v=question-box">
+<link rel="stylesheet" href="/guides/guide-materials.css?v=1">
+<link rel="stylesheet" href="/concept-02/section-tags.css?v=1">
+<link rel="stylesheet" href="/guides/related-guides-expandable.css?v=1">
+<script defer src="/concept-02/route-wave.js?v=4"></script>
+<script defer src="/concept-02/shell-context.js?v=guide-locale"></script>
+<script defer src="/kaviyan-concept/portfolio-nav.js?v=regional-copy-217"></script>
+<script type="module" src="/concept-02/site-footer.mjs?v=guide-links"></script>
+<script type="module" src="/concept-02/site-scroll.mjs?v=guide-mobile"></script>
+<script type="module" src="/guides/layouts/shared-ui.mjs?v=2"></script>
+<script type="module" src="/guides/layouts/experience-ui.mjs?v=4"></script>
+<script type="module" src="/concept-02/reference-motion.mjs?v=2"></script>
+<script type="module" src="/guides/related-guides-expandable.mjs?v=1"></script>
+</head>
+<body class="guide-page" data-site-scroll-anchors data-guide-service="mobile-apps">
+<a class="guide-skip" href="#guide-main">رفتن به محتوای اصلی</a>
+<main class="guide-wrap" id="guide-main" tabindex="-1">
+  <article aria-labelledby="guide-title" class="guide-bespoke">
+<div class="exp-app exp-app--glow">
+    <div class="av-store av-mobile-glow" dir="rtl">
+      <header class="glow-hero" aria-labelledby="guide-title">
+    <div class="glow-hero-copy">
+      <h1 id="guide-title">قبل از طراحی و ساخت اپلیکیشن موبایل چه چیزهایی را مشخص کنیم؟</h1>
+      <p>کوچک‌ترین نسخهٔ مفید را تعریف کنید، ببینید چه زمانی وب‌اپ کافی است و برای شرایط واقعی مثل قطع اینترنت و نیمه‌کاره ماندن یک کار طراحی کنید.</p>
+      <div class="glow-platforms" aria-label="فروشگاه‌های اپلیکیشن">
+        <span><img src="/concept-02/assets/glow/app-store.svg" width="40" height="40" alt="" decoding="async" ><strong>iOS</strong><small>App Store</small></span>
+        <span><img src="/concept-02/assets/glow/play-store.svg" width="40" height="40" alt="" decoding="async" ><strong>Android</strong><small>Google Play</small></span>
+      </div>
+      <div class="glow-hero-actions av-detail-actions">
+        <a class="entry-store market-glass-surface guide-action guide-action--jump" data-guide-glass href="#journey"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></span><span>امتحان کردن دموی رزرو</span></a>
+        <a class="entry-contact entry-contact--standalone" href="/services/mobile-apps/fa/">دیدن سرویس ساخت اپلیکیشن</a>
+      </div>
+      <div class="guide-byline"><a href="/concept-02/?lang=fa#/about"><img src="/sidefolio/dist/assets/yasin-sarveghad.webp" alt="" width="32" height="32">یاسین سروقد</a><time datetime="2026-12-02">۲ دسامبر ۲۰۲۶</time></div>
+    </div>
+    <figure class="glow-hero-device">
+      <div class="glow-phone iphone-18-frame" aria-hidden="true">
+      <div class="glow-device-camera iphone-18-island"></div>
+      <div class="glow-device-screen iphone-18-screen">
+        <div class="glow-device-status"><time dir="ltr">9:41</time><span>● ▰</span></div>
+        <div class="glow-device-intro"><span class="glow-device-mark">YS</span><strong>رزرو نوبت</strong></div>
+        <div class="glow-device-tabs"><b>جست‌وجو</b><span>رزروها</span><span>پروفایل</span></div>
+        <div class="glow-device-summary"><small>نوبت</small><strong>یک زمان آزاد انتخاب کنید</strong></div>
+
+        <div class="glow-device-rows"><div><img src="/concept-02/assets/glow/card-blue.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>انتخاب خدمت</span><b>›</b></div><div><img src="/concept-02/assets/glow/card-gold.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>انتخاب زمان</span><b>›</b></div><div><img src="/concept-02/assets/glow/card-black.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>دیدن زمان‌های آزاد</span><b>›</b></div></div>
+      </div>
+    </div><figcaption class="glow-demo-label">نمونهٔ اپلیکیشن رزرو</figcaption>
+    </figure>
+  </header>
+
+  <section class="glow-foundations" aria-labelledby="glow-foundations">
+    <header class="glow-section-header"><h2 id="glow-foundations">چه چیزی اپ را به انتخاب کاربر تبدیل می‌کند؟</h2><p>با کاری شروع کنید که کاربر از قبل می‌خواهد با گوشی انجام دهد. نسخهٔ اولِ متمرکز به شما کمک می‌کند قبل از اضافه کردن صفحه‌های بیشتر، همان مسیر را امتحان کنید.</p></header>
+    <div class="glow-foundation-grid"><article>
+      <div class="glow-foundation-visual" aria-hidden="true"><div class="glow-mini-schedule"><span>پیدا کردن فضا</span><span>انتخاب زمان</span><span>تأیید</span></div></div>
+      <h3>اول یک مسیر را کامل بسازید.</h3><p>تعیین کنید کار از کجا شروع می‌شود، چه زمانی به نتیجه می‌رسد و قدم بعدی کاربر چیست. در اپ رزرو، کاربر باید بتواند وقت پیدا کند، آن را رزرو کند و بعداً تأییدش را ببیند.</p>
+    </article><article>
+      <div class="glow-foundation-visual" aria-hidden="true"><div class="glow-mini-platforms"><span>iOS</span><span>Android</span><span>Web</span></div></div>
+      <h3>قابلیت‌های لازم گوشی را بررسی کنید.</h3><p>نیازهایی مثل استفادهٔ آفلاین، اعلان، دوربین یا انتشار در فروشگاه اپ را بنویسید. قابلیت تعیین‌کننده را زود امتحان کنید تا انتخاب بین وب‌اپ، اپ چندسکویی یا اپ بومی روشن شود.</p>
+    </article><article>
+      <div class="glow-foundation-visual" aria-hidden="true"><img src="/concept-02/assets/glow/secure.webp" width="256" height="252" alt="" decoding="async" loading="lazy"></div>
+      <h3>برای اتصال ناپایدار طراحی کنید.</h3><p>تا بازگشت اتصال، اطلاعات مفید را در دسترس نگه دارید. در صورت نیاز ورودی کاربر را ذخیره کنید و درخواست در انتظار را از اقدامی که سرور تأیید کرده متمایز نشان بدهید.</p>
+    </article></div>
+  </section>
+
+  <section class="glow-approaches" id="platforms" aria-labelledby="glow-approaches">
+    <div class="glow-approach-art"><div class="glow-card-stack" data-reference-reveal="replay" aria-hidden="true"><div class="glow-pass glow-pass--black"><span>وب‌اپ موبایل</span><b>YS</b></div><div class="glow-pass glow-pass--gold"><span>اپ بومی</span><b>YS</b></div><div class="glow-pass glow-pass--blue"><span>اپ چندسکویی</span><b>YS</b></div></div></div>
+    <div class="glow-approach-copy">
+      <h2 id="glow-approaches">سه مسیر برای ساخت اپلیکیشن موبایل</h2>
+      <p>کم‌هزینه‌ترین گزینه برای نگهداری را انتخاب کنید که کار اصلی را انجام می‌دهد. قابلیتی را تست کنید که ممکن است آن گزینه را کنار بزند.</p>
+      <ul><li><span class="glow-lens" aria-hidden="true">✓</span><div><h3>وب‌اپ موبایل</h3><p>برای استفادهٔ گهگاه یا مسیری که مخاطب از جست‌وجو پیدا می‌کند گزینهٔ مناسبی است. پیش از انتخاب نهایی، پشتیبانی مرورگر از نصب، آفلاین یا اعلان را متناسب با نیازتان بررسی کنید.</p></div></li><li><span class="glow-lens" aria-hidden="true">✓</span><div><h3>اپ چندسکویی</h3><p>وقتی مشتری مرتب برمی‌گردد و اپ نصب‌شده می‌خواهد، بخش‌های مناسب کد را مشترک کنید. ناوبری، مجوزها و رفتار روی دستگاه را در iOS و Android جداگانه تست کنید.</p></div></li><li><span class="glow-lens" aria-hidden="true">✓</span><div><h3>اپ بومی</h3><p>اگر کار اصلی به قابلیت‌های دستگاه، عملکرد پایدار یا الگوی تعاملی ویژهٔ سیستم‌عامل وابسته است، توسعهٔ بومی را بررسی کنید. قابلیت پرریسک را قبل از ساخت نسخهٔ کامل بسنجید.</p></div></li></ul>
+    </div>
+  </section>
+
+  <section class="glow-showcase" id="glow-build-steps" aria-label="مراحل ساخت اپلیکیشن">
+    <article class="glow-showcase-card">
+      <div class="glow-showcase-copy"><span class="ys-section-tag" data-section-icon="process">پروتوتایپ</span><h2>اولین رزرو را قابل‌آزمایش کنید.</h2><p>یک نوبت را از انتخاب زمان تا تأیید نمونه‌سازی کنید. ببینید کاربر کجا مکث می‌کند و پیش از اضافه‌کردن صفحه‌های بیشتر، تغییر زمان را هم امتحان کنید.</p>
+        <ul><li class="glow-lens">کار کاربر</li><li class="glow-lens">ظرفیت</li><li class="glow-lens">تأیید</li></ul>
+        <a class="entry-store market-glass-surface guide-action guide-action--jump" data-guide-glass href="#journey"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></span><span>امتحان کردن دموی رزرو</span></a></div>
+      <div class="glow-showcase-device"><div class="glow-phone iphone-18-frame" aria-hidden="true">
+      <div class="glow-device-camera iphone-18-island"></div>
+      <div class="glow-device-screen iphone-18-screen">
+        <div class="glow-device-status"><time dir="ltr">9:41</time><span>● ▰</span></div>
+        <div class="glow-device-intro"><span class="glow-device-mark">YS</span><strong>در انتظار تأیید رزرو</strong></div>
+        <div class="glow-device-tabs"><b>جست‌وجو</b><span>رزروها</span><span>پروفایل</span></div>
+        <div class="glow-device-summary"><small>نوبت</small><strong>اطلاعات برای ارسال دوباره حفظ شد</strong></div>
+        <div class="glow-device-collage"><img src="/concept-02/assets/glow/rewards-abstract.webp" width="600" height="337" alt="" decoding="async" loading="lazy"><img src="/concept-02/assets/glow/rewards-green.webp" width="363" height="480" alt="" decoding="async" loading="lazy"><img src="/concept-02/assets/glow/rewards-purple.webp" width="452" height="600" alt="" decoding="async" loading="lazy"><img src="/concept-02/assets/glow/rewards-orange.webp" width="387" height="480" alt="" decoding="async" loading="lazy"></div>
+        <div class="glow-device-rows"><div><img src="/concept-02/assets/glow/card-blue.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>نوبت انتخاب‌شده</span><b>›</b></div><div><img src="/concept-02/assets/glow/card-gold.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>اطلاعات روی گوشی ذخیره شد</span><b>›</b></div><div><img src="/concept-02/assets/glow/card-black.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>تلاش دوباره پس از اتصال</span><b>›</b></div></div>
+      </div>
+    </div><span class="glow-demo-label">نمای نمونهٔ اپلیکیشن</span></div>
+    </article><article class="glow-showcase-card">
+      <div class="glow-showcase-copy"><span class="ys-section-tag" data-section-icon="process">توسعه</span><h2>با قطع اتصال اطلاعات رزرو را نگه دارید.</h2><p>زمان انتخابی و اطلاعات لازم فرم را در صورت نیاز روی گوشی ذخیره کنید. تا سرور دوباره ظرفیت را بررسی و رزرو را تأیید نکرده، وضعیت را در انتظار تأیید نشان بدهید.</p>
+        <ul><li class="glow-lens">ورودی ذخیره‌شده</li><li class="glow-lens">در انتظار تأیید</li><li class="glow-lens">پاسخ سرور</li></ul>
+        <a class="entry-store market-glass-surface guide-action guide-action--jump" data-guide-glass href="#platforms"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></span><span>مقایسهٔ پلتفرم‌ها</span></a></div>
+      <div class="glow-showcase-device"><div class="glow-phone iphone-18-frame" aria-hidden="true">
+      <div class="glow-device-camera iphone-18-island"></div>
+      <div class="glow-device-screen iphone-18-screen">
+        <div class="glow-device-status"><time dir="ltr">9:41</time><span>● ▰</span></div>
+        <div class="glow-device-intro"><span class="glow-device-mark">YS</span><strong>نوبت رزرو شد</strong></div>
+        <div class="glow-device-tabs"><b>جست‌وجو</b><span>رزروها</span><span>پروفایل</span></div>
+        <div class="glow-device-summary"><small>نوبت</small><strong>شمارهٔ رزرو در دسترس است</strong></div>
+
+        <div class="glow-device-rows"><div><img src="/concept-02/assets/glow/card-blue.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>ظرفیت بررسی شد</span><b>›</b></div><div><img src="/concept-02/assets/glow/card-gold.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>تأیید سرور</span><b>›</b></div><div><img src="/concept-02/assets/glow/card-black.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>شمارهٔ رزرو</span><b>›</b></div></div>
+      </div>
+    </div><span class="glow-demo-label">نمای نمونهٔ اپلیکیشن</span></div>
+    </article><article class="glow-showcase-card">
+      <div class="glow-showcase-copy"><span class="ys-section-tag" data-section-icon="process">تست و انتشار</span><h2>اپ را روی گوشی‌هایی که کاربران دارند تست کنید.</h2><p>مسیر اصلی را روی صفحهٔ کوچک، هنگام درخواست مجوز و با اینترنت کند امتحان کنید. بعد مشخص کنید چه کسی خطاها را پیگیری می‌کند و نسخه‌های بعدی را منتشر می‌کند.</p>
+        <ul><li class="glow-lens">تست روی دستگاه</li><li class="glow-lens">آمادگی انتشار</li><li class="glow-lens">نگهداری</li></ul>
+        <a class="entry-store market-glass-surface guide-action guide-action--jump" data-guide-glass href="#launch"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></span><span>آماده‌سازی برای انتشار</span></a></div>
+      <div class="glow-showcase-device"><div class="glow-phone iphone-18-frame" aria-hidden="true">
+      <div class="glow-device-camera iphone-18-island"></div>
+      <div class="glow-device-screen iphone-18-screen">
+        <div class="glow-device-status"><time dir="ltr">9:41</time><span>● ▰</span></div>
+        <div class="glow-device-intro"><span class="glow-device-mark">YS</span><strong>نوبت بعدی شما</strong></div>
+        <div class="glow-device-tabs"><b>جست‌وجو</b><span>رزروها</span><span>پروفایل</span></div>
+        <div class="glow-device-summary"><small>نوبت</small><strong>مشاهدهٔ جزئیات یا تغییر نوبت</strong></div>
+
+        <div class="glow-device-rows"><div><img src="/concept-02/assets/glow/card-blue.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>زمان و آدرس</span><b>›</b></div><div><img src="/concept-02/assets/glow/card-gold.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>تغییر نوبت</span><b>›</b></div><div><img src="/concept-02/assets/glow/card-black.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>تنظیمات یادآوری</span><b>›</b></div></div>
+      </div>
+    </div><span class="glow-demo-label">نمای نمونهٔ اپلیکیشن</span></div>
+    </article>
+  </section>
+
+  <section class="glow-use-cases" aria-labelledby="glow-use-cases">
+    <header><h2 id="glow-use-cases">کاربر کجا به اپ شما نیاز دارد؟</h2><p>به لحظه‌ای فکر کنید که کسی می‌خواهد با گوشی رزرو کند، سفارش بدهد، وضعیت کاری را ببیند یا به حسابش برگردد.</p></header>
+    <div class="glow-editorial-grid"><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/editorial-style.webp" width="660" height="497" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">فروشگاه</figcaption></figure><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/editorial-shop.webp" width="660" height="660" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">سفارش‌ها</figcaption></figure><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/rewards-purple.webp" width="452" height="600" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">عضویت</figcaption></figure><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/editorial-listen.webp" width="480" height="480" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">رسانه</figcaption></figure><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/editorial-health.webp" width="453" height="600" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">نوبت‌گیری</figcaption></figure><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/editorial-travel.webp" width="336" height="600" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">سفر</figcaption></figure><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/rewards-orange.webp" width="387" height="480" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">خدمات محلی</figcaption></figure></div>
+  </section>
+
+  <section class="glow-delivery" id="launch" aria-labelledby="glow-delivery">
+    <header class="glow-section-header"><h2 id="glow-delivery">پیش از انتشار چه چیزهایی را بررسی کنید؟</h2><p>مسیر اول را با نسخه‌ای که می‌توانید نصب کنید آزمایش کنید. پیش از انتشار روی پلتفرم اول، مسئول انتشار را مشخص کنید.</p></header>
+    <div class="glow-delivery-grid">
+      <article class="glow-output glow-output--1">
+        <div class="glow-output-copy"><h3>بازبینی مسیر اصلی</h3><p>در یک نوبت تست، از اولین صفحه تا تأیید پیش بروید. مسیر را با یک زمان پر تکرار کنید و ببینید آیا اپ زمان دیگری پیشنهاد می‌دهد.</p></div>
+        <div class="glow-output-art" aria-hidden="true"><div class="glow-card-stack" data-reference-reveal="replay" aria-hidden="true"><div class="glow-pass glow-pass--black"><span>وب‌اپ موبایل</span><b>YS</b></div><div class="glow-pass glow-pass--gold"><span>اپ بومی</span><b>YS</b></div><div class="glow-pass glow-pass--blue"><span>اپ چندسکویی</span><b>YS</b></div></div></div>
+      </article><article class="glow-output glow-output--2">
+        <div class="glow-output-copy"><h3>برنامه‌ای برای اتصال ضعیف</h3><p>با گوشی تست و اتصال کند یا قطع بررسی کنید اپ چه اطلاعاتی نگه می‌دارد و برای تأیید کدام کار به سرور نیاز دارد.</p></div>
+        <div class="glow-output-art" aria-hidden="true"><img src="/concept-02/assets/glow/global.webp" width="600" height="323" alt="" decoding="async" loading="lazy"></div>
+      </article><article class="glow-output glow-output--3">
+        <div class="glow-output-copy"><h3>تست نصب</h3><p>نسخهٔ آزمایشی را روی گوشی‌های هدف نصب کنید. اولین اجرا، اندازهٔ متن، مجوزها و به‌روزرسانی از نسخهٔ قبلی را بررسی کنید.</p></div>
+        <div class="glow-output-art" aria-hidden="true"><div class="glow-preview-receipt glow-lens" data-reference-reveal="replay"><span>✓</span><strong>نسخه آمادهٔ تست است</strong><small>iOS · Android</small></div></div>
+      </article><article class="glow-output glow-output--4">
+        <div class="glow-output-copy"><h3>برای بعد از عرضه هم برنامه‌ریزی کنید.</h3><p>برای تست روی گوشی واقعی، انتشار، به‌روزرسانی و پشتیبانی بودجه بگذارید. مشخص کنید تیم چطور از خطاها باخبر می‌شود، آن‌ها را برطرف می‌کند و تغییرات را به کاربر توضیح می‌دهد.</p></div>
+        <div class="glow-output-art" aria-hidden="true"><div class="glow-release-steps"><span class="glow-lens">تست ✓</span><span class="glow-lens">آماده‌سازی ✓</span><span class="glow-lens">انتشار ✓</span></div></div>
+      </article>
+      <dl class="glow-delivery-metrics"><div><dt>کار اول</dt><dd>رزرو یک وقت</dd></div><div><dt>مراجعهٔ بعدی</dt><dd>مدیریت نوبت</dd></div><div><dt>تست اول</dt><dd>ادامهٔ کار پس از قطع اتصال</dd></div>
+      </dl>
+    </div>
+  </section>
+    </div>
+    <div class="exp-app-guide-reading">
+      <nav class="layout-toc" aria-label="بخش‌های راهنما"><details open class="guide-toc guide-lens">
+    <summary>بخش‌های راهنما<span aria-hidden="true">⌄</span></summary>
+    <ul><li><a href="#journey">مسیر رزرو نوبت</a></li><li><a href="#platforms">انتخاب پلتفرم</a></li><li><a href="#launch">اولویت‌های انتشار</a></li><li><a href="#prepare">قبل از ساخت</a></li></ul>
+  </details></nav>
+
+    <section class="exp-block exp-journey" id="journey" aria-labelledby="journey-heading" data-exp-app-story>
+      <header>
+        <h2 id="journey-heading">رزرو نوبت را هنگام قطع اتصال دنبال کنید</h2>
+        <p>دموی رزرو را اجرا کنید یا مرحله‌ها را جداگانه ببینید. بررسی کنید اپ چه اطلاعاتی را آفلاین نگه می‌دارد و درخواست چه زمانی به تأیید سرور می‌رسد.</p>
+      </header>
+      <div class="exp-journey-grid">
+        <figure class="exp-device-stage">
+          <div class="exp-phone-mockup iphone-18-frame" id="booking-preview" role="region" tabindex="0" aria-label="صفحهٔ تعاملی رزرو">
+            <div class="exp-phone-camera iphone-18-island" aria-hidden="true"></div>
+            <div class="iphone-18-screen">
+              <div class="exp-phone-scene" data-exp-device-scene="0">
+    <div class="exp-phone-state"><p class="exp-phone-status"><span aria-hidden="true">۱</span> جست‌وجو</p>
+      <p class="exp-phone-network" data-exp-connection="online">آنلاین</p></div>
+    <strong class="exp-phone-title">رزرو نوبت</strong>
+    <p class="exp-phone-copy">یک زمان آزاد انتخاب کنید</p>
+    <div class="exp-phone-times"><span>۱۰:۳۰</span><strong>۱۳:۰۰</strong><span>۱۵:۳۰</span></div>
+  </div><div class="exp-phone-scene" data-exp-device-scene="1" hidden>
+    <div class="exp-phone-state"><p class="exp-phone-status"><span aria-hidden="true">۲</span> درخواست</p>
+      <p class="exp-phone-network" data-exp-connection="offline">آفلاین</p></div>
+    <strong class="exp-phone-title">در انتظار تأیید رزرو</strong>
+    <p class="exp-phone-copy">اطلاعات برای ارسال دوباره حفظ شد</p>
+    <div class="exp-phone-record"><span>درخواست نوبت</span><strong>ذخیره‌شده روی این دستگاه</strong></div>
+  </div><div class="exp-phone-scene" data-exp-device-scene="2" hidden>
+    <div class="exp-phone-state"><p class="exp-phone-status"><span aria-hidden="true">۳</span> اتصال دوباره</p>
+      <p class="exp-phone-network" data-exp-connection="reconnect">اتصال برقرار شد</p></div>
+    <strong class="exp-phone-title">در حال بررسی ظرفیت</strong>
+    <p class="exp-phone-copy">منتظر پاسخ سرور برای تأیید نوبت</p>
+    <div class="exp-phone-record"><span>زمان انتخاب‌شده</span><strong>بررسی دوبارهٔ ساعت ۱۳:۰۰</strong></div>
+  </div><div class="exp-phone-scene" data-exp-device-scene="3" hidden>
+    <div class="exp-phone-state"><p class="exp-phone-status"><span aria-hidden="true">۴</span> تأیید</p>
+      <p class="exp-phone-network" data-exp-connection="online">تأیید سرور</p></div>
+    <strong class="exp-phone-title">نوبت رزرو شد</strong>
+    <p class="exp-phone-copy">شمارهٔ رزرو در دسترس است</p>
+    <div class="exp-phone-record"><span>شمارهٔ رزرو</span><strong><bdi>AX-218</bdi></strong></div>
+  </div><div class="exp-phone-scene" data-exp-device-scene="4" hidden>
+    <div class="exp-phone-state"><p class="exp-phone-status"><span aria-hidden="true">۵</span> بازگشت</p>
+      <p class="exp-phone-network" data-exp-connection="online">رزرو ثبت شده</p></div>
+    <strong class="exp-phone-title">نوبت بعدی شما</strong>
+    <p class="exp-phone-copy">مشاهدهٔ جزئیات یا تغییر نوبت</p>
+    <div class="exp-phone-record"><span>نوبت شما</span><strong>سه‌شنبه، ساعت ۱۳:۰۰</strong></div>
+  </div>
+              <span class="exp-phone-tap" data-exp-device-tap aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="exp-booking-controls" data-exp-booking-controls hidden>
+            <button type="button" class="entry-contact entry-contact--standalone exp-booking-icon" data-exp-device-prev aria-controls="booking-preview" aria-label="مرحلهٔ قبل" aria-disabled="true"><span aria-hidden="true">‹</span></button>
+            <button type="button" class="entry-contact entry-contact--standalone guide-lens exp-booking-play" data-exp-device-play aria-controls="booking-preview" data-label-play="اجرای دموی رزرو" data-label-pause="توقف دمو" data-label-resume="ادامهٔ دمو" data-label-replay="پخش دوباره">اجرای دموی رزرو</button>
+            <button type="button" class="entry-contact entry-contact--standalone exp-booking-icon" data-exp-device-next aria-controls="booking-preview" aria-label="مرحلهٔ بعد"><span aria-hidden="true">›</span></button>
+            <div class="exp-booking-progress" role="group" aria-label="مرحله‌های رزرو">
+              <button type="button" data-exp-progress-step="0" aria-controls="booking-preview" aria-label="جست‌وجو" aria-current="step"><span aria-hidden="true"></span></button><button type="button" data-exp-progress-step="1" aria-controls="booking-preview" aria-label="درخواست"><span aria-hidden="true"></span></button><button type="button" data-exp-progress-step="2" aria-controls="booking-preview" aria-label="اتصال دوباره"><span aria-hidden="true"></span></button><button type="button" data-exp-progress-step="3" aria-controls="booking-preview" aria-label="تأیید"><span aria-hidden="true"></span></button><button type="button" data-exp-progress-step="4" aria-controls="booking-preview" aria-label="بازگشت"><span aria-hidden="true"></span></button>
+            </div>
+            <span class="exp-booking-count" data-exp-booking-count aria-hidden="true">۱ / ۵</span>
+          </div>
+          <span class="exp-sr" role="status" data-exp-device-announcement></span>
+          <figcaption>نمونهٔ آموزشی رابط رزرو</figcaption>
+        </figure>
+        <ol class="exp-app-steps">
+          <li data-exp-app-step="0">
+            <span class="exp-step-ordinal" aria-hidden="true">۱</span>
+            <div>
+              <h3>زمان‌های آزاد را نشان بدهید.</h3>
+              <p>مشتری در اپ یک مرکز خدماتی وقت انتخاب می‌کند. اپ زمان آخرین به‌روزرسانی را نشان می‌دهد و پیش از ارسال درخواست، ظرفیت را دوباره بررسی می‌کند.</p>
+              <button type="button" class="exp-step-link entry-contact entry-contact--standalone" data-exp-device-button="0" aria-controls="booking-preview" aria-pressed="true" hidden>نمایش روی گوشی<span class="exp-sr"> جست‌وجو</span></button>
+            </div>
+          </li><li data-exp-app-step="1">
+            <span class="exp-step-ordinal" aria-hidden="true">۲</span>
+            <div>
+              <h3>با قطع اتصال اطلاعات را حفظ کنید.</h3>
+              <p>هنگام ثبت، اینترنت قطع می‌شود. اپ اطلاعات را نگه می‌دارد، وضعیت را در انتظار تأیید نشان می‌دهد و بعد از اتصال، امکان تلاش دوباره را می‌دهد.</p>
+              <button type="button" class="exp-step-link entry-contact entry-contact--standalone" data-exp-device-button="1" aria-controls="booking-preview" aria-pressed="false" hidden>نمایش روی گوشی<span class="exp-sr"> درخواست</span></button>
+            </div>
+          </li><li data-exp-app-step="2">
+            <span class="exp-step-ordinal" aria-hidden="true">۳</span>
+            <div>
+              <h3>با برگشت اینترنت، زمان انتخابی را دوباره بررسی کنید.</h3>
+              <p>درخواست ذخیره‌شده را بفرستید و آزاد بودن زمان را دوباره بررسی کنید. تا سرور جواب می‌دهد، وضعیت رزرو را در انتظار تأیید نشان بدهید.</p>
+              <button type="button" class="exp-step-link entry-contact entry-contact--standalone" data-exp-device-button="2" aria-controls="booking-preview" aria-pressed="false" hidden>نمایش روی گوشی<span class="exp-sr"> اتصال دوباره</span></button>
+            </div>
+          </li><li data-exp-app-step="3">
+            <span class="exp-step-ordinal" aria-hidden="true">۴</span>
+            <div>
+              <h3>پس از پاسخ سرور موفقیت را اعلام کنید.</h3>
+              <p>سرور دوباره آزاد بودن وقت را بررسی می‌کند و شمارهٔ رزرو می‌دهد. اگر زمان پر شده باشد، اپ گزینه‌های دیگر را با همان اطلاعات قبلی پیشنهاد می‌دهد.</p>
+              <button type="button" class="exp-step-link entry-contact entry-contact--standalone" data-exp-device-button="3" aria-controls="booking-preview" aria-pressed="false" hidden>نمایش روی گوشی<span class="exp-sr"> تأیید</span></button>
+            </div>
+          </li><li data-exp-app-step="4">
+            <span class="exp-step-ordinal" aria-hidden="true">۵</span>
+            <div>
+              <h3>مدیریت نوبت را ساده کنید.</h3>
+              <p>مشتری بعداً برمی‌گردد و زمان، مکان و امکان تغییر نوبت را یک‌جا می‌بیند. اگر خودش انتخاب کند، یادآوری هم دریافت می‌کند.</p>
+              <button type="button" class="exp-step-link entry-contact entry-contact--standalone" data-exp-device-button="4" aria-controls="booking-preview" aria-pressed="false" hidden>نمایش روی گوشی<span class="exp-sr"> بازگشت</span></button>
+            </div>
+          </li>
+        </ol>
+      </div>
+      <div class="exp-mobile-decision">
+        <h3>با همین نمونه پلتفرم را انتخاب کنید</h3>
+        <dl class="exp-advice"><div><dt>بیشتر مشتری‌ها یک‌بار از طریق لینک رزرو می‌کنند</dt><dd>مسیر وب را در مرورگرهای پرکاربردشان امتحان کنید.</dd></div><div><dt>کاربران آی‌اواس و اندروید مرتب برمی‌گردند</dt><dd>قبل از برآورد کل اپ، یک مسیر نصب‌شده را روی هر دو دستگاه تست کنید.</dd></div><div><dt>کار اصلی به قابلیت خاص گوشی وابسته است</dt><dd>قبل از انتخاب پلتفرم، نمونهٔ آن قابلیت را روی دستگاه واقعی آزمایش کنید.</dd></div></dl>
+      </div>
+    </section>
+
+    <section class="exp-block exp-prepare" id="prepare" aria-labelledby="prepare-heading">
+    <h2 id="prepare-heading">برای گفت‌وگوی اول چه اطلاعاتی آماده کنید</h2>
+    <dl><div><dt>یک موقعیت تکراری</dt><dd>توضیح بدهید مشتری چه‌وقت سراغ گوشی می‌رود و در همان موقعیت باید چه کاری را تمام کند.</dd></div><div><dt>نیازهای دستگاه</dt><dd>گوشی‌ها، سیستم‌عامل‌ها و قابلیت‌های لازم را بنویسید. اگر قطع اتصال روی کار اثر می‌گذارد، نیاز آفلاین را مشخص کنید.</dd></div><div><dt>مسئول پس از انتشار</dt><dd>معلوم کنید چه کسی بازخورد را جمع می‌کند، خطاها را می‌بیند و تغییرات بعدی را برنامه‌ریزی می‌کند.</dd></div></dl>
+  </section>
+    <section class="site-question-box" id="questions" aria-labelledby="questions-heading" data-question-box>
+    <header class="site-question-box__intro">
+      <span class="site-question-box__tag" data-site-section-tag data-section-icon="question">پرسش و پاسخ</span>
+      <h2 id="questions-heading">پرسش‌های متداول</h2>
+
+    </header>
+    <div class="site-question-box__panel concept-faq">
+      <details class="concept-faq-item" open>
+        <summary id="questions-question-0"><span class="concept-faq-question">آیا نسخهٔ اول باید هم‌زمان در آی‌اواس و اندروید عرضه شود؟</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+        <div class="concept-faq-body"><div><p>براساس گوشی کاربران اولیه و بودجهٔ انتشار تصمیم بگیرید. اگر بیشتر کاربران اولیه از یک پلتفرم استفاده می‌کنند، شروع از همان‌جا برای بررسی مسیر اصلی و رسیدگی به بازخورد وقت بیشتری می‌دهد.</p></div></div>
+      </details><details class="concept-faq-item">
+        <summary id="questions-question-1"><span class="concept-faq-question">آیا اپ باید آفلاین هم کار کند؟</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+        <div class="concept-faq-body"><div><p>مشخص کنید در زمان قطع اینترنت کدام کار مفید است. خواندن اطلاعات ذخیره‌شده، حفظ فرم نیمه‌کاره و تأیید رزرو هرکدام نیاز متفاوتی دارند. تأیید رزرو را به پاسخ موفق سرور وابسته نگه دارید.</p></div></div>
+      </details>
+    </div>
+  </section>
+    <section class="guide-section guide-related impact-guides" id="related" aria-labelledby="guide-related" data-impact-guides>
+    <h2 id="guide-related">راهنماهای مرتبط</h2>
+    <div class="impact-guides-rail">
+      <article class="impact-guide" data-impact-card data-active="true" aria-labelledby="impact-guide-title-interface-design">
+          <div class="impact-guide-head">
+            <span class="ys-section-tag" data-site-section-tag data-section-icon="book">طراحی رابط و تجربهٔ کاربری</span>
+            <span class="impact-guide-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
+          </div>
+          <div class="impact-guide-main">
+            <span class="impact-guide-display" aria-hidden="true">تجربه</span>
+            <h3 class="impact-guide-title" id="impact-guide-title-interface-design">آزمایش مسیر کاربر پیش از توسعه</h3>
+          </div>
+          <button type="button" class="impact-guide-toggle" aria-label="نمایش راهنمای طراحی رابط و تجربهٔ کاربری" aria-expanded="true" aria-controls="impact-guide-detail-interface-design" data-impact-toggle hidden></button>
+          <div class="impact-guide-detail" id="impact-guide-detail-interface-design" data-impact-detail>
+            <div class="impact-guide-detail-inner">
+              <p>رزرو میز را در یک نمونهٔ تعاملی امتحان کنید و ببینید وقتی زمان موردنظر پر شده چطور کاربر را به انتخاب دیگری می‌رسانید.</p>
+              <a class="entry-store market-glass-surface guide-action" data-guide-glass href="/guides/ui-ux-design-before-development/fa/" data-impact-link aria-label="خواندن راهنمای طراحی رابط و تجربهٔ کاربری"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>خواندن راهنما</span></a>
+            </div>
+          </div>
+        </article><article class="impact-guide" data-impact-card aria-labelledby="impact-guide-title-software">
+          <div class="impact-guide-head">
+            <span class="ys-section-tag" data-site-section-tag data-section-icon="book">توسعهٔ نرم‌افزار اختصاصی</span>
+            <span class="impact-guide-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
+          </div>
+          <div class="impact-guide-main">
+            <span class="impact-guide-display" aria-hidden="true">کد</span>
+            <h3 class="impact-guide-title" id="impact-guide-title-software">انتخاب امکانات نسخهٔ اول نرم‌افزار</h3>
+          </div>
+          <button type="button" class="impact-guide-toggle" aria-label="نمایش راهنمای توسعهٔ نرم‌افزار اختصاصی" aria-expanded="false" aria-controls="impact-guide-detail-software" data-impact-toggle hidden></button>
+          <div class="impact-guide-detail" id="impact-guide-detail-software" data-impact-detail>
+            <div class="impact-guide-detail-inner">
+              <p>یک تعمیر لپ‌تاپ را از پذیرش تا تحویل دنبال کنید تا مرحله‌ها، نقش‌ها و استثناهای لازم برای نسخهٔ اول را مشخص کنید.</p>
+              <a class="entry-store market-glass-surface guide-action" data-guide-glass href="/guides/custom-software-for-business-workflows/fa/" data-impact-link aria-label="خواندن راهنمای توسعهٔ نرم‌افزار اختصاصی"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>خواندن راهنما</span></a>
+            </div>
+          </div>
+        </article><article class="impact-guide" data-impact-card aria-labelledby="impact-guide-title-motion">
+          <div class="impact-guide-head">
+            <span class="ys-section-tag" data-site-section-tag data-section-icon="book">ساخت کامپوننت تعاملی و موشن رابط</span>
+            <span class="impact-guide-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
+          </div>
+          <div class="impact-guide-main">
+            <span class="impact-guide-display" aria-hidden="true">موشن</span>
+            <h3 class="impact-guide-title" id="impact-guide-title-motion">نمایش واضح تغییرهای رابط</h3>
+          </div>
+          <button type="button" class="impact-guide-toggle" aria-label="نمایش راهنمای ساخت کامپوننت تعاملی و موشن رابط" aria-expanded="false" aria-controls="impact-guide-detail-motion" data-impact-toggle hidden></button>
+          <div class="impact-guide-detail" id="impact-guide-detail-motion" data-impact-detail>
+            <div class="impact-guide-detail-inner">
+              <p>در میانهٔ انیمیشن دورهٔ پرداخت را عوض کنید و بررسی کنید قیمت با آخرین انتخاب کاربر هماهنگ می‌ماند.</p>
+              <a class="entry-store market-glass-surface guide-action" data-guide-glass href="/guides/functional-interface-motion/fa/" data-impact-link aria-label="خواندن راهنمای ساخت کامپوننت تعاملی و موشن رابط"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>خواندن راهنما</span></a>
+            </div>
+          </div>
+        </article>
+    </div>
+  </section>
+    <section class="website-related-services" id="related-products" aria-labelledby="related-products-title">
+
+    <header class="website-services-intro">
+      <p class="website-services-eyebrow" data-site-section-tag data-section-icon="grid">محصولات مرتبط</p>
+      <h2 id="related-products-title">قالب‌هایی برای<br>صفحهٔ معرفی اپلیکیشن شما</h2>
+    </header>
+    <ul class="website-services-grid">
+      <li>
+          <a class="website-service-option" href="/templates/marketlypro/?lang=fa" aria-labelledby="related-product-marketlypro" aria-describedby="related-product-marketlypro-description related-product-marketlypro-pricing">
+            <span class="website-service-thumb"><img class="website-service-image" src="/concept-02/store-assets/marketlypro.webp" alt="" width="800" height="1200" loading="lazy" decoding="async"></span>
+            <div class="website-service-copy">
+              <h3 id="related-product-marketlypro"><bdi>MarketlyPro</bdi></h3>
+              <p id="related-product-marketlypro-description">قالب تک‌صفحه‌ای Framer برای معرفی اپلیکیشن و نمایش لینک دانلود در جای مشخص.</p>
+            </div>
+            <div class="website-service-footer">
+              <div id="related-product-marketlypro-pricing"><small>قیمت نمونه</small><strong><bdi>رایگان</bdi></strong></div>
+              <span class="website-service-arrow guide-lens" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+            </div>
+          </a>
+        </li><li>
+          <a class="website-service-option" href="/templates/avelio/?lang=fa" aria-labelledby="related-product-avelio" aria-describedby="related-product-avelio-description related-product-avelio-pricing">
+            <span class="website-service-thumb"><img class="website-service-image" src="/concept-02/store-assets/avelio.webp" alt="" width="800" height="1200" loading="lazy" decoding="async"></span>
+            <div class="website-service-copy">
+              <h3 id="related-product-avelio"><bdi>Avelio</bdi></h3>
+              <p id="related-product-avelio-description">قالب وب‌سایت نرم‌افزاری در Framer برای نمایش صفحات اپلیکیشن، کاربردها و مراحل شروع.</p>
+            </div>
+            <div class="website-service-footer">
+              <div id="related-product-avelio-pricing"><small>قیمت نمونه</small><strong><bdi>$59</bdi></strong></div>
+              <span class="website-service-arrow guide-lens" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+            </div>
+          </a>
+        </li><li>
+          <a class="website-service-option" href="/templates/mindspring/?lang=fa" aria-labelledby="related-product-mindspring" aria-describedby="related-product-mindspring-description related-product-mindspring-pricing">
+            <span class="website-service-thumb"><img class="website-service-image" src="/concept-02/store-assets/mindspring.webp" alt="" width="800" height="1200" loading="lazy" decoding="async"></span>
+            <div class="website-service-copy">
+              <h3 id="related-product-mindspring"><bdi>MindSpring</bdi></h3>
+              <p id="related-product-mindspring-description">قالب چندصفحه‌ای Framer برای معرفی اپلیکیشنی که به صفحات امکانات و توضیحات کامل‌تر نیاز دارد.</p>
+            </div>
+            <div class="website-service-footer">
+              <div id="related-product-mindspring-pricing"><small>قیمت نمونه</small><strong><bdi>$59</bdi></strong></div>
+              <span class="website-service-arrow guide-lens" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+            </div>
+          </a>
+        </li>
+    </ul>
+  </section><section class="guide-cta layout-cta" id="request" aria-labelledby="guide-cta-title">
+    <div><h2 id="guide-cta-title">محدودهٔ پروژه را مشخص کنیم.</h2><p>موقعیت کاربر، کاری که روی گوشی انجام می‌دهد و دستگاه‌های مهم را توضیح بدهید. نسخهٔ اول را حول همان مسیر تعریف می‌کنیم.</p></div>
+    <div class="guide-cta-actions"><a class="entry-store market-glass-surface guide-action" data-guide-glass href="/concept-02/?service=mobile-apps&amp;lang=fa#/contact"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>درخواست برآورد ساخت اپلیکیشن</span></a><a class="entry-contact entry-contact--standalone guide-back" href="/services/mobile-apps/fa/">دیدن جزئیات سرویس</a></div>
+  </section>
+    </div>
+  </div>
+  </article>
+</main>
+<footer class="ys-footer" data-yasin-footer></footer>
+</body>
+</html>

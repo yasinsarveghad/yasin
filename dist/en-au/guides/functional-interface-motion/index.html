@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en-AU" dir="ltr" data-market="en-AU" data-fixed-locale="en">
+<head>
+<meta charset="utf-8">
+<title>Functional UI motion: How to design interactions that explain what changed · Yasin Sarveghad</title>
+<meta name="description" content="Learn where interface motion can clarify a change, how to plan the states of an interaction and what to test before you ship.">
+<link rel="canonical" href="https://yasin.titanaraino.chatgpt.site/guides/functional-interface-motion/">
+<link rel="alternate" hreflang="en-US" href="https://yasin.titanaraino.chatgpt.site/guides/functional-interface-motion/">
+<link rel="alternate" hreflang="es-ES" href="https://yasin.titanaraino.chatgpt.site/es-es/guides/functional-interface-motion/">
+<link rel="alternate" hreflang="de-DE" href="https://yasin.titanaraino.chatgpt.site/de-de/guides/functional-interface-motion/">
+<link rel="alternate" hreflang="zh-CN" href="https://yasin.titanaraino.chatgpt.site/zh-cn/guides/functional-interface-motion/">
+<link rel="alternate" hreflang="zh-TW" href="https://yasin.titanaraino.chatgpt.site/zh-tw/guides/functional-interface-motion/">
+<link rel="alternate" hreflang="fa-IR" href="https://yasin.titanaraino.chatgpt.site/guides/functional-interface-motion/fa/">
+<link rel="alternate" hreflang="ar-AE" href="https://yasin.titanaraino.chatgpt.site/ar-ae/guides/functional-interface-motion/">
+<link rel="alternate" hreflang="en" href="https://yasin.titanaraino.chatgpt.site/guides/functional-interface-motion/">
+<link rel="alternate" hreflang="fa" href="https://yasin.titanaraino.chatgpt.site/guides/functional-interface-motion/fa/">
+<link rel="alternate" hreflang="x-default" href="https://yasin.titanaraino.chatgpt.site/guides/functional-interface-motion/">
+<meta property="og:title" content="Functional UI motion: How to design interactions that explain what changed · Yasin Sarveghad">
+<meta property="og:description" content="Learn where interface motion can clarify a change, how to plan the states of an interaction and what to test before you ship.">
+<meta property="og:url" content="https://yasin.titanaraino.chatgpt.site/guides/functional-interface-motion/">
+<meta property="og:locale" content="en_AU">
+<meta property="og:image" content="https://yasin.titanaraino.chatgpt.site/concept-02/work-assets/artwork/strategy-hero.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","name":"Functional UI motion: How to design interactions that explain what changed","description":"Learn where interface motion can clarify a change, how to plan the states of an interaction and what to test before you ship.","url":"https://yasin.titanaraino.chatgpt.site/guides/functional-interface-motion/","inLanguage":"en-AU","headline":"Functional UI motion: How to design interactions that explain what changed","author":{"@type":"Person","name":"Yasin Sarveghad","url":"https://yasin.titanaraino.chatgpt.site/en-au/about/"},"image":"https://yasin.titanaraino.chatgpt.site/concept-02/work-assets/artwork/strategy-hero.webp"}</script>
+<script>window.PortfolioRegional={"code":"en-AU","language":"en","dir":"ltr","path":"guides/functional-interface-motion","route":"services","template":"/guides/functional-interface-motion/index.html","stringsAsset":"/locales/shared-locale-copy/b44895936a3024ae5f27.js","title":"Functional UI motion: How to design interactions that explain what changed · Yasin Sarveghad"};</script>
+<script src="/locales/shared-locale-copy/b44895936a3024ae5f27.js"></script>
+<script src="/locales/shared-locale-bootstrap.js?v=1"></script>
+
+
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+
+
+
+
+
+
+
+
+
+
+
+
+
+<meta property="og:type" content="article">
+
+
+
+
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/concept-02/favicon/favicon.svg?v=yasin-4">
+<link rel="apple-touch-icon" sizes="180x180" href="/concept-02/favicon/favicon-light-180.png?v=yasin-4">
+
+<script>try { const theme=localStorage.getItem('yasin-portfolio-theme'); document.documentElement.dataset.theme=['light','dark'].includes(theme)?theme:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'; } catch {}</script>
+<link rel="stylesheet" href="/sidefolio/dist/fonts.css">
+<link rel="stylesheet" href="/concept-02/entry-navigation.css?v=19">
+<link rel="stylesheet" href="/concept-02/connect-card.css?v=header-actions">
+<link rel="stylesheet" href="/concept-02/route-wave.css?v=4">
+<link rel="stylesheet" href="/concept-02/site-footer.css?v=text-fade">
+<link rel="stylesheet" href="/guides/website-guide.css?v=5">
+<link rel="stylesheet" href="/guides/layouts/shared.css?v=1">
+<link rel="stylesheet" href="/guides/layouts/experience.css?v=4">
+<link rel="stylesheet" href="/guides/motion-janeb.css?v=1">
+<link rel="stylesheet" href="/guides/website-related-services.css?v=4">
+<link rel="stylesheet" href="/kaviyan-concept/faq.css?v=question-box">
+<link rel="stylesheet" href="/guides/guide-materials.css?v=1">
+<link rel="stylesheet" href="/concept-02/section-tags.css?v=1">
+<link rel="stylesheet" href="/guides/related-guides-expandable.css?v=1">
+<script defer src="/concept-02/route-wave.js?v=4"></script>
+<script defer src="/concept-02/shell-context.js?v=regional-copy-217"></script>
+<script defer src="/kaviyan-concept/portfolio-nav.js?v=regional-entry-218"></script>
+<script type="module" src="/concept-02/site-footer.mjs?v=regional-copy-217"></script>
+<script type="module" src="/concept-02/site-scroll.mjs?v=guide-mobile"></script>
+<script type="module" src="/guides/layouts/shared-ui.mjs?v=2"></script>
+<script type="module" src="/guides/layouts/experience-ui.mjs?v=regional-copy-217"></script>
+<script type="module" src="/guides/motion-janeb-ui.mjs?v=1"></script>
+<script type="module" src="/guides/related-guides-expandable.mjs?v=1"></script>
+
+<script type="module" src="/locales/shared-locale-ui.mjs?v=2"></script>
+</head>
+<body class="guide-page" data-site-scroll-anchors data-guide-service="motion">
+<a class="guide-skip" href="#guide-main">Skip to content</a>
+<main class="guide-wrap" id="guide-main" tabindex="-1">
+  <article aria-labelledby="guide-title" class="guide-bespoke">
+<div class="exp-motion">
+    <header class="motion-janeb-hero" data-janeb-hero>
+    <div class="motion-janeb-atmosphere" aria-hidden="true">
+      <div class="motion-janeb-flower"><img src="/guides/assets/janeb/dandelion.svg" width="148" height="148" alt="" decoding="async" data-janeb-rotor></div>
+      <div class="motion-janeb-flower"><img src="/guides/assets/janeb/dandelion.svg" width="148" height="148" alt="" decoding="async" data-janeb-rotor></div>
+    </div>
+    <div class="motion-janeb-heading">
+      <h1 id="guide-title" aria-label="Make every move mean something."><span class="motion-janeb-title-line" data-janeb-line="0" aria-hidden="true"><span class="motion-janeb-word"><span data-janeb-glyph>M</span><span data-janeb-glyph>a</span><span data-janeb-glyph>k</span><span data-janeb-glyph>e</span></span> <span class="motion-janeb-word"><span data-janeb-glyph>e</span><span data-janeb-glyph>v</span><span data-janeb-glyph>e</span><span data-janeb-glyph>r</span><span data-janeb-glyph>y</span></span> <span class="motion-janeb-word"><span data-janeb-glyph>m</span><span data-janeb-glyph>o</span><span data-janeb-glyph>v</span><span data-janeb-glyph>e</span></span></span> <span class="motion-janeb-title-line" data-janeb-line="1" aria-hidden="true"><span class="motion-janeb-word"><span data-janeb-glyph>m</span><span data-janeb-glyph>e</span><span data-janeb-glyph>a</span><span data-janeb-glyph>n</span></span> <span class="motion-janeb-word"><span data-janeb-glyph>s</span><span data-janeb-glyph>o</span><span data-janeb-glyph>m</span><span data-janeb-glyph>e</span><span data-janeb-glyph>t</span><span data-janeb-glyph>h</span><span data-janeb-glyph>i</span><span data-janeb-glyph>n</span><span data-janeb-glyph>g</span><span data-janeb-glyph>.</span></span></span></h1>
+      <div class="motion-janeb-play">
+        <div class="motion-janeb-toggle-slot">
+          <span class="motion-janeb-fan-hint" aria-hidden="true">Turn on the motion<img src="/guides/assets/janeb/switch-arrow.svg" width="120" height="90" alt="" decoding="async" loading="lazy"></span>
+          <button type="button" class="motion-janeb-fan guide-lens" data-janeb-fan role="switch" aria-checked="false" aria-label="Motion preview" hidden><span aria-hidden="true"><i></i><i></i></span></button>
+        </div>
+        <div class="motion-janeb-clip" aria-hidden="true">
+          <video width="432" height="232" poster="/guides/assets/janeb/hero-loop.webp" data-janeb-video data-src="/guides/assets/janeb/hero-loop.mp4" preload="none" muted loop playsinline></video>
+        </div>
+      </div>
+    </div>
+    <div class="motion-janeb-author guide-lens"><div class="guide-byline"><a href="/en-au/about/"><img src="/sidefolio/dist/assets/yasin-sarveghad.webp" alt="" width="32" height="32">Yasin Sarveghad</a><time datetime="2026-12-04">4 December 2026</time></div></div>
+    <p class="motion-janeb-lead">Learn where interface motion can clarify a change, how to plan the states of an interaction and what to test before you ship.</p>
+    <a class="entry-store market-glass-surface guide-action guide-action--jump" data-guide-glass href="#lab"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></span><span>Try the motion playground</span></a>
+  </header>
+    <section class="motion-janeb-section motion-janeb-studies" id="motion-studies" aria-labelledby="motion-studies-title">
+    <header class="motion-janeb-section-head">
+      <span class="ys-section-tag" data-section-icon="work">Selected studies</span>
+      <h2 id="motion-studies-title">Motion in practice</h2>
+      <p>Use these six visuals from the Jane B reference to explore a decision in the guide.</p>
+    </header>
+    <div class="motion-janeb-projects"><article>
+      <a class="motion-janeb-project" href="#rules">
+        <div class="motion-janeb-project-media">
+          <div class="motion-janeb-project-frame">
+            <img src="/guides/assets/janeb/aurora.webp" width="960" height="960" alt="" decoding="async" loading="lazy" data-janeb-reveal="project">
+            <span class="motion-janeb-project-category guide-lens">Product reveal</span>
+            <span class="motion-janeb-project-arrow guide-lens" aria-hidden="true">↗</span>
+          </div>
+        </div>
+        <div class="motion-janeb-project-info"><h3>Guide the eye to one detail</h3><p>Use a reveal to introduce the part that matters.</p></div>
+      </a>
+    </article><article>
+      <a class="motion-janeb-project" href="#lab">
+        <div class="motion-janeb-project-media">
+          <div class="motion-janeb-project-frame">
+            <img src="/guides/assets/janeb/tidepool.webp" width="960" height="960" alt="" decoding="async" loading="lazy" data-janeb-reveal="project">
+            <span class="motion-janeb-project-category guide-lens">UI motion</span>
+            <span class="motion-janeb-project-arrow guide-lens" aria-hidden="true">↗</span>
+          </div>
+        </div>
+        <div class="motion-janeb-project-info"><h3>Show what a switch changes</h3><p>Keep the control in place while nearby content updates.</p></div>
+      </a>
+    </article><article>
+      <a class="motion-janeb-project" href="#scope">
+        <div class="motion-janeb-project-media">
+          <div class="motion-janeb-project-frame">
+            <img src="/guides/assets/janeb/nordlight.webp" width="960" height="960" alt="" decoding="async" loading="lazy" data-janeb-reveal="project">
+            <span class="motion-janeb-project-category guide-lens">Art direction</span>
+            <span class="motion-janeb-project-arrow guide-lens" aria-hidden="true">↗</span>
+          </div>
+        </div>
+        <div class="motion-janeb-project-info"><h3>Keep a sequence visually connected</h3><p>Repeat scale, direction and timing across related scenes.</p></div>
+      </a>
+    </article><article>
+      <a class="motion-janeb-project" href="#rules">
+        <div class="motion-janeb-project-media">
+          <div class="motion-janeb-project-frame">
+            <img src="/guides/assets/janeb/loop.webp" width="960" height="960" alt="" decoding="async" loading="lazy" data-janeb-reveal="project">
+            <span class="motion-janeb-project-category guide-lens">Loop design</span>
+            <span class="motion-janeb-project-arrow guide-lens" aria-hidden="true">↗</span>
+          </div>
+        </div>
+        <div class="motion-janeb-project-info"><h3>Make an animation easy to interrupt</h3><p>A repeated effect should stop when attention moves elsewhere.</p></div>
+      </a>
+    </article><article>
+      <a class="motion-janeb-project" href="#lab">
+        <div class="motion-janeb-project-media">
+          <div class="motion-janeb-project-frame">
+            <img src="/guides/assets/janeb/prism.webp" width="960" height="960" alt="" decoding="async" loading="lazy" data-janeb-reveal="project">
+            <span class="motion-janeb-project-category guide-lens">Selection</span>
+            <span class="motion-janeb-project-arrow guide-lens" aria-hidden="true">↗</span>
+          </div>
+        </div>
+        <div class="motion-janeb-project-info"><h3>Make the active choice unmistakable</h3><p>Keep the label and the result in sync on every tap.</p></div>
+      </a>
+    </article><article>
+      <a class="motion-janeb-project" href="#prepare">
+        <div class="motion-janeb-project-media">
+          <div class="motion-janeb-project-frame">
+            <img src="/guides/assets/janeb/fieldnotes.webp" width="960" height="960" alt="" decoding="async" loading="lazy" data-janeb-reveal="project">
+            <span class="motion-janeb-project-category guide-lens">Handoff</span>
+            <span class="motion-janeb-project-arrow guide-lens" aria-hidden="true">↗</span>
+          </div>
+        </div>
+        <div class="motion-janeb-project-info"><h3>Document the transition states</h3><p>Show where a transition starts, settles and reverses.</p></div>
+      </a>
+    </article></div>
+  </section>
+    <section class="motion-janeb-section motion-janeb-principles" id="motion-principles" aria-labelledby="motion-principles-title">
+    <header class="motion-janeb-section-head">
+      <span class="ys-section-tag" data-section-icon="process">Motion decisions</span>
+      <h2 id="motion-principles-title">Why good motion feels clear</h2>
+      <p>Seven choices to make before shipping an interactive component.</p>
+    </header>
+    <div class="motion-janeb-bento"><div class="motion-janeb-column" data-janeb-reveal="column">
+      <article class="motion-janeb-benefit" data-janeb-benefit="purpose">
+        <img src="/guides/assets/janeb/purpose.webp" width="560" height="840" alt="" decoding="async" loading="lazy"><div class="motion-janeb-benefit-copy">
+          <span>Purpose</span>
+          <h3>Explain a change</h3><p>Move what helps the user understand the result.</p>
+        </div>
+      </article><article class="motion-janeb-benefit" data-janeb-benefit="collaboration">
+        <img src="/guides/assets/janeb/collaboration.webp" width="560" height="840" alt="" decoding="async" loading="lazy"><div class="motion-janeb-benefit-copy">
+          <span>Focus</span>
+          <h3>Keep the point of action</h3><p>Let the next tap or keystroke start from the same place.</p>
+        </div>
+      </article>
+    </div><div class="motion-janeb-column" data-janeb-reveal="column">
+      <article class="motion-janeb-benefit" data-janeb-benefit="preview">
+        <img src="/guides/assets/janeb/preview.webp" width="560" height="840" alt="" decoding="async" loading="lazy"><div class="motion-janeb-benefit-copy">
+
+          <h3>Preview early</h3>
+        </div>
+      </article><article class="motion-janeb-benefit" data-janeb-benefit="first-frame">
+        <img src="/guides/assets/janeb/first-frame.webp" width="560" height="840" alt="" decoding="async" loading="lazy"><div class="motion-janeb-benefit-copy">
+          <span>Timing</span>
+          <h3>Show the first response promptly</h3><p>Use duration to make the change legible.</p>
+        </div>
+      </article><article class="motion-janeb-benefit" data-janeb-benefit="delivery">
+        <img src="/guides/assets/janeb/delivery.webp" width="560" height="840" alt="" decoding="async" loading="lazy"><div class="motion-janeb-benefit-copy">
+
+          <h3>Test interruption</h3>
+        </div>
+      </article>
+    </div><div class="motion-janeb-column" data-janeb-reveal="column">
+      <article class="motion-janeb-benefit" data-janeb-benefit="scenes">
+        <img src="/guides/assets/janeb/scenes.webp" width="560" height="840" alt="" decoding="async" loading="lazy"><div class="motion-janeb-benefit-copy">
+          <span>Access</span>
+          <h3>Keep the meaning with less motion</h3><p>Selection, focus and results should remain clear.</p>
+        </div>
+      </article><article class="motion-janeb-benefit" data-janeb-benefit="handoff">
+        <img src="/guides/assets/janeb/handoff.webp" width="560" height="840" alt="" decoding="async" loading="lazy"><div class="motion-janeb-benefit-copy">
+          <span>Handoff</span>
+          <h3>Specify every state</h3><p>Include what happens when it starts, reverses or ends.</p>
+        </div>
+      </article>
+    </div></div>
+  </section>
+
+    <div class="exp-motion-overview"><nav class="layout-toc" aria-label="On this page"><details open class="guide-toc guide-lens">
+    <summary>On this page<span aria-hidden="true">⌄</span></summary>
+    <ul><li><a href="#motion-studies">Motion in practice</a></li><li><a href="#motion-principles">Motion decisions</a></li><li><a href="#lab">Motion playground</a></li><li><a href="#rules">When motion helps</a></li><li><a href="#scope">Scope the work</a></li><li><a href="#prepare">Prepare the brief</a></li></ul>
+  </details></nav><p>Start with a moment that needs explanation, such as a filter changing a list or a form starting to submit. Identify what should stay in place, what should draw attention and how the same state reads with motion reduced.</p></div>
+
+    <section class="exp-block exp-motion-lab" id="lab" aria-labelledby="lab-heading" data-exp-motion-lab>
+      <header><h2 id="lab-heading">Change the billing period. Then change it back.</h2><p>Rapid changes should always leave the selection, price and billed amount in agreement. Try the same switch with reduced motion.</p></header>
+      <div class="exp-lab-shell">
+        <div class="exp-lab-settings" data-exp-motion-settings hidden>
+          <fieldset>
+            <legend>Billing period</legend>
+            <div class="exp-billing-options">
+              <span class="exp-billing-lens guide-lens" data-exp-billing-lens aria-hidden="true" hidden></span>
+              <label class="exp-billing-choice guide-lens">
+    <input type="radio" name="exp-billing-period" value="monthly" checked>
+    <span>Monthly billing</span>
+  </label>
+              <label class="exp-billing-choice guide-lens">
+    <input type="radio" name="exp-billing-period" value="annual">
+    <span>Annual billing</span>
+  </label>
+            </div>
+          </fieldset>
+          <label class="exp-reduce-control"><input type="checkbox" data-exp-reduce-motion> <span>Reduce movement in this example</span></label>
+        </div>
+        <div class="exp-price-stage">
+          <div class="exp-price-display" data-exp-price-display hidden>
+            <p data-exp-price-label>Monthly billing</p>
+            <p class="exp-price-amount"><strong data-exp-price-value>USD 24</strong><span>per month</span></p>
+            <p data-exp-price-detail>USD 24 charged each month</p>
+            <div class="exp-billing-rhythm" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <dl class="exp-price-static" data-exp-price-static>
+            <div data-exp-price-case="monthly"><dt>Monthly billing</dt><dd><strong data-exp-case-value>USD 24</strong> <span>per month</span></dd><dd data-exp-case-detail>USD 24 charged each month</dd></div>
+            <div data-exp-price-case="annual"><dt>Annual billing</dt><dd><strong data-exp-case-value>USD 18</strong> <span>per month</span></dd><dd data-exp-case-detail>USD 216 charged once a year</dd></div>
+          </dl>
+          <p class="exp-lab-caption">Example pricing</p>
+          <span class="exp-sr" role="status" data-exp-price-announcement></span>
+        </div>
+      </div>
+      <dl class="exp-motion-dissection">
+        <div><dt>Compare</dt><dd><strong>Make the active choice easy to identify.</strong><p>A visitor compares monthly and annual plans. The selected control remains easy to find, and each card keeps its name and features in the same position.</p></dd></div><div><dt>Change</dt><dd><strong>Show which details respond to the choice.</strong><p>Switching to annual billing changes the amount and billing detail. The price updates in place and the full billed amount remains readable.</p></dd></div><div><dt>Interrupt</dt><dd><strong>Respond to the latest choice.</strong><p>The visitor taps monthly again before the transition ends. The interaction settles on monthly and the price and billing note both match the choice.</p></dd></div><div><dt>Reduce motion</dt><dd><strong>Keep the same meaning.</strong><p>With reduced motion enabled, the active label and prices change without travel. Focus stays on the switch, so keyboard users can continue from the same point.</p></dd></div>
+      </dl>
+    </section>
+
+    <section class="exp-block exp-motion-rules" id="rules" aria-labelledby="rules-heading">
+      <header><h2 id="rules-heading">Which change earns a transition?</h2><p>Choose a behavior that matches what the user needs to understand when the interface updates.</p></header>
+      <dl class="exp-advice"><div><dt>Related content appears in a new place</dt><dd>Use a brief reveal anchored to the control that opened it.</dd></div><div><dt>Only a value or label changes</dt><dd>Update in place and keep the affected text readable throughout.</dd></div><div><dt>Movement reduced or interrupted</dt><dd>Show the latest state directly and keep the same text and focus.</dd></div></dl>
+      <ul class="exp-notes">
+        <li><p>Purpose</p><h3>Give each transition a job.</h3><div>When someone expands a pricing detail, connect that detail to the control they used. When an item is saved, confirm it where the action happened.</div></li><li><p>Continuity</p><h3>Preserve enough context to keep people oriented.</h3><div>Keep the trigger and key labels in a stable position while the surrounding content changes. A user should be able to repeat the action without searching for the control.</div></li><li><p>Interruptions</p><h3>Decide what happens when people act fast.</h3><div>Test repeated clicks, a quick reversal and a slow network. Update toward the latest intended state and keep progress or errors visible.</div></li><li><p>Accessibility</p><h3>Communicate the result with and without motion.</h3><div>Respect reduced-motion preferences. Retain the state label, keyboard focus and any status announcement needed to understand what happened.</div></li>
+      </ul>
+    </section>
+
+    <section class="exp-block exp-motion-scope" id="scope" aria-labelledby="scope-heading">
+      <h2 id="scope-heading">How much motion work do you need?</h2>
+      <details open>
+        <summary>One component <span aria-hidden="true">+</span></summary>
+        <div class="exp-scope-content"><h3>Explain a change in place.</h3><p>Use a focused component when one button or control causes confusion. Prototype its starting, loading, success and error states together.</p>
+          <dl><div><dt>What this covers</dt><dd>One component and interaction rules for its main states.</dd></div><div><dt>Next step</dt><dd>Reuse the pattern for similar controls after testing it in context.</dd></div></dl>
+        </div>
+      </details><details>
+        <summary>Section transition <span aria-hidden="true">+</span></summary>
+        <div class="exp-scope-content"><h3>Keep attention across a larger change.</h3><p>Use a section transition when a view changes after a filter, tab or comparison choice. Anchor the layout around the controls and keep the new content readable while it appears.</p>
+          <dl><div><dt>What this covers</dt><dd>One section, responsive behavior and rapid-switch testing.</dd></div><div><dt>Next step</dt><dd>Apply the approach to other key sections of the same journey.</dd></div></dl>
+        </div>
+      </details><details>
+        <summary>Motion system <span aria-hidden="true">+</span></summary>
+        <div class="exp-scope-content"><h3>Give a product consistent behavior.</h3><p>When several flows need motion, define shared patterns for movement, timing, reduced motion and interruption. Build examples the team can adapt.</p>
+          <dl><div><dt>What this covers</dt><dd>Shared motion rules and reusable examples for key patterns.</dd></div><div><dt>Next step</dt><dd>Track adoption and test important flows when new interactions appear.</dd></div></dl>
+        </div>
+      </details>
+    </section>
+
+    <section class="exp-block exp-prepare" id="prepare" aria-labelledby="prepare-heading">
+    <h2 id="prepare-heading">What to put in the motion brief</h2>
+    <dl><div><dt>The moment that needs clarity</dt><dd>Share a short recording showing what the user did and what was hard to understand afterwards.</dd></div><div><dt>All meaningful states</dt><dd>List the normal path, interruptions and failures, including switching back or retrying.</dd></div><div><dt>Where it has to work</dt><dd>Share target devices, the current component and any reduced-motion or accessibility requirements.</dd></div></dl>
+  </section>
+    <section class="site-question-box" id="questions" aria-labelledby="questions-heading" data-question-box>
+    <header class="site-question-box__intro">
+      <span class="site-question-box__tag" data-site-section-tag data-section-icon="question">Questions and answers</span>
+      <h2 id="questions-heading">Frequently asked questions</h2>
+
+    </header>
+    <div class="site-question-box__panel concept-faq">
+      <details class="concept-faq-item" open>
+        <summary id="questions-question-0"><span class="concept-faq-question">Should every interaction animate?</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+        <div class="concept-faq-body"><div><p>Use motion where a user benefits from seeing a change or maintaining orientation. Small updates can use a direct state change and clear text.</p></div></div>
+      </details><details class="concept-faq-item">
+        <summary id="questions-question-1"><span class="concept-faq-question">How do I test whether motion is helping?</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+        <div class="concept-faq-body"><div><p>Give users the task with and without the transition, then ask what changed and what they would do next. Check that the state remains clear with keyboard input and reduced motion.</p></div></div>
+      </details>
+    </div>
+  </section>
+    <section class="guide-section guide-related impact-guides" id="related" aria-labelledby="guide-related" data-impact-guides>
+    <h2 id="guide-related">Related guides</h2>
+    <div class="impact-guides-rail">
+      <article class="impact-guide" data-impact-card data-active="true" aria-labelledby="impact-guide-title-interface-design">
+          <div class="impact-guide-head">
+            <span class="ys-section-tag" data-site-section-tag data-section-icon="book">UI/UX design</span>
+            <span class="impact-guide-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
+          </div>
+          <div class="impact-guide-main">
+            <span class="impact-guide-display" aria-hidden="true">UX</span>
+            <h3 class="impact-guide-title" id="impact-guide-title-interface-design">Test the flow before development</h3>
+          </div>
+          <button type="button" class="impact-guide-toggle" aria-label="Show the guide on UI/UX design" aria-expanded="true" aria-controls="impact-guide-detail-interface-design" data-impact-toggle hidden></button>
+          <div class="impact-guide-detail" id="impact-guide-detail-interface-design" data-impact-detail>
+            <div class="impact-guide-detail-inner">
+              <p>Try a desk booking prototype and see how to help a user pick another time when their slot is taken.</p>
+              <a class="entry-store market-glass-surface guide-action" data-guide-glass href="/en-au/guides/ui-ux-design-before-development/" data-impact-link aria-label="Read the guide on UI/UX design"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>Read the guide</span></a>
+            </div>
+          </div>
+        </article><article class="impact-guide" data-impact-card aria-labelledby="impact-guide-title-websites">
+          <div class="impact-guide-head">
+            <span class="ys-section-tag" data-site-section-tag data-section-icon="book">Custom websites</span>
+            <span class="impact-guide-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
+          </div>
+          <div class="impact-guide-main">
+            <span class="impact-guide-display" aria-hidden="true">Web</span>
+            <h3 class="impact-guide-title" id="impact-guide-title-websites">Plan a business website</h3>
+          </div>
+          <button type="button" class="impact-guide-toggle" aria-label="Show the guide on Custom websites" aria-expanded="false" aria-controls="impact-guide-detail-websites" data-impact-toggle hidden></button>
+          <div class="impact-guide-detail" id="impact-guide-detail-websites" data-impact-detail>
+            <div class="impact-guide-detail-inner">
+              <p>Follow an enquiry from search to your team and see what to verify before launch.</p>
+              <a class="entry-store market-glass-surface guide-action" data-guide-glass href="/en-au/guides/modern-business-websites/" data-impact-link aria-label="Read the guide on Custom websites"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>Read the guide</span></a>
+            </div>
+          </div>
+        </article><article class="impact-guide" data-impact-card aria-labelledby="impact-guide-title-mobile-apps">
+          <div class="impact-guide-head">
+            <span class="ys-section-tag" data-site-section-tag data-section-icon="book">Mobile app development</span>
+            <span class="impact-guide-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
+          </div>
+          <div class="impact-guide-main">
+            <span class="impact-guide-display" aria-hidden="true">App</span>
+            <h3 class="impact-guide-title" id="impact-guide-title-mobile-apps">Plan your first mobile app</h3>
+          </div>
+          <button type="button" class="impact-guide-toggle" aria-label="Show the guide on Mobile app development" aria-expanded="false" aria-controls="impact-guide-detail-mobile-apps" data-impact-toggle hidden></button>
+          <div class="impact-guide-detail" id="impact-guide-detail-mobile-apps" data-impact-detail>
+            <div class="impact-guide-detail-inner">
+              <p>Try booking an appointment when the connection drops and see what the first release needs to handle.</p>
+              <a class="entry-store market-glass-surface guide-action" data-guide-glass href="/en-au/guides/mobile-app-development-guide/" data-impact-link aria-label="Read the guide on Mobile app development"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>Read the guide</span></a>
+            </div>
+          </div>
+        </article>
+    </div>
+  </section>
+    <section class="website-related-services" id="related-products" aria-labelledby="related-products-title">
+
+    <header class="website-services-intro">
+      <p class="website-services-eyebrow" data-site-section-tag data-section-icon="grid">Related templates</p>
+      <h2 id="related-products-title">Templates for trying<br>motion in context.</h2>
+    </header>
+    <ul class="website-services-grid">
+      <li>
+          <a class="website-service-option" href="/en-au/templates/aspectly-pro/" aria-labelledby="related-product-aspectly-pro" aria-describedby="related-product-aspectly-pro-description related-product-aspectly-pro-pricing">
+            <span class="website-service-thumb"><img class="website-service-image" src="/concept-02/store-assets/aspectly-pro.webp" alt="" width="800" height="1200" loading="lazy" decoding="async"></span>
+            <div class="website-service-copy">
+              <h3 id="related-product-aspectly-pro"><bdi>Aspectly Pro</bdi></h3>
+              <p id="related-product-aspectly-pro-description">A Framer storefront to explore where motion can help people scan and select products.</p>
+            </div>
+            <div class="website-service-footer">
+              <div id="related-product-aspectly-pro-pricing"><small>Preview price</small><strong><bdi>$19</bdi></strong></div>
+              <span class="website-service-arrow guide-lens" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+            </div>
+          </a>
+        </li><li>
+          <a class="website-service-option" href="/en-au/templates/coachly/" aria-labelledby="related-product-coachly" aria-describedby="related-product-coachly-description related-product-coachly-pricing">
+            <span class="website-service-thumb"><img class="website-service-image" src="/concept-02/store-assets/coachly.webp" alt="" width="800" height="1200" loading="lazy" decoding="async"></span>
+            <div class="website-service-copy">
+              <h3 id="related-product-coachly"><bdi>Coachly</bdi></h3>
+              <p id="related-product-coachly-description">A Framer service layout to test how transitions guide attention from a project to an enquiry.</p>
+            </div>
+            <div class="website-service-footer">
+              <div id="related-product-coachly-pricing"><small>Preview price</small><strong><bdi>$19</bdi></strong></div>
+              <span class="website-service-arrow guide-lens" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+            </div>
+          </a>
+        </li><li>
+          <a class="website-service-option" href="/en-au/templates/mindspring/" aria-labelledby="related-product-mindspring" aria-describedby="related-product-mindspring-description related-product-mindspring-pricing">
+            <span class="website-service-thumb"><img class="website-service-image" src="/concept-02/store-assets/mindspring.webp" alt="" width="800" height="1200" loading="lazy" decoding="async"></span>
+            <div class="website-service-copy">
+              <h3 id="related-product-mindspring"><bdi>MindSpring</bdi></h3>
+              <p id="related-product-mindspring-description">A Framer software website to explore pacing when presenting features on a page.</p>
+            </div>
+            <div class="website-service-footer">
+              <div id="related-product-mindspring-pricing"><small>Preview price</small><strong><bdi>$59</bdi></strong></div>
+              <span class="website-service-arrow guide-lens" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+            </div>
+          </a>
+        </li>
+    </ul>
+  </section><section class="guide-cta layout-cta" id="request" aria-labelledby="guide-cta-title">
+    <div><h2 id="guide-cta-title">Let’s scope your project.</h2><p>Tell me which moment needs to make more sense to a user. We can build and test an interaction around that specific change.</p></div>
+    <div class="guide-cta-actions"><a class="entry-store market-glass-surface guide-action" data-guide-glass href="/en-au/contact/?service=motion"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>Discuss an interactive component</span></a><a class="entry-contact entry-contact--standalone guide-back" href="/en-au/services/motion/">Service</a></div>
+  </section>
+  </div>
+  </article>
+</main>
+<footer class="ys-footer" data-yasin-footer></footer>
+</body>
+</html>

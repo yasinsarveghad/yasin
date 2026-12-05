@@ -1,16 +1,21 @@
 import {glassActionContent, mountGlassAction} from './glass-action.mjs?v=1';
-import {requestOptions} from './service-request-options.mjs?v=1';
+import {requestOptions} from './service-request-options.mjs?v=2';
 
 const query = new URLSearchParams(location.search);
-const service = serviceCatalog.find(([id]) => id === query.get('service'));
+const regional = window.PortfolioRegional;
+const service = findService(query.get('service'));
 const plan = servicePlanNames.find(([id]) => id === query.get('plan'));
-const catalogHref = '/concept-02/#/services';
-const backHref = service ? '/concept-02/?' + new URLSearchParams({
-  service: service[0], ...(plan && {plan: plan[0]}),
-}) + '#/services/' + service[0] : catalogHref;
+const locale = ['en','fa'].includes(query.get('lang')) ? {lang: query.get('lang')} : {};
+const catalogHref = regional?.href('services') ?? ('/concept-02/' + (locale.lang ? '?lang=' + locale.lang : '') + '#/services');
+const homeHref = regional?.href() ?? '/concept-02/#/home';
+const hasPlans = service && service !== legacyConsultation;
+const planContext = hasPlans && new URLSearchParams({service: service[0], ...(plan && {plan: plan[0]}), view: 'plans', ...locale});
+const backHref = hasPlans ? (regional?.href('services/' + service[0], planContext)
+  ?? ('/concept-02/?' + planContext + '#/services/' + service[0])) : catalogHref;
 const fa = document.documentElement.lang === 'fa';
-const t = (en, per) => fa ? per : en;
+const t = (en, per) => regional?.t(en, per) ?? (fa ? per : en);
 const label = ([, en, per]) => t(en, per);
+const fill = (pattern, fields) => pattern.replace(/\{([a-z]+)\}/g, (token, key) => fields[key] ?? token);
 const root = document.querySelector('[data-service-request]');
 const deliveryEndpoint = document.querySelector('meta[name="service-request-endpoint"]')?.content.trim();
 const svg = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
@@ -20,14 +25,30 @@ const back = svg('<path d="m14.5 5.5-6 6.5 6 6.5"/>');
 const send = svg('<path d="m3 10 18-7-7 18-2.5-8.5L3 10Zm8.5 2.5L21 3"/>');
 const plus = svg('<path d="M12 5v14M5 12h14"/>');
 
-document.documentElement.dir = fa ? 'rtl' : 'ltr';
+document.documentElement.dir = regional?.dir ?? (fa ? 'rtl' : 'ltr');
 document.title = t('Service request · Yasin', 'درخواست خدمات | یاسین');
 
 function header(withBack) {
-  return `<header class="sr-header">${withBack ? `<a class="sr-back" href="${backHref}">${back}${t('Back to plans','بازگشت به پلن‌ها')}</a>` : ''}
-    <a class="sr-brand" href="/concept-02/#/home" aria-label="${t('Yasin · Home','یاسین، صفحهٔ اصلی')}"><img src="/concept-02/favicon/favicon.svg" alt="" width="32" height="32"></a>
+  return `<header class="sr-header">${withBack ? `<a class="entry-contact entry-contact--standalone sr-back" href="${backHref}" data-request-return>${back}<span>${hasPlans ? t('Back to plans','بازگشت به پلن‌ها') : t('Back to services','بازگشت به خدمات')}</span></a>` : ''}
+    <a class="sr-brand" href="${homeHref}" aria-label="${t('Yasin · Home','یاسین، صفحهٔ اصلی')}"><img src="/concept-02/favicon/favicon.svg" alt="" width="32" height="32"></a>
     ${withBack ? `<span class="sr-header-label">${t('Service request','درخواست خدمات')}</span>` : ''}</header>`;
 }
+
+root.addEventListener('click', event => {
+  const link = event.target.closest('[data-request-return]');
+  if (!link || !hasPlans || event.button !== 0 || event.metaKey || event.ctrlKey ||
+      event.shiftKey || event.altKey) return;
+  const nav = window.navigation;
+  const previous = nav?.entries()[nav.currentEntry?.index - 1];
+  if (!previous?.url) return;
+  const expected = new URL(link.href);
+  const actual = new URL(previous.url);
+  if (actual.origin !== expected.origin || actual.pathname !== expected.pathname ||
+      actual.hash !== expected.hash || ['service', 'plan'].some(key =>
+        actual.searchParams.get(key) !== expected.searchParams.get(key))) return;
+  event.preventDefault();
+  history.back();
+});
 
 function activateGlass() {
   root.querySelectorAll('.entry-store').forEach(action => mountGlassAction(action).catch(() => {}));
@@ -35,6 +56,7 @@ function activateGlass() {
 
 function showConfirmation() {
   document.title = t('Request sent · Yasin','درخواست ارسال شد | یاسین');
+  if (regional) regional.title = document.title;
   root.innerHTML = `${header(false)}<main class="sr-success" aria-labelledby="sr-success-title">
     <div class="sr-success-inner">
       <div class="sr-medallion" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path pathLength="1" d="m12 24 8 8 16-17" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
@@ -52,6 +74,7 @@ function showConfirmation() {
 function renderForm() {
   const options = requestOptions[service[0]];
   const artwork = ['fold', 'ribbon', 'arc'][servicePlanNames.indexOf(plan)];
+  const planSummary = fill(t('{plan} plan', 'پلن {plan}'), {plan: label(plan)});
   const choice = (key, type, option) => `<label class="sr-choice"><input type="${type}" name="${key}" value="${option[0]}"${type === 'radio' ? ' required' : ''}><span>${type === 'checkbox' ? `<i>${check}</i>` : ''}${label(option)}</span></label>`;
   const optional = `<small>${t('Optional','اختیاری')}</small>`;
   const required = `<small>${t('Required','اجباری')}</small>`;
@@ -64,7 +87,7 @@ function renderForm() {
         <h2 class="sr-visually-hidden" id="sr-form-title">${t('Project details','جزئیات پروژه')}</h2>
         <fieldset><legend>${t('Project goal','هدف پروژه')} ${required}</legend><div class="sr-choices sr-goals">${options.goals.map(option => choice('goal','radio',option)).join('')}</div></fieldset>
         <fieldset><legend>${t('What should be included?','چه چیزهایی لازم دارید؟')} ${optional}</legend><div class="sr-choices sr-scopes">${options.scope.map(option => choice('scope','checkbox',option)).join('')}</div></fieldset>
-        <label class="sr-field"><span>${t('About your project','دربارهٔ پروژه')} ${required}</span><textarea name="brief" required maxlength="2400" rows="3" placeholder="${t('What are you building?','می‌خواهید چه چیزی بسازید؟')}"></textarea></label>
+        <label class="sr-field"><span>${t('About your project','دربارهٔ پروژه')} ${required}</span><textarea name="brief" required maxlength="2400" rows="3" placeholder="${t('What should work better? Share an example if you can.','چه چیزی باید بهتر شود؟ اگر می‌توانید، یک مثال بزنید.')}"></textarea></label>
         <div class="sr-pair">
           <label class="sr-field"><span>${t('Name','نام')} ${required}</span><input name="name" autocomplete="name" required maxlength="100"></label>
           <label class="sr-field"><span>${t('Email','ایمیل')} ${required}</span><input name="email" dir="ltr" type="email" autocomplete="email" required maxlength="254"></label>
@@ -83,8 +106,8 @@ function renderForm() {
       <h2 id="sr-summary-title">${t('Your request','درخواست شما')}</h2>
       <div class="sr-summary">
         <div class="sr-art" aria-hidden="true"><img src="/concept-02/work-assets/plan-art/${artwork}.webp" alt=""></div>
-        <div class="sr-summary-body"><div class="sr-summary-head"><div><h3>${label(service)}</h3><p>${t(label(plan) + ' plan','پلن ' + label(plan))}</p></div>
-          <a href="${backHref}">${t('Change','تغییر')}</a></div>
+        <div class="sr-summary-body"><div class="sr-summary-head"><div><h3>${label(service)}</h3><p>${planSummary}</p></div>
+          <a href="${backHref}" data-request-return>${t('Change','تغییر')}</a></div>
           <dl aria-live="polite"><div><dt>${t('Goal','هدف')}</dt><dd data-summary="goal"></dd></div>
           <div><dt>${t('Scope','محدوده')}</dt><dd data-summary="scope"></dd></div></dl>
         </div>
@@ -99,7 +122,9 @@ function renderForm() {
   const status = form.querySelector('.sr-status');
   const brief = form.elements.brief;
   const name = form.elements.name;
+  const email = form.elements.email;
   const reference = form.elements.reference;
+  const firstGoal = form.querySelector('input[name="goal"]');
   let pending = false;
   let requestId;
   let lastPayload;
@@ -114,12 +139,21 @@ function renderForm() {
   }
 
   function validateText() {
-    [brief, name].forEach(field => field.setCustomValidity(field.value && !field.value.trim() ? t('Enter a value.','این فیلد را کامل کنید.') : ''));
+    [brief, name].forEach(field => field.setCustomValidity(!field.value.trim() && (field.value || regional) ? t('Enter a value.','این فیلد را کامل کنید.') : ''));
+    if (regional) {
+      email.setCustomValidity(email.validity.valueMissing ? t('Enter a value.','این فیلد را کامل کنید.')
+        : email.validity.typeMismatch ? t('Enter a valid email address.','یک نشانی ایمیل معتبر وارد کنید.') : '');
+      firstGoal.setCustomValidity(firstGoal.validity.valueMissing ? t('Choose a project goal.','هدف پروژه را انتخاب کنید.') : '');
+    }
     const url = reference.value;
-    reference.setCustomValidity(url && !/^https?:\/\//i.test(url) ? t('Use a link that starts with https:// or http://.','لینک را با https:// یا http:// وارد کنید.') : '');
+    reference.setCustomValidity(url && (!/^https?:\/\//i.test(url) || (regional && reference.validity.typeMismatch))
+      ? t('Use a link that starts with https:// or http://.','یک لینک معتبر که با https:// یا http:// شروع می‌شود وارد کنید.') : '');
   }
 
-  form.addEventListener('change', syncSummary);
+  form.addEventListener('change', () => {
+    validateText();
+    syncSummary();
+  });
   form.addEventListener('input', validateText);
   reference.addEventListener('invalid', () => { reference.closest('details').open = true; });
   form.querySelector('.sr-reference').addEventListener('toggle', event => {
@@ -139,10 +173,21 @@ function renderForm() {
     };
 
     if (!deliveryEndpoint) {
-      const scope = options.scope.filter(([id]) => payload.scope.includes(id)).map(label).join(', ');
+      const selectedScope = options.scope.filter(([id]) => payload.scope.includes(id)).map(label);
+      const scope = regional ? new Intl.ListFormat(regional.code).format(selectedScope) : selectedScope.join(fa ? '، ' : ', ');
       const goal = options.goals.find(([id]) => id === payload.goal);
-      const body = `Service: ${service[1]}\nPlan: ${plan[1]}\nGoal: ${goal[1]}\nScope: ${scope}\n\n${payload.brief}\n\nName: ${payload.name}\nEmail: ${payload.email}${payload.reference ? '\nReference: ' + payload.reference : ''}`;
-      location.href = 'mailto:viyako.designs@gmail.com?subject=' + encodeURIComponent('Service request: ' + service[1]) + '&body=' + encodeURIComponent(body);
+      const body = [
+        `${t('Service','خدمت')}: ${label(service)}`,
+        `${t('Plan','پلن')}: ${label(plan)}`,
+        `${t('Goal','هدف')}: ${goal ? label(goal) : ''}`,
+        `${t('Scope','محدوده')}: ${scope}`,
+        '', payload.brief, '',
+        `${t('Name','نام')}: ${payload.name}`,
+        `${t('Email','ایمیل')}: ${payload.email}`,
+        ...(payload.reference ? [`${t('Reference','مرجع')}: ${payload.reference}`] : []),
+      ].join('\r\n');
+      const subject = fill(t('Service request for {service}','درخواست خدمت {service}'), {service: label(service)});
+      location.href = 'mailto:viyako.designs@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
       status.textContent = t('Send the draft from your email app to complete your request.','برای تکمیل درخواست، پیش‌نویس را از برنامهٔ ایمیل بفرستید.');
       return;
     }
@@ -177,6 +222,7 @@ function renderForm() {
   });
 
   syncSummary();
+  if (regional) validateText();
   activateGlass();
 }
 

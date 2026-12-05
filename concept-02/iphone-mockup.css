@@ -1,0 +1,143 @@
+/* Scale the front view from Apple's iPhone 18 Pro Max dimensional drawing.
+   Body 78.00 × 163.40 mm. Active display 72.89 × 158.72 mm. */
+:is(.glow-phone, .exp-phone-mockup).iphone-18-frame {
+  --iphone-rail: #969ba3;
+  --iphone-edge: #34373d;
+  display: block;
+  min-block-size: 0;
+  aspect-ratio: 78 / 163.4;
+  container-type: inline-size;
+  overflow: clip;
+  isolation: isolate;
+  border: 0;
+  border-radius: 16.04% / 7.66%;
+  background: linear-gradient(116deg, #ecedf0 1%, var(--iphone-rail) 17%, var(--iphone-edge) 42%, #747981 70%, #ced1d6 98%);
+  box-shadow: inset 0 0 0 1px #ffffff90, 0 19px 36px #16172239, 0 2px 6px #16172225;
+}
+
+.iphone-18-frame::before {
+  content: '';
+  position: absolute;
+  inset: .51% 1.12%;
+  border-radius: 15.1% / 7.1%;
+  background: #101113;
+  pointer-events: none;
+}
+
+.iphone-18-frame > .iphone-18-screen {
+  position: absolute;
+  inset: 1.43% 3.28%;
+  overflow: clip;
+  isolation: isolate;
+  border-radius: 14.2% / 6.52%;
+  background: #f9f9fb;
+}
+
+.iphone-18-screen::after {
+  content: '';
+  position: absolute;
+  z-index: 4;
+  inset-block-end: 1.1%;
+  inset-inline: 33.25%;
+  block-size: clamp(2px, 1.1cqi, 4px);
+  border-radius: 100vw;
+  background: #121317bf;
+  pointer-events: none;
+}
+
+.iphone-18-frame > .iphone-18-island {
+  position: absolute;
+  z-index: 5;
+  inset-block-start: 2.45%;
+  inset-inline: 36.3%;
+  inline-size: auto;
+  block-size: 2.9%;
+  border-radius: 100vw;
+  background: #0c0d0f;
+  box-shadow: inset 0 0 0 1px #ffffff10;
+  pointer-events: none;
+}
+
+.iphone-18-island::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 26%;
+  inset-inline-end: 8%;
+  block-size: 48%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #445376, #1d273b 38%, #090b11 71%);
+}
+
+.glow-phone > .iphone-18-screen {
+  padding-block-start: max(14px, 5.2cqi);
+  padding-block-end: 7%;
+}
+
+.exp-app--glow .exp-phone-mockup.iphone-18-frame {
+  inline-size: min(100%, 240px, 35svh);
+  touch-action: pan-y pinch-zoom;
+}
+
+.exp-phone-mockup > .iphone-18-screen {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  align-items: center;
+  padding-block: 12% 9%;
+  background: #f7f5fc;
+}
+
+.exp-phone-mockup .exp-phone-scene {
+  align-self: stretch;
+  align-content: center;
+  min-inline-size: 0;
+  padding: clamp(8px, 6cqi, 15px);
+  gap: 8px;
+  background: #f7f5fc;
+}
+
+.exp-booking-progress {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: center;
+}
+
+.exp-booking-progress button {
+  display: grid;
+  place-items: center;
+  inline-size: 30px;
+  block-size: 28px;
+  border: 0;
+  border-radius: 999px;
+  padding: 0;
+  color: var(--guide-ink);
+  background: transparent;
+  cursor: pointer;
+}
+
+.exp-booking-progress button > span {
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: .4;
+}
+
+.exp-booking-progress button[aria-current='step'] > span {
+  inline-size: 18px;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .exp-booking-progress button > span { transition: inline-size 340ms cubic-bezier(.25,.8,.35,1), opacity 180ms ease; }
+}
+
+@media (max-width: 760px), (max-height: 700px) {
+  .exp-app--glow .exp-device-stage { position: relative; inset-block-start: auto; }
+  .exp-app--glow .exp-phone-mockup.iphone-18-frame { inline-size: min(100%, 212px); }
+}
+
+@media (forced-colors: active) {
+  .iphone-18-frame, .iphone-18-screen { outline: 1px solid CanvasText; outline-offset: -1px; }
+  .iphone-18-frame > .iphone-18-island { background: CanvasText; }
+}

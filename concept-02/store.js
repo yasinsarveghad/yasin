@@ -1,16 +1,69 @@
 /* Reference-led store. All order actions remain browser-local previews. */
 (()=>{'use strict';
 const root='/concept-02/',esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const standalone = location.pathname.startsWith('/templates');
-const storeUrl = id => standalone ? '/templates/' + (id ? id + '/' : '') : '#/store' + (id ? '/' + id : '');
+const regional = window.PortfolioRegional;
+const pathname = regional ? '/' + regional.path.replace(/^\/+/, '') : location.pathname;
+const standalone = /^\/templates(?:\/|$)/.test(pathname);
+const storeUrl = id => {
+  if (!standalone) return '#/store' + (id ? '/' + id : '');
+  if (regional) return regional.href('templates' + (id ? '/' + id : ''));
+  const requested = new URLSearchParams(location.search).get('lang');
+  const locale = requested === 'en' || requested === 'fa' ? requested : fa() ? 'fa' : '';
+  return '/templates/' + (id ? id + '/' : '') + (locale ? '?lang=' + locale : '');
+};
 const categoryDescriptions = {
   'E-Commerce': ['Storefront and product layouts', 'چیدمان فروشگاه و صفحهٔ محصول'],
   Service: ['Service and portfolio layouts', 'چیدمان خدمات و نمونه‌کار'],
   SaaS: ['Software and landing page layouts', 'چیدمان نرم‌افزار و صفحهٔ فرود'],
 };
-const fa=()=>document.documentElement.lang==='fa',t=(en,per)=>fa()?per:en;
+const collectionTopics = {
+  'E-Commerce': {
+    label:['E-Commerce','فروشگاهی'],
+    heading:['E-commerce templates','قالب‌های فروشگاهی'],
+    description:['Explore storefront and product-page layouts built around browsing collections and choosing what to buy.','چیدمان‌هایی برای نمایش مجموعه‌ها، معرفی محصولات و ساده‌تر کردن انتخاب مشتری ببینید.'],
+    action:['Explore storefronts','مشاهدهٔ قالب‌های فروشگاهی'],
+    icon:'<path d="M4 10h16l-2-5H6l-2 5Zm1 0v9h14v-9M9 19v-5h6v5"/><path d="M4 10a2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0 2 2 0 0 0 4 0"/>',
+    questions:[
+      [['How do I choose a storefront template?','قالب فروشگاهی مناسب را چطور انتخاب کنم؟'],['Start with your assortment. Compare how the previews organize collections, show product details and guide a shopper from discovery to a decision.','از تنوع محصولات شروع کنید. در پیش‌نمایش ببینید دسته‌ها چطور مرتب شده‌اند، جزئیات محصول کجا دیده می‌شوند و مشتری چطور از جست‌وجو به انتخاب می‌رسد.']],
+      [['What should I check for products with variants?','برای محصولات دارای تنوع چه چیزهایی را بررسی کنم؟'],['Look at where sizes, colors, availability and delivery information would appear. Try the layout with your own longest product name and smallest phone size.','جای نمایش سایز، رنگ، موجودی و اطلاعات ارسال را بررسی کنید. چیدمان را با بلندترین نام محصولتان و یک صفحهٔ کوچک امتحان کنید.']],
+      [['Where do payment and inventory fit in?','پرداخت و موجودی کجای کار قرار می‌گیرند؟'],['Check the product’s listed platform and preview. Payment, stock tracking and shipping need to be configured and tested with the commerce tools your store uses.','پلتفرم و پیش‌نمایش قالب را بررسی کنید. پرداخت، موجودی و ارسال باید با ابزارهای فروشگاه خودتان تنظیم و آزمایش شوند.']],
+    ],
+  },
+  Service: {
+    label:['Service','خدماتی'],
+    heading:['Service website templates','قالب‌های وب‌سایت خدماتی'],
+    description:['Find layouts that explain what you do, show relevant work and give visitors a clear way to get in touch.','چیدمان‌هایی برای توضیح خدمات، نمایش نمونه‌کارهای مرتبط و راهی روشن برای تماس بازدیدکننده پیدا کنید.'],
+    action:['Explore service templates','مشاهدهٔ قالب‌های خدماتی'],
+    icon:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M3 12a21 21 0 0 0 18 0m-9 0v2"/>',
+    questions:[
+      [['What should a service website explain first?','سایت خدماتی اول باید چه چیزی را توضیح بدهد؟'],['Show who the service is for, what it helps them accomplish and how to take the next step. Then use an example or portfolio piece to make that offer concrete.','روشن کنید خدمات برای چه کسی است، چه کاری را آسان می‌کند و بازدیدکننده چطور قدم بعدی را بردارد. سپس با یک نمونهٔ واقعی یا نمونه‌کار، خدمت را ملموس کنید.']],
+      [['How do I choose between a one-service page and a larger website?','صفحهٔ یک خدمت بهتر است یا وب‌سایت چندصفحه‌ای؟'],['Use a focused page when visitors share one goal and one way to enquire. Look for navigation and room for separate service pages when you serve distinct audiences.','اگر مخاطبان یک هدف و راه ارتباطی مشترک دارند، یک صفحهٔ متمرکز مناسب است. برای گروه‌های متفاوت، جای کافی برای ناوبری و صفحه‌های جداگانهٔ هر خدمت در نظر بگیرید.']],
+      [['What should I check before adding a booking or enquiry form?','قبل از افزودن فرم رزرو یا درخواست چه چیزی را بررسی کنم؟'],['Check where the form fits in the preview and which tools the listed platform can connect to. Test how enquiries are received and what confirmation the visitor sees.','جای فرم را در پیش‌نمایش ببینید و ابزارهای قابل‌اتصال به پلتفرم را بررسی کنید. دریافت درخواست و پیامی را که بازدیدکننده بعد از ارسال می‌بیند آزمایش کنید.']],
+    ],
+  },
+  SaaS: {
+    label:['SaaS','نرم‌افزار'],
+    heading:['SaaS website templates','قالب‌های وب‌سایت نرم‌افزار'],
+    description:['Compare software marketing layouts for explaining a product, showing how it works and inviting visitors to try it.','چیدمان‌های معرفی نرم‌افزار را برای توضیح محصول، نمایش شیوهٔ کار و دعوت مخاطب به امتحان کردن آن مقایسه کنید.'],
+    action:['Explore SaaS templates','مشاهدهٔ قالب‌های نرم‌افزار'],
+    icon:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18m-14-2.5h.01m3 0h.01m0 7 2-2 2 2m-2-2v5m4 0 2 2 2-2m-2 2v-5"/>',
+    questions:[
+      [['What should a SaaS landing page say up front?','صفحهٔ معرفی نرم‌افزار اول باید چه بگوید؟'],['Show which user problem the product solves and what someone can do with it. An actual screen or short example helps people decide whether to try it, request a demo or join a waitlist.','نشان بدهید محصول کدام مسئله را حل می‌کند و کاربر با آن چه کاری می‌تواند انجام دهد. یک صفحهٔ واقعی از محصول یا نمونه‌ای کوتاه به تصمیم برای شروع آزمایشی، درخواست دمو یا ثبت‌نام در لیست انتظار کمک می‌کند.']],
+      [['What if I am still validating the product?','اگر محصول هنوز در مرحلهٔ اعتبارسنجی باشد چه؟'],['Choose a layout that gives one audience a clear explanation and one useful action. Check for space to show an example, collect interest and learn what visitors ask about.','چیدمانی انتخاب کنید که برای یک گروه مخاطب توضیح روشنی بدهد و یک اقدام مشخص داشته باشد. جایی برای نمایش نمونه، ثبت علاقه‌مندی و شنیدن سؤال‌های مخاطبان در نظر بگیرید.']],
+      [['How does the marketing site connect to the app?','سایت معرفی چطور به خود نرم‌افزار وصل می‌شود؟'],['Use the template for the public website and link its actions to your app, demo or signup flow. Set up and verify accounts, billing and product data through the systems that handle them.','قالب را برای سایت عمومی به کار ببرید و دکمه‌ها را به نرم‌افزار، دمو یا مسیر ثبت‌نام وصل کنید. حساب، پرداخت و دادهٔ محصول را در سیستم‌های مسئولشان تنظیم و بررسی کنید.']],
+    ],
+  },
+};
+const collectionTopicsInOrder = Object.keys(collectionTopics);
+const fa=()=>regional?.language === 'fa' || document.documentElement.lang==='fa';
+const rtl=()=>document.documentElement.dir==='rtl'||fa();
+const t=(en,per)=>regional?.t ? regional.t(en,per) : fa()?per:en;
+const formatPrice = value => regional?.price ? regional.price(value,'USD') : '$' + value;
+const formatNumber = value => new Intl.NumberFormat(regional?.code || (fa() ? 'fa' : 'en')).format(value);
+const searchKey = value => value.normalize('NFKD').replace(/[\p{M}\u0640\u200c\u200d]/gu,'')
+  .replace(/[يى]/g,'ی').replace(/ك/g,'ک').toLocaleLowerCase(regional?.code || (fa() ? 'fa' : 'en'));
 const raw=[['aspectly-pro','Aspectly Pro',19,'Framer','E-Commerce'],['shoply-pro','Shoply Pro',19,'Webflow','E-Commerce'],['coachly','Coachly',19,'Framer','Service'],['mindspring','MindSpring',59,'Framer','SaaS'],['eldaro','Eldaro',59,'Figma','Service'],['storlypro-premium','StorlyPro Premium',59,'Framer','E-Commerce'],['avelio-premium','Avelio Premium',19,'Webflow','Service'],['avelio','Avelio',59,'Framer','SaaS'],['yogast','Yogast',59,'Framer','Service'],['coachlypro','CoachlyPro',59,'Figma','Service'],['storlypro','Storlypro',19,'Webflow','E-Commerce'],['marketlypro','MarketlyPro',0,'Framer','SaaS']];
-const catalog=raw.map(([id,name,price,platform,category],i)=>({id,name,price,platform,category,type:i===11?'Single page':'Multipage',image:root+'store-assets/'+id+'.png'}));
+const catalog=raw.map(([id,name,price,platform,category],i)=>({id,name,price,platform,category,type:i===11?'Single page':'Multipage',image:root+'store-assets/'+id+'.webp'}));
 let host,observer,query='',platform='',category='',type='',faq='General';
 const catalogPageSize = 6;
 let catalogLimit = catalogPageSize;
@@ -27,7 +80,7 @@ const spotlightWallpapers = [
   ['crimson-wide', 'frost-wide'],
   ['neon-wide', 'rose-wide'],
 ].map(pair => pair.map(name => root + 'store-assets/catalog-banner-' + name + '.webp'));
-const price=p=>p.price?'$'+p.price:t('Free','رایگان');
+const price=p=>p.price?formatPrice(p.price):t('Free','رایگان');
 const arrow='<span aria-hidden="true">↗</span>';
 const filterIcons = {
   platform: '<rect x="3" y="4" width="13" height="11" rx="2"/><path d="M6 19h7"/><rect x="17" y="8" width="4" height="11" rx="1"/>',
@@ -40,9 +93,9 @@ function card(p, i = 0, hidden = false) {
   const categoryLabel = t(p.category, {'E-Commerce':'فروشگاه', Service:'خدمات', SaaS:'نرم‌افزار'}[p.category]);
   const preview = '<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 25 25 7M11 7h14v14"/></svg>';
   return `<article class="market-card ys-reveal"${hidden ? ' hidden' : ''} style="--reveal-delay:${i % 4 * 50}ms">
-    <a href="${href}" class="market-card-link" aria-label="${esc(t('View ', 'مشاهدهٔ ') + p.name)}">
+    <a href="${href}" class="market-card-link" aria-label="${esc(t('View {product}', 'مشاهدهٔ {product}').replace('{product}', p.name))}">
       <div class="market-photo">
-        <img src="${p.image}" alt="" width="800" height="1200" ${i < 4 ? '' : 'loading="lazy"'} decoding="async">
+        <img src="${p.image}" alt="" width="800" height="1200" loading="lazy" decoding="async">
         ${standalone ? '' : `<span class="market-photo-hint" aria-hidden="true">${preview}</span>`}
       </div>
       ${standalone ? `<span class="market-card-category">${esc(categoryLabel)}</span>` : ''}
@@ -57,13 +110,10 @@ function card(p, i = 0, hidden = false) {
 function icon(name) {
   return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">${filterIcons[name]}</svg>`;
 }
-function nativeSelect(label,key,items){return `<label class="market-select"><svg class="filter-symbol" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">${filterIcons[key]}</svg><span class="sr-only">${label}</span><select data-market-filter="${key}"><option value="">${label}</option>${items.map(x=>`<option value="${x}">${fa()?({'Free':'رایگان','Service':'خدمات','SaaS':'نرم‌افزار','E-Commerce':'فروشگاه','Multipage':'چندصفحه‌ای','Single page':'تک‌صفحه‌ای'}[x]||x):x}</option>`).join('')}</select><span aria-hidden="true">⌄</span></label>`;}
+const filterLabel = value => t(value, ({ Free:'رایگان', Service:'خدمات', SaaS:'نرم‌افزار', 'E-Commerce':'فروشگاه', Multipage:'چندصفحه‌ای', 'Single page':'تک‌صفحه‌ای' })[value] || value);
+function nativeSelect(label,key,items){return `<label class="market-select"><svg class="filter-symbol" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">${filterIcons[key]}</svg><span class="sr-only">${label}</span><select data-market-filter="${key}"><option value="">${label}</option>${items.map(x=>`<option value="${x}">${filterLabel(x)}</option>`).join('')}</select><span aria-hidden="true">⌄</span></label>`;}
 function select(label, key, items) {
   if (!standalone) return nativeSelect(label, key, items);
-  const local = value => fa() ? ({
-    Free: 'رایگان', Service: 'خدمات', SaaS: 'نرم‌افزار', 'E-Commerce': 'فروشگاه',
-    Multipage: 'چندصفحه‌ای', 'Single page': 'تک‌صفحه‌ای',
-  }[value] || value) : value;
   return `<details class="market-filter" data-glass-filter="${key}">
     <summary class="market-filter-trigger market-glass-surface" aria-controls="market-filter-${key}">
       <svg class="filter-symbol" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">${filterIcons[key]}</svg>
@@ -71,7 +121,7 @@ function select(label, key, items) {
     </summary>
     <div class="market-filter-panel market-glass-surface" id="market-filter-${key}" role="group" aria-label="${label}">
       ${['', ...items].map(value => `<button type="button" data-filter-option="${value}" aria-pressed="false">
-        <span>${value ? local(value) : label}</span><span aria-hidden="true">✓</span>
+        <span>${value ? filterLabel(value) : label}</span><span aria-hidden="true">✓</span>
       </button>`).join('')}
     </div>
   </details>`;
@@ -85,20 +135,27 @@ function collections() {
   ];
   const tile = index => `<img src="${catalog[index].image}" alt="" width="800" height="1200" loading="lazy" decoding="async">`;
   return `<section class="market-collections" aria-label="${t('Explore collections', 'مجموعه‌ها')}">
-    ${sets.map(([name, first, second]) => `<article class="collection-feature ys-reveal">
+    ${sets.map(([platformName, first, second], index) => {
+      const name = standalone ? collectionTopicsInOrder[index] : platformName;
+      const topic = collectionTopics[name];
+      const images = standalone ? catalog.flatMap((item,i) => item.category === name ? [i] : []) : [];
+      const sequence = images.length === 3 ? [images[0], images[1], images[2], images[1]] : images;
+      const rowFor = (row,offset) => standalone ? row.map((_,i) => sequence[(i+offset)%sequence.length]) : row;
+      return `<article class="collection-feature ys-reveal">
       <div class="collection-copy">
-        <h2>${t(`Explore ${name} Templates`, `قالب‌های ${name} را ببینید`)}</h2>
-        <p>${t(`Browse the ${name} collection and find a starting point for your next website.`, `مجموعهٔ ${name} را مرور کنید و برای وب‌سایت بعدی خود قالبی پیدا کنید.`)}</p>
-        ${standalone ? `<button type="button" class="entry-store market-glass-surface market-collection-action" data-collection="${name}">${t(`Explore ${name}`,`قالب‌های ${name}`)}</button>`
+        <h2>${topic ? t(...topic.heading) : t(`Explore ${name} Templates`, `قالب‌های ${name} را ببینید`)}</h2>
+        <p>${topic ? t(...topic.description) : t(`Browse the ${name} collection and find a starting point for your next website.`, `مجموعهٔ ${name} را مرور کنید و برای وب‌سایت بعدی خود قالبی پیدا کنید.`)}</p>
+        ${standalone ? `<button type="button" class="entry-store market-glass-surface market-collection-action" data-collection="${name}" aria-controls="market-catalog">${t(...topic.action)}</button>`
           : action(t('Explore templates', 'مشاهدهٔ قالب‌ها'), `data-collection="${name}"`)}
       </div>
       <div class="collection-art ${second.length ? '' : 'collection-still'}" aria-hidden="true" dir="ltr">
-        ${!standalone || second.length ? [first, second.length ? second : first].map((row, i) => {
+        ${!standalone || second.length ? [rowFor(first,0), rowFor(second.length ? second : first,1)].map((row, i) => {
           const reel = `<div class="collection-reel reel-${i}">${[...row, ...row].map(tile).join('')}</div>`;
           return standalone ? `<div class="collection-rail">${reel}</div>` : reel;
-        }).join('') : first.map(tile).join('')}
+        }).join('') : rowFor(first,0).map(tile).join('')}
       </div>
-    </article>`).join('')}
+    </article>`;
+    }).join('')}
   </section>`;
 }
 const faqItems=()=>[
@@ -109,15 +166,34 @@ const faqItems=()=>[
 [t('How does ordering work?','ثبت سفارش چطور انجام می‌شود؟'),t('You can prepare and save an order draft on this browser. Nothing is sent, no payment is taken, and no order is confirmed with Yasin.','فعلاً می‌توانید پیش‌نویس سفارش را در همین مرورگر آماده و ذخیره کنید. اطلاعات ارسال نمی‌شود، پرداختی انجام نمی‌شود و سفارشی برای یاسین ثبت نمی‌شود.')],
 [t('Can I ask for help choosing?','برای انتخاب می‌توانم کمک بگیرم؟'),t('Open the companion in the corner for a guided local demo, or use the contact page to prepare a project inquiry.','دستیار گوشه صفحه را برای راهنمای نمونه باز کنید، یا در صفحه تماس متن درخواست پروژه را آماده کنید.')]
 ];
-function faqMarkup(){return `<section class="market-faq ys-reveal"><header><h2>${t('Frequently Asked Questions','پرسش‌های متداول')}</h2><p>${t('A little clarity before you start.','قبل از شروع، کمی شفاف‌تر ببینید.')}</p></header><div><div class="${standalone ? 'market-faq-switch connect-switch' : 'faq-tabs'}" role="tablist" aria-label="${t('Question category','دسته پرسش‌ها')}">${standalone ? '<span class="connect-lens" aria-hidden="true"></span>' : ''}${['General','Framer','Webflow','Figma'].map((x,i)=>`<button type="button" role="tab" id="faq-tab-${i}" aria-controls="market-faq-panel" aria-selected="${faq===x}" tabindex="${faq===x?0:-1}" data-faq-tab="${x}">${x==='General'?t('General','عمومی'):x}</button>`).join('')}</div><div id="market-faq-panel" role="tabpanel" aria-labelledby="faq-tab-${['General','Framer','Webflow','Figma'].indexOf(faq)}">${standalone ? '' : faqRows(faqEntries())}</div></div></section>`;}
-function faqEntries(){let items=faqItems();if(faq!=='General')items=[[t(`Why choose ${faq}?`,`چرا ${faq}؟`),t(`${faq} products have their platform clearly listed on the product page. Filter the catalog to see this collection, and check the editable files before ordering.`,`پلتفرم ${faq} در صفحه محصول مشخص شده است. برای دیدن این مجموعه، از فیلتر پلتفرم استفاده کنید و قبل از سفارش فایل قابل ویرایش را بررسی کنید.`)],...items.slice(1,5)];return items;}
+function faqMarkup() {
+  const tabs = ['General', ...(standalone ? collectionTopicsInOrder : ['Framer','Webflow','Figma'])];
+  const intro = standalone
+    ? t('Questions to ask when choosing a storefront, service website or SaaS template.','پرسش‌هایی برای انتخاب قالب فروشگاهی، خدماتی یا نرم‌افزار.')
+    : t('A little clarity before you start.','قبل از شروع، کمی شفاف‌تر ببینید.');
+  const buttons = tabs.map((key,i) => {
+    const label = key === 'General' ? t('General','عمومی') : standalone ? t(...collectionTopics[key].label) : key;
+    return `<button type="button" role="tab" id="faq-tab-${i}" aria-controls="market-faq-panel" aria-selected="${faq===key}" tabindex="${faq===key?0:-1}" data-faq-tab="${key}">${label}</button>`;
+  }).join('');
+  return `<section class="market-faq ys-reveal"><header><h2>${t('Frequently Asked Questions','پرسش‌های متداول')}</h2><p>${intro}</p></header><div><div class="${standalone ? 'market-faq-switch connect-switch' : 'faq-tabs'}" role="tablist" aria-label="${t('Question category','دسته پرسش‌ها')}">${standalone ? '<span class="connect-lens" aria-hidden="true"></span>' : ''}${buttons}</div><div id="market-faq-panel" role="tabpanel" aria-labelledby="faq-tab-${tabs.indexOf(faq)}">${standalone ? '' : faqRows(faqEntries())}</div></div></section>`;
+}
+function faqEntries() {
+  const items = faqItems();
+  if (standalone) {
+    const topic = collectionTopics[faq];
+    if (topic) return topic.questions.map(([question, answer]) => [t(...question), t(...answer)]);
+    return [[t('Which template category should I start with?','از کدام دستهٔ قالب شروع کنم؟'),t('Start with what a visitor needs to do. Choose E-Commerce to browse or select products, Service to understand an offer and get in touch, or SaaS to explore software and take the next step. Then use the platform filter if you already know which tool you want to use.','از کار اصلی بازدیدکننده شروع کنید. برای دیدن و انتخاب محصول، دستهٔ فروشگاهی، برای فهمیدن خدمت و تماس، دستهٔ خدماتی و برای شناخت نرم‌افزار و شروع استفاده، دستهٔ نرم‌افزار را انتخاب کنید. اگر ابزار دلخواهتان را می‌دانید، بعد فیلتر پلتفرم را هم به کار ببرید.')], ...items.slice(1)];
+  }
+  if (faq === 'General') return items;
+  return [[t(`Why choose ${faq}?`,`چرا ${faq}؟`),t(`${faq} products have their platform clearly listed on the product page. Filter the catalog to see this collection, and check the editable files before ordering.`,`پلتفرم ${faq} در صفحه محصول مشخص شده است. برای دیدن این مجموعه، از فیلتر پلتفرم استفاده کنید و قبل از سفارش فایل قابل ویرایش را بررسی کنید.`)],...items.slice(1,5)];
+}
 function faqRows(items){return items.map(([q,a],i)=>`<details class="market-question" name="market-questions" ${i===0?'open':''}><summary><span class="market-question-number">${i+1}.</span>${q}<b aria-hidden="true">+</b></summary><div><p>${a}</p></div></details>`).join('');}
 function spotlightRow({label, icon, product}) {
   return `<span class="market-spotlight-row"><svg viewBox="0 0 24 24">${icon}</svg><span>${t(...label)} · <strong><bdi>${esc(product.name)}</bdi></strong></span></span>`;
 }
 function spotlightMarkup() {
   const { id, product } = spotlightPicks[0];
-  return `<a class="market-spotlight" href="${storeUrl(id)}" aria-label="${esc(t('View product: ', 'مشاهدهٔ محصول: ') + product.name)}">
+  return `<a class="market-spotlight" href="${storeUrl(id)}" aria-label="${esc(t('View product: {product}', 'مشاهدهٔ محصول: {product}').replace('{product}', product.name))}">
     <span class="market-spotlight-glass" aria-hidden="true"></span>
     <span class="market-spotlight-window" aria-hidden="true">${spotlightRow(spotlightPicks[0])}</span>
     <span class="market-spotlight-action" aria-hidden="true">${t('View product', 'مشاهدهٔ محصول')}</span>
@@ -200,26 +276,30 @@ function startSpotlight(link) {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const events = new AbortController();
   const options = {signal: events.signal};
-  const sampledWallpapers = mountSpotlightOptics(link, options);
+  const connection = navigator.connection;
+  const limitedMotion = () => reducedMotion.matches || connection?.saveData || /2g/.test(connection?.effectiveType || '');
+  const sampledWallpapers = matchMedia('(pointer: coarse), (max-width: 599px)').matches || limitedMotion()
+    ? null : mountSpotlightOptics(link, options);
   let index = 0;
+  let visible = true;
+  let sequence = 0;
   let timer;
   let outgoing;
   let animations = [];
   let backgroundFade;
   let sampleFade;
-  const ready = new Set();
-  const pending = new Set();
-  if (!reducedMotion.matches) preloadWallpapers();
-
-  function preloadWallpapers() {
-    for (const url of spotlightWallpapers.flat()) {
-      if (ready.has(url) || pending.has(url)) continue;
-      pending.add(url);
+  const warmed = new Map();
+  function loadWallpaper(url) {
+    if (!warmed.has(url)) {
       const image = new Image();
       image.fetchPriority = 'low';
       image.src = url;
-      image.decode().then(() => ready.add(url), () => {}).finally(() => pending.delete(url));
+      warmed.set(url, image.decode().then(() => true, () => {
+        warmed.delete(url);
+        return false;
+      }));
     }
+    return warmed.get(url);
   }
   const settle = () => {
     animations.forEach(animation => animation.cancel());
@@ -230,33 +310,37 @@ function startSpotlight(link) {
   const restart = () => {
     clearTimeout(timer);
     if (!link.isConnected || link.dataset.hovered || link.hasAttribute('data-pressed') || link === document.activeElement ||
-        document.hidden || reducedMotion.matches) return;
+        document.hidden || !visible || limitedMotion()) return;
     timer = setTimeout(advance, 5200);
   };
-  function advance() {
+  async function advance() {
+    const currentSequence = ++sequence;
     const next = (index + 1) % spotlightPicks.length;
     const dark = document.documentElement.dataset.theme === 'dark' || document.body.classList.contains('dark');
-    if (!ready.has(spotlightWallpapers[next][Number(dark)])) {
-      preloadWallpapers();
-      timer = setTimeout(advance, 160);
-      return;
-    }
+    const loaded = await loadWallpaper(spotlightWallpapers[next][Number(dark)]);
+    if (currentSequence !== sequence || events.signal.aborted) return;
+    const currentTheme = document.documentElement.dataset.theme === 'dark' || document.body.classList.contains('dark');
+    if (!loaded || currentTheme !== dark || limitedMotion() || !visible || document.hidden) { restart(); return; }
     settle();
     const previous = wallpapers[index];
-    const samplePrevious = sampledWallpapers[index];
+    const samplePrevious = sampledWallpapers?.[index];
     index = next;
     const pick = spotlightPicks[index];
     const incoming = wallpapers[index];
-    const sampleIncoming = sampledWallpapers[index];
-    incoming.dataset.incoming = sampleIncoming.dataset.incoming = '';
+    const sampleIncoming = sampledWallpapers?.[index];
+    incoming.dataset.incoming = '';
+    if (sampleIncoming) sampleIncoming.dataset.incoming = '';
     const timing = {duration: 220, easing: 'cubic-bezier(.22,.68,.32,1)'};
     backgroundFade = incoming.animate([{opacity: 0}, {opacity: 1}], {...timing, fill: 'both'});
-    sampleFade = sampleIncoming.animate([{opacity: 0}, {opacity: 1}], {...timing, fill: 'both'});
+    sampleFade = sampleIncoming?.animate([{opacity: 0}, {opacity: 1}], {...timing, fill: 'both'});
     backgroundFade.onfinish = () => {
-      incoming.dataset.current = sampleIncoming.dataset.current = '';
-      delete samplePrevious.dataset.current;
-      delete sampleIncoming.dataset.incoming;
-      sampleFade.cancel();
+      incoming.dataset.current = '';
+      if (sampleIncoming) {
+        sampleIncoming.dataset.current = '';
+        delete samplePrevious.dataset.current;
+        delete sampleIncoming.dataset.incoming;
+      }
+      sampleFade?.cancel();
       delete previous.dataset.current;
       delete incoming.dataset.incoming;
       backgroundFade.cancel();
@@ -265,12 +349,13 @@ function startSpotlight(link) {
     outgoing = viewport.firstElementChild;
     viewport.insertAdjacentHTML('beforeend', spotlightRow(pick));
     link.href = storeUrl(pick.id);
-    link.setAttribute('aria-label', t('View product: ', 'مشاهدهٔ محصول: ') + pick.product.name);
+    link.setAttribute('aria-label', t('View product: {product}', 'مشاهدهٔ محصول: {product}').replace('{product}', pick.product.name));
     const exit = outgoing.animate([{transform:'translateY(0)', opacity:1}, {transform:'translateY(-62%)', opacity:0}], timing);
     const enter = viewport.lastElementChild.animate([{transform:'translateY(62%)', opacity:0}, {transform:'translateY(0)', opacity:1}], timing);
     const startTime = document.timeline.currentTime;
     if (startTime !== null) {
-      backgroundFade.startTime = sampleFade.startTime = exit.startTime = enter.startTime = startTime;
+      backgroundFade.startTime = exit.startTime = enter.startTime = startTime;
+      if (sampleFade) sampleFade.startTime = startTime;
     }
     animations = [exit, enter];
     exit.onfinish = () => {
@@ -282,6 +367,7 @@ function startSpotlight(link) {
   }
   const pause = () => {
     clearTimeout(timer);
+    sequence++;
   };
   link.addEventListener('pointerenter', event => {
     if (event.pointerType === 'touch') return;
@@ -307,18 +393,26 @@ function startSpotlight(link) {
   }
   link.addEventListener('focus', pause, options);
   link.addEventListener('blur', restart, options);
-  document.addEventListener('visibilitychange', restart, options);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pause();
+    else restart();
+  }, options);
+  const visibility = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (visible) restart();
+    else pause();
+  });
+  visibility.observe(link.closest('.market-hero'));
   reducedMotion.addEventListener('change', () => {
     pause();
     if (reducedMotion.matches) {
       settle();
       backgroundFade?.finish();
     }
-    else preloadWallpapers();
     restart();
   }, options);
   restart();
-  return () => { pause(); settle(); backgroundFade?.cancel(); sampleFade?.cancel(); events.abort(); };
+  return () => { pause(); settle(); backgroundFade?.cancel(); sampleFade?.cancel(); visibility.disconnect(); events.abort(); };
 }
 const projectCategories = [
   {
@@ -453,7 +547,7 @@ function mountProjectCategories(store) {
 }
 
 function catalogMarkup() {
-  return `<div class="ys-market" dir="${fa() ? 'rtl' : 'ltr'}">
+  return `<div class="ys-market" dir="${rtl() ? 'rtl' : 'ltr'}">
     <section class="market-hero" aria-labelledby="market-hero-title">
       <span class="market-hero-art" aria-hidden="true">${spotlightWallpapers.map((_, index) => spotlightWallpaper(index)).join('')}</span>
       <h1 id="market-hero-title">${t('Yasin’s Template Store', 'فروشگاه قالب‌های یاسین')}</h1>
@@ -488,7 +582,7 @@ function catalogMarkup() {
   </div>`;
 }
 const detailAssets = ['gallery-1', 'gallery-2', 'gallery-3', 'study-1', 'study-2']
-  .map(name => root + 'store-assets/detail-' + name + '.png');
+  .map(name => root + 'store-assets/detail-' + name + '.webp');
 
 const productContent = {
   'E-Commerce': {
@@ -511,7 +605,7 @@ const productContent = {
 function productFrames(p) {
   return [p.image, ...detailAssets].map((src, i) => ({
     src,
-    label: i === 0 ? p.name : t(`Visual study ${i}`, `مطالعهٔ تصویری ${i}`),
+    label: i === 0 ? p.name : t('Visual study {number}', 'مطالعهٔ تصویری {number}').replace('{number}', formatNumber(i)),
   }));
 }
 
@@ -557,18 +651,18 @@ function productMarkup(id) {
   ];
   const frames = productFrames(p);
   const photo = i => `<button class="market-detail-photo${i ? ' ys-reveal' : ''}" type="button" data-gallery="${p.id}" data-frame="${i}"
-      aria-haspopup="dialog" aria-label="${esc(t('Enlarge ', 'بزرگ‌نمایی ') + frames[i].label)}">
+      aria-haspopup="dialog" aria-label="${esc(t('Enlarge {name}', 'بزرگ‌نمایی {name}').replace('{name}', frames[i].label))}">
       <img src="${frames[i].src}" alt="" width="800" height="1200" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async">
       <span class="market-detail-photo-icon" aria-hidden="true">↗</span>
     </button>`;
   const offer = (license, label, hint) => `<button class="market-offer" type="button" data-order="${p.id}" data-license="${license}" aria-haspopup="dialog">
     <span class="market-offer-icon" aria-hidden="true">${icon(license === 'studio' ? 'category' : 'type')}</span>
     <span><strong>${label}</strong><small>${hint}</small></span>
-    <bdi>${p.price && license === 'studio' ? '$' + (p.price + 40) : price(p)}</bdi>
+    <bdi>${p.price && license === 'studio' ? formatPrice(p.price + 40) : price(p)}</bdi>
   </button>`;
   const related = catalog.filter(item => item !== p).slice(0, 4);
 
-  return `<div class="ys-market market-detail" dir="${fa() ? 'rtl' : 'ltr'}">
+  return `<div class="ys-market market-detail" dir="${rtl() ? 'rtl' : 'ltr'}">
     <div class="market-detail-layout">
       <article class="market-description" aria-labelledby="market-product-name">
         <p class="market-detail-intro">${t(...content.intro)}</p>
@@ -638,15 +732,15 @@ function results(resetLimit = true) {
       if (selected) filter.querySelector('[data-filter-label]').textContent = option.firstElementChild.textContent;
     });
   });
-  const term = query.trim().toLowerCase();
+  const term = searchKey(query.trim());
   let count = 0;
   let firstNewCard;
   grid.querySelectorAll('.market-card').forEach((card, index) => {
     const item = catalog[index];
-    const searchable = `${item.name} ${item.category} ${item.platform} ${item.type} ${categoryDescriptions[item.category].join(' ')}`;
+    const searchable = `${item.name} ${item.category} ${item.platform} ${item.type} ${categoryDescriptions[item.category].join(' ')} ${filterLabel(item.category)} ${filterLabel(item.type)} ${t(...categoryDescriptions[item.category])}`;
     const matches = (!platform || item.platform === platform)
       && (!category || (category === 'Free' ? item.price === 0 : item.category === category))
-      && (!type || item.type === type) && searchable.toLowerCase().includes(term);
+      && (!type || item.type === type) && searchKey(searchable).includes(term);
     if (matches) count++;
     const visible = matches && count <= catalogLimit;
     if (visible && card.hidden && !firstNewCard) firstNewCard = card;
@@ -654,10 +748,10 @@ function results(resetLimit = true) {
   });
   grid.querySelector('.market-empty').hidden = count !== 0;
   const visibleCount = Math.min(count, catalogLimit);
-  const format = new Intl.NumberFormat(fa() ? 'fa' : 'en');
-  host.querySelector('#market-count').textContent = visibleCount < count
-    ? t(`${visibleCount} of ${count} templates`, `${format.format(visibleCount)} از ${format.format(count)} قالب`)
-    : t(`${count} templates`, `${format.format(count)} قالب`);
+  const countLabel = visibleCount < count
+    ? t('{visible} of {count} templates', '{visible} از {count} قالب')
+    : count === 1 ? t('{count} template','{count} قالب') : t('{count} templates', '{count} قالب');
+  host.querySelector('#market-count').textContent = countLabel.replace('{visible}', formatNumber(visibleCount)).replace('{count}', formatNumber(count));
   host.querySelector('.market-catalog-action').hidden = visibleCount >= count;
   host.querySelector('.market-results-bar [data-market-reset]').hidden = !(term || platform || category || type);
   return firstNewCard;
@@ -670,10 +764,10 @@ function ensureModal(){if(modal)return;modal=document.createElement('dialog');mo
   if(step)moveGallery(Number(step.dataset.galleryStep));});modal.addEventListener('keydown',e=>{
   if(!modal.querySelector('.market-detail-lightbox')||!['ArrowLeft','ArrowRight'].includes(e.key))return;
   e.preventDefault();
-  moveGallery(e.key==='ArrowRight'?(fa()?-1:1):(fa()?1:-1));
+  moveGallery(e.key==='ArrowRight'?(rtl()?-1:1):(rtl()?1:-1));
 });modal.addEventListener('close',()=>{if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});});modal.addEventListener('submit',e=>{if(!e.target.matches('.market-order-form'))return;e.preventDefault();const form=e.target;const draft={product:form.dataset.product,license:form.dataset.license,name:form.elements.namedItem('orderName').value.trim(),email:form.elements.namedItem('orderEmail').value.trim(),note:form.elements.namedItem('orderNote').value.trim(),createdAt:new Date().toISOString()};try{localStorage.setItem('yasin-order-draft',JSON.stringify(draft));modal.innerHTML=`<button class="market-modal-close" data-market-close aria-label="${t('Close','بستن')}">×</button><div class="order-success"><span>✓</span><h2>${t('Draft saved.','پیش‌نویس ذخیره شد.')}</h2><p>${t('Your order draft is saved in this browser. It has not been sent to Yasin. No payment was taken.','پیش‌نویس در همین مرورگر ذخیره شد. برای یاسین ارسال نشده و پرداختی انجام نشده است.')}</p>${action(t('Continue exploring','ادامه مشاهده'),'data-market-close',true)}</div>`;modal.querySelector('button').focus()}catch{form.querySelector('[role="status"]').textContent=t('Browser storage is unavailable. Your draft was not saved.','ذخیره‌سازی مرورگر در دسترس نیست. پیش‌نویس ذخیره نشد.')}});}
 function showModal(html,trigger){ensureModal();returnFocus=trigger;modal.innerHTML=`<button class="market-modal-close" data-market-close aria-label="${t('Close','بستن')}">×</button>`+html;modal.showModal();}
-function order(id,trigger){const p=catalog.find(x=>x.id===id);if(!p)return;const license=trigger.dataset.license==='studio'?'studio':'personal';const amount=p.price?(p.price+(license==='studio'?40:0)):0;showModal(`<form class="market-order-form" data-product="${p.id}" data-license="${license}" dir="${fa()?'rtl':'ltr'}"><span class="market-kicker">${t('ORDER PREVIEW','پیش‌نمایش سفارش')}</span><h2>${t('Make it yours.','برای شما.')}</h2><div class="order-product"><img src="${p.image}" alt="" width="800" height="1200"><div><strong>${p.name}</strong><small>${p.platform} · ${license==='studio'?t('Studio','استودیو'):t('Personal','شخصی')}</small></div><b>${amount?'$'+amount:t('Free','رایگان')}</b></div><p class="order-disclosure">${t('Demo only. Save a draft on this device. Nothing is sent and no payment is processed.','نسخه نمونه؛ پیش‌نویس فقط در این دستگاه ذخیره می‌شود. اطلاعات ارسال و پرداخت پردازش نمی‌شود.')}</p><label>${t('Your name','نام شما')}<input name="orderName" autocomplete="name" required maxlength="100"></label><label>${t('Email address','ایمیل')}<input name="orderEmail" type="email" autocomplete="email" required maxlength="180" dir="ltr"></label><label>${t('A note, if you like','توضیحات، در صورت نیاز')}<textarea name="orderNote" rows="3" maxlength="1200"></textarea></label>${action(t('Save order draft','ذخیره پیش‌نویس'),'type="submit"')}<p role="status"></p></form>`,trigger);try{const draft=JSON.parse(localStorage.getItem('yasin-order-draft')||'null');if(draft?.product===id){modal.querySelector('[name="orderName"]').value=draft.name||'';modal.querySelector('[name="orderEmail"]').value=draft.email||'';modal.querySelector('[name="orderNote"]').value=draft.note||'';}}catch{}}
+function order(id,trigger){const p=catalog.find(x=>x.id===id);if(!p)return;const license=trigger.dataset.license==='studio'?'studio':'personal';const amount=p.price?(p.price+(license==='studio'?40:0)):0;showModal(`<form class="market-order-form" data-product="${p.id}" data-license="${license}" dir="${rtl()?'rtl':'ltr'}"><span class="market-kicker">${t('ORDER PREVIEW','پیش‌نمایش سفارش')}</span><h2>${t('Make it yours.','برای شما.')}</h2><div class="order-product"><img src="${p.image}" alt="" width="800" height="1200"><div><strong>${p.name}</strong><small>${p.platform} · ${license==='studio'?t('Studio','استودیو'):t('Personal','شخصی')}</small></div><b>${amount?formatPrice(amount):t('Free','رایگان')}</b></div><p class="order-disclosure">${t('Demo only. Save a draft on this device. Nothing is sent and no payment is processed.','نسخه نمونه؛ پیش‌نویس فقط در این دستگاه ذخیره می‌شود. اطلاعات ارسال و پرداخت پردازش نمی‌شود.')}</p><label>${t('Your name','نام شما')}<input name="orderName" autocomplete="name" required maxlength="100"></label><label>${t('Email address','ایمیل')}<input name="orderEmail" type="email" autocomplete="email" required maxlength="180" dir="ltr"></label><label>${t('A note, if you like','توضیحات، در صورت نیاز')}<textarea name="orderNote" rows="3" maxlength="1200"></textarea></label>${action(t('Save order draft','ذخیره پیش‌نویس'),'type="submit"')}<p role="status"></p></form>`,trigger);try{const draft=JSON.parse(localStorage.getItem('yasin-order-draft')||'null');if(draft?.product===id){modal.querySelector('[name="orderName"]').value=draft.name||'';modal.querySelector('[name="orderEmail"]').value=draft.email||'';modal.querySelector('[name="orderNote"]').value=draft.note||'';}}catch{}}
 function closeGlassFilters(event) {
   const active = event.target.closest('.market-filter');
   host?.querySelectorAll('.market-filter[open]').forEach(filter => {
@@ -723,7 +817,33 @@ if (b.hasAttribute('data-market-reset')) {
   host.querySelector('.filter-search input').focus({ preventScroll: true });
   return;
 }
-if(b.dataset.collection){query=category=type='';platform=b.dataset.collection;host.querySelectorAll('[data-market-search]').forEach(x=>x.value='');host.querySelectorAll('[data-market-filter]').forEach(x=>x.value=x.dataset.marketFilter==='platform'?platform:'');results();host.querySelector('#market-catalog').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})}if(b.dataset.faqTab && faq!==b.dataset.faqTab){const previous=faqLens?.bounds();faq=b.dataset.faqTab;host.querySelectorAll('[data-faq-tab]').forEach((x,i)=>{const yes=x===b;x.setAttribute('aria-selected',yes);x.tabIndex=yes?0:-1;if(yes)host.querySelector('#market-faq-panel').setAttribute('aria-labelledby','faq-tab-'+i)});renderFaqPanel();faqLens?.position(previous)}if (b.dataset.gallery) openGallery(b);
+if (b.dataset.collection) {
+  query = type = '';
+  category = standalone ? b.dataset.collection : '';
+  platform = standalone ? '' : b.dataset.collection;
+  host.querySelectorAll('[data-market-search]').forEach(input => input.value = '');
+  const filters = {platform, category, type};
+  host.querySelectorAll('[data-market-filter]').forEach(input => input.value = filters[input.dataset.marketFilter]);
+  results();
+  const destination = host.querySelector('#market-catalog');
+  if (standalone) destination.focus({preventScroll:true});
+  destination.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+  return;
+}
+if (b.dataset.faqTab && faq !== b.dataset.faqTab) {
+  const previous = faqLens?.bounds();
+  faq = b.dataset.faqTab;
+  host.querySelectorAll('[data-faq-tab]').forEach(tab => {
+    const active = tab === b;
+    tab.setAttribute('aria-selected',active);
+    tab.tabIndex = active ? 0 : -1;
+    if (active) host.querySelector('#market-faq-panel').setAttribute('aria-labelledby',tab.id);
+  });
+  renderFaqPanel();
+  faqLens?.position(previous);
+  return;
+}
+  if (b.dataset.gallery) openGallery(b);
   if (b.dataset.order) order(b.dataset.order, b);
 }
 
@@ -732,7 +852,7 @@ function openGallery(trigger) {
   const product = catalog.find(item => item.id === trigger.dataset.gallery);
   galleryFrames = productFrames(product);
   galleryIndex = Number(trigger.dataset.frame ?? 0);
-  showModal(`<div class="market-lightbox market-detail-lightbox" dir="${fa() ? 'rtl' : 'ltr'}">
+  showModal(`<div class="market-lightbox market-detail-lightbox" dir="${rtl() ? 'rtl' : 'ltr'}">
     <h2><bdi>${product.name}</bdi></h2>
     <img width="800" height="1200" alt="">
     <div class="market-gallery-controls">
@@ -752,7 +872,7 @@ function moveGallery(step) {
   const image = gallery.querySelector('img');
   image.src = frame.src;
   image.alt = frame.label;
-  gallery.querySelector('[role="status"]').textContent = `${galleryIndex + 1} / ${galleryFrames.length} · ${frame.label}`;
+  gallery.querySelector('[role="status"]').textContent = `${formatNumber(galleryIndex + 1)} / ${formatNumber(galleryFrames.length)} · ${frame.label}`;
 }
 
 let clearStoreLenses = [];
@@ -764,13 +884,8 @@ function mount(el,id,initialCategory=''){unmount();host=el;if(initialCategory)ca
     const controls = [...el.querySelectorAll('.market-card-glass, .market-glass-surface')];
     import('/concept-02/glass-action.mjs?v=1').then(({glassActionContent}) => {
       if (host !== el) return;
-      const paths = {
-        Framer:'M5 3h14v6h-7l7 6H5v-6h7L5 3Zm0 12h7v6L5 15Z',
-        Figma:'M12 12a3 3 0 1 1 3 3 3 3 0 0 1-3-3Zm-3 9a3 3 0 0 0 3-3v-3H9a3 3 0 0 0 0 6Zm0-6h3V9H9a3 3 0 0 0 0 6Zm3-6h3a3 3 0 0 0 0-6h-3v6ZM9 9h3V3H9a3 3 0 0 0 0 6Z',
-        Webflow:'m3 6 3 12h3l3-7 2 7h3l4-12h-4l-2 7-2-7h-3l-3 7-1-7Z',
-      };
       el.querySelectorAll('.market-collection-action').forEach(button => {
-        const icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[button.dataset.collection]}"/></svg>`;
+        const icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${collectionTopics[button.dataset.collection].icon}</svg>`;
         button.innerHTML = glassActionContent(button.textContent,icon);
       });
       const kaiIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.2-3.6A8.5 8.5 0 1 1 20.5 11.5Z"/><path d="M8 11.5h.01m4 0h.01m4 0h.01" stroke-width="2.25"/></svg>';

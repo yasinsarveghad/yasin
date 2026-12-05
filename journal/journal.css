@@ -1,3 +1,12 @@
+@import url("/concept-02/section-tags.css?v=1");
+
+@font-face {
+  font-family: Vazirmatn;
+  src: url("/kaviyan-concept/assets/vazirmatn-variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 @view-transition { navigation: auto; }
 
 .journal-page {
@@ -31,6 +40,8 @@ html[data-theme="dark"] .journal-page {
 .journal-main a:focus-visible { outline: 2px solid #458cf1; outline-offset: 5px; }
 .journal-main h1, .journal-main h2, .journal-main h3, .journal-main p, .journal-main figure { margin: 0; }
 .journal-main h1, .journal-main h2, .journal-main h3 { line-height: 1.13; letter-spacing: -.045em; font-weight: 650; text-wrap: balance; }
+.journal-main[dir="rtl"] { font-family: Vazirmatn, system-ui, sans-serif; }
+.journal-main[dir="rtl"] :is(h1, h2, h3) { letter-spacing: normal; line-height: 1.35; }
 .journal-main p { color: var(--journal-muted); }
 .journal-visually-hidden, .journal-skip:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .journal-skip:focus { position: fixed; top: 8px; left: 8px; z-index: 1300; background: var(--journal-card); color: var(--journal-ink); padding: 10px 15px; }

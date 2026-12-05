@@ -5,18 +5,18 @@ function portfolioNextSteps(t) {
     ['/templates/#market-catalog', '/concept-02/store-assets/product-overview.png', 1380, 720,
       t('Explore the template store', 'قالب‌های فروشگاه را ببینید'),
       t('Find a ready-made design you can adapt to your project.', 'یک طرح آماده پیدا کنید و آن را با پروژه‌تان تطبیق دهید.')],
-    ['/concept-02/#/contact', '/concept-02/assets/audience/collaboration-portrait.webp', 1122, 1402,
-      t('Send me a message', 'مستقیم به من پیام بدهید'),
-      t('Tell me what you need. I’ll help you choose a starting point, for free.', 'بگویید چه نیاز دارید تا رایگان برای پیدا کردن نقطهٔ شروع مناسب راهنمایی‌تان کنم.')],
+    ['/concept-02/?intent=collaboration' + t('', '&lang=fa') + '#/contact', '/concept-02/assets/audience/collaboration-portrait.webp', 1122, 1402,
+      t('Work with me directly', 'درخواست همکاری مستقیم'),
+      t('Already working on a project? Tell me where your team needs a hand with design, development or troubleshooting.', 'پروژه‌ای در حال اجرا دارید؟ بگویید تیم‌تان در کدام بخش طراحی، توسعه یا رفع مشکل به همراهی نیاز دارد.')],
   ];
 
   return `<section class="ys-next-steps" aria-labelledby="ys-next-title">
     <header class="ys-next-header">
       <div>
         <span class="market-kicker">${t('YOUR NEXT STEP', 'قدم بعدی')}</span>
-        <h2 id="ys-next-title">${t('Still looking?', 'هنوز دنبال گزینهٔ مناسبید؟')}<span>${t('Find the right way forward.', 'قدم بعدی را انتخاب کنید.')}</span></h2>
+        <h2 id="ys-next-title"><span class="ys-next-emphasis">${t('Still looking?', 'هنوز دنبال گزینهٔ مناسبید؟')}</span><span class="ys-next-subtitle">${t('Find the right way forward.', 'قدم بعدی را انتخاب کنید.')}</span></h2>
       </div>
-      <p>${t('Explore ready-made designs or reach out for help finding the right fit.', 'طرح‌های آماده را ببینید یا برای انتخاب گزینهٔ مناسب مستقیم از من کمک بگیرید.')}</p>
+      <p>${t('Pick a ready-made design to get started, or get in touch if you’d like to work together.', 'با یک طرح آماده شروع کنید یا اگر به همکاری نیاز دارید، مستقیم در تماس باشید.')}</p>
     </header>
     <div class="ys-next-grid">
       ${cards.map(([href, src, width, height, title, description], index) => {

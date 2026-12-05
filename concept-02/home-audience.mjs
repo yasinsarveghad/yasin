@@ -2,26 +2,27 @@ import {glassActionContent, mountGlassAction} from './glass-action.mjs?v=1';
 import {mountClearGlass} from './clear-glass.mjs?v=3';
 
 const main = document.getElementById('main');
+const regional = window.PortfolioRegional;
 const gridSelector = '#product [data-framer-name="Feature Grid"]';
 const expandIcon = '<svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
 const cards = [
   {
-    key: 'products', href: '/templates/',
+    key: 'products', href: regional?.href('templates') ?? '/templates/',
     icon: 'M4 8h16l1 12H3L4 8Zm4 0V6a4 4 0 0 1 8 0v2',
     en: ['Products', 'Start with a ready-made template and make it yours.', 'Explore Store'],
     fa: ['محصولات', 'با یک قالب آماده شروع کن و اون رو برای خودت شخصی‌سازی کن.', 'مشاهدهٔ فروشگاه'],
   },
   {
-    key: 'services', href: '/concept-02/#/services',
+    key: 'services', href: regional?.href('services') ?? '/concept-02/#/services',
     icon: 'M5 7h14v12H5zM9 7V5h6v2M5 12h14m-8 0v2h2v-2',
     en: ['Services', 'Find the right service for your website, AI agent, workflow or platform.', 'Explore services'],
     fa: ['خدمات', 'برای وب‌سایت، ایجنت، اتوماسیون یا پلتفرمت خدمات مناسب رو پیدا کن.', 'مشاهدهٔ خدمات'],
   },
   {
-    key: 'collaboration', href: '/concept-02/#/contact',
+    key: 'collaboration', href: regional?.href('contact', '?intent=collaboration') ?? '/concept-02/?intent=collaboration#/contact',
     icon: 'M21 11.5a8 8 0 0 1-8 8H9l-5 2 1.2-4.1A8 8 0 0 1 3 11.5a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8ZM8 11.5h.01m4 0h.01m4 0h.01',
-    en: ['Direct collaboration', 'Tell me what you’re building and we’ll talk through the next step.', 'Discuss your project'],
-    fa: ['همکاری مستقیم', 'بگو چه چیزی در ذهنته تا با هم دربارهٔ قدم بعدی صحبت کنیم.', 'درخواست همکاری'],
+    en: ['Direct collaboration', 'Already working on a project? Get help with a specific part of design or development.', 'Discuss your project'],
+    fa: ['همکاری مستقیم', 'پروژه‌ای در حال اجرا دارید؟ برای یک بخش مشخص از طراحی یا توسعه کمک بگیرید.', 'درخواست همکاری'],
   },
 ];
 
@@ -74,11 +75,13 @@ function setActive(selected) {
 function updateLanguage() {
   const fa = (window.PortfolioLanguage?.current ?? document.documentElement.lang) === 'fa';
   controls.forEach(({select, label, title, description}, index) => {
-    const [heading, detail, action] = cards[index][fa ? 'fa' : 'en'];
+    const {en, fa: persian} = cards[index];
+    const [heading, detail, action] = en.map((phrase, i) => regional?.t?.(phrase, persian[i]) ?? (fa ? persian[i] : phrase));
     title.textContent = heading;
     description.textContent = detail;
     label.textContent = action;
-    select.setAttribute('aria-label', fa ? `باز کردن کارت ${heading}` : `Expand ${heading}`);
+    select.setAttribute('aria-label', regional?.t?.(`Expand ${en[0]}`, `باز کردن کارت ${persian[0]}`) ??
+      (fa ? `باز کردن کارت ${heading}` : `Expand ${heading}`));
   });
 }
 

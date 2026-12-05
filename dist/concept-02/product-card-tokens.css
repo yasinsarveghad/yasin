@@ -1,0 +1,13 @@
+:root {
+  --product-card-gradient: linear-gradient(90deg, #268efd, #ca6fff 52%, #ff3b7d);
+  --product-card-text-gradient: linear-gradient(90deg, #1769c7, #a54ac8 52%, #cc2863);
+  --product-card-elevation: 0 2px 5px rgb(24 28 38 / 5%), 0 9px 19px -8px rgb(24 28 38 / 12%);
+}
+html[data-theme='dark'] {
+  --product-card-text-gradient: var(--product-card-gradient);
+  --product-card-elevation: 0 2px 5px rgb(0 0 0 / 13%), 0 9px 19px -8px rgb(0 0 0 / 27%);
+}
+@media (max-width: 599px) {
+  :root { --product-card-elevation: 0 1px 3px rgb(24 28 38 / 5%), 0 6px 12px -6px rgb(24 28 38 / 13%); }
+  html[data-theme='dark'] { --product-card-elevation: 0 1px 3px rgb(0 0 0 / 13%), 0 6px 12px -6px rgb(0 0 0 / 27%); }
+}

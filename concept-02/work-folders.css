@@ -13,7 +13,8 @@ body.dark .work-collection{--front:linear-gradient(140deg,#414147,#303035 65%,#3
 .work-collection .collection-top>span:last-child{letter-spacing:0;font-size:11px;display:flex;gap:14px}
 .work-collection .collection-top b{font-weight:400}
 .work-collection .folders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:72px 58px;padding:34px 15px 64px}
-.work-collection .folder-item{text-align:left;min-width:0;display:block}
+.work-collection .folder-item{text-align:start;min-width:0;display:block}
+.work-collection:dir(rtl) :is(.collection-top,.folder-caption strong){letter-spacing:normal}
 .work-collection .folder-scene{display:block;width:100%;height:285px;position:relative;isolation:isolate;perspective:1000px;--accent:#6b6d7b}
 .work-collection .folder-back{position:absolute;inset:28px 0 5px;border-radius:29px;background:var(--back);border:1px solid #ffffffb0;box-shadow:0 2px 4px #22222c04}
 .work-collection .folder-back:before{content:'';position:absolute;top:-17px;left:-1px;width:37%;height:45px;border-radius:23px 28px 0 0;background:var(--back);border-top:1px solid #ffffffb0;border-left:1px solid #ffffffb0;transform:skewX(15deg);transform-origin:bottom left}

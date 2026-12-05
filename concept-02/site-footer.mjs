@@ -1,16 +1,15 @@
 import {glassActionContent, mountGlassAction} from './glass-action.mjs?v=1';
 
 const footer = document.querySelector('[data-yasin-footer]');
-const portfolio = route => '/concept-02/#/' + route;
-const groups = [
+const groups = portfolio => [
   ['Explore', 'کاوش', [
     ['Work', 'نمونه‌کارها', portfolio('work')],
     ['Services', 'خدمات', portfolio('services')],
-    ['Store', 'فروشگاه', '/templates/'],
+    ['Store', 'فروشگاه', portfolio('store')],
   ]],
   ['Yasin', 'یاسین', [
     ['About', 'درباره', portfolio('about')],
-    ['Journal', 'مجله', '/journal/'],
+    ['Journal', 'مجله', portfolio('blog')],
     ['Home', 'صفحهٔ اصلی', portfolio('home')],
   ]],
   ['Connect', 'ارتباط', [
@@ -96,10 +95,21 @@ function handleSocialPointer(event) {
 function renderFooter() {
   setSocialHover(undefined);
   disposeGlass?.();
-  const persian = (window.PortfolioLanguage?.current ?? document.documentElement.lang) === 'fa';
+  const page = document.documentElement;
+  const regional = window.PortfolioRegional;
+  const persian = (regional?.language ?? window.PortfolioLanguage?.current ?? page.lang) === 'fa';
+  const requested = new URLSearchParams(location.search).get('lang');
+  const locale = page.dataset.fixedLocale || (requested === 'en' || requested === 'fa' ? requested : persian ? 'fa' : '');
+  const query = locale ? '?lang=' + locale : '';
+  const portfolio = route => {
+    if (regional) return regional.href(route === 'home' ? '' : route === 'store' ? 'templates' : route === 'blog' ? 'journal' : route);
+    if (route === 'store') return '/templates/' + query;
+    if (route === 'blog') return '/journal/' + query;
+    return '/concept-02/' + query + '#/' + route;
+  };
   const label = (en, fa) => persian ? fa : en;
-  footer.lang = label('en', 'fa');
-  footer.dir = label('ltr', 'rtl');
+  footer.lang = regional?.code ?? label('en', 'fa');
+  footer.dir = regional?.language === 'ar' ? 'rtl' : label('ltr', 'rtl');
   footer.innerHTML = `<div class="ys-footer-panel">
     <div class="ys-footer-top">
       <div class="ys-footer-brand">
@@ -110,7 +120,7 @@ function renderFooter() {
         <p>${label('Automation, websites and interfaces by Yasin Sarveghad.', 'اتوماسیون، وب‌سایت و طراحی رابط کاربری از یاسین سروقد.')}</p>
         <a class="ys-footer-action entry-store market-glass-surface" href="${portfolio('contact')}">${glassActionContent(label('Start a project', 'شروع پروژه'), projectIcon)}</a>
       </div>
-      ${groups.map(([en, fa, links]) => `<nav aria-label="${label(en, fa)}">
+      ${groups(portfolio).map(([en, fa, links]) => `<nav aria-label="${label(en, fa)}">
         <h3>${label(en, fa)}</h3>
         <ul>${links.map(([en, fa, href]) => `<li><a href="${href}">${label(en, fa)}</a></li>`).join('')}</ul>
       </nav>`).join('')}

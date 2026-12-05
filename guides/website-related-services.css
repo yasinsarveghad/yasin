@@ -1,0 +1,142 @@
+.website-related-services {
+  --website-card-gap: 14px;
+  max-inline-size: 1000px;
+  margin: clamp(62px, 9.5vw, 128px) auto;
+  scroll-margin-block-start: 76px;
+}
+.website-services-intro {
+  max-inline-size: 520px;
+  margin: 0 auto clamp(27px, 5.5vw, 72px);
+  text-align: center;
+}
+.website-services-eyebrow {
+  margin-block-end: 14px;
+  color: var(--guide-muted);
+  font-size: .86rem;
+  font-weight: 600;
+}
+.website-services-intro h2 {
+  font-size: clamp(2.15rem, 4.7vw, 3rem);
+  font-weight: 590;
+  line-height: 1.08;
+  letter-spacing: -.037em;
+  text-wrap: balance;
+}
+html[lang='fa'] .website-services-intro h2 {
+  font-size: clamp(1.7rem, 4.1vw, 2.7rem);
+  line-height: 1.35;
+  letter-spacing: normal;
+}
+.website-services-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: var(--website-card-gap);
+  list-style: none;
+}
+.website-services-grid > li { display: flex; min-inline-size: 0; }
+.website-service-option {
+  display: grid;
+  grid-template-rows: auto minmax(0,1fr) auto;
+  flex: 1 1 auto;
+  gap: clamp(20px, 2.7vw, 36px);
+  min-inline-size: 0;
+  padding: clamp(16px, 2.1vw, 22px);
+  border-radius: 14px;
+  background: var(--guide-paper);
+  box-shadow: var(--guide-card-shadow);
+  color: var(--guide-ink);
+  text-decoration: none;
+}
+.website-service-thumb {
+  position: relative;
+  display: block;
+  place-self: start;
+  inline-size: 78px;
+  block-size: 42px;
+  border-radius: 999px;
+  background: var(--guide-paper);
+  box-shadow: 0 0 12px rgb(0 0 0 / 15%);
+  overflow: hidden;
+}
+.website-service-thumb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--guide-paper);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.website-service-image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.website-service-copy { display: grid; align-content: start; gap: 6px; min-inline-size: 0; }
+.website-service-copy h3 {
+  font-size: clamp(1.18rem,2.1vw,1.5rem);
+  font-weight: 610;
+  letter-spacing: -.022em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+html[lang='fa'] .website-service-copy h3 { letter-spacing: normal; line-height: 1.43; }
+.website-service-copy p {
+  color: var(--guide-muted);
+  font-size: .94rem;
+  line-height: 1.52;
+}
+.website-service-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 10px;
+}
+.website-service-footer > div { display: grid; gap: 3px; }
+.website-service-footer small { color: var(--guide-muted); font-size: .79rem; }
+.website-service-footer strong { font-size: 1.05rem; font-weight: 620; line-height: 1.35; }
+.website-service-arrow {
+  --website-arrow-turn: 45deg;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  flex: 0 0 34px;
+  place-items: center;
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: 50%;
+  color: var(--guide-ink);
+}
+.website-service-arrow svg {
+  display: block;
+  inline-size: 16px;
+  block-size: 16px;
+  rotate: 0deg;
+  transform-box: view-box;
+  transform-origin: center;
+  transition: rotate 400ms var(--guide-ease);
+}
+.website-service-arrow:dir(rtl) { --website-arrow-turn: -45deg; }
+.website-service-arrow:dir(rtl) svg { scale: -1 1; }
+.website-service-option:focus-visible { outline: 2px solid var(--guide-accent); outline-offset: 4px; }
+.website-service-option:focus-visible .website-service-arrow svg { rotate: var(--website-arrow-turn); }
+@media (hover:hover) and (pointer:fine) {
+  .website-service-option:hover .website-service-arrow svg { rotate: var(--website-arrow-turn); }
+}
+@media (max-width: 809px) {
+  .website-services-grid {
+    grid-template-columns: minmax(0,1fr);
+    max-inline-size: 520px;
+    margin-inline: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .website-service-arrow svg { transition: none; }
+}
+@media (forced-colors: active) {
+  .website-service-option, .website-service-arrow { outline: 1px solid CanvasText; outline-offset: -1px; }
+  .website-service-option:focus-visible { outline-color: Highlight; }
+}

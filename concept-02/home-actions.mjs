@@ -1,6 +1,9 @@
 import {glassActionContent, mountGlassAction} from './glass-action.mjs?v=1';
 
-const portfolio = route => '/concept-02/#/' + route;
+const regional = window.PortfolioRegional;
+const portfolio = route => regional?.href(route) ?? '/concept-02/#/' + route;
+const journal = regional?.href('journal') ?? '/journal/';
+const store = regional?.href('templates') ?? '/templates/';
 const icon = path => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
 const icons = {
   services: icon('M5 7h14v12H5zM9 7V5h6v2M5 12h14m-8 0v2h2v-2'),
@@ -14,20 +17,29 @@ const actions = {
   './services': ['Explore services', 'مشاهدهٔ خدمات', portfolio('services'), 'services'],
   './projects': ['View selected work', 'مشاهدهٔ نمونه‌کارها', portfolio('work'), 'work'],
   './gallery': ['Explore the portfolio', 'مشاهدهٔ پرتفولیو', portfolio('work'), 'work'],
-  './blog': ['Explore the journal', 'مشاهدهٔ مجله', '/journal/', 'journal'],
-  './blog/northfold-4x-social-cuts': ['Explore design notes', 'یادداشت‌های طراحی', '/journal/topics/interface-design/', 'journal'],
-  './blog/reusable-video-editing-workflows': ['Explore automation notes', 'یادداشت‌های اتوماسیون', '/journal/topics/automation/', 'journal'],
-  './blog/maison-vire-120-localized-edits': ['Explore automation notes', 'یادداشت‌های اتوماسیون', '/journal/topics/automation/', 'journal'],
-  './blog/ai-video-editing-guide': ['Explore AI notes', 'یادداشت‌های هوش مصنوعی', '/journal/topics/ai-systems/', 'journal'],
-  './pricing': ['Explore the store', 'مشاهدهٔ فروشگاه', '/templates/', 'store'],
+  './blog': ['Explore the journal', 'مشاهدهٔ مجله', journal, 'journal'],
+  './pricing': ['Explore the store', 'مشاهدهٔ فروشگاه', store, 'store'],
 };
+const approvedActions = new Map(Object.entries(actions).map(([key, spec]) => [new URL(spec[2], location.href).pathname, key]));
 const legacySelector = 'a.framer-COTOK';
 const main = document.getElementById('main');
 const replacements = new Map();
 let scheduled = false;
 
 function actionFor(legacy) {
-  const href = legacy.getAttribute('href')?.replace(/^(?:\.\.?\/)+|^\//, './');
+  const currentHref = legacy.dataset.homeDestination ?? legacy.getAttribute('href');
+  if (legacy.dataset.homeAction === 'note') {
+    return currentHref === '/journal/' || currentHref === journal
+      ? ['Explore the journal', 'مشاهدهٔ مجله', currentHref, 'journal']
+      : ['Read the article', 'خواندن یادداشت', currentHref, 'journal'];
+  }
+  let href = currentHref?.replace(/^(?:\.\.?\/)+|^\//, './');
+  if (regional && currentHref?.startsWith('/')) {
+    const pathname = new URL(currentHref, location.href).pathname;
+    if (pathname === new URL(portfolio('contact'), location.href).pathname) href = './contact';
+    else if (pathname === new URL(portfolio('work'), location.href).pathname) href = legacy.closest('#projects') ? './projects' : './gallery';
+    else href = approvedActions.get(pathname) ?? href;
+  }
   if (href?.startsWith('mailto:')) {
     return legacy.closest('section[data-framer-name="FAQ"]')
       ? ['Contact support', 'تماس با پشتیبانی', portfolio('contact')]
@@ -47,11 +59,11 @@ function syncActions() {
     replacements.delete(slot);
   }
   for (const legacy of main.querySelectorAll(legacySelector)) {
-    legacy.dataset.homeReplaced = '';
     const spec = actionFor(legacy);
     if (!spec) continue;
+    legacy.dataset.homeReplaced = '';
     const [en, fa, href, symbol] = spec;
-    const label = persian ? fa : en;
+    const label = regional?.t?.(en, fa) ?? (persian ? fa : en);
     const slot = legacy.parentElement;
     let state = replacements.get(slot);
     if (!state) {
@@ -72,6 +84,7 @@ function syncActions() {
       }).catch(() => {});
     } else {
       if (!state.action.isConnected) legacy.before(state.action);
+      if (state.action.getAttribute('href') !== href) state.action.href = href;
       if (state.label !== label) {
         state.labelNode.textContent = label;
         state.label = label;
@@ -89,9 +102,10 @@ function scheduleSync() {
 function mount() {
   syncActions();
   new MutationObserver(records => {
-    if (records.some(({addedNodes, removedNodes}) => [...addedNodes, ...removedNodes].some(node =>
-      node.nodeType === Node.ELEMENT_NODE && (node.matches(legacySelector) || node.querySelector(legacySelector))))) scheduleSync();
-  }).observe(main, {childList: true, subtree: true});
+    if (records.some(({target, addedNodes, removedNodes, type}) =>
+      type === 'attributes' ? target.matches(legacySelector) : [...addedNodes, ...removedNodes].some(node =>
+        node.nodeType === Node.ELEMENT_NODE && (node.matches(legacySelector) || node.querySelector(legacySelector))))) scheduleSync();
+  }).observe(main, {childList: true, subtree: true, attributes: true, attributeFilter: ['href']});
   new MutationObserver(scheduleSync).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
 }
 

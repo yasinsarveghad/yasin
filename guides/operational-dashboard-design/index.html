@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-fixed-locale="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Operational dashboard design: Choose metrics, alerts and actions · Yasin Sarveghad</title>
+<meta name="description" content="A practical guide to defining the numbers a team can act on, choosing the right dashboard view and handling unreliable data.">
+<link rel="canonical" href="https://yasin.titanaraino.chatgpt.site/guides/operational-dashboard-design/">
+<link rel="alternate" hreflang="en-US" href="https://yasin.titanaraino.chatgpt.site/guides/operational-dashboard-design/">
+<link rel="alternate" hreflang="es-ES" href="https://yasin.titanaraino.chatgpt.site/es-es/guides/operational-dashboard-design/">
+<link rel="alternate" hreflang="de-DE" href="https://yasin.titanaraino.chatgpt.site/de-de/guides/operational-dashboard-design/">
+<link rel="alternate" hreflang="zh-CN" href="https://yasin.titanaraino.chatgpt.site/zh-cn/guides/operational-dashboard-design/">
+<link rel="alternate" hreflang="zh-TW" href="https://yasin.titanaraino.chatgpt.site/zh-tw/guides/operational-dashboard-design/">
+<link rel="alternate" hreflang="fa-IR" href="https://yasin.titanaraino.chatgpt.site/guides/operational-dashboard-design/fa/">
+<link rel="alternate" hreflang="ar-AE" href="https://yasin.titanaraino.chatgpt.site/ar-ae/guides/operational-dashboard-design/">
+<link rel="alternate" hreflang="en" href="https://yasin.titanaraino.chatgpt.site/guides/operational-dashboard-design/">
+<link rel="alternate" hreflang="fa" href="https://yasin.titanaraino.chatgpt.site/guides/operational-dashboard-design/fa/">
+<link rel="alternate" hreflang="x-default" href="https://yasin.titanaraino.chatgpt.site/guides/operational-dashboard-design/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Operational dashboard design: Choose metrics, alerts and actions">
+<meta property="og:description" content="A practical guide to defining the numbers a team can act on, choosing the right dashboard view and handling unreliable data.">
+<meta property="og:image" content="https://yasin.titanaraino.chatgpt.site/concept-02/work-assets/artwork/ys-platform.webp">
+<meta property="og:url" content="https://yasin.titanaraino.chatgpt.site/guides/operational-dashboard-design/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/concept-02/favicon/favicon.svg?v=yasin-4">
+<link rel="apple-touch-icon" sizes="180x180" href="/concept-02/favicon/favicon-light-180.png?v=yasin-4">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Operational dashboard design: Choose metrics, alerts and actions","description":"A practical guide to defining the numbers a team can act on, choosing the right dashboard view and handling unreliable data.","image":"https://yasin.titanaraino.chatgpt.site/concept-02/work-assets/artwork/ys-platform.webp","mainEntityOfPage":"https://yasin.titanaraino.chatgpt.site/guides/operational-dashboard-design/","inLanguage":"en","dateModified":"2026-12-02","author":{"@type":"Person","name":"Yasin Sarveghad","url":"https://yasin.titanaraino.chatgpt.site/concept-02/#/about"}}</script>
+<script>try { const theme=localStorage.getItem('yasin-portfolio-theme'); document.documentElement.dataset.theme=['light','dark'].includes(theme)?theme:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'; } catch {}</script>
+<link rel="stylesheet" href="/sidefolio/dist/fonts.css">
+<link rel="stylesheet" href="/concept-02/entry-navigation.css?v=19">
+<link rel="stylesheet" href="/concept-02/connect-card.css?v=header-actions">
+<link rel="stylesheet" href="/concept-02/route-wave.css?v=4">
+<link rel="stylesheet" href="/concept-02/site-footer.css?v=text-fade">
+<link rel="stylesheet" href="/guides/website-guide.css?v=5">
+<link rel="stylesheet" href="/guides/layouts/shared.css?v=1">
+<link rel="stylesheet" href="/guides/layouts/design.css?v=4">
+<link rel="stylesheet" href="/guides/dashboard-arvio.css?v=3">
+<link rel="stylesheet" href="/guides/website-related-services.css?v=4">
+<link rel="stylesheet" href="/kaviyan-concept/faq.css?v=question-box">
+<link rel="stylesheet" href="/guides/guide-materials.css?v=1">
+<link rel="stylesheet" href="/concept-02/section-tags.css?v=1">
+<link rel="stylesheet" href="/guides/related-guides-expandable.css?v=1">
+<script defer src="/concept-02/route-wave.js?v=4"></script>
+<script defer src="/concept-02/shell-context.js?v=guide-locale"></script>
+<script defer src="/kaviyan-concept/portfolio-nav.js?v=regional-copy-217"></script>
+<script type="module" src="/concept-02/site-footer.mjs?v=guide-links"></script>
+<script type="module" src="/concept-02/site-scroll.mjs?v=guide-mobile"></script>
+<script type="module" src="/guides/layouts/shared-ui.mjs?v=2"></script>
+<script type="module" src="/guides/layouts/design-ui.mjs?v=3"></script>
+<script type="module" src="/guides/dashboard-arvio-ui.mjs?v=3"></script>
+<script type="module" src="/guides/related-guides-expandable.mjs?v=1"></script>
+</head>
+<body class="guide-page" data-site-scroll-anchors data-guide-service="dashboards">
+<a class="guide-skip" href="#guide-main">Skip to content</a>
+<main class="guide-wrap" id="guide-main" tabindex="-1">
+  <article aria-labelledby="guide-title" class="guide-bespoke">
+<div class="arvio-guide" data-arvio-guide>
+    <header class="arvio-hero">
+      <div class="arvio-hero-copy">
+        <h1 id="guide-title">See what needs <br><span>your attention.</span></h1>
+        <p class="arvio-hero-lead">A practical guide to defining the numbers a team can act on, choosing the right dashboard view and handling unreliable data.</p>
+        <div class="arvio-actions"><a class="entry-store market-glass-surface guide-action guide-action--jump" data-guide-glass href="#dashboard-lab"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></span><span>Try the sample</span></a><a class="entry-contact entry-contact--standalone" href="/concept-02/?lang=en#/services/dashboards">View the service</a></div>
+        <div class="guide-byline"><a href="/concept-02/?lang=en#/about"><img src="/sidefolio/dist/assets/yasin-sarveghad.webp" alt="" width="32" height="32">Yasin Sarveghad</a><time datetime="2026-12-02">December 2, 2026</time></div>
+        <div class="arvio-signals"><ul class="arvio-signal-list" aria-label="Sources used in an operational dashboard"><li>Schedules</li><li>Dispatch</li><li>Teams</li><li>Alerts</li><li>Reports</li></ul><div class="arvio-signal-viewport" aria-hidden="true"><div class="arvio-signal-track"><ul class="arvio-signal-group"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M7 16v-4m5 4V8m5 8V5"/></svg>Schedules</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m1-14a3 3 0 0 1 0 6m5 8v-2a4 4 0 0 0-3-4"/></svg>Dispatch</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Zm7 12v5m-2.5-2.5h5"/></svg>Teams</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v4m8-4v4M5 7h14m-12 0v3a5 5 0 0 0 10 0V7M12 15v6"/></svg>Alerts</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 4.5-8 4.5-8-4.5L12 3Zm8 9-8 4.5L4 12m16 4.5L12 21l-8-4.5"/></svg>Reports</li></ul><ul class="arvio-signal-group"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M7 16v-4m5 4V8m5 8V5"/></svg>Schedules</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m1-14a3 3 0 0 1 0 6m5 8v-2a4 4 0 0 0-3-4"/></svg>Dispatch</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Zm7 12v5m-2.5-2.5h5"/></svg>Teams</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v4m8-4v4M5 7h14m-12 0v3a5 5 0 0 0 10 0V7M12 15v6"/></svg>Alerts</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 4.5-8 4.5-8-4.5L12 3Zm8 9-8 4.5L4 12m16 4.5L12 21l-8-4.5"/></svg>Reports</li></ul></div></div><button type="button" class="arvio-signal-pause guide-lens" aria-label="Pause the sources strip" aria-pressed="false" data-arvio-pause hidden><i aria-hidden="true"></i></button></div>
+      </div>
+      <figure class="arvio-hero-media" data-arvio-hero-image>
+        <div class="arvio-hero-frame"><div class="arvio-window-bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="/guides/assets/arvio/hero.webp" width="1440" height="1024" alt="Illustrative operations dashboard with charts, a map and key indicators" decoding="async" fetchpriority="high"></div>
+      </figure>
+    </header>
+
+    <section class="guide-section arvio-introduction" id="choose" data-arvio-section="introduction">
+      <header class="arvio-heading arvio-heading--center" data-arvio-reveal><h2>Bring the signals together. <br><span>Give the team a clear next step.</span></h2><p>Start with a decision your team makes repeatedly. Give each metric a clear definition, source and owner. Show when the data was last updated and provide a way to inspect the records behind a number.</p></header>
+      <div class="arvio-three arvio-overview-cards">
+        <article class="arvio-overview-card" data-arvio-reveal style="--arvio-index:0"><div><h3>Team overview</h3><p>Choose this when several people need a common reading of priorities. Surface the few indicators that guide the discussion and show their filters and time range.</p></div><figure><img src="/guides/assets/arvio/metrics.webp" width="600" height="600" alt="Illustration of the metrics summary" decoding="async" loading="lazy"></figure></article><article class="arvio-overview-card" data-arvio-reveal style="--arvio-index:1"><div><h3>Operations queue</h3><p>Choose this when a team works through live cases. Make urgency and ownership visible and give the operator a direct route to each record.</p></div><figure><img src="/guides/assets/arvio/teams.webp" width="600" height="600" alt="Illustration of a connected team" decoding="async" loading="lazy"></figure></article><article class="arvio-overview-card" data-arvio-reveal style="--arvio-index:2"><div><h3>Admin panel</h3><p>Choose this when teams need to edit records, manage access or resolve exceptions. Decide which roles can view, approve and change each item.</p></div><figure><img src="/guides/assets/arvio/workflow.webp" width="600" height="600" alt="Illustration of task and alert handoffs" decoding="async" loading="lazy"></figure></article>
+      </div>
+      <div class="arvio-toc"><nav class="layout-toc" aria-label="On this page"><details open class="guide-toc guide-lens">
+    <summary>On this page<span aria-hidden="true">⌄</span></summary>
+    <ul><li><a href="#choose">Compare dashboard views</a></li><li><a href="#essentials">Define sources and actions</a></li><li><a href="#example">Follow a dispatch case</a></li><li><a href="#dashboard-interface">Explore the interface</a></li><li><a href="#prepare">Plan a reliable dashboard</a></li><li><a href="#decision">Compare approaches</a></li></ul>
+  </details></nav></div>
+    </section>
+
+    <section class="guide-section arvio-features" id="essentials" data-arvio-section="features" aria-label="Data and workflow">
+      <div class="arvio-feature" data-arvio-reveal>
+        <figure class="arvio-visual-frame"><div><img src="/guides/assets/arvio/data-view.webp" width="1024" height="728" alt="Illustrative dashboard with sales and forecast charts" decoding="async" loading="lazy"></div></figure>
+        <div class="arvio-feature-copy"><span class="ys-section-tag" data-section-icon="grid">Shared view</span><h2>See commitments and risks together.</h2><p>Show the promised time, current status and person responsible in the same view. A shift lead can review the job and decide who needs to act.</p><ul class="arvio-inputs" role="list"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Job schedule</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Current status</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Assigned team</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Update history</li></ul></div>
+      </div><div class="arvio-feature arvio-feature--reverse" data-arvio-reveal>
+        <figure class="arvio-visual-frame"><div><img src="/guides/assets/arvio/automation-view.webp" width="1024" height="728" alt="Illustrative dashboard with product records and inventory indicators" decoding="async" loading="lazy"></div></figure>
+        <div class="arvio-feature-copy"><span class="ys-section-tag" data-section-icon="grid">Exceptions</span><h2>Bring the next action into the workflow.</h2><p>Pass a job to the right owner with the promised time and latest update attached. Make failed refreshes and unresolved handoffs visible.</p><a class="entry-store market-glass-surface guide-action guide-action--jump" data-guide-glass href="#example"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></span><span>Follow an example</span></a></div>
+      </div>
+    </section>
+
+    <section class="guide-section arvio-process" id="example" data-arvio-section="process">
+      <header class="arvio-heading"><div><span class="ys-section-tag" data-section-icon="grid">How it works</span><h2>From a shift opening to a resolved case.</h2></div><p>Follow an example from the first sign of delay to the next successful update.</p></header>
+      <ol class="arvio-three arvio-step-list" role="list">
+        <li class="arvio-step" data-arvio-reveal style="--arvio-index:0"><span class="arvio-step-number guide-lens">01<span>Scan</span></span><div><h3>See which commitments are at risk.</h3><p>A dispatch lead opens the board at the start of a shift. Jobs due soon appear separately from jobs already late, and the last refresh time sits beside the queue.</p></div><figure><img src="/guides/assets/arvio/step-sources.webp" width="700" height="480" alt="Sample column chart" decoding="async" loading="lazy"></figure></li><li class="arvio-step" data-arvio-reveal style="--arvio-index:1"><span class="arvio-step-number guide-lens">02<span>Inspect</span></span><div><h3>Open the jobs behind the number.</h3><p>The lead opens the overdue list and sees the promised window, current status and responsible team for each job. Old location data is flagged.</p></div><figure><img src="/guides/assets/arvio/step-priority.webp" width="700" height="480" alt="Sample progress gauge" decoding="async" loading="lazy"></figure></li><li class="arvio-step" data-arvio-reveal style="--arvio-index:2"><span class="arvio-step-number guide-lens">03<span>Assign</span></span><div><h3>Give one person the next action.</h3><p>The lead assigns a job for follow-up with enough context to act. The change appears in the activity history, with the original promise retained.</p></div><figure><img src="/guides/assets/arvio/step-verify.webp" width="700" height="480" alt="Sample trend visualization" decoding="async" loading="lazy"></figure></li>
+      </ol>
+    </section>
+
+    <section class="guide-section arvio-interface" id="dashboard-interface" data-arvio-section="interface">
+      <header class="arvio-heading"><div><span class="ys-section-tag" data-section-icon="grid">Dashboard views</span><h2>Give each role the view it needs.</h2></div><p>Compare three ways to present operational data, then try the dispatch example below.</p></header>
+      <fieldset class="arvio-interface-selector" data-arvio-tabs>
+    <legend class="arvio-sr-only">Choose a dashboard view</legend>
+    <div class="arvio-interface-options">
+      <div class="arvio-option"><input id="arvio-option-0" type="radio" name="arvio-view" value="0" data-arvio-tab aria-controls="arvio-panel-0" aria-describedby="arvio-option-note-0" checked>
+        <label for="arvio-option-0"><span class="arvio-option-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M7 16v-4m5 4V8m5 8V5"/></svg></span><strong>Team overview</strong></label>
+        <div class="arvio-option-note"><p id="arvio-option-note-0"><span>A read-only overview and a short metric dictionary.</span></p></div>
+      </div><div class="arvio-option"><input id="arvio-option-1" type="radio" name="arvio-view" value="1" data-arvio-tab aria-controls="arvio-panel-1" aria-describedby="arvio-option-note-1">
+        <label for="arvio-option-1"><span class="arvio-option-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m1-14a3 3 0 0 1 0 6m5 8v-2a4 4 0 0 0-3-4"/></svg></span><strong>Operations queue</strong></label>
+        <div class="arvio-option-note"><p id="arvio-option-note-1"><span>A prioritized queue, detail view and exceptions.</span></p></div>
+      </div><div class="arvio-option"><input id="arvio-option-2" type="radio" name="arvio-view" value="2" data-arvio-tab aria-controls="arvio-panel-2" aria-describedby="arvio-option-note-2">
+        <label for="arvio-option-2"><span class="arvio-option-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Zm7 12v5m-2.5-2.5h5"/></svg></span><strong>Admin panel</strong></label>
+        <div class="arvio-option-note"><p id="arvio-option-note-2"><span>Role-based actions, confirmation states and an activity history.</span></p></div>
+      </div>
+    </div>
+    <div class="arvio-interface-visuals">
+      <figure id="arvio-panel-0" class="arvio-interface-panel" data-arvio-panel="0"><img src="/guides/assets/arvio/interface-components.webp" width="1152" height="819" alt="Illustrative overview with trends and indicators" decoding="async" loading="lazy"><figcaption class="arvio-lens-caption guide-lens">Team overview</figcaption></figure><figure id="arvio-panel-1" class="arvio-interface-panel" data-arvio-panel="1"><img src="/guides/assets/arvio/interface-styles.webp" width="1152" height="819" alt="Illustrative operations view with a prioritized inventory table" decoding="async" loading="lazy"><figcaption class="arvio-lens-caption guide-lens">Operations queue</figcaption></figure><figure id="arvio-panel-2" class="arvio-interface-panel" data-arvio-panel="2"><img src="/guides/assets/arvio/interface-layouts.webp" width="1152" height="819" alt="Illustrative administration view with records and status filters" decoding="async" loading="lazy"><figcaption class="arvio-lens-caption guide-lens">Admin panel</figcaption></figure>
+    </div>
+  </fieldset>
+      <div class="arvio-dispatch" id="arvio-dispatch">
+        <h3>Try a shift on the dispatch board.</h3><p>Choose a queue to see its metrics. Open an action to see what the team could do next, or confirm the arrival for job D-24 in the demo.</p>
+        <figure class="gd-dash-board" id="dashboard-lab">
+    <figcaption><div><span class="gd-dash-board-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 14v3m4-4v4m4-5v5"/></svg></span><strong>Dispatch overview</strong></div><span>Illustrative data</span></figcaption>
+    <fieldset class="gd-dash-views">
+      <legend>Choose a queue to inspect</legend>
+      <div class="gd-dash-filters">
+        <label class="guide-lens"><input type="radio" name="dispatch-view" value="today" checked aria-controls="gd-queue-today"><span>Due soon</span><b>3</b></label><label class="guide-lens"><input type="radio" name="dispatch-view" value="late" aria-controls="gd-queue-late"><span>Overdue</span><b>2</b></label><label class="guide-lens"><input type="radio" name="dispatch-view" value="stale" aria-controls="gd-queue-stale"><span>Stale source</span><b>1</b></label>
+      </div>
+      <p class="gd-dash-status" data-gd-dash-status aria-live="polite"></p>
+      <div class="arvio-queues">
+      <section class="gd-dash-view" data-queue="today" id="gd-queue-today" aria-labelledby="gd-queue-title-today">
+          <div class="gd-dash-view-head"><div><h3 id="gd-queue-title-today">Due soon</h3><p>Compare the time left with the job’s last update.</p></div><span class="gd-dash-freshness"><i aria-hidden="true"></i>Current snapshot</span></div>
+          <dl class="gd-dash-metrics">
+            <div><dt>Jobs in view</dt><dd>3</dd></div>
+            <div><dt>With an owner</dt><dd>3<meter min="0" max="3" value="3" aria-label="Assigned jobs"></meter></dd></div>
+            <div><dt>Awaiting assignment</dt><dd>0</dd></div>
+          </dl>
+          <div class="gd-dash-table-wrap"><table aria-label="Due soon"><thead><tr><th scope="col">Job</th><th scope="col">Promised window</th><th scope="col">Owner</th><th scope="col">Next action</th></tr></thead>
+          <tbody><tr><th scope="row"><bdi dir="ltr">D-24</bdi></th><td><bdi dir="ltr">09:00 – 11:00</bdi></td><td>North team</td><td><details name="gd-queue-actions-today"><summary>Confirm arrival<i aria-hidden="true"></i></summary><div class="arvio-disclosure-body"><p>Confirm the updated arrival estimate with the North team before the promised window closes.</p><div class="arvio-confirmation" hidden>
+    <button class="guide-lens" type="button" aria-pressed="false" data-arvio-confirm>Confirm in demo</button>
+    <p class="arvio-confirm-status" role="status" data-arvio-confirm-status data-confirmed="Arrival confirmed." data-cleared="Confirmation undone."></p>
+  </div></div></details></td></tr><tr><th scope="row"><bdi dir="ltr">D-31</bdi></th><td><bdi dir="ltr">10:00 – 12:00</bdi></td><td>East team</td><td><details name="gd-queue-actions-today"><summary>Check the route<i aria-hidden="true"></i></summary><div class="arvio-disclosure-body"><p>Review the route with dispatch and flag anything that could move the promised window.</p></div></details></td></tr><tr><th scope="row"><bdi dir="ltr">D-38</bdi></th><td><bdi dir="ltr">10:30 – 12:30</bdi></td><td>Central team</td><td><details name="gd-queue-actions-today"><summary>Check readiness<i aria-hidden="true"></i></summary><div class="arvio-disclosure-body"><p>Check whether the materials are ready before the team leaves.</p></div></details></td></tr></tbody></table></div>
+        </section><section class="gd-dash-view" data-queue="late" id="gd-queue-late" aria-labelledby="gd-queue-title-late">
+          <div class="gd-dash-view-head"><div><h3 id="gd-queue-title-late">Overdue</h3><p>Review the promise, then give one person ownership of follow-up.</p></div><span class="gd-dash-freshness"><i aria-hidden="true"></i>Current snapshot</span></div>
+          <dl class="gd-dash-metrics">
+            <div><dt>Jobs in view</dt><dd>2</dd></div>
+            <div><dt>With an owner</dt><dd>1<meter min="0" max="2" value="1" aria-label="Assigned jobs"></meter></dd></div>
+            <div><dt>Awaiting assignment</dt><dd>1</dd></div>
+          </dl>
+          <div class="gd-dash-table-wrap"><table aria-label="Overdue"><thead><tr><th scope="col">Job</th><th scope="col">Promised window</th><th scope="col">Owner</th><th scope="col">Next action</th></tr></thead>
+          <tbody><tr><th scope="row"><bdi dir="ltr">D-09</bdi></th><td><bdi dir="ltr">07:00 – 08:00</bdi></td><td>North team</td><td><details name="gd-queue-actions-late"><summary>Contact the customer<i aria-hidden="true"></i></summary><div class="arvio-disclosure-body"><p>Confirm a revised arrival window and pass it to the customer through the agreed channel.</p></div></details></td></tr><tr><th scope="row"><bdi dir="ltr">D-18</bdi></th><td><bdi dir="ltr">08:00 – 09:00</bdi></td><td>Unassigned</td><td><details name="gd-queue-actions-late"><summary>Assign follow-up<i aria-hidden="true"></i></summary><div class="arvio-disclosure-body"><p>Choose one owner for the delay and preserve the original promise in the history.</p></div></details></td></tr></tbody></table></div>
+        </section><section class="gd-dash-view" data-queue="stale" id="gd-queue-stale" aria-labelledby="gd-queue-title-stale">
+          <div class="gd-dash-view-head"><div><h3 id="gd-queue-title-stale">Stale source</h3><p>Keep the last known information visible and ask someone to verify it.</p></div><span class="gd-dash-freshness"><i aria-hidden="true"></i>Update required</span></div>
+          <dl class="gd-dash-metrics">
+            <div><dt>Jobs in view</dt><dd>1</dd></div>
+            <div><dt>With an owner</dt><dd>1<meter min="0" max="1" value="1" aria-label="Assigned jobs"></meter></dd></div>
+            <div><dt>Awaiting assignment</dt><dd>0</dd></div>
+          </dl>
+          <div class="gd-dash-table-wrap"><table aria-label="Stale source"><thead><tr><th scope="col">Job</th><th scope="col">Promised window</th><th scope="col">Owner</th><th scope="col">Next action</th></tr></thead>
+          <tbody><tr><th scope="row"><bdi dir="ltr">D-41</bdi></th><td><bdi dir="ltr">11:00 – 13:00</bdi></td><td>East team</td><td><details name="gd-queue-actions-stale"><summary>Verify last location<i aria-hidden="true"></i></summary><div class="arvio-disclosure-body"><p>Ask the East team to confirm the location directly. Keep the last known value marked as stale until the source recovers.</p></div></details></td></tr></tbody></table></div>
+        </section>
+      </div>
+    </fieldset>
+  </figure>
+        <p class="arvio-verify"><strong>Confirm the queue reflects the outcome.</strong> When the job is resolved, the next successful refresh moves it out of the active queue. If the source stops updating, the board keeps the last refresh time visible.</p>
+      </div>
+    </section>
+
+    <section class="guide-section arvio-benefits" id="prepare" data-arvio-section="benefits">
+      <header class="arvio-heading"><div><span class="ys-section-tag" data-section-icon="grid">Design decisions</span><h2>What makes the dashboard reliable?</h2></div><p>Describe who makes it, when it happens and what information is missing today.</p></header>
+      <div class="arvio-three arvio-benefit-grid">
+        <article class="arvio-benefit" data-arvio-reveal style="--arvio-index:0"><span class="arvio-benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M7 16v-4m5 4V8m5 8V5"/></svg></span><div><h3>Start with the decision the screen supports.</h3><p>A dispatch lead needs to know which jobs risk missing their promised window. That is a more useful starting point for the dashboard than a list of every available report.</p></div></article><article class="arvio-benefit" data-arvio-reveal style="--arvio-index:1"><span class="arvio-benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m1-14a3 3 0 0 1 0 6m5 8v-2a4 4 0 0 0-3-4"/></svg></span><div><h3>Agree on what counts before charting it.</h3><p>Define an overdue job using its promised end time and current status. Decide what to do with cancellations and delayed source updates, and keep the definition next to the metric.</p></div></article><article class="arvio-benefit" data-arvio-reveal style="--arvio-index:2"><span class="arvio-benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Zm7 12v5m-2.5-2.5h5"/></svg></span><div><h3>Make stale or incomplete data visible.</h3><p>Show the last successful refresh and identify the affected source if an import fails. Keep a last-known value distinguishable from a current one.</p></div></article><article class="arvio-benefit" data-arvio-reveal style="--arvio-index:0"><span class="arvio-benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v4m8-4v4M5 7h14m-12 0v3a5 5 0 0 0 10 0V7M12 15v6"/></svg></span><div><h3>Let people inspect and resolve the issue.</h3><p>Make a total lead to the relevant records. Put actions like assigning an owner where the team can see the record and confirm the change.</p></div></article><article class="arvio-benefit" data-arvio-reveal style="--arvio-index:1"><span class="arvio-benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 4.5-8 4.5-8-4.5L12 3Zm8 9-8 4.5L4 12m16 4.5L12 21l-8-4.5"/></svg></span><div><h3>A definition and sample data</h3><p>Bring a sample export with sensitive details removed. Define the important statuses, timestamps and identifiers.</p></div></article><article class="arvio-benefit" data-arvio-reveal style="--arvio-index:2"><span class="arvio-benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4-2 7-5 7-10V5l-7-3-7 3v7c0 5 3 8 7 10Z"/><path d="m9 12 2 2 4-4"/></svg></span><div><h3>Rules for access and updates</h3><p>List who can view and edit records, how fresh the data needs to be and who handles a failed update.</p></div></article>
+      </div>
+    </section>
+
+    <section class="guide-section arvio-comparison" id="decision" data-arvio-section="comparison">
+      <div class="arvio-comparison-grid" data-arvio-reveal>
+        <header><span class="ys-section-tag" data-section-icon="book">Compare approaches</span><h2>A clear view changes the next action.</h2><p>If your lead has to reconcile a schedule, a message thread and a report before assigning a job, bring the decision into one place.</p><a class="entry-store market-glass-surface guide-action" data-guide-glass href="/concept-02/?service=dashboards&amp;lang=en#/contact"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>Discuss your dashboard</span></a></header>
+        <div class="arvio-matrix-shell">
+    <table class="arvio-matrix"><caption class="arvio-sr-only">Compare a shared operational view with separate tools</caption>
+      <thead><tr><th scope="col">During a shift</th><th scope="col">Operational dashboard</th><th scope="col">Separate tools</th></tr></thead>
+      <tbody><tr><th scope="row">Priorities</th><td><span>In one view</span></td><td><span>Cross-check</span></td></tr><tr><th scope="row">Metric meaning</th><td><span>Defined</span></td><td><span>In several places</span></td></tr><tr><th scope="row">Old data</th><td><span>Flagged</span></td><td><span>Manual check</span></td></tr><tr><th scope="row">Ownership</th><td><span>Visible</span></td><td><span>Ask the team</span></td></tr><tr><th scope="row">Follow-up</th><td><span>From the record</span></td><td><span>Switch tools</span></td></tr></tbody>
+    </table>
+  </div>
+      </div>
+      <details class="arvio-metric-notes"><summary>Should this metric trigger an action?</summary><div class="arvio-disclosure-body"><p>Trace each number from its source to the person who would respond before it earns a spot on the first screen.</p><dl><div><dt>A named owner acts today</dt><dd>Show the metric on the board with a route to affected records.</dd></div><div><dt>A trend informs a periodic review</dt><dd>Put it in a report with a time range and comparison.</dd></div><div><dt>The source is stale or ownership is unclear</dt><dd>Flag the limitation and decide who reviews the records before turning on alerts.</dd></div></dl><dl class="arvio-metric-visual guide-lens" aria-label="Dispatch metric review"><div><dt>Overdue jobs</dt><dd>Owner action</dd></div><div><dt>Weekly completions</dt><dd>Trend report</dd></div><div><dt>No recent update</dt><dd>Show freshness warning</dd></div></dl></div></details>
+      <section class="site-question-box" id="questions" aria-labelledby="questions-heading" data-question-box>
+    <header class="site-question-box__intro">
+      <span class="site-question-box__tag" data-site-section-tag data-section-icon="question">Questions and answers</span>
+      <h2 id="questions-heading">Frequently asked questions</h2>
+
+    </header>
+    <div class="site-question-box__panel concept-faq">
+      <details class="concept-faq-item" open>
+        <summary id="questions-question-0"><span class="concept-faq-question">Do I need real-time data?</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+        <div class="concept-faq-body"><div><p>Match the refresh interval to the decision. A shift handoff may work with periodic updates. Dispatch changes that need immediate action warrant a shorter interval and a clear fallback when the feed fails.</p></div></div>
+      </details><details class="concept-faq-item">
+        <summary id="questions-question-1"><span class="concept-faq-question">How many metrics belong on the first screen?</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+        <div class="concept-faq-body"><div><p>Start with the measures that change the next action. Put diagnostics and detailed breakdowns behind a filter or drill-down, where the people who need them can find them.</p></div></div>
+      </details>
+    </div>
+  </section>
+    </section>
+  </div>
+  <section class="guide-section guide-related impact-guides" id="related" aria-labelledby="guide-related" data-impact-guides>
+    <h2 id="guide-related">Related guides</h2>
+    <div class="impact-guides-rail">
+      <article class="impact-guide" data-impact-card data-active="true" aria-labelledby="impact-guide-title-automation">
+          <div class="impact-guide-head">
+            <span class="ys-section-tag" data-site-section-tag data-section-icon="book">Workflow automation</span>
+            <span class="impact-guide-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
+          </div>
+          <div class="impact-guide-main">
+            <span class="impact-guide-display" aria-hidden="true">Flow</span>
+            <h3 class="impact-guide-title" id="impact-guide-title-automation">Automate a repeated handoff</h3>
+          </div>
+          <button type="button" class="impact-guide-toggle" aria-label="Show the guide on Workflow automation" aria-expanded="true" aria-controls="impact-guide-detail-automation" data-impact-toggle hidden></button>
+          <div class="impact-guide-detail" id="impact-guide-detail-automation" data-impact-detail>
+            <div class="impact-guide-detail-inner">
+              <p>Run a return through connected tools and see where a teammate makes the approval decision.</p>
+              <a class="entry-store market-glass-surface guide-action" data-guide-glass href="/guides/workflow-automation-guide/" data-impact-link aria-label="Read the guide on Workflow automation"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>Read the guide</span></a>
+            </div>
+          </div>
+        </article><article class="impact-guide" data-impact-card aria-labelledby="impact-guide-title-software">
+          <div class="impact-guide-head">
+            <span class="ys-section-tag" data-site-section-tag data-section-icon="book">Custom software</span>
+            <span class="impact-guide-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
+          </div>
+          <div class="impact-guide-main">
+            <span class="impact-guide-display" aria-hidden="true">Code</span>
+            <h3 class="impact-guide-title" id="impact-guide-title-software">Decide what to build first</h3>
+          </div>
+          <button type="button" class="impact-guide-toggle" aria-label="Show the guide on Custom software" aria-expanded="false" aria-controls="impact-guide-detail-software" data-impact-toggle hidden></button>
+          <div class="impact-guide-detail" id="impact-guide-detail-software" data-impact-detail>
+            <div class="impact-guide-detail-inner">
+              <p>Follow a laptop repair to decide which stages, roles and exceptions your first version should handle.</p>
+              <a class="entry-store market-glass-surface guide-action" data-guide-glass href="/guides/custom-software-for-business-workflows/" data-impact-link aria-label="Read the guide on Custom software"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>Read the guide</span></a>
+            </div>
+          </div>
+        </article><article class="impact-guide" data-impact-card aria-labelledby="impact-guide-title-ai-systems">
+          <div class="impact-guide-head">
+            <span class="ys-section-tag" data-site-section-tag data-section-icon="book">AI assistants &amp; systems</span>
+            <span class="impact-guide-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
+          </div>
+          <div class="impact-guide-main">
+            <span class="impact-guide-display" aria-hidden="true">AI</span>
+            <h3 class="impact-guide-title" id="impact-guide-title-ai-systems">Scope your first AI assistant</h3>
+          </div>
+          <button type="button" class="impact-guide-toggle" aria-label="Show the guide on AI assistants &amp; systems" aria-expanded="false" aria-controls="impact-guide-detail-ai-systems" data-impact-toggle hidden></button>
+          <div class="impact-guide-detail" id="impact-guide-detail-ai-systems" data-impact-detail>
+            <div class="impact-guide-detail-inner">
+              <p>Follow a return request to see when an assistant can answer from policy and when your team should take over.</p>
+              <a class="entry-store market-glass-surface guide-action" data-guide-glass href="/guides/ai-assistants-for-business/" data-impact-link aria-label="Read the guide on AI assistants &amp; systems"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>Read the guide</span></a>
+            </div>
+          </div>
+        </article>
+    </div>
+  </section>
+  <section class="website-related-services" id="related-products" aria-labelledby="related-products-title">
+
+    <header class="website-services-intro">
+      <p class="website-services-eyebrow" data-site-section-tag data-section-icon="grid">Related products</p>
+      <h2 id="related-products-title">Templates to present<br>your dashboard.</h2>
+    </header>
+    <ul class="website-services-grid">
+      <li>
+          <a class="website-service-option" href="/templates/mindspring/?lang=en" aria-labelledby="related-product-mindspring" aria-describedby="related-product-mindspring-description related-product-mindspring-pricing">
+            <span class="website-service-thumb"><img class="website-service-image" src="/concept-02/store-assets/mindspring.webp" alt="" width="800" height="1200" loading="lazy" decoding="async"></span>
+            <div class="website-service-copy">
+              <h3 id="related-product-mindspring"><bdi>MindSpring</bdi></h3>
+              <p id="related-product-mindspring-description">A Framer site to show dashboard screens and explain which decisions they support.</p>
+            </div>
+            <div class="website-service-footer">
+              <div id="related-product-mindspring-pricing"><small>Preview price</small><strong><bdi>$59</bdi></strong></div>
+              <span class="website-service-arrow guide-lens" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+            </div>
+          </a>
+        </li><li>
+          <a class="website-service-option" href="/templates/avelio/?lang=en" aria-labelledby="related-product-avelio" aria-describedby="related-product-avelio-description related-product-avelio-pricing">
+            <span class="website-service-thumb"><img class="website-service-image" src="/concept-02/store-assets/avelio.webp" alt="" width="800" height="1200" loading="lazy" decoding="async"></span>
+            <div class="website-service-copy">
+              <h3 id="related-product-avelio"><bdi>Avelio</bdi></h3>
+              <p id="related-product-avelio-description">A multipage Framer site for presenting dashboard features to different teams.</p>
+            </div>
+            <div class="website-service-footer">
+              <div id="related-product-avelio-pricing"><small>Preview price</small><strong><bdi>$59</bdi></strong></div>
+              <span class="website-service-arrow guide-lens" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+            </div>
+          </a>
+        </li><li>
+          <a class="website-service-option" href="/templates/marketlypro/?lang=en" aria-labelledby="related-product-marketlypro" aria-describedby="related-product-marketlypro-description related-product-marketlypro-pricing">
+            <span class="website-service-thumb"><img class="website-service-image" src="/concept-02/store-assets/marketlypro.webp" alt="" width="800" height="1200" loading="lazy" decoding="async"></span>
+            <div class="website-service-copy">
+              <h3 id="related-product-marketlypro"><bdi>MarketlyPro</bdi></h3>
+              <p id="related-product-marketlypro-description">A one-page Framer layout for a dashboard preview and a focused demo invitation.</p>
+            </div>
+            <div class="website-service-footer">
+              <div id="related-product-marketlypro-pricing"><small>Preview price</small><strong><bdi>Free</bdi></strong></div>
+              <span class="website-service-arrow guide-lens" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+            </div>
+          </a>
+        </li>
+    </ul>
+  </section><section class="guide-cta layout-cta" id="request" aria-labelledby="guide-cta-title">
+    <div><h2 id="guide-cta-title">Let’s scope your project.</h2><p>Tell me the decision your team makes repeatedly and where the data lives. We can define the first view and what it needs to connect to.</p></div>
+    <div class="guide-cta-actions"><a class="entry-store market-glass-surface guide-action" data-guide-glass href="/concept-02/?service=dashboards&amp;lang=en#/contact"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>Discuss a dashboard or admin panel</span></a><a class="entry-contact entry-contact--standalone guide-back" href="/concept-02/?lang=en#/services/dashboards">View the service</a></div>
+  </section>
+  </article>
+</main>
+<footer class="ys-footer" data-yasin-footer></footer>
+</body>
+</html>

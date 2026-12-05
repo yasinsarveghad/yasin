@@ -1,7 +1,7 @@
 import {glassActionContent} from '../concept-02/glass-action.mjs';
-import {mkdirSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 
-const origin = 'https://yasin-portfolio.titanaraino.chatgpt.site';
+import {alternateTags, editorialAlternates, origin, removeSitemapSection} from '../locales/seo.mjs';
 const author = 'Yasin Sarveghad';
 const portrait = '/sidefolio/dist/assets/yasin-sarveghad.webp';
 const posts = [
@@ -92,6 +92,7 @@ function page(path, title, summary, content, post) {
 <title>${escape(title)} · ${author}</title>
 <meta name="description" content="${escape(summary)}">
 <link rel="canonical" href="${url}">
+${alternateTags(editorialAlternates(path.slice(1, -1), path))}
 <meta property="og:type" content="${post ? 'article' : 'website'}">
 <meta property="og:title" content="${escape(title)}">
 <meta property="og:description" content="${escape(summary)}">
@@ -102,13 +103,13 @@ function page(path, title, summary, content, post) {
 <link rel="icon" type="image/svg+xml" sizes="any" href="/concept-02/favicon/favicon.svg?v=yasin-4"><link rel="apple-touch-icon" sizes="180x180" href="/concept-02/favicon/favicon-light-180.png?v=yasin-4">
 <script>try{const saved=localStorage.getItem('yasin-portfolio-theme');document.documentElement.dataset.theme=saved|| (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const lang=new URL(location.href).searchParams.get('lang');if(lang==='fa'||lang==='en')localStorage.setItem('yasin-portfolio-language',lang);document.documentElement.lang=localStorage.getItem('yasin-portfolio-language')==='fa'?'fa':'en'}catch{}</script>
 <link rel="stylesheet" href="/sidefolio/dist/fonts.css">
-<link rel="stylesheet" href="/journal/journal.css?v=${(path===journal||post)?'glass-actions':'1'}">
+<link rel="stylesheet" href="/journal/journal.css?v=regional-copy-217">
 ${(path===journal||post)?'<link rel="stylesheet" href="/concept-02/glass-action.css?v=1">\n':''}<link rel="stylesheet" href="/concept-02/route-wave.css?v=4">
-<link rel="stylesheet" href="/concept-02/site-footer.css?v=social-pointer">
+<link rel="stylesheet" href="/concept-02/site-footer.css?v=text-fade">
 <script defer src="/concept-02/route-wave.js?v=4"></script>
 <script defer src="/concept-02/shell-context.js"></script>
-<script defer src="/kaviyan-concept/portfolio-nav.js?revision=shared-products-26"></script>
-<script type="module" src="/journal/journal.mjs?v=${(path===journal||post)?'glass-actions':'1'}"></script>
+<script defer src="/kaviyan-concept/portfolio-nav.js?v=regional-copy-217"></script>
+<script type="module" src="/journal/journal.mjs?v=regional-copy-217"></script>
 <script type="module" src="/concept-02/site-footer.mjs?v=social-pointer"></script>
 </head>
 <body class="journal-page${path===journal?' journal-home':''}">
@@ -134,13 +135,18 @@ page(journal, 'Journal', description, `
   <section class="journal-editorial" data-reveal><span>About this journal</span><h2>Good systems start with a clear understanding of the work.</h2>${about}</section>
 `);
 
-for (const [path, heading, entries] of [
-  [archive, 'All posts', posts],
-  ...topics.map(topic => [categoryPath(topic), topic, posts.filter(post => post.category === topic)]),
+const topicSummaries = {
+  'AI systems': 'Notes on designing AI assistants around a defined job, reliable source material and clear points for human review.',
+  'Automation': 'Practical notes on connecting tools, mapping handoffs and building workflow automations that recover when something goes wrong.',
+  'Interface design': 'Notes on website and product interface design, from choosing the next action to checking how people complete it.',
+};
+for (const [path, heading, entries, summary] of [
+  [archive, 'All posts', posts, 'Browse the full journal archive on AI assistants, workflow automation and digital product design.'],
+  ...topics.map(topic => [categoryPath(topic), topic, posts.filter(post => post.category === topic), topicSummaries[topic]]),
 ]) {
-  page(path, heading, description, `<header class="journal-hero journal-archive">
+  page(path, heading, summary, `<header class="journal-hero journal-archive">
     <a class="journal-text-link" href="${journal}" data-enter>← Journal</a><h1 data-enter style="--step:1">${heading}</h1>
-    <p data-enter style="--step:2">${description}</p>${topicLinks}</header><section class="journal-section"><h2 class="journal-visually-hidden">Posts</h2>${grid(entries)}</section>`);
+    <p data-enter style="--step:2">${summary}</p>${topicLinks}</header><section class="journal-section"><h2 class="journal-visually-hidden">Posts</h2>${grid(entries)}</section>`);
 }
 
 for (const post of posts) {
@@ -155,9 +161,15 @@ for (const post of posts) {
   </article>${section('Keep reading.', 'More notes from the journal.', grid(posts.filter(entry => entry !== post)), explore)}`, post);
 }
 
-writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
+const sitemapPath = 'sitemap.xml';
+const sitemap = existsSync(sitemapPath) ? readFileSync(sitemapPath, 'utf8') : `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${['/', '/concept-02/', '/templates/', journal, archive, ...topics.map(categoryPath), ...posts.map(pathFor)].map(path => `  <url><loc>${origin + path}</loc></url>`).join('\n')}
+  <url><loc>${origin}/</loc></url>
+  <url><loc>${origin}/templates/</loc></url>
 </urlset>
-`);
+`;
+const otherPages = removeSitemapSection(sitemap, 'journal');
+const journalEntries = [journal, archive, ...topics.map(categoryPath), ...posts.map(pathFor)]
+  .map(path => `  <url><loc>${origin + path}</loc></url>`).join('\n');
+writeFileSync(sitemapPath, otherPages.replace('</urlset>', journalEntries + '\n</urlset>'));
 writeFileSync('robots.txt', 'User-agent: *\nAllow: /\nSitemap: ' + origin + '/sitemap.xml\n');

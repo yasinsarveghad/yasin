@@ -1,5 +1,7 @@
 (()=>{'use strict';
 const realDocument=window.document;
+const regional=window.PortfolioRegional;
+const regionalPathFor=route=>route==='home'?'':route==='blog'?'journal':route.replace(/^store(?=\/|$)/,'templates');
 const host=realDocument.createElement('div');host.id='portfolio-navigation';host.dataset.portfolioNavigation='';realDocument.body.append(host);
 const root=host.attachShadow({mode:'open'});
 const stylesheet=realDocument.createElement('link');stylesheet.rel='stylesheet';stylesheet.href='/kaviyan-concept/portfolio-nav.css?revision=shared-dock-lens';root.append(stylesheet);
@@ -162,7 +164,7 @@ const destinations=[['home','Home'],['about','About'],['work','Selected work'],[
 const dock=document.querySelector('[data-dock]'),main=document.querySelector('main');
 const compact=matchMedia('(max-width:1099px)'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const routeFromHash=()=>{const r=location.hash.replace(/^#\/?/,'');return ['home','work','store','about','services','blog','contact'].includes(r)?r:'home'};
-let section=location.pathname.startsWith("/journal")?"blog":location.pathname.startsWith("/templates")?"store":location.pathname.startsWith("/work/")?"work":"home",category='All',view='grid',keyboard=false,moreOpen=false,searchIndex=-1;
+let section=regional?.route?.split('/')[0]||(location.pathname.startsWith("/journal")?"blog":location.pathname.startsWith("/templates")?"store":location.pathname.startsWith("/work/")?"work":(location.pathname.startsWith("/guides/")||location.pathname.startsWith("/services/mobile-apps/"))?"services":"home"),category='All',view='grid',keyboard=false,moreOpen=false,searchIndex=-1;
 const saved=new Set();
 const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Port of the exact Titana liquidSlots geometry; the vertical adaptation applies
@@ -216,7 +218,7 @@ function layoutDock(){
 }
 let updateEntryRoute;
 buildDock();
-import('/concept-02/entry-navigation.mjs?v=18').then(({mountEntryNavigation}) => {
+import('/concept-02/entry-navigation.mjs?v=29').then(({mountEntryNavigation}) => {
   updateEntryRoute = mountEntryNavigation({
     dock,
     dialog: document.getElementById('more-panel'),
@@ -242,13 +244,29 @@ document.addEventListener('pointerdown',e=>{if(expanded&&!dock.contains(e.target
 document.addEventListener('keydown',()=>{keyboard=true},true);
 document.addEventListener('pointerdown',()=>{keyboard=false},true);
 function navigate(route){
- if(route==='blog'){if(location.pathname!=='/journal/')location.assign('/journal/');else{document.querySelectorAll('dialog[open]').forEach(d=>dismissDialog(d));window.scrollTo({top:0,behavior:reduce.matches?'instant':'smooth'});}return;}
- if(route==='home'&&section!=='home'){window.showPortfolioWave?.();location.assign('/concept-02/#/home');return;}
+ if(regional){
+  const path=regionalPathFor(route);
+  if(path!==regional.path){
+   if(route!=='blog')window.showPortfolioWave?.();
+   location.assign(regional.href(path));
+   return;
+  }
+  if(expanded)setExpanded(false);
+  document.querySelectorAll('dialog[open]').forEach(dialog=>dismissDialog(dialog));
+  window.scrollTo({top:0,behavior:reduce.matches?'instant':'smooth'});
+  return;
+ }
+ const requested=new URLSearchParams(location.search).get('lang');
+ const page=realDocument.documentElement;
+ const locale=page.dataset.fixedLocale||(requested==='fa'||requested==='en'?requested:page.lang==='fa'?'fa':null);
+ const query=locale==='fa'||locale==='en'?'?lang='+locale:'';
+ if(route==='blog'){if(location.pathname!=='/journal/')location.assign('/journal/'+query);else{document.querySelectorAll('dialog[open]').forEach(d=>dismissDialog(d));window.scrollTo({top:0,behavior:reduce.matches?'instant':'smooth'});}return;}
+ if(route==='home'&&section!=='home'){window.showPortfolioWave?.();location.assign('/concept-02/'+query+'#/home');return;}
  if(route==='home'){
   if(expanded)setExpanded(false);
   document.querySelectorAll('dialog[open]').forEach(d=>dismissDialog(d));
   window.scrollTo({top:0,behavior:reduce.matches?'instant':'smooth'});
- }else {window.showPortfolioWave?.();window.location.href=route==='store'?'/templates/':'/concept-02/#/'+route;}
+ }else {window.showPortfolioWave?.();window.location.href=route==='store'?'/templates/'+query:'/concept-02/'+query+'#/'+route;}
 }
 function openDialog(id){
   document.querySelectorAll('dialog[open]').forEach(d=>d.close());
@@ -268,8 +286,15 @@ function pulseIcon(button){playSymbol(button)}
 let toastTimer;
 function toast(text){const t=document.querySelector('#toast');t.textContent=text;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2800)}
 function search(q=''){
-  const items=[...destinations.map(([id,name])=>({kind:'Page',id,name})),...products.map(p=>({kind:p.type,id:p.id,name:p.name}))].filter(x=>(x.name+' '+x.kind+' '+(window.PortfolioLanguage?.text(x.name)||'')).toLowerCase().includes(q.trim().toLowerCase()));
-  document.querySelector('#search-results').innerHTML=items.length?items.map(x=>`<button ${x.kind==='Page'?'data-route':'data-product'}="${x.id}"><span>${escapeHTML(x.name)}</span><small>${x.kind} ↗</small></button>`).join(''):'<button disabled>No results. Try “template” or “about”.</button>';searchIndex=-1;
+  const label=value=>regional?.t?.(value) ?? (window.PortfolioLanguage?.text(value) || value);
+  const normalize=value=>value.normalize('NFKD').toLowerCase().replace(/\p{Mark}/gu,'');
+  const needle=normalize(q.trim());
+  const items=[...destinations.map(([id,name])=>({kind:'Page',id,name})),...products.map(p=>({kind:p.type,id:p.id,name:p.name}))]
+    .filter(item=>normalize([item.name,item.kind,label(item.name),label(item.kind)].join(' ')).includes(needle));
+  document.querySelector('#search-results').innerHTML=items.length
+    ?items.map(item=>`<button ${item.kind==='Page'?'data-route':'data-product'}="${item.id}"><span>${escapeHTML(label(item.name))}</span><small>${escapeHTML(label(item.kind))} ↗</small></button>`).join('')
+    :'<button disabled>'+escapeHTML(label('No results. Try “template” or “about”.'))+'</button>';
+  searchIndex=-1;
 }
 function openSearch(){search();document.querySelector('#search-input').value='';openDialog('search-panel');document.querySelector('#search-input').focus()}
 document.querySelector('#search-input').addEventListener('input',e=>search(e.target.value));
@@ -304,7 +329,7 @@ document.addEventListener('click',e=>{
 });
 
 icons();
-if((section==='blog' || section==='work') && window.PortfolioTheme){
+if((regional || section==='blog' || section==='work' || section==='services') && window.PortfolioTheme){
  const syncTheme=()=>{
   const dark=window.PortfolioTheme.current==='dark';
   skin.classList.toggle('dark',dark);

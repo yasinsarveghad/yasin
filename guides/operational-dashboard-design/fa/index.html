@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-fixed-locale="fa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>طراحی داشبورد عملیاتی | انتخاب شاخص‌ها، هشدارها و اقدام‌ها · یاسین سروقد</title>
+<meta name="description" content="راهنمای انتخاب عددهایی که تیم می‌تواند براساسشان عمل کند، ساخت نمای مناسب و رسیدگی به داده‌هایی که به‌موقع به‌روز نمی‌شوند.">
+<link rel="canonical" href="https://yasin.titanaraino.chatgpt.site/guides/operational-dashboard-design/fa/">
+<link rel="alternate" hreflang="en-US" href="https://yasin.titanaraino.chatgpt.site/guides/operational-dashboard-design/">
+<link rel="alternate" hreflang="es-ES" href="https://yasin.titanaraino.chatgpt.site/es-es/guides/operational-dashboard-design/">
+<link rel="alternate" hreflang="de-DE" href="https://yasin.titanaraino.chatgpt.site/de-de/guides/operational-dashboard-design/">
+<link rel="alternate" hreflang="zh-CN" href="https://yasin.titanaraino.chatgpt.site/zh-cn/guides/operational-dashboard-design/">
+<link rel="alternate" hreflang="zh-TW" href="https://yasin.titanaraino.chatgpt.site/zh-tw/guides/operational-dashboard-design/">
+<link rel="alternate" hreflang="fa-IR" href="https://yasin.titanaraino.chatgpt.site/guides/operational-dashboard-design/fa/">
+<link rel="alternate" hreflang="ar-AE" href="https://yasin.titanaraino.chatgpt.site/ar-ae/guides/operational-dashboard-design/">
+<link rel="alternate" hreflang="en" href="https://yasin.titanaraino.chatgpt.site/guides/operational-dashboard-design/">
+<link rel="alternate" hreflang="fa" href="https://yasin.titanaraino.chatgpt.site/guides/operational-dashboard-design/fa/">
+<link rel="alternate" hreflang="x-default" href="https://yasin.titanaraino.chatgpt.site/guides/operational-dashboard-design/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="طراحی داشبورد عملیاتی | انتخاب شاخص‌ها، هشدارها و اقدام‌ها">
+<meta property="og:description" content="راهنمای انتخاب عددهایی که تیم می‌تواند براساسشان عمل کند، ساخت نمای مناسب و رسیدگی به داده‌هایی که به‌موقع به‌روز نمی‌شوند.">
+<meta property="og:image" content="https://yasin.titanaraino.chatgpt.site/concept-02/work-assets/artwork/ys-platform.webp">
+<meta property="og:url" content="https://yasin.titanaraino.chatgpt.site/guides/operational-dashboard-design/fa/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/concept-02/favicon/favicon.svg?v=yasin-4">
+<link rel="apple-touch-icon" sizes="180x180" href="/concept-02/favicon/favicon-light-180.png?v=yasin-4">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"طراحی داشبورد عملیاتی | انتخاب شاخص‌ها، هشدارها و اقدام‌ها","description":"راهنمای انتخاب عددهایی که تیم می‌تواند براساسشان عمل کند، ساخت نمای مناسب و رسیدگی به داده‌هایی که به‌موقع به‌روز نمی‌شوند.","image":"https://yasin.titanaraino.chatgpt.site/concept-02/work-assets/artwork/ys-platform.webp","mainEntityOfPage":"https://yasin.titanaraino.chatgpt.site/guides/operational-dashboard-design/fa/","inLanguage":"fa","dateModified":"2026-12-02","author":{"@type":"Person","name":"یاسین سروقد","url":"https://yasin.titanaraino.chatgpt.site/concept-02/#/about"}}</script>
+<script>try { const theme=localStorage.getItem('yasin-portfolio-theme'); document.documentElement.dataset.theme=['light','dark'].includes(theme)?theme:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'; } catch {}</script>
+<link rel="stylesheet" href="/sidefolio/dist/fonts.css">
+<link rel="stylesheet" href="/concept-02/entry-navigation.css?v=19">
+<link rel="stylesheet" href="/concept-02/connect-card.css?v=header-actions">
+<link rel="stylesheet" href="/concept-02/route-wave.css?v=4">
+<link rel="stylesheet" href="/concept-02/site-footer.css?v=text-fade">
+<link rel="stylesheet" href="/guides/website-guide.css?v=5">
+<link rel="stylesheet" href="/guides/layouts/shared.css?v=1">
+<link rel="stylesheet" href="/guides/layouts/design.css?v=4">
+<link rel="stylesheet" href="/guides/dashboard-arvio.css?v=3">
+<link rel="stylesheet" href="/guides/website-related-services.css?v=4">
+<link rel="stylesheet" href="/kaviyan-concept/faq.css?v=question-box">
+<link rel="stylesheet" href="/guides/guide-materials.css?v=1">
+<link rel="stylesheet" href="/concept-02/section-tags.css?v=1">
+<link rel="stylesheet" href="/guides/related-guides-expandable.css?v=1">
+<script defer src="/concept-02/route-wave.js?v=4"></script>
+<script defer src="/concept-02/shell-context.js?v=guide-locale"></script>
+<script defer src="/kaviyan-concept/portfolio-nav.js?v=regional-copy-217"></script>
+<script type="module" src="/concept-02/site-footer.mjs?v=guide-links"></script>
+<script type="module" src="/concept-02/site-scroll.mjs?v=guide-mobile"></script>
+<script type="module" src="/guides/layouts/shared-ui.mjs?v=2"></script>
+<script type="module" src="/guides/layouts/design-ui.mjs?v=3"></script>
+<script type="module" src="/guides/dashboard-arvio-ui.mjs?v=3"></script>
+<script type="module" src="/guides/related-guides-expandable.mjs?v=1"></script>
+</head>
+<body class="guide-page" data-site-scroll-anchors data-guide-service="dashboards">
+<a class="guide-skip" href="#guide-main">رفتن به محتوای اصلی</a>
+<main class="guide-wrap" id="guide-main" tabindex="-1">
+  <article aria-labelledby="guide-title" class="guide-bespoke">
+<div class="arvio-guide" data-arvio-guide>
+    <header class="arvio-hero">
+      <div class="arvio-hero-copy">
+        <h1 id="guide-title">ببینید چه چیزی <br><span>به پیگیری نیاز دارد.</span></h1>
+        <p class="arvio-hero-lead">راهنمای انتخاب عددهایی که تیم می‌تواند براساسشان عمل کند، ساخت نمای مناسب و رسیدگی به داده‌هایی که به‌موقع به‌روز نمی‌شوند.</p>
+        <div class="arvio-actions"><a class="entry-store market-glass-surface guide-action guide-action--jump" data-guide-glass href="#dashboard-lab"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></span><span>امتحان نمونه</span></a><a class="entry-contact entry-contact--standalone" href="/concept-02/?lang=fa#/services/dashboards">دیدن سرویس</a></div>
+        <div class="guide-byline"><a href="/concept-02/?lang=fa#/about"><img src="/sidefolio/dist/assets/yasin-sarveghad.webp" alt="" width="32" height="32">یاسین سروقد</a><time datetime="2026-12-02">۲ دسامبر ۲۰۲۶</time></div>
+        <div class="arvio-signals"><ul class="arvio-signal-list" aria-label="منابع داشبورد عملیاتی"><li>برنامه‌ها</li><li>اعزام</li><li>تیم‌ها</li><li>هشدارها</li><li>گزارش‌ها</li></ul><div class="arvio-signal-viewport" aria-hidden="true"><div class="arvio-signal-track"><ul class="arvio-signal-group"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M7 16v-4m5 4V8m5 8V5"/></svg>برنامه‌ها</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m1-14a3 3 0 0 1 0 6m5 8v-2a4 4 0 0 0-3-4"/></svg>اعزام</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Zm7 12v5m-2.5-2.5h5"/></svg>تیم‌ها</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v4m8-4v4M5 7h14m-12 0v3a5 5 0 0 0 10 0V7M12 15v6"/></svg>هشدارها</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 4.5-8 4.5-8-4.5L12 3Zm8 9-8 4.5L4 12m16 4.5L12 21l-8-4.5"/></svg>گزارش‌ها</li></ul><ul class="arvio-signal-group"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M7 16v-4m5 4V8m5 8V5"/></svg>برنامه‌ها</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m1-14a3 3 0 0 1 0 6m5 8v-2a4 4 0 0 0-3-4"/></svg>اعزام</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Zm7 12v5m-2.5-2.5h5"/></svg>تیم‌ها</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v4m8-4v4M5 7h14m-12 0v3a5 5 0 0 0 10 0V7M12 15v6"/></svg>هشدارها</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 4.5-8 4.5-8-4.5L12 3Zm8 9-8 4.5L4 12m16 4.5L12 21l-8-4.5"/></svg>گزارش‌ها</li></ul></div></div><button type="button" class="arvio-signal-pause guide-lens" aria-label="توقف نوار منابع" aria-pressed="false" data-arvio-pause hidden><i aria-hidden="true"></i></button></div>
+      </div>
+      <figure class="arvio-hero-media" data-arvio-hero-image>
+        <div class="arvio-hero-frame"><div class="arvio-window-bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="/guides/assets/arvio/hero.webp" width="1440" height="1024" alt="نمونهٔ داشبورد عملیات با نمودارها، نقشه و شاخص‌های اصلی" decoding="async" fetchpriority="high"></div>
+      </figure>
+    </header>
+
+    <section class="guide-section arvio-introduction" id="choose" data-arvio-section="introduction">
+      <header class="arvio-heading arvio-heading--center" data-arvio-reveal><h2>نشانه‌ها را کنار هم ببینید. <br><span>قدم بعدی تیم را روشن کنید.</span></h2><p>از تصمیمی شروع کنید که تیم مدام می‌گیرد. برای هر شاخص، تعریف، منبع و مسئول مشخص کنید. زمان آخرین به‌روزرسانی را نشان بدهید و راه رسیدن به رکوردهای پشت هر عدد را باز بگذارید.</p></header>
+      <div class="arvio-three arvio-overview-cards">
+        <article class="arvio-overview-card" data-arvio-reveal style="--arvio-index:0"><div><h3>نمای تیم</h3><p>وقتی چند نفر باید روی اولویت‌ها توافق کنند، چند شاخص اثرگذار را کنار فیلترها و بازهٔ زمانی نشان دهید.</p></div><figure><img src="/guides/assets/arvio/metrics.webp" width="600" height="600" alt="تصویر نمونهٔ خلاصهٔ شاخص‌ها" decoding="async" loading="lazy"></figure></article><article class="arvio-overview-card" data-arvio-reveal style="--arvio-index:1"><div><h3>صف عملیات</h3><p>وقتی تیم با پرونده‌های جاری کار می‌کند، فوریت و مسئول هر مورد را مشخص کنید و مسیر ورود به جزئیات را کوتاه نگه دارید.</p></div><figure><img src="/guides/assets/arvio/teams.webp" width="600" height="600" alt="تصویر هماهنگی تیم" decoding="async" loading="lazy"></figure></article><article class="arvio-overview-card" data-arvio-reveal style="--arvio-index:2"><div><h3>پنل مدیریت</h3><p>اگر تیم باید رکوردی را ویرایش کند، دسترسی بدهد یا استثنایی را حل کند، معلوم کنید هر نقش چه چیزی را می‌بیند، تأیید می‌کند یا تغییر می‌دهد.</p></div><figure><img src="/guides/assets/arvio/workflow.webp" width="600" height="600" alt="تصویر ارجاع کار و هشدار" decoding="async" loading="lazy"></figure></article>
+      </div>
+      <div class="arvio-toc"><nav class="layout-toc" aria-label="بخش‌های راهنما"><details open class="guide-toc guide-lens">
+    <summary>بخش‌های راهنما<span aria-hidden="true">⌄</span></summary>
+    <ul><li><a href="#choose">مقایسهٔ نماها</a></li><li><a href="#essentials">تعریف منبع و اقدام</a></li><li><a href="#example">پیگیری یک مأموریت</a></li><li><a href="#dashboard-interface">بررسی رابط داشبورد</a></li><li><a href="#prepare">برنامهٔ داشبورد قابل‌اتکا</a></li><li><a href="#decision">مقایسهٔ روش‌ها</a></li></ul>
+  </details></nav></div>
+    </section>
+
+    <section class="guide-section arvio-features" id="essentials" data-arvio-section="features" aria-label="داده و گردش‌کار">
+      <div class="arvio-feature" data-arvio-reveal>
+        <figure class="arvio-visual-frame"><div><img src="/guides/assets/arvio/data-view.webp" width="1024" height="728" alt="نمونهٔ داشبورد با نمودار فروش و پیش‌بینی" decoding="async" loading="lazy"></div></figure>
+        <div class="arvio-feature-copy"><span class="ys-section-tag" data-section-icon="grid">نمای مشترک</span><h2>تعهدها و ریسک‌ها را کنار هم ببینید.</h2><p>بازهٔ وعده‌داده‌شده، وضعیت فعلی و مسئول کار را در یک نما نشان دهید. سرپرست شیفت می‌تواند وضعیت مأموریت را ببیند و مشخص کند چه کسی اقدام کند.</p><ul class="arvio-inputs" role="list"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>برنامهٔ مأموریت</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>وضعیت فعلی</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>تیم مسئول</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>سابقهٔ به‌روزرسانی</li></ul></div>
+      </div><div class="arvio-feature arvio-feature--reverse" data-arvio-reveal>
+        <figure class="arvio-visual-frame"><div><img src="/guides/assets/arvio/automation-view.webp" width="1024" height="728" alt="نمونهٔ داشبورد با فهرست محصولات و شاخص‌های موجودی" decoding="async" loading="lazy"></div></figure>
+        <div class="arvio-feature-copy"><span class="ys-section-tag" data-section-icon="grid">موارد استثنایی</span><h2>قدم بعدی را در همان مسیر کار قرار دهید.</h2><p>مأموریت را همراه با زمان وعده‌داده‌شده و آخرین به‌روزرسانی به مسئول درست بسپارید. به‌روزرسانی ناموفق و ارجاع‌های بی‌پاسخ را مشخص کنید.</p><a class="entry-store market-glass-surface guide-action guide-action--jump" data-guide-glass href="#example"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></span><span>دیدن یک نمونه</span></a></div>
+      </div>
+    </section>
+
+    <section class="guide-section arvio-process" id="example" data-arvio-section="process">
+      <header class="arvio-heading"><div><span class="ys-section-tag" data-section-icon="grid">مسیر کار</span><h2>از شروع شیفت تا حل یک مورد.</h2></div><p>مسیر یک مأموریت نمونه را از اولین نشانهٔ تأخیر تا به‌روزرسانی بعدی دنبال کنید.</p></header>
+      <ol class="arvio-three arvio-step-list" role="list">
+        <li class="arvio-step" data-arvio-reveal style="--arvio-index:0"><span class="arvio-step-number guide-lens">۰۱<span>مرور</span></span><div><h3>تعهدهای در معرض تأخیر را پیدا کنید.</h3><p>مسئول اعزام در شروع شیفت داشبورد را باز می‌کند. موارد نزدیک به سررسید از مأموریت‌های دیرشده جدا هستند و زمان آخرین به‌روزرسانی کنار صف دیده می‌شود.</p></div><figure><img src="/guides/assets/arvio/step-sources.webp" width="700" height="480" alt="نمودار ستونی نمونه" decoding="async" loading="lazy"></figure></li><li class="arvio-step" data-arvio-reveal style="--arvio-index:1"><span class="arvio-step-number guide-lens">۰۲<span>بررسی</span></span><div><h3>رکوردهای پشت عدد را باز کنید.</h3><p>در فهرست مأموریت‌های دیرشده، بازهٔ وعده‌داده‌شده، وضعیت فعلی و تیم مسئول هر مورد پیداست. اطلاعات قدیمی موقعیت هم مشخص شده.</p></div><figure><img src="/guides/assets/arvio/step-priority.webp" width="700" height="480" alt="نمای پیشرفت نمونه" decoding="async" loading="lazy"></figure></li><li class="arvio-step" data-arvio-reveal style="--arvio-index:2"><span class="arvio-step-number guide-lens">۰۳<span>ارجاع</span></span><div><h3>قدم بعدی را به یک نفر بسپارید.</h3><p>مسئول اعزام پرونده را با اطلاعات لازم به یک نفر ارجاع می‌دهد. ارجاع در تاریخچه ثبت می‌شود و تعهد اولیه هم باقی می‌ماند.</p></div><figure><img src="/guides/assets/arvio/step-verify.webp" width="700" height="480" alt="نمای روند نمونه" decoding="async" loading="lazy"></figure></li>
+      </ol>
+    </section>
+
+    <section class="guide-section arvio-interface" id="dashboard-interface" data-arvio-section="interface">
+      <header class="arvio-heading"><div><span class="ys-section-tag" data-section-icon="grid">نماهای داشبورد</span><h2>برای هر نقش، نمای مناسب همان کار.</h2></div><p>سه روش نمایش داده‌های عملیاتی را مرور کنید و بعد نمونهٔ تعاملی اعزام را امتحان کنید.</p></header>
+      <fieldset class="arvio-interface-selector" data-arvio-tabs>
+    <legend class="arvio-sr-only">یک نمای داشبورد انتخاب کنید</legend>
+    <div class="arvio-interface-options">
+      <div class="arvio-option"><input id="arvio-option-0" type="radio" name="arvio-view" value="0" data-arvio-tab aria-controls="arvio-panel-0" aria-describedby="arvio-option-note-0" checked>
+        <label for="arvio-option-0"><span class="arvio-option-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M7 16v-4m5 4V8m5 8V5"/></svg></span><strong>نمای تیم</strong></label>
+        <div class="arvio-option-note"><p id="arvio-option-note-0"><span>نمای فقط‌خواندنی و تعریف کوتاه شاخص‌ها.</span></p></div>
+      </div><div class="arvio-option"><input id="arvio-option-1" type="radio" name="arvio-view" value="1" data-arvio-tab aria-controls="arvio-panel-1" aria-describedby="arvio-option-note-1">
+        <label for="arvio-option-1"><span class="arvio-option-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m1-14a3 3 0 0 1 0 6m5 8v-2a4 4 0 0 0-3-4"/></svg></span><strong>صف عملیات</strong></label>
+        <div class="arvio-option-note"><p id="arvio-option-note-1"><span>صف اولویت‌دار، نمای جزئیات و حالت‌های استثنا.</span></p></div>
+      </div><div class="arvio-option"><input id="arvio-option-2" type="radio" name="arvio-view" value="2" data-arvio-tab aria-controls="arvio-panel-2" aria-describedby="arvio-option-note-2">
+        <label for="arvio-option-2"><span class="arvio-option-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Zm7 12v5m-2.5-2.5h5"/></svg></span><strong>پنل مدیریت</strong></label>
+        <div class="arvio-option-note"><p id="arvio-option-note-2"><span>اقدام‌های متناسب با نقش، تأیید و تاریخچهٔ تغییر.</span></p></div>
+      </div>
+    </div>
+    <div class="arvio-interface-visuals">
+      <figure id="arvio-panel-0" class="arvio-interface-panel" data-arvio-panel="0"><img src="/guides/assets/arvio/interface-components.webp" width="1152" height="819" alt="نمونهٔ نمای کلی با روندها و شاخص‌ها" decoding="async" loading="lazy"><figcaption class="arvio-lens-caption guide-lens">نمای تیم</figcaption></figure><figure id="arvio-panel-1" class="arvio-interface-panel" data-arvio-panel="1"><img src="/guides/assets/arvio/interface-styles.webp" width="1152" height="819" alt="نمونهٔ نمای عملیات با جدول اولویت‌بندی‌شدهٔ موجودی" decoding="async" loading="lazy"><figcaption class="arvio-lens-caption guide-lens">صف عملیات</figcaption></figure><figure id="arvio-panel-2" class="arvio-interface-panel" data-arvio-panel="2"><img src="/guides/assets/arvio/interface-layouts.webp" width="1152" height="819" alt="نمونهٔ نمای مدیریتی با رکوردها و فیلترهای وضعیت" decoding="async" loading="lazy"><figcaption class="arvio-lens-caption guide-lens">پنل مدیریت</figcaption></figure>
+    </div>
+  </fieldset>
+      <div class="arvio-dispatch" id="arvio-dispatch">
+        <h3>یک شیفت را در داشبورد اعزام امتحان کنید.</h3><p>صفی را انتخاب کنید تا شاخص‌هایش را ببینید. یکی از اقدام‌ها را باز کنید تا قدم بعدی تیم را ببینید یا رسیدن مأموریت D-24 را در نمونه تأیید کنید.</p>
+        <figure class="gd-dash-board" id="dashboard-lab">
+    <figcaption><div><span class="gd-dash-board-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 14v3m4-4v4m4-5v5"/></svg></span><strong>نمای عملیات اعزام</strong></div><span>دادهٔ نمونه</span></figcaption>
+    <fieldset class="gd-dash-views">
+      <legend>صفی را برای بررسی انتخاب کنید</legend>
+      <div class="gd-dash-filters">
+        <label class="guide-lens"><input type="radio" name="dispatch-view" value="today" checked aria-controls="gd-queue-today"><span>نزدیک سررسید</span><b>۳</b></label><label class="guide-lens"><input type="radio" name="dispatch-view" value="late" aria-controls="gd-queue-late"><span>دارای تأخیر</span><b>۲</b></label><label class="guide-lens"><input type="radio" name="dispatch-view" value="stale" aria-controls="gd-queue-stale"><span>منبع قدیمی</span><b>۱</b></label>
+      </div>
+      <p class="gd-dash-status" data-gd-dash-status aria-live="polite"></p>
+      <div class="arvio-queues">
+      <section class="gd-dash-view" data-queue="today" id="gd-queue-today" aria-labelledby="gd-queue-title-today">
+          <div class="gd-dash-view-head"><div><h3 id="gd-queue-title-today">نزدیک سررسید</h3><p>زمان باقی‌مانده را با آخرین وضعیت کار مقایسه کنید.</p></div><span class="gd-dash-freshness"><i aria-hidden="true"></i>نمای به‌روز شیفت</span></div>
+          <dl class="gd-dash-metrics">
+            <div><dt>مأموریت‌های صف</dt><dd>۳</dd></div>
+            <div><dt>دارای مسئول</dt><dd>۳<meter min="0" max="3" value="3" aria-label="مأموریت‌های دارای مسئول"></meter></dd></div>
+            <div><dt>در انتظار ارجاع</dt><dd>۰</dd></div>
+          </dl>
+          <div class="gd-dash-table-wrap"><table aria-label="نزدیک سررسید"><thead><tr><th scope="col">مأموریت</th><th scope="col">زمان وعده‌داده‌شده</th><th scope="col">مسئول</th><th scope="col">قدم بعدی</th></tr></thead>
+          <tbody><tr><th scope="row"><bdi dir="ltr">D-24</bdi></th><td><bdi dir="ltr">09:00 – 11:00</bdi></td><td>تیم شمال</td><td><details name="gd-queue-actions-today"><summary>تأیید رسیدن<i aria-hidden="true"></i></summary><div class="arvio-disclosure-body"><p>پیش از پایان بازهٔ وعده‌داده‌شده، زمان رسیدن را با تیم شمال تأیید کنید.</p><div class="arvio-confirmation" hidden>
+    <button class="guide-lens" type="button" aria-pressed="false" data-arvio-confirm>تأیید در نمونه</button>
+    <p class="arvio-confirm-status" role="status" data-arvio-confirm-status data-confirmed="رسیدن تأیید شد." data-cleared="تأیید لغو شد."></p>
+  </div></div></details></td></tr><tr><th scope="row"><bdi dir="ltr">D-31</bdi></th><td><bdi dir="ltr">10:00 – 12:00</bdi></td><td>تیم شرق</td><td><details name="gd-queue-actions-today"><summary>بررسی مسیر<i aria-hidden="true"></i></summary><div class="arvio-disclosure-body"><p>مسیر را با مسئول اعزام مرور کنید و مواردی را که ممکن است زمان وعده‌شده را تغییر دهند مشخص کنید.</p></div></details></td></tr><tr><th scope="row"><bdi dir="ltr">D-38</bdi></th><td><bdi dir="ltr">10:30 – 12:30</bdi></td><td>تیم مرکز</td><td><details name="gd-queue-actions-today"><summary>بررسی آمادگی<i aria-hidden="true"></i></summary><div class="arvio-disclosure-body"><p>پیش از حرکت تیم، آماده بودن تجهیزات را بررسی کنید.</p></div></details></td></tr></tbody></table></div>
+        </section><section class="gd-dash-view" data-queue="late" id="gd-queue-late" aria-labelledby="gd-queue-title-late">
+          <div class="gd-dash-view-head"><div><h3 id="gd-queue-title-late">دارای تأخیر</h3><p>زمان وعده‌شده را بررسی کنید و پیگیری را به یک نفر بسپارید.</p></div><span class="gd-dash-freshness"><i aria-hidden="true"></i>نمای به‌روز شیفت</span></div>
+          <dl class="gd-dash-metrics">
+            <div><dt>مأموریت‌های صف</dt><dd>۲</dd></div>
+            <div><dt>دارای مسئول</dt><dd>۱<meter min="0" max="2" value="1" aria-label="مأموریت‌های دارای مسئول"></meter></dd></div>
+            <div><dt>در انتظار ارجاع</dt><dd>۱</dd></div>
+          </dl>
+          <div class="gd-dash-table-wrap"><table aria-label="دارای تأخیر"><thead><tr><th scope="col">مأموریت</th><th scope="col">زمان وعده‌داده‌شده</th><th scope="col">مسئول</th><th scope="col">قدم بعدی</th></tr></thead>
+          <tbody><tr><th scope="row"><bdi dir="ltr">D-09</bdi></th><td><bdi dir="ltr">07:00 – 08:00</bdi></td><td>تیم شمال</td><td><details name="gd-queue-actions-late"><summary>تماس با مشتری<i aria-hidden="true"></i></summary><div class="arvio-disclosure-body"><p>زمان جدید رسیدن را تأیید کنید و از راه ارتباطی توافق‌شده به مشتری اطلاع بدهید.</p></div></details></td></tr><tr><th scope="row"><bdi dir="ltr">D-18</bdi></th><td><bdi dir="ltr">08:00 – 09:00</bdi></td><td>بدون مسئول</td><td><details name="gd-queue-actions-late"><summary>ارجاع پیگیری<i aria-hidden="true"></i></summary><div class="arvio-disclosure-body"><p>برای پیگیری تأخیر یک مسئول مشخص کنید و زمان اولیهٔ وعده‌داده‌شده را در تاریخچه نگه دارید.</p></div></details></td></tr></tbody></table></div>
+        </section><section class="gd-dash-view" data-queue="stale" id="gd-queue-stale" aria-labelledby="gd-queue-title-stale">
+          <div class="gd-dash-view-head"><div><h3 id="gd-queue-title-stale">منبع قدیمی</h3><p>آخرین اطلاعات موجود را نشان بدهید و بررسی آن را به یک نفر بسپارید.</p></div><span class="gd-dash-freshness"><i aria-hidden="true"></i>نیازمند به‌روزرسانی</span></div>
+          <dl class="gd-dash-metrics">
+            <div><dt>مأموریت‌های صف</dt><dd>۱</dd></div>
+            <div><dt>دارای مسئول</dt><dd>۱<meter min="0" max="1" value="1" aria-label="مأموریت‌های دارای مسئول"></meter></dd></div>
+            <div><dt>در انتظار ارجاع</dt><dd>۰</dd></div>
+          </dl>
+          <div class="gd-dash-table-wrap"><table aria-label="منبع قدیمی"><thead><tr><th scope="col">مأموریت</th><th scope="col">زمان وعده‌داده‌شده</th><th scope="col">مسئول</th><th scope="col">قدم بعدی</th></tr></thead>
+          <tbody><tr><th scope="row"><bdi dir="ltr">D-41</bdi></th><td><bdi dir="ltr">11:00 – 13:00</bdi></td><td>تیم شرق</td><td><details name="gd-queue-actions-stale"><summary>بررسی آخرین موقعیت<i aria-hidden="true"></i></summary><div class="arvio-disclosure-body"><p>موقعیت را مستقیم از تیم شرق تأیید کنید. تا بازگشت منبع، قدیمی بودن آخرین مقدار را نشان بدهید.</p></div></details></td></tr></tbody></table></div>
+        </section>
+      </div>
+    </fieldset>
+  </figure>
+        <p class="arvio-verify"><strong>ببینید نتیجه در صف منعکس شده است.</strong> با رفع مشکل، پرونده در به‌روزرسانی موفق بعدی از صف فعال خارج می‌شود. اگر منبع به‌روز نشود، زمان آخرین دریافت همچنان مشخص است.</p>
+      </div>
+    </section>
+
+    <section class="guide-section arvio-benefits" id="prepare" data-arvio-section="benefits">
+      <header class="arvio-heading"><div><span class="ys-section-tag" data-section-icon="grid">تصمیم‌های طراحی</span><h2>چه چیزی داشبورد را قابل‌اتکا می‌کند؟</h2></div><p>بگویید چه کسی، چه زمانی تصمیم می‌گیرد و امروز چه اطلاعاتی کم دارد.</p></header>
+      <div class="arvio-three arvio-benefit-grid">
+        <article class="arvio-benefit" data-arvio-reveal style="--arvio-index:0"><span class="arvio-benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M7 16v-4m5 4V8m5 8V5"/></svg></span><div><h3>اول مشخص کنید صفحه به کدام تصمیم کمک می‌کند.</h3><p>مسئول اعزام باید بداند کدام مأموریت ممکن است از بازهٔ وعده‌داده‌شده عقب بیفتد. همین تصمیم نقطهٔ شروع روشنی برای انتخاب گزارش‌هاست.</p></div></article><article class="arvio-benefit" data-arvio-reveal style="--arvio-index:1"><span class="arvio-benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m1-14a3 3 0 0 1 0 6m5 8v-2a4 4 0 0 0-3-4"/></svg></span><div><h3>قبل از رسم نمودار، روی معنی عدد توافق کنید.</h3><p>تأخیر را با توجه به زمان پایان وعده‌داده‌شده و وضعیت فعلی تعریف کنید. تکلیف لغو و تأخیر در دریافت داده را روشن کنید و تعریف را کنار شاخص بگذارید.</p></div></article><article class="arvio-benefit" data-arvio-reveal style="--arvio-index:2"><span class="arvio-benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Zm7 12v5m-2.5-2.5h5"/></svg></span><div><h3>دادهٔ قدیمی یا ناقص را مشخص کنید.</h3><p>آخرین به‌روزرسانی موفق را نشان دهید و اگر ورود داده خطا داشت، منبع درگیر را مشخص کنید. مقدار قبلی باید از مقدار به‌روز قابل تشخیص باشد.</p></div></article><article class="arvio-benefit" data-arvio-reveal style="--arvio-index:0"><span class="arvio-benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v4m8-4v4M5 7h14m-12 0v3a5 5 0 0 0 10 0V7M12 15v6"/></svg></span><div><h3>از عدد به پرونده و اقدام برسید.</h3><p>تعداد کل را به فهرست موارد مرتبط وصل کنید. اقدام‌هایی مثل تعیین مسئول همان‌جایی باشند که کاربر جزئیات پرونده را می‌بیند و تغییر را تأیید می‌کند.</p></div></article><article class="arvio-benefit" data-arvio-reveal style="--arvio-index:1"><span class="arvio-benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 4.5-8 4.5-8-4.5L12 3Zm8 9-8 4.5L4 12m16 4.5L12 21l-8-4.5"/></svg></span><div><h3>تعریف‌ها و نمونهٔ داده</h3><p>یک خروجی با اطلاعات حساس حذف‌شده بیاورید. وضعیت‌ها، زمان‌ها و شناسه‌های اصلی را تعریف کنید.</p></div></article><article class="arvio-benefit" data-arvio-reveal style="--arvio-index:2"><span class="arvio-benefit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4-2 7-5 7-10V5l-7-3-7 3v7c0 5 3 8 7 10Z"/><path d="m9 12 2 2 4-4"/></svg></span><div><h3>دسترسی و به‌روزرسانی</h3><p>مشخص کنید چه کسانی می‌بینند و تغییر می‌دهند، داده باید چقدر تازه باشد و خطای به‌روزرسانی را چه کسی پیگیری می‌کند.</p></div></article>
+      </div>
+    </section>
+
+    <section class="guide-section arvio-comparison" id="decision" data-arvio-section="comparison">
+      <div class="arvio-comparison-grid" data-arvio-reveal>
+        <header><span class="ys-section-tag" data-section-icon="book">مقایسهٔ روش‌ها</span><h2>نمای روشن، قدم بعدی را تغییر می‌دهد.</h2><p>اگر سرپرست برای ارجاع یک مأموریت باید برنامه، گفت‌وگوها و گزارش را کنار هم بگذارد، اطلاعات لازم برای تصمیم را در یک نما جمع کنید.</p><a class="entry-store market-glass-surface guide-action" data-guide-glass href="/concept-02/?service=dashboards&amp;lang=fa#/contact"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>گفت‌وگو دربارهٔ داشبورد</span></a></header>
+        <div class="arvio-matrix-shell">
+    <table class="arvio-matrix"><caption class="arvio-sr-only">مقایسهٔ نمای مشترک عملیات با ابزارهای جدا</caption>
+      <thead><tr><th scope="col">در طول شیفت</th><th scope="col">داشبورد عملیاتی</th><th scope="col">ابزارهای جدا</th></tr></thead>
+      <tbody><tr><th scope="row">اولویت‌ها</th><td><span>در یک نما</span></td><td><span>تطبیق دستی</span></td></tr><tr><th scope="row">معنای شاخص</th><td><span>تعریف روشن</span></td><td><span>در چند جا</span></td></tr><tr><th scope="row">دادهٔ قدیمی</th><td><span>هشدار دارد</span></td><td><span>بررسی دستی</span></td></tr><tr><th scope="row">مسئول کار</th><td><span>مشخص است</span></td><td><span>پرس‌وجو</span></td></tr><tr><th scope="row">پیگیری</th><td><span>از همان رکورد</span></td><td><span>تعویض ابزار</span></td></tr></tbody>
+    </table>
+  </div>
+      </div>
+      <details class="arvio-metric-notes"><summary>این شاخص باید به اقدام منجر شود؟</summary><div class="arvio-disclosure-body"><p>مسیر هر عدد را از منبع تا مسئول پیگیری دنبال کنید و بعد جایش را در داشبورد تعیین کنید.</p><dl><div><dt>یک مسئول مشخص امروز اقدام می‌کند</dt><dd>شاخص را در نمای اصلی بگذارید و راه رسیدن به پرونده‌ها را نشان بدهید.</dd></div><div><dt>روند در مرور دوره‌ای بررسی می‌شود</dt><dd>آن را در گزارشی با بازهٔ زمانی و امکان مقایسه بگذارید.</dd></div><div><dt>منبع قدیمی است یا مسئول مشخصی ندارد</dt><dd>محدودیت را نشان بدهید و قبل از هشدار، مسئول بررسی رکوردها را تعیین کنید.</dd></div></dl><dl class="arvio-metric-visual guide-lens" aria-label="بررسی شاخص‌های اعزام"><div><dt>مأموریت دیرشده</dt><dd>پیگیری مسئول</dd></div><div><dt>کارهای تکمیل‌شدهٔ هفته</dt><dd>گزارش روند</dd></div><div><dt>دادهٔ به‌روز نشده</dt><dd>هشدار تازگی داده</dd></div></dl></div></details>
+      <section class="site-question-box" id="questions" aria-labelledby="questions-heading" data-question-box>
+    <header class="site-question-box__intro">
+      <span class="site-question-box__tag" data-site-section-tag data-section-icon="question">پرسش و پاسخ</span>
+      <h2 id="questions-heading">پرسش‌های متداول</h2>
+
+    </header>
+    <div class="site-question-box__panel concept-faq">
+      <details class="concept-faq-item" open>
+        <summary id="questions-question-0"><span class="concept-faq-question">آیا به دادهٔ لحظه‌ای نیاز داریم؟</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+        <div class="concept-faq-body"><div><p>فاصلهٔ به‌روزرسانی را با تصمیم هماهنگ کنید. تحویل شیفت شاید با دادهٔ دوره‌ای انجام شود. تغییرهای فوری اعزام به فاصلهٔ کوتاه‌تر و مسیر مشخص برای قطعی منبع نیاز دارند.</p></div></div>
+      </details><details class="concept-faq-item">
+        <summary id="questions-question-1"><span class="concept-faq-question">چند شاخص را در نمای اول بگذاریم؟</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+        <div class="concept-faq-body"><div><p>از شاخص‌هایی شروع کنید که قدم بعدی را تغییر می‌دهند. عیب‌یابی و جزئیات را پشت فیلتر یا لینک رکوردها بگذارید تا افراد مرتبط به آن دسترسی داشته باشند.</p></div></div>
+      </details>
+    </div>
+  </section>
+    </section>
+  </div>
+  <section class="guide-section guide-related impact-guides" id="related" aria-labelledby="guide-related" data-impact-guides>
+    <h2 id="guide-related">راهنماهای مرتبط</h2>
+    <div class="impact-guides-rail">
+      <article class="impact-guide" data-impact-card data-active="true" aria-labelledby="impact-guide-title-automation">
+          <div class="impact-guide-head">
+            <span class="ys-section-tag" data-site-section-tag data-section-icon="book">اتوماسیون گردش‌کار</span>
+            <span class="impact-guide-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
+          </div>
+          <div class="impact-guide-main">
+            <span class="impact-guide-display" aria-hidden="true">فرایند</span>
+            <h3 class="impact-guide-title" id="impact-guide-title-automation">خودکارسازی یک مرحلهٔ تکراری</h3>
+          </div>
+          <button type="button" class="impact-guide-toggle" aria-label="نمایش راهنمای اتوماسیون گردش‌کار" aria-expanded="true" aria-controls="impact-guide-detail-automation" data-impact-toggle hidden></button>
+          <div class="impact-guide-detail" id="impact-guide-detail-automation" data-impact-detail>
+            <div class="impact-guide-detail-inner">
+              <p>یک مرجوعی را بین ابزارهای متصل اجرا کنید و ببینید تصمیم تأیید درخواست در کدام مرحله به تیم می‌رسد.</p>
+              <a class="entry-store market-glass-surface guide-action" data-guide-glass href="/guides/workflow-automation-guide/fa/" data-impact-link aria-label="خواندن راهنمای اتوماسیون گردش‌کار"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>خواندن راهنما</span></a>
+            </div>
+          </div>
+        </article><article class="impact-guide" data-impact-card aria-labelledby="impact-guide-title-software">
+          <div class="impact-guide-head">
+            <span class="ys-section-tag" data-site-section-tag data-section-icon="book">توسعهٔ نرم‌افزار اختصاصی</span>
+            <span class="impact-guide-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
+          </div>
+          <div class="impact-guide-main">
+            <span class="impact-guide-display" aria-hidden="true">کد</span>
+            <h3 class="impact-guide-title" id="impact-guide-title-software">انتخاب امکانات نسخهٔ اول نرم‌افزار</h3>
+          </div>
+          <button type="button" class="impact-guide-toggle" aria-label="نمایش راهنمای توسعهٔ نرم‌افزار اختصاصی" aria-expanded="false" aria-controls="impact-guide-detail-software" data-impact-toggle hidden></button>
+          <div class="impact-guide-detail" id="impact-guide-detail-software" data-impact-detail>
+            <div class="impact-guide-detail-inner">
+              <p>یک تعمیر لپ‌تاپ را از پذیرش تا تحویل دنبال کنید تا مرحله‌ها، نقش‌ها و استثناهای لازم برای نسخهٔ اول را مشخص کنید.</p>
+              <a class="entry-store market-glass-surface guide-action" data-guide-glass href="/guides/custom-software-for-business-workflows/fa/" data-impact-link aria-label="خواندن راهنمای توسعهٔ نرم‌افزار اختصاصی"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>خواندن راهنما</span></a>
+            </div>
+          </div>
+        </article><article class="impact-guide" data-impact-card aria-labelledby="impact-guide-title-ai-systems">
+          <div class="impact-guide-head">
+            <span class="ys-section-tag" data-site-section-tag data-section-icon="book">ساخت دستیار و سیستم هوش مصنوعی</span>
+            <span class="impact-guide-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
+          </div>
+          <div class="impact-guide-main">
+            <span class="impact-guide-display" aria-hidden="true">هوش مصنوعی</span>
+            <h3 class="impact-guide-title" id="impact-guide-title-ai-systems">تعیین وظیفهٔ اولین دستیار هوشمند</h3>
+          </div>
+          <button type="button" class="impact-guide-toggle" aria-label="نمایش راهنمای ساخت دستیار و سیستم هوش مصنوعی" aria-expanded="false" aria-controls="impact-guide-detail-ai-systems" data-impact-toggle hidden></button>
+          <div class="impact-guide-detail" id="impact-guide-detail-ai-systems" data-impact-detail>
+            <div class="impact-guide-detail-inner">
+              <p>مسیر یک درخواست مرجوعی را دنبال کنید و ببینید دستیار کجا از روی مقررات پاسخ می‌دهد و کجا رسیدگی را به تیم می‌سپارد.</p>
+              <a class="entry-store market-glass-surface guide-action" data-guide-glass href="/guides/ai-assistants-for-business/fa/" data-impact-link aria-label="خواندن راهنمای ساخت دستیار و سیستم هوش مصنوعی"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>خواندن راهنما</span></a>
+            </div>
+          </div>
+        </article>
+    </div>
+  </section>
+  <section class="website-related-services" id="related-products" aria-labelledby="related-products-title">
+
+    <header class="website-services-intro">
+      <p class="website-services-eyebrow" data-site-section-tag data-section-icon="grid">محصولات مرتبط</p>
+      <h2 id="related-products-title">قالب‌هایی برای معرفی<br>داشبورد شما</h2>
+    </header>
+    <ul class="website-services-grid">
+      <li>
+          <a class="website-service-option" href="/templates/mindspring/?lang=fa" aria-labelledby="related-product-mindspring" aria-describedby="related-product-mindspring-description related-product-mindspring-pricing">
+            <span class="website-service-thumb"><img class="website-service-image" src="/concept-02/store-assets/mindspring.webp" alt="" width="800" height="1200" loading="lazy" decoding="async"></span>
+            <div class="website-service-copy">
+              <h3 id="related-product-mindspring"><bdi>MindSpring</bdi></h3>
+              <p id="related-product-mindspring-description">قالب Framer برای نمایش صفحات داشبورد و توضیح اینکه به چه تصمیم‌هایی کمک می‌کنند.</p>
+            </div>
+            <div class="website-service-footer">
+              <div id="related-product-mindspring-pricing"><small>قیمت نمونه</small><strong><bdi>$59</bdi></strong></div>
+              <span class="website-service-arrow guide-lens" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+            </div>
+          </a>
+        </li><li>
+          <a class="website-service-option" href="/templates/avelio/?lang=fa" aria-labelledby="related-product-avelio" aria-describedby="related-product-avelio-description related-product-avelio-pricing">
+            <span class="website-service-thumb"><img class="website-service-image" src="/concept-02/store-assets/avelio.webp" alt="" width="800" height="1200" loading="lazy" decoding="async"></span>
+            <div class="website-service-copy">
+              <h3 id="related-product-avelio"><bdi>Avelio</bdi></h3>
+              <p id="related-product-avelio-description">قالب چندصفحه‌ای Framer برای معرفی امکانات داشبورد به تیم‌های مختلف.</p>
+            </div>
+            <div class="website-service-footer">
+              <div id="related-product-avelio-pricing"><small>قیمت نمونه</small><strong><bdi>$59</bdi></strong></div>
+              <span class="website-service-arrow guide-lens" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+            </div>
+          </a>
+        </li><li>
+          <a class="website-service-option" href="/templates/marketlypro/?lang=fa" aria-labelledby="related-product-marketlypro" aria-describedby="related-product-marketlypro-description related-product-marketlypro-pricing">
+            <span class="website-service-thumb"><img class="website-service-image" src="/concept-02/store-assets/marketlypro.webp" alt="" width="800" height="1200" loading="lazy" decoding="async"></span>
+            <div class="website-service-copy">
+              <h3 id="related-product-marketlypro"><bdi>MarketlyPro</bdi></h3>
+              <p id="related-product-marketlypro-description">قالب تک‌صفحه‌ای Framer برای پیش‌نمایش داشبورد و دعوت به دیدن دمو.</p>
+            </div>
+            <div class="website-service-footer">
+              <div id="related-product-marketlypro-pricing"><small>قیمت نمونه</small><strong><bdi>رایگان</bdi></strong></div>
+              <span class="website-service-arrow guide-lens" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+            </div>
+          </a>
+        </li>
+    </ul>
+  </section><section class="guide-cta layout-cta" id="request" aria-labelledby="guide-cta-title">
+    <div><h2 id="guide-cta-title">محدودهٔ پروژه را مشخص کنیم.</h2><p>تصمیمی را که تیم تکرار می‌کند و محل داده‌ها را بگویید تا نمای اول و اتصال‌های لازم را با هم مشخص کنیم.</p></div>
+    <div class="guide-cta-actions"><a class="entry-store market-glass-surface guide-action" data-guide-glass href="/concept-02/?service=dashboards&amp;lang=fa#/contact"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>گفت‌وگو دربارهٔ داشبورد یا پنل مدیریت</span></a><a class="entry-contact entry-contact--standalone guide-back" href="/concept-02/?lang=fa#/services/dashboards">دیدن جزئیات سرویس</a></div>
+  </section>
+  </article>
+</main>
+<footer class="ys-footer" data-yasin-footer></footer>
+</body>
+</html>

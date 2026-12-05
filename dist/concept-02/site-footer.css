@@ -1,0 +1,147 @@
+@import url("./glass-action.css?v=1");
+
+body:has(> .ys-footer) .framer-1wo34ct-container[data-framer-name="Footer"],
+body:has(> .ys-footer) .page-frame > .site-footer { display: none; }
+body:has(> .ys-footer) .page-frame,
+body.market-store-page:has(> .ys-footer) #store { padding-block-end: 0; }
+
+html[data-footer-clears-dock] .liquid-nav[data-dock],
+html[data-footer-clears-dock] #portfolio-navigation::part(footer-aware-dock),
+html[data-footer-clears-kai] #yasin-companion:not([data-open]) {
+  visibility: hidden;
+}
+
+.ys-footer {
+  --footer-panel: #e3e8eb;
+  --footer-ink: #242321;
+  --footer-muted: #625f59;
+  --footer-wordmark: #d5dfe5;
+  --footer-social-idle: #333;
+  box-sizing: border-box;
+  padding: clamp(64px, 8.9vw, 120px) clamp(20px, 3vw, 40px)
+    max(100px, calc(84px + env(safe-area-inset-bottom)));
+  color: var(--footer-ink);
+  font: 400 16px/1.45 "SF Pro Display", system-ui, sans-serif;
+}
+:is(html[data-theme="dark"], body.dark) .ys-footer {
+  --footer-panel: #222225;
+  --footer-ink: #f5f4f2;
+  --footer-muted: #c2bfbb;
+  --footer-wordmark: #303034;
+  --footer-social-idle: #d2d2d7;
+}
+.ys-footer[lang="fa"] { font-family: Vazirmatn, Tahoma, sans-serif; }
+.ys-footer :where(h2, h3, p, ul) { margin: 0; padding: 0; }
+.ys-footer ul { list-style: none; }
+.ys-footer a { color: inherit; text-decoration: none; }
+.ys-footer a:focus-visible { outline: 2px solid #577fe5; outline-offset: 4px; }
+.ys-footer-panel {
+  container-type: inline-size;
+  max-inline-size: 1600px;
+  margin-inline: auto;
+  padding: clamp(36px, 4.75vw, 64px) clamp(24px, 4.15vw, 56px) 0;
+  border-radius: 32px;
+  overflow: hidden;
+  background: var(--footer-panel);
+  display: grid;
+  gap: clamp(42px, 5.3vw, 72px);
+}
+.ys-footer-top {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) repeat(3, minmax(0, 1fr));
+  gap: 40px 24px;
+}
+.ys-footer-brand { display: grid; justify-items: start; gap: 20px; }
+.ys-footer-mark img { display: block; }
+:is(html[data-theme="dark"], body.dark) .ys-footer-mark img { filter: invert(1); }
+.ys-footer .ys-footer-brand h2 {
+  color: inherit;
+  font: 600 clamp(36px, 4.2vw, 56px)/1.05 "SF Pro Display", system-ui, sans-serif;
+  letter-spacing: -.045em;
+}
+.ys-footer[lang="fa"] .ys-footer-brand h2 { font-family: inherit; letter-spacing: 0; }
+.ys-footer-brand p, .ys-footer nav a, .ys-footer-bottom { color: var(--footer-muted); }
+.ys-footer a.ys-footer-action {
+  --entry-ink: var(--footer-ink);
+  --entry-store: var(--footer-panel);
+  font-weight: 600;
+}
+.ys-footer nav h3 { color: inherit; font-size: 16px; font-weight: 600; }
+.ys-footer nav ul { display: grid; gap: 13px; margin-block-start: 13px; }
+.ys-footer nav a { text-decoration: none; transition: color 220ms ease; }
+.ys-footer nav a:hover {
+  color: color-mix(in srgb, var(--footer-muted) 92%, var(--footer-panel));
+  text-decoration: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ys-footer nav a { transition: none; }
+}
+.ys-footer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.ys-footer-social {
+  --social-ease: cubic-bezier(.22, 1, .36, 1);
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(4px, 1.1vw, 8px);
+  inline-size: min(100%, 304px);
+}
+.ys-footer .ys-footer-social-item {
+  display: grid;
+  place-items: center;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  -webkit-tap-highlight-color: transparent;
+}
+.ys-footer-social-item[data-network="instagram"] { --social-brand: #e1306c; }
+.ys-footer-social-item[data-network="x"] { --social-brand: #000; }
+.ys-footer-social-item[data-network="linkedin"] { --social-brand: #0a66c2; }
+.ys-footer-social-item[data-network="github"] { --social-brand: #181717; }
+.ys-footer-social-item[data-network="whatsapp"] { --social-brand: #25d366; }
+.ys-footer-social-item[data-network="telegram"] { --social-brand: #26a5e4; }
+:is(html[data-theme="dark"], body.dark) .ys-footer-social-item:is([data-network="x"], [data-network="github"]) {
+  --social-brand: #fff;
+}
+/* Keep the glyph geometry fixed so changing color cannot change its edge rendering. */
+.ys-footer-social-item > svg {
+  display: block;
+  inline-size: 32px;
+  max-inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1;
+  fill: var(--social-fill, var(--footer-social-idle));
+  stroke: none;
+  pointer-events: none;
+  transition: fill 360ms var(--social-ease);
+}
+.ys-footer-social-item:is([data-social-hover], :focus-visible, :active) {
+  --social-fill: var(--social-brand);
+}
+.ys-footer-wordmark {
+  color: var(--footer-wordmark);
+  text-align: center;
+  font: 650 44cqi/.78 "SF Pro Display", system-ui, sans-serif;
+  letter-spacing: -.072em;
+  padding-inline-end: .072em;
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+}
+@media (max-width: 760px) {
+  .ys-footer-top { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 12px; }
+  .ys-footer-brand { grid-column: 1 / -1; }
+  .ys-footer-panel { border-radius: 24px; }
+}
+@media (max-width: 380px) {
+  .ys-footer { padding-inline: 12px; }
+  .ys-footer-panel { padding-inline: 16px; }
+  .ys-footer nav a { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ys-footer-social-item > svg { transition: none; }
+}

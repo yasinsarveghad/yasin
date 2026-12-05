@@ -1,0 +1,116 @@
+const assert = require('node:assert/strict');
+const {readFileSync} = require('node:fs');
+const {join} = require('node:path');
+const test = require('node:test');
+const paths = import('../locales/shared-templates.mjs');
+const markets = import('../locales/markets.mjs');
+
+const origin = 'https://yasin.titanaraino.chatgpt.site';
+const page = {title: 'Projekt & Team', description: 'Entwickeln Sie eine passende Lösung.'};
+const retiredHomeCopy = /\bNorthfold\b|\bMaison Vire\b|Lena Hartmann|The next chapter of video is yours|Five AI agents that cut, grade|Try Kaviyan free|Which video editing software does Kaviyan|>12M\+<|>40k<|>60fps</i;
+
+async function render(code, path, options = {}) {
+  const [{renderSharedPage}, {getMarket}] = await Promise.all([paths, markets]);
+  const region = getMarket(code);
+  const {default: copy} = await import('../locales/content/' + region.language + '.mjs');
+  const href = origin + '/' + code.toLowerCase() + '/' + (path ? path + '/' : '');
+  const seoDocument = `<!doctype html><html><head><title>Projekt &amp; Team · Yasin</title>
+    <meta name="description" content="Entwickeln Sie eine passende Lösung.">
+    <link rel="canonical" href="${href}">
+    <link rel="alternate" hreflang="de-DE" href="${href}">
+    <meta property="og:title" content="Projekt &amp; Team">
+    <script type="application/ld+json">{"inLanguage":"${code}"}</script>
+    <script src="/locales/regional.mjs"></script></head><body>Separate layout</body></html>`;
+  const html = await renderSharedPage({region, path, page, seoDocument, copy, ...options});
+  const [, json] = /window\.PortfolioRegional=([\s\S]*?);<\/script>/.exec(html);
+  return {html, context: JSON.parse(json), href};
+}
+
+test('localized Home uses the exact approved Framer shell and early locale metadata', async () => {
+  const {html, context, href} = await render('de-DE', '', {strings: {'AI & Product Development': 'Other text'}});
+  assert.match(html, /<html lang="de-DE" dir="ltr" data-market="de-DE" data-redirect-timezone="1">/);
+  assert.match(html, /<base href="\/kaviyan-concept\/">/);
+  assert.ok(html.includes('data-framer-bundle="main"'));
+  assert.ok(html.includes('/concept-02/home-content.mjs'));
+  assert.equal(context.template, '/concept-02/home.html');
+  assert.equal(context.route, 'home');
+  assert.equal(context.title, 'Projekt & Team · Yasin');
+  assert.ok(html.indexOf('<meta charset="utf-8">') < html.indexOf('window.PortfolioRegional'));
+  assert.ok(html.indexOf('/locales/shared-locale-bootstrap.js') < html.indexOf('window.PortfolioHome=true'));
+  assert.equal((html.match(/<title>/g) ?? []).length, 1);
+  assert.equal((html.match(/rel="canonical"/g) ?? []).length, 1);
+  assert.ok(html.includes(`rel="canonical" href="${href}"`));
+  assert.doesNotMatch(html, /<script src="\/locales\/regional\.mjs"/);
+});
+
+test('public Home has no original template claims before JavaScript runs', async () => {
+  const {markets: editions} = await markets;
+  const output = join(__dirname, '../dist');
+  const files = ['concept-02/home.html', ...editions.map(({code}) => `${code.toLowerCase()}/index.html`)];
+  for (const path of files) {
+    const page = readFileSync(join(output, path), 'utf8');
+    assert.doesNotMatch(page, retiredHomeCopy, path);
+    assert.match(page, /data-framer-hydrate-v2/, path);
+    assert.match(page, /data-framer-bundle="main"/, path);
+    assert.match(page, /src="runtime\/portfolio-home\.mjs/, path);
+    assert.match(page, /home-content\.mjs/, path);
+  }
+  for (const suffix of ['', '-page', '-journal-card', '-profile-card']) {
+    const path = `kaviyan-concept/runtime/portfolio-home${suffix}.mjs`;
+    assert.doesNotMatch(readFileSync(join(output, path), 'utf8'), retiredHomeCopy, path);
+  }
+});
+
+test('services, work, about, and contact use the same approved dynamic shell', async () => {
+  for (const path of ['services', 'services/websites', 'work', 'about', 'contact']) {
+    const {html, context} = await render('ar-AE', path);
+    assert.match(html, /<html lang="ar-AE" dir="rtl" data-market="ar-AE">/);
+    assert.match(html, /<base href="\/concept-02\/">/);
+    assert.match(html, /<noscript><section class="av-intro"><h1>Projekt &amp; Team<\/h1>/);
+    assert.match(html, /services-page\.js/);
+    assert.match(html, /shell-context\.js/);
+    assert.equal(context.route, path);
+    assert.equal(context.template, '/concept-02/portfolio-shell.html');
+    assert.equal(context.dir, 'rtl');
+  }
+});
+
+test('regional standalone variants keep their original scripts, designs and route contexts', async () => {
+  const cases = [
+    ['guides/modern-business-websites', '/fa/index.html', 'services', '/guides/website-guide.mjs'],
+    ['work/workflow-automation', '/index.html', 'work', '/work/project.mjs'],
+    ['journal', '/index.html', 'blog', '/journal/journal.mjs'],
+    ['journal/start-with-the-process', '/index.html', 'blog', '/journal/journal.mjs'],
+    ['templates', '/index.html', 'store', '/concept-02/market-store-page.js'],
+    ['templates/aspectly-pro', '/index.html', 'store/aspectly-pro', '/concept-02/market-store-page.js'],
+    ['templates/aspectly-pro/checkout', '/index.html', 'store/aspectly-pro', '/concept-02/aspectly-checkout.js'],
+    ['services/request', '/index.html', 'contact', '/concept-02/service-request.mjs'],
+  ];
+  for (const [path, suffix, route, resource] of cases) {
+    const {html, context} = await render('fa-IR', path);
+    assert.ok(html.includes(resource), path);
+    assert.equal(context.template, '/' + path + suffix, path);
+    assert.equal(context.route, route, path);
+    assert.ok(html.includes('/locales/shared-locale-ui.mjs?v=2'), path);
+    if (path.startsWith('templates') || path === 'services/request') assert.match(html, /<noscript><section class="av-intro"><h1>/);
+    else assert.doesNotMatch(html, /<noscript><section class="av-intro"><h1>/);
+  }
+});
+
+test('the guide directory uses original approved editorial card styles and nine local links', async () => {
+  const {html, context} = await render('es-MX', 'guides');
+  assert.equal(context.template, '/journal/index.html');
+  assert.match(html, /class="journal-card journal-featured"/);
+  assert.equal((html.match(/href="\/es-mx\/guides\/[a-z0-9-]+\/"/g) ?? []).length, 9);
+});
+
+test('initial substitutions escape translated markup and avoid scripts and unrelated attributes', async () => {
+  const strings = {'Workflow automation': 'Arbeitsablauf & <Werkzeuge>', 'Skip to content': 'Zum Inhalt',
+    'Show next project': 'Nächstes Projekt', 'script': '</script><img src=x>'};
+  const {html, context} = await render('de-DE', 'work/workflow-automation', {strings});
+  assert.ok(html.includes('<h1 id="wk-title">Arbeitsablauf &amp; &lt;Werkzeuge&gt;</h1>'));
+  assert.ok(html.includes('Zum Inhalt'));
+  assert.match(html, /id="wk-title"/);
+  assert.equal(context.strings.script, '</script><img src=x>');
+  assert.doesNotMatch(html, /<img src=x>/);
+});

@@ -17,9 +17,29 @@ html[data-theme="dark"] #main .home-action {
   --entry-ink: #f5f5f7;
   --entry-store: #222329;
 }
+#main section[data-framer-name="CTA"] {
+  --home-cta-ink: #fff;
+}
+html[data-theme="dark"] #main section[data-framer-name="CTA"] {
+  --home-cta-ink: #000;
+}
+html[data-theme] #main section[data-framer-name="CTA"] :is(h2, p, h2 span, p span) {
+  --framer-text-color: var(--home-cta-ink) !important;
+  --locale-color: var(--home-cta-ink) !important;
+  color: var(--home-cta-ink) !important;
+}
+html[data-theme] #main section[data-framer-name="CTA"] [data-fa-overlay]::after {
+  color: var(--home-cta-ink) !important;
+}
+html[data-theme] #main section[data-framer-name="CTA"] .home-action {
+  --entry-ink: var(--home-cta-ink);
+  --entry-store: #25212e;
+  --connect-hover: rgb(0 0 0 / 20%);
+  --connect-hover-ink: var(--home-cta-ink);
+}
 html[data-theme="dark"] #main section[data-framer-name="CTA"] .home-action {
-  --entry-ink: #171719;
   --entry-store: #fff;
+  --connect-hover: rgb(255 255 255 / 35%);
 }
 html[lang="fa"] #main .home-action { font-family: Vazirmatn, Tahoma, sans-serif; }
 #main .home-action.entry-contact:not(:is(:hover, :focus-visible)) { color: var(--entry-ink); }
@@ -29,3 +49,12 @@ html[lang="fa"] #main .home-action { font-family: Vazirmatn, Tahoma, sans-serif;
 }
 #main .home-action:focus-visible { outline: 2px solid #4777db; outline-offset: 3px; }
 #main .home-action > span { pointer-events: none; }
+
+#main :is(section[data-framer-name="Logos"], section[data-framer-name="Create Modes"], #team, #testimonials) {
+  display: none !important;
+}
+
+#main section[data-framer-name="Stories"] :is([data-framer-name="Meta"], [data-framer-name="Read Time Chip"]),
+#main #contact [data-framer-name="Team"] img {
+  display: none !important;
+}

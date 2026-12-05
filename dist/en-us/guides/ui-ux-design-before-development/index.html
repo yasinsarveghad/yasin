@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en-US" dir="ltr" data-market="en-US" data-fixed-locale="en">
+<head>
+<meta charset="utf-8">
+<title>UI/UX design before development: What should you test in a prototype? · Yasin Sarveghad</title>
+<meta name="description" content="A practical guide to deciding what to prototype, what to test with users and what a developer needs from design.">
+<link rel="canonical" href="https://yasin.titanaraino.chatgpt.site/guides/ui-ux-design-before-development/">
+<link rel="alternate" hreflang="en-US" href="https://yasin.titanaraino.chatgpt.site/guides/ui-ux-design-before-development/">
+<link rel="alternate" hreflang="es-ES" href="https://yasin.titanaraino.chatgpt.site/es-es/guides/ui-ux-design-before-development/">
+<link rel="alternate" hreflang="de-DE" href="https://yasin.titanaraino.chatgpt.site/de-de/guides/ui-ux-design-before-development/">
+<link rel="alternate" hreflang="zh-CN" href="https://yasin.titanaraino.chatgpt.site/zh-cn/guides/ui-ux-design-before-development/">
+<link rel="alternate" hreflang="zh-TW" href="https://yasin.titanaraino.chatgpt.site/zh-tw/guides/ui-ux-design-before-development/">
+<link rel="alternate" hreflang="fa-IR" href="https://yasin.titanaraino.chatgpt.site/guides/ui-ux-design-before-development/fa/">
+<link rel="alternate" hreflang="ar-AE" href="https://yasin.titanaraino.chatgpt.site/ar-ae/guides/ui-ux-design-before-development/">
+<link rel="alternate" hreflang="en" href="https://yasin.titanaraino.chatgpt.site/guides/ui-ux-design-before-development/">
+<link rel="alternate" hreflang="fa" href="https://yasin.titanaraino.chatgpt.site/guides/ui-ux-design-before-development/fa/">
+<link rel="alternate" hreflang="x-default" href="https://yasin.titanaraino.chatgpt.site/guides/ui-ux-design-before-development/">
+<meta property="og:title" content="UI/UX design before development: What should you test in a prototype? · Yasin Sarveghad">
+<meta property="og:description" content="A practical guide to deciding what to prototype, what to test with users and what a developer needs from design.">
+<meta property="og:url" content="https://yasin.titanaraino.chatgpt.site/guides/ui-ux-design-before-development/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://yasin.titanaraino.chatgpt.site/concept-02/work-assets/artwork/web-platform.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","name":"UI/UX design before development: What should you test in a prototype?","description":"A practical guide to deciding what to prototype, what to test with users and what a developer needs from design.","url":"https://yasin.titanaraino.chatgpt.site/guides/ui-ux-design-before-development/","inLanguage":"en-US","headline":"UI/UX design before development: What should you test in a prototype?","author":{"@type":"Person","name":"Yasin Sarveghad","url":"https://yasin.titanaraino.chatgpt.site/en-us/about/"},"image":"https://yasin.titanaraino.chatgpt.site/concept-02/work-assets/artwork/web-platform.webp"}</script>
+<script>window.PortfolioRegional={"code":"en-US","language":"en","dir":"ltr","path":"guides/ui-ux-design-before-development","route":"services","template":"/guides/ui-ux-design-before-development/index.html","stringsAsset":"/locales/shared-locale-copy/3256d07d8ef57745adc6.js","title":"UI/UX design before development: What should you test in a prototype? · Yasin Sarveghad"};</script>
+<script src="/locales/shared-locale-copy/3256d07d8ef57745adc6.js"></script>
+<script src="/locales/shared-locale-bootstrap.js?v=1"></script>
+
+
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+
+
+
+
+
+
+
+
+
+
+
+
+
+<meta property="og:type" content="article">
+
+
+
+
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/concept-02/favicon/favicon.svg?v=yasin-4">
+<link rel="apple-touch-icon" sizes="180x180" href="/concept-02/favicon/favicon-light-180.png?v=yasin-4">
+
+<script>try { const theme=localStorage.getItem('yasin-portfolio-theme'); document.documentElement.dataset.theme=['light','dark'].includes(theme)?theme:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'; } catch {}</script>
+<link rel="stylesheet" href="/sidefolio/dist/fonts.css">
+<link rel="stylesheet" href="/concept-02/entry-navigation.css?v=19">
+<link rel="stylesheet" href="/concept-02/connect-card.css?v=header-actions">
+<link rel="stylesheet" href="/concept-02/route-wave.css?v=4">
+<link rel="stylesheet" href="/concept-02/site-footer.css?v=text-fade">
+<link rel="stylesheet" href="/guides/website-guide.css?v=5">
+<link rel="stylesheet" href="/guides/layouts/shared.css?v=1">
+<link rel="stylesheet" href="/guides/layouts/design.css?v=4">
+<link rel="stylesheet" href="/guides/uiux-specline.css?v=2">
+<link rel="stylesheet" href="/guides/website-related-services.css?v=4">
+<link rel="stylesheet" href="/kaviyan-concept/faq.css?v=question-box">
+<link rel="stylesheet" href="/guides/guide-materials.css?v=1">
+<link rel="stylesheet" href="/concept-02/section-tags.css?v=1">
+<link rel="stylesheet" href="/guides/related-guides-expandable.css?v=1">
+<script defer src="/concept-02/route-wave.js?v=4"></script>
+<script defer src="/concept-02/shell-context.js?v=regional-copy-217"></script>
+<script defer src="/kaviyan-concept/portfolio-nav.js?v=regional-entry-218"></script>
+<script type="module" src="/concept-02/site-footer.mjs?v=regional-copy-217"></script>
+<script type="module" src="/concept-02/site-scroll.mjs?v=guide-mobile"></script>
+<script type="module" src="/guides/layouts/shared-ui.mjs?v=2"></script>
+<script type="module" src="/guides/layouts/design-ui.mjs?v=regional-copy-217"></script>
+<script type="module" src="/concept-02/reference-motion.mjs?v=2"></script>
+<script type="module" src="/guides/related-guides-expandable.mjs?v=1"></script>
+
+<script type="module" src="/locales/shared-locale-ui.mjs?v=2"></script>
+</head>
+<body class="guide-page" data-site-scroll-anchors data-guide-service="interface-design">
+<a class="guide-skip" href="#guide-main">Skip to content</a>
+<main class="guide-wrap" id="guide-main" tabindex="-1">
+  <article aria-labelledby="guide-title" class="guide-bespoke">
+    <header class="gd-ux-hero gd-specline-hero">
+    <div class="gd-ux-intro gd-specline-intro">
+      <h1 id="guide-title">A clearer path <span>before you build.</span></h1>
+      <p>A practical guide to deciding what to prototype, what to test with users and what a developer needs from design.</p>
+      <div class="gd-specline-author guide-lens"><div class="guide-byline"><a href="/en-us/about/"><img src="/sidefolio/dist/assets/yasin-sarveghad.webp" alt="" width="32" height="32">Yasin Sarveghad</a><time datetime="2026-12-02">December 2, 2026</time></div></div>
+      <div class="gd-specline-actions">
+        <div class="gd-specline-portfolio-link">
+          <span class="gd-specline-miniatures" aria-hidden="true"><img src="/guides/assets/specline/app-icons.webp" width="768" height="768" alt="" decoding="async" loading="lazy"><img src="/guides/assets/specline/sleep-onboarding.webp" width="768" height="576" alt="" decoding="async" loading="lazy"><img src="/guides/assets/specline/notifications.webp" width="768" height="768" alt="" decoding="async" loading="lazy"></span>
+          <a class="entry-store market-glass-surface guide-action" data-guide-glass href="#playground"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>Open the playground</span></a>
+        </div>
+        <a class="entry-contact entry-contact--standalone" href="/en-us/services/interface-design/">View UI/UX service</a>
+      </div>
+      <dl class="gd-specline-facts">
+        <div><dt>Booking steps</dt><dd>4</dd></div><div><dt>Usability checks</dt><dd>3</dd></div><div><dt>Design scopes</dt><dd>3</dd></div>
+      </dl>
+    </div>
+    <figure class="gd-specline-wall">
+      <div class="gd-specline-columns" aria-hidden="true">
+        <div class="gd-specline-column">
+          <img src="/guides/assets/specline/account-dashboard.webp" width="768" height="576" alt="" decoding="async" fetchpriority="high"><img src="/guides/assets/specline/app-icons.webp" width="768" height="768" alt="" decoding="async" loading="lazy"><img src="/guides/assets/specline/boarding-pass.webp" width="768" height="576" alt="" decoding="async" loading="lazy"><img src="/guides/assets/specline/type-scale.webp" width="768" height="768" alt="" decoding="async" loading="lazy"><img src="/guides/assets/specline/card-security.webp" width="768" height="576" alt="" decoding="async" loading="lazy">
+        </div><div class="gd-specline-column">
+          <img src="/guides/assets/specline/savings-goal.webp" width="768" height="768" alt="" decoding="async" loading="lazy"><img src="/guides/assets/specline/sleep-onboarding.webp" width="768" height="576" alt="" decoding="async" loading="lazy"><img src="/guides/assets/specline/notifications.webp" width="768" height="768" alt="" decoding="async" loading="lazy"><img src="/guides/assets/specline/food-order.webp" width="768" height="576" alt="" decoding="async" loading="lazy"><img src="/guides/assets/specline/dispatch-dashboard.webp" width="768" height="576" alt="" decoding="async" loading="lazy">
+        </div>
+      </div>
+      <figcaption class="gd-specline-proof guide-lens">
+        <img src="/concept-02/work-assets/artwork/web-platform.webp" width="640" height="800" alt="" decoding="async" loading="lazy">
+        <div><small>Booking prototype</small><strong>Let visitors change the time without starting over.</strong></div>
+      </figcaption>
+    </figure>
+  </header>
+    <div class="gd-ux-article">
+      <aside class="gd-ux-contents">
+        <nav class="layout-toc" aria-label="On this page"><details open class="guide-toc guide-lens">
+    <summary>On this page<span aria-hidden="true">⌄</span></summary>
+    <ul><li><a href="#example">Explore the prototype</a></li><li><a href="#decision">Read the findings</a></li><li><a href="#essentials">Design priorities</a></li><li><a href="#choose">Choose a scope</a></li><li><a href="#prepare">Plan the handoff</a></li><li><a href="#playground">Interface playground</a></li></ul>
+  </details></nav>
+      </aside>
+      <div class="gd-ux-reading">
+        <p class="gd-ux-summary">Start with a task people already want to complete. Write down what success looks like, prototype the decisions along the way and watch someone try it without coaching. Use what you learn to refine the flow and define the screens for development.</p>
+        <section class="guide-section gd-ux-prototype" id="example">
+          <header><h2>Try the booking flow.</h2><p>Open each step to see how a visitor finds a quiet desk, recovers from an unavailable slot and gets a confirmation.</p></header>
+          <div class="gd-ux-journey">
+            <div class="gd-ux-stage" aria-hidden="true">
+              <div class="gd-ux-chrome">
+                <i></i><i></i><i></i><span>Booking prototype</span>
+              </div>
+              <div class="gd-ux-frame" data-frame="0">
+                <span>Discover</span><strong>Find a workspace</strong>
+                <img src="/concept-02/work-assets/artwork/web-hero.webp" width="640" height="800" alt="" decoding="async" loading="lazy">
+
+                <div class="gd-ux-demo-action">Quiet desk · tomorrow</div>
+              </div><div class="gd-ux-frame" data-frame="1">
+                <span>Choose</span><strong>Choose a desk</strong>
+
+                <div class="gd-ux-times"><span dir="ltr">09:00</span><span dir="ltr">11:30</span><span dir="ltr">14:00</span></div>
+                <div class="gd-ux-demo-action">Price and availability together</div>
+              </div><div class="gd-ux-frame" data-frame="2">
+                <span>Recover</span><strong>This slot has just been taken</strong>
+
+                <div class="gd-ux-alert"><i>!</i>Your date is still selected.</div>
+                <div class="gd-ux-demo-action">Choose another time</div>
+              </div><div class="gd-ux-frame" data-frame="3">
+                <span>Confirm</span><strong>Your desk is booked</strong>
+
+                <div class="gd-ux-alert"><i>✓</i>Confirmation receipt</div>
+                <div class="gd-ux-demo-action">View or change booking</div>
+              </div>
+            </div>
+            <div class="gd-ux-journey-steps">
+              <details name="ux-booking-flow" data-ux-step="0" open>
+                <summary><span class="gd-ux-step-index" aria-hidden="true">01</span><span>Discover<strong>Find a space that meets the need.</strong></span><i aria-hidden="true"></i></summary>
+                <div class="gd-ux-step-content"><p>Someone needs a quiet desk for a client call. They can see location, available hours and whether a booth is included before selecting a booking.</p><div class="gd-ux-step-result"><strong>Find a workspace</strong><div class="gd-ux-step-demo" aria-hidden="true"></div><span>Quiet desk · tomorrow</span></div></div>
+              </details><details name="ux-booking-flow" data-ux-step="1">
+                <summary><span class="gd-ux-step-index" aria-hidden="true">02</span><span>Choose<strong>Compare real options.</strong></span><i aria-hidden="true"></i></summary>
+                <div class="gd-ux-step-content"><p>The prototype shows the full price, what is included and cancellation terms in the same view. The user can change the time without starting over.</p><div class="gd-ux-step-result"><strong>Choose a desk</strong><div class="gd-ux-step-demo" aria-hidden="true"><div class="gd-ux-times"><span dir="ltr">09:00</span><span dir="ltr">11:30</span><span dir="ltr">14:00</span></div></div><span>Price and availability together</span></div></div>
+              </details><details name="ux-booking-flow" data-ux-step="2">
+                <summary><span class="gd-ux-step-index" aria-hidden="true">03</span><span>Recover<strong>Handle a slot that just filled.</strong></span><i aria-hidden="true"></i></summary>
+                <div class="gd-ux-step-content"><p>During the test, the selected time becomes unavailable. A message explains why and offers the nearest alternatives while keeping the selected date.</p><div class="gd-ux-step-result"><strong>This slot has just been taken</strong><div class="gd-ux-step-demo" aria-hidden="true"><div class="gd-ux-alert"><i>!</i>Your date is still selected.</div></div><span>Choose another time</span></div></div>
+              </details><details name="ux-booking-flow" data-ux-step="3">
+                <summary><span class="gd-ux-step-index" aria-hidden="true">04</span><span>Confirm<strong>Give the user proof and control.</strong></span><i aria-hidden="true"></i></summary>
+                <div class="gd-ux-step-content"><p>The confirmation confirms the time, location and booking reference. It includes a direct way to change or cancel the appointment.</p><div class="gd-ux-step-result"><strong>Your desk is booked</strong><div class="gd-ux-step-demo" aria-hidden="true"><div class="gd-ux-alert"><i>✓</i>Confirmation receipt</div></div><span>View or change booking</span></div></div>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        <section class="guide-section gd-ux-findings" id="decision">
+          <header><h2>What did the prototype reveal?</h2><p>Use what the participant did to decide whether to revise a label, change the flow or test a missing state.</p></header>
+          <figure class="gd-compare" data-gd-compare>
+    <figcaption id="gd-compare-caption"><strong>When a booking slot fills up</strong><span>Illustrative prototype</span></figcaption>
+    <div class="gd-compare-stage" data-gd-compare-stage>
+      <div class="gd-compare-panel" data-version="before">
+        <div class="gd-compare-screen">
+          <div class="gd-compare-browser"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><small>Before</small></div>
+          <div class="gd-compare-screen-content">
+            <h3>The chosen time is gone.</h3><span class="gd-compare-date">Date cleared</span>
+            <div class="gd-compare-slots"><span>Select a new date</span></div>
+            <div class="gd-compare-next">Start over</div>
+          </div>
+        </div>
+      </div><div class="gd-compare-panel" data-version="after">
+        <div class="gd-compare-screen">
+          <div class="gd-compare-browser"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><small>After</small></div>
+          <div class="gd-compare-screen-content">
+            <h3>Choose another time.</h3><span class="gd-compare-date">Tomorrow · 11:30 unavailable</span>
+            <div class="gd-compare-slots"><bdi dir="ltr" data-chosen>09:00</bdi><bdi dir="ltr">14:00</bdi></div>
+            <div class="gd-compare-next">Continue with this time</div>
+          </div>
+        </div>
+      </div>
+      <span class="gd-compare-divider" aria-hidden="true"><span class="guide-lens"><i></i><i></i></span></span>
+    </div>
+    <div class="gd-compare-controls" data-gd-compare-controls hidden>
+      <button type="button" class="guide-lens" data-gd-compare-preset="0" aria-pressed="false">Before</button>
+      <input type="range" min="0" max="100" step="1" value="50" aria-label="Reveal the updated booking screen" aria-describedby="gd-compare-notes" data-gd-compare-value data-split-label="{value}% after">
+      <button type="button" class="guide-lens" data-gd-compare-preset="100" aria-pressed="false">After</button>
+    </div>
+    <div class="gd-compare-notes" id="gd-compare-notes"><p><strong>Before</strong> The booking form drops the date and leaves the visitor to search again.</p><p><strong>After</strong> The date stays selected and the next available slots appear in the same step.</p></div>
+  </figure>
+          <div class="gd-ux-findings-grid">
+            <dl class="gd-decision-list"><div><dt>Opens the wrong option</dt><dd>Rename it in language the user recognizes, then repeat the same task.</dd></div><div><dt>Understands the label but can’t find it</dt><dd>Move the entry point closer to the decision and retest the journey.</dd></div><div><dt>Gets stuck when a slot is unavailable</dt><dd>Design a recovery path that keeps the date and other selections.</dd></div></dl>
+            <div class="gd-ux-board guide-lens"><h3>Booking prototype checks</h3><dl><div><dt>Find a desk</dt><dd>Label</dd></div><div><dt>Choose a time</dt><dd>Entry point</dd></div><div><dt>Recover a slot</dt><dd>Fallback</dd></div></dl></div>
+          </div>
+        </section>
+
+        <section class="guide-section gd-ux-principles" id="essentials">
+          <header><h2>What makes a prototype useful?</h2></header>
+          <ol><li><span class="gd-ux-principle-label"><span aria-hidden="true">01</span>User goals</span><div><h3>Define the action and its finish line.</h3><p>For a booking flow, success could mean reserving a desk for tomorrow and knowing how to change the reservation. That gives you a concrete task to observe.</p></div></li><li><span class="gd-ux-principle-label"><span aria-hidden="true">02</span>Information design</span><div><h3>Put each answer where people need it.</h3><p>Show opening hours, location and cancellation rules before asking people to commit. Use labels they recognize from their own questions.</p></div></li><li><span class="gd-ux-principle-label"><span aria-hidden="true">03</span>Screen states</span><div><h3>Design what happens when plans change.</h3><p>A time slot might sell out while a user is checking out. Keep the date they chose, explain what happened and make it easy to select another slot.</p></div></li><li><span class="gd-ux-principle-label"><span aria-hidden="true">04</span>Handoff</span><div><h3>Give the builder a usable system.</h3><p>Deliver the flow, reusable components, interaction states and key responsive rules together. Note open technical questions and which screens still need validation.</p></div></li></ol>
+        </section>
+
+        <section class="guide-section gd-ux-scope" id="choose">
+          <header><h2>How much design do you need?</h2><p>Match the scope to the decision your team needs to make.</p></header>
+          <div class="gd-ux-scope-list"><details name="ux-design-scope" open><summary><span>New idea</span><strong>Test one journey before expanding.</strong><i aria-hidden="true"></i></summary><div><p>When the product is early, use a small clickable prototype to test whether users understand the offer and can complete the main action.</p><dl class="gd-scope-facts">
+    <div><dt>Start with</dt><dd>Core flow, clickable prototype and a short set of usability findings.</dd></div>
+    <div><dt>Expand when</dt><dd>Define the visual system once the journey feels clear.</dd></div>
+  </dl></div></details><details name="ux-design-scope"><summary><span>Existing product</span><strong>Find the part that causes hesitation.</strong><i aria-hidden="true"></i></summary><div><p>If the product already works, choose a step where people ask for help or abandon the task. Review recordings or support examples for context, then test a focused redesign.</p><dl class="gd-scope-facts">
+    <div><dt>Start with</dt><dd>Review one journey, compare alternatives and specify the selected flow.</dd></div>
+    <div><dt>Expand when</dt><dd>Measure task completion and error rates after the change ships.</dd></div>
+  </dl></div></details><details name="ux-design-scope"><summary><span>Design system</span><strong>Make repeated screens easier to build.</strong><i aria-hidden="true"></i></summary><div><p>When several flows share controls, document how each component behaves on touch screens and with a keyboard. Align naming and states with the engineering team.</p><dl class="gd-scope-facts">
+    <div><dt>Start with</dt><dd>Component library, responsive examples and interaction rules.</dd></div>
+    <div><dt>Expand when</dt><dd>Extend the library as new patterns appear in the product.</dd></div>
+  </dl></div></details></div>
+        </section>
+
+        <section class="guide-section gd-ux-handoff" id="prepare">
+          <header><h2>Plan the handoff.</h2></header>
+          <ul><li><h3>A real user task</h3><p>Describe who needs to do what, when they do it and how they know it worked.</p></li><li><h3>Examples of friction</h3><p>Bring support messages, screenshots or a recent session that shows where a user got stuck.</p></li><li><h3>Known constraints</h3><p>Share device priorities, platform restrictions and any requirements that affect the first version.</p></li></ul>
+        </section>
+        <section class="site-question-box" id="questions" aria-labelledby="questions-heading" data-question-box>
+    <header class="site-question-box__intro">
+      <span class="site-question-box__tag" data-site-section-tag data-section-icon="question">Questions and answers</span>
+      <h2 id="questions-heading">Frequently asked questions</h2>
+
+    </header>
+    <div class="site-question-box__panel concept-faq">
+      <details class="concept-faq-item" open>
+        <summary id="questions-question-0"><span class="concept-faq-question">How many screens should a prototype cover?</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+        <div class="concept-faq-body"><div><p>Cover the full task and its most likely failure path. A short sequence with realistic data and decision points is easier to validate than a large collection of polished screens.</p></div></div>
+      </details><details class="concept-faq-item">
+        <summary id="questions-question-1"><span class="concept-faq-question">Can you test an existing flow with only a few people?</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+        <div class="concept-faq-body"><div><p>A small group of relevant users can reveal usability problems and give you testable ideas. Recheck the changes with more users or in production when you need stronger evidence.</p></div></div>
+      </details>
+    </div>
+  </section>
+      </div>
+    </div>
+    <section class="gd-specline-playground" id="playground" aria-labelledby="gd-playground-title">
+    <header class="gd-specline-gallery-heading" data-reference-reveal="once">
+      <div>
+        <span class="ys-section-tag" data-section-icon="grid">Playground</span>
+        <h2 id="gd-playground-title">Small decisions,<span>clearer interfaces.</span></h2>
+      </div>
+      <p>Explore eight studies from the Specline demo. Look at how icons, type and component states guide attention and help someone find the next action.</p>
+    </header>
+    <div class="gd-specline-shots">
+      <figure data-reference-reveal="once">
+        <img src="/guides/assets/specline/app-icons.webp" width="768" height="768" alt="" decoding="async" loading="lazy"><figcaption class="guide-lens">App icon family</figcaption>
+      </figure><figure data-reference-reveal="once">
+        <img src="/guides/assets/specline/control-icons.webp" width="768" height="768" alt="" decoding="async" loading="lazy"><figcaption class="guide-lens">Interface icons</figcaption>
+      </figure><figure data-reference-reveal="once">
+        <img src="/guides/assets/specline/component-states.webp" width="768" height="768" alt="" decoding="async" loading="lazy"><figcaption class="guide-lens">Control states</figcaption>
+      </figure><figure data-reference-reveal="once">
+        <img src="/guides/assets/specline/savings-goal.webp" width="768" height="768" alt="" decoding="async" loading="lazy"><figcaption class="guide-lens">Savings progress</figcaption>
+      </figure><figure data-reference-reveal="once">
+        <img src="/guides/assets/specline/type-scale.webp" width="768" height="768" alt="" decoding="async" loading="lazy"><figcaption class="guide-lens">Typography scale</figcaption>
+      </figure><figure data-reference-reveal="once">
+        <img src="/guides/assets/specline/notifications.webp" width="768" height="768" alt="" decoding="async" loading="lazy"><figcaption class="guide-lens">Notification hierarchy</figcaption>
+      </figure><figure data-reference-reveal="once">
+        <img src="/guides/assets/specline/color-palette.webp" width="768" height="768" alt="" decoding="async" loading="lazy"><figcaption class="guide-lens">Color system</figcaption>
+      </figure><figure data-reference-reveal="once">
+        <img src="/guides/assets/specline/handoff-spec.webp" width="768" height="768" alt="" decoding="async" loading="lazy"><figcaption class="guide-lens">Interaction specifications</figcaption>
+      </figure>
+    </div>
+  </section>
+    <section class="guide-section guide-related impact-guides" id="related" aria-labelledby="guide-related" data-impact-guides>
+    <h2 id="guide-related">Related guides</h2>
+    <div class="impact-guides-rail">
+      <article class="impact-guide" data-impact-card data-active="true" aria-labelledby="impact-guide-title-websites">
+          <div class="impact-guide-head">
+            <span class="ys-section-tag" data-site-section-tag data-section-icon="book">Custom websites</span>
+            <span class="impact-guide-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
+          </div>
+          <div class="impact-guide-main">
+            <span class="impact-guide-display" aria-hidden="true">Web</span>
+            <h3 class="impact-guide-title" id="impact-guide-title-websites">Plan a business website</h3>
+          </div>
+          <button type="button" class="impact-guide-toggle" aria-label="Show the guide on Custom websites" aria-expanded="true" aria-controls="impact-guide-detail-websites" data-impact-toggle hidden></button>
+          <div class="impact-guide-detail" id="impact-guide-detail-websites" data-impact-detail>
+            <div class="impact-guide-detail-inner">
+              <p>Follow an enquiry from search to your team and see what to verify before launch.</p>
+              <a class="entry-store market-glass-surface guide-action" data-guide-glass href="/en-us/guides/modern-business-websites/" data-impact-link aria-label="Read the guide on Custom websites"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>Read the guide</span></a>
+            </div>
+          </div>
+        </article><article class="impact-guide" data-impact-card aria-labelledby="impact-guide-title-motion">
+          <div class="impact-guide-head">
+            <span class="ys-section-tag" data-site-section-tag data-section-icon="book">Interactive components &amp; motion</span>
+            <span class="impact-guide-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
+          </div>
+          <div class="impact-guide-main">
+            <span class="impact-guide-display" aria-hidden="true">Motion</span>
+            <h3 class="impact-guide-title" id="impact-guide-title-motion">Make interface changes clear</h3>
+          </div>
+          <button type="button" class="impact-guide-toggle" aria-label="Show the guide on Interactive components &amp; motion" aria-expanded="false" aria-controls="impact-guide-detail-motion" data-impact-toggle hidden></button>
+          <div class="impact-guide-detail" id="impact-guide-detail-motion" data-impact-detail>
+            <div class="impact-guide-detail-inner">
+              <p>Switch billing periods mid-transition and check that the price and selected plan stay in sync.</p>
+              <a class="entry-store market-glass-surface guide-action" data-guide-glass href="/en-us/guides/functional-interface-motion/" data-impact-link aria-label="Read the guide on Interactive components &amp; motion"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>Read the guide</span></a>
+            </div>
+          </div>
+        </article><article class="impact-guide" data-impact-card aria-labelledby="impact-guide-title-mobile-apps">
+          <div class="impact-guide-head">
+            <span class="ys-section-tag" data-site-section-tag data-section-icon="book">Mobile app development</span>
+            <span class="impact-guide-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
+          </div>
+          <div class="impact-guide-main">
+            <span class="impact-guide-display" aria-hidden="true">App</span>
+            <h3 class="impact-guide-title" id="impact-guide-title-mobile-apps">Plan your first mobile app</h3>
+          </div>
+          <button type="button" class="impact-guide-toggle" aria-label="Show the guide on Mobile app development" aria-expanded="false" aria-controls="impact-guide-detail-mobile-apps" data-impact-toggle hidden></button>
+          <div class="impact-guide-detail" id="impact-guide-detail-mobile-apps" data-impact-detail>
+            <div class="impact-guide-detail-inner">
+              <p>Try booking an appointment when the connection drops and see what the first release needs to handle.</p>
+              <a class="entry-store market-glass-surface guide-action" data-guide-glass href="/en-us/guides/mobile-app-development-guide/" data-impact-link aria-label="Read the guide on Mobile app development"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>Read the guide</span></a>
+            </div>
+          </div>
+        </article>
+    </div>
+  </section>
+    <section class="website-related-services" id="related-products" aria-labelledby="related-products-title">
+
+    <header class="website-services-intro">
+      <p class="website-services-eyebrow" data-site-section-tag data-section-icon="grid">Related templates</p>
+      <h2 id="related-products-title">Templates to explore<br>different user journeys.</h2>
+    </header>
+    <ul class="website-services-grid">
+      <li>
+          <a class="website-service-option" href="/en-us/templates/eldaro/" aria-labelledby="related-product-eldaro" aria-describedby="related-product-eldaro-description related-product-eldaro-pricing">
+            <span class="website-service-thumb"><img class="website-service-image" src="/concept-02/store-assets/eldaro.webp" alt="" width="800" height="1200" loading="lazy" decoding="async"></span>
+            <div class="website-service-copy">
+              <h3 id="related-product-eldaro"><bdi>Eldaro</bdi></h3>
+              <p id="related-product-eldaro-description">A Figma service layout to explore content hierarchy before development.</p>
+            </div>
+            <div class="website-service-footer">
+              <div id="related-product-eldaro-pricing"><small>Preview price</small><strong><bdi>$59</bdi></strong></div>
+              <span class="website-service-arrow guide-lens" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+            </div>
+          </a>
+        </li><li>
+          <a class="website-service-option" href="/en-us/templates/coachlypro/" aria-labelledby="related-product-coachlypro" aria-describedby="related-product-coachlypro-description related-product-coachlypro-pricing">
+            <span class="website-service-thumb"><img class="website-service-image" src="/concept-02/store-assets/coachlypro.webp" alt="" width="800" height="1200" loading="lazy" decoding="async"></span>
+            <div class="website-service-copy">
+              <h3 id="related-product-coachlypro"><bdi>CoachlyPro</bdi></h3>
+              <p id="related-product-coachlypro-description">A Figma portfolio and service template to plan the journey from first impression to enquiry.</p>
+            </div>
+            <div class="website-service-footer">
+              <div id="related-product-coachlypro-pricing"><small>Preview price</small><strong><bdi>$59</bdi></strong></div>
+              <span class="website-service-arrow guide-lens" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+            </div>
+          </a>
+        </li><li>
+          <a class="website-service-option" href="/en-us/templates/aspectly-pro/" aria-labelledby="related-product-aspectly-pro" aria-describedby="related-product-aspectly-pro-description related-product-aspectly-pro-pricing">
+            <span class="website-service-thumb"><img class="website-service-image" src="/concept-02/store-assets/aspectly-pro.webp" alt="" width="800" height="1200" loading="lazy" decoding="async"></span>
+            <div class="website-service-copy">
+              <h3 id="related-product-aspectly-pro"><bdi>Aspectly Pro</bdi></h3>
+              <p id="related-product-aspectly-pro-description">A Framer storefront for exploring how shoppers move from a collection to an item.</p>
+            </div>
+            <div class="website-service-footer">
+              <div id="related-product-aspectly-pro-pricing"><small>Preview price</small><strong><bdi>$19</bdi></strong></div>
+              <span class="website-service-arrow guide-lens" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+            </div>
+          </a>
+        </li>
+    </ul>
+  </section><section class="guide-cta layout-cta" id="request" aria-labelledby="guide-cta-title">
+    <div><h2 id="guide-cta-title">Let’s scope your project.</h2><p>Show me the journey people need to complete and where it gets harder than it should. We can define a focused design and testing scope.</p></div>
+    <div class="guide-cta-actions"><a class="entry-store market-glass-surface guide-action" data-guide-glass href="/en-us/contact/?service=interface-design"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>Discuss a UI/UX project</span></a><a class="entry-contact entry-contact--standalone guide-back" href="/en-us/services/interface-design/">Service</a></div>
+  </section>
+  </article>
+</main>
+<footer class="ys-footer" data-yasin-footer></footer>
+</body>
+</html>

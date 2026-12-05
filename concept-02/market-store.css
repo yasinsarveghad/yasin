@@ -1,3 +1,4 @@
+@import url("/concept-02/product-card-tokens.css");
 @import url("/concept-02/card-controls-glass.css?v=1");
 
 /* Standalone catalog and product routes. The portfolio dock owns navigation. */
@@ -7,8 +8,8 @@ body.market-store-page {
   --surface: #fff;
   --canvas: #f8f9fa;
   --card-edge: #f1f3f5;
-  --market-gradient: linear-gradient(90deg, #268efd, #ca6fff 52%, #ff3b7d);
-  --market-text-gradient: linear-gradient(90deg, #1769c7, #a54ac8 52%, #cc2863);
+  --market-gradient: var(--product-card-gradient);
+  --market-text-gradient: var(--product-card-text-gradient);
   --line: #e9eaee;
   --glass-ease: cubic-bezier(.22, 1, .36, 1);
   margin: 0;
@@ -24,7 +25,6 @@ html[data-theme=dark] body.market-store-page {
   --canvas: #202227;
   --line: #32343c;
   --card-edge: #32343c;
-  --market-text-gradient: var(--market-gradient);
 }
 .market-store-page :where(button, input, select, textarea) { font-family: inherit; }
 .market-store-page a { color: inherit; text-decoration: none; }
@@ -76,7 +76,7 @@ html[data-theme=dark] body.market-store-page {
 .market-store-page .market-card {
   --card-inset: clamp(12px, 1.25vw, 19px);
   --product-card-outline: #e4e5e9;
-  --product-card-shadow: 0 2px 5px rgb(24 28 38 / 5%), 0 9px 19px -8px rgb(24 28 38 / 12%);
+  --product-card-shadow: var(--product-card-elevation);
   --card-glass-fill: rgb(236 240 248 / 32%);
   --card-glass-ink: #1b202a;
   --card-mask: linear-gradient(to top, var(--surface) 0%, rgb(255 255 255 / 96%) 16%, rgb(255 255 255 / 78%) 26%, rgb(255 255 255 / 36%) 35%, transparent 45%);
@@ -91,7 +91,6 @@ html[data-theme=dark] body.market-store-page {
 }
 html[data-theme=dark] .market-store-page .market-card {
   --product-card-outline: #3b3d44;
-  --product-card-shadow: 0 2px 5px rgb(0 0 0 / 13%), 0 9px 19px -8px rgb(0 0 0 / 27%);
   --card-glass-fill: rgb(14 18 27 / 47%);
   --card-glass-ink: #f5f5f7;
   --card-mask: linear-gradient(to top, var(--surface) 0%, rgb(23 24 27 / 96%) 16%, rgb(23 24 27 / 79%) 26%, rgb(23 24 27 / 40%) 35%, transparent 45%);
@@ -124,6 +123,7 @@ html[data-theme=dark] .market-store-page .market-card {
   filter: none;
   transform: none;
 }
+.market-store-page .market-catalog .market-card .market-photo { background-color: #fff; }
 .market-store-page .market-card-link::after {
   content: '';
   position: absolute;
@@ -309,10 +309,6 @@ html[data-theme=dark] .market-store-page .market-card {
   .market-store-page .market-grid { gap: 20px 12px; }
   .market-store-page .market-card {
     --card-inset: 8px;
-    --product-card-shadow: 0 1px 3px rgb(24 28 38 / 5%), 0 6px 12px -6px rgb(24 28 38 / 13%);
-  }
-  html[data-theme=dark] .market-store-page .market-card {
-    --product-card-shadow: 0 1px 3px rgb(0 0 0 / 13%), 0 6px 12px -6px rgb(0 0 0 / 27%);
   }
   .market-store-page .market-card-link { min-block-size: 230px; }
   .market-store-page .market-card-top { align-items: start; flex-direction: column; gap: 5px; }
@@ -403,8 +399,9 @@ html[data-theme=dark] .market-store-page .market-filter-panel {
 }
 
 .market-store-page .market-card:has(.market-card-buy) {
-  --card-price-width: 64px;
-  --card-price-height: 32px;
+  --card-price-width: clamp(60px, 4.4vw, 76px);
+  --card-price-height: 38px;
+  --card-buy-height: 44px;
 }
 .market-store-page .market-card-buy,
 .market-store-page .market-card:has(.market-card-buy) .market-price {
@@ -417,8 +414,13 @@ html[data-theme=dark] .market-store-page .market-filter-panel {
 .market-store-page .market-card-buy {
   position: absolute;
   z-index: 3;
+  box-sizing: border-box;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   right: var(--card-inset);
   bottom: var(--card-inset);
+  height: var(--card-buy-height);
+  line-height: 1;
+  text-align: center;
   border: 0;
   border-radius: 999px;
   background: #0071e3;
@@ -440,7 +442,7 @@ html[data-theme=dark] .market-store-page .market-filter-panel {
 .market-store-page .market-card:has(.market-card-buy) .market-card-body p {
   align-items: start;
   padding-right: calc(var(--card-price-width) + 10px);
-  min-height: var(--card-price-height);
+  min-height: var(--card-buy-height);
   margin: 0;
   overflow-wrap: anywhere;
 }
@@ -448,7 +450,7 @@ html[data-theme=dark] .market-store-page .market-filter-panel {
 .market-store-page [dir=rtl] .market-card:has(.market-card-buy) .market-card-top { direction: ltr; }
 .market-store-page [dir=rtl] .market-card:has(.market-card-buy) .market-card-top h2 { direction: rtl; text-align: left; }
 @media (max-width: 599px) {
-  .market-store-page .market-card:has(.market-card-buy) { --card-price-width: 49px; --card-price-height: 28px; }
+  .market-store-page .market-card:has(.market-card-buy) { --card-price-width: 52px; --card-price-height: 30px; }
   .market-store-page .market-card-buy { font-size: 12px; }
   .market-store-page .market-card:has(.market-card-buy) .market-card-body p { font-size: 11px; line-height: 1.2; }
   .market-store-page .market-card:has(.market-card-buy) .market-card-link { min-block-size: 250px; }
@@ -483,7 +485,7 @@ html[data-theme=dark] .market-store-page .market-filter-panel {
   right:calc(var(--card-inset) + (50% - var(--card-inset)) * var(--card-hover, 0));
   bottom:calc(var(--card-inset) + (50% - var(--card-inset)) * var(--card-hover, 0));
   width:calc(var(--card-price-width) + (112px - var(--card-price-width)) * var(--card-hover, 0));
-  height:calc(var(--card-price-height) + (48px - var(--card-price-height)) * var(--card-hover, 0));
+  height:calc(var(--card-buy-height) + (48px - var(--card-buy-height)) * var(--card-hover, 0));
   transform:translate(calc(50% * var(--card-hover, 0)),calc(50% * var(--card-hover, 0)));
   isolation:isolate;
   background:color-mix(in srgb,#0071e3 calc((1 - var(--card-hover, 0)) * 100%),transparent);
@@ -531,7 +533,7 @@ html[data-theme=dark] .market-store-page .market-filter-panel {
   }
 }
 
-.market-card-buy .market-buy-default,.market-card-buy .market-buy-hover {grid-area:1 / 1;white-space:nowrap}
+.market-card-buy .market-buy-default,.market-card-buy .market-buy-hover {grid-area:1 / 1;justify-self:center;white-space:nowrap}
 .market-card-buy .market-buy-default {visibility:visible}
 .market-card-buy .market-buy-hover {visibility:hidden}
 .market-card:has(.market-card-buy:focus-visible) .market-buy-default {visibility:hidden}

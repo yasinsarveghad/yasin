@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-fixed-locale="fa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>طراحی UI/UX پیش از توسعه | در پروتوتایپ چه چیزهایی را تست کنیم؟ · یاسین سروقد</title>
+<meta name="description" content="راهنمای تصمیم‌گیری برای اینکه چه چیزی را نمونه‌سازی کنید، چه چیزی را با کاربر تست کنید و چه چیزهایی را به توسعه‌دهنده تحویل بدهید.">
+<link rel="canonical" href="https://yasin.titanaraino.chatgpt.site/guides/ui-ux-design-before-development/fa/">
+<link rel="alternate" hreflang="en-US" href="https://yasin.titanaraino.chatgpt.site/guides/ui-ux-design-before-development/">
+<link rel="alternate" hreflang="es-ES" href="https://yasin.titanaraino.chatgpt.site/es-es/guides/ui-ux-design-before-development/">
+<link rel="alternate" hreflang="de-DE" href="https://yasin.titanaraino.chatgpt.site/de-de/guides/ui-ux-design-before-development/">
+<link rel="alternate" hreflang="zh-CN" href="https://yasin.titanaraino.chatgpt.site/zh-cn/guides/ui-ux-design-before-development/">
+<link rel="alternate" hreflang="zh-TW" href="https://yasin.titanaraino.chatgpt.site/zh-tw/guides/ui-ux-design-before-development/">
+<link rel="alternate" hreflang="fa-IR" href="https://yasin.titanaraino.chatgpt.site/guides/ui-ux-design-before-development/fa/">
+<link rel="alternate" hreflang="ar-AE" href="https://yasin.titanaraino.chatgpt.site/ar-ae/guides/ui-ux-design-before-development/">
+<link rel="alternate" hreflang="en" href="https://yasin.titanaraino.chatgpt.site/guides/ui-ux-design-before-development/">
+<link rel="alternate" hreflang="fa" href="https://yasin.titanaraino.chatgpt.site/guides/ui-ux-design-before-development/fa/">
+<link rel="alternate" hreflang="x-default" href="https://yasin.titanaraino.chatgpt.site/guides/ui-ux-design-before-development/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="طراحی UI/UX پیش از توسعه | در پروتوتایپ چه چیزهایی را تست کنیم؟">
+<meta property="og:description" content="راهنمای تصمیم‌گیری برای اینکه چه چیزی را نمونه‌سازی کنید، چه چیزی را با کاربر تست کنید و چه چیزهایی را به توسعه‌دهنده تحویل بدهید.">
+<meta property="og:image" content="https://yasin.titanaraino.chatgpt.site/concept-02/work-assets/artwork/web-platform.webp">
+<meta property="og:url" content="https://yasin.titanaraino.chatgpt.site/guides/ui-ux-design-before-development/fa/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/concept-02/favicon/favicon.svg?v=yasin-4">
+<link rel="apple-touch-icon" sizes="180x180" href="/concept-02/favicon/favicon-light-180.png?v=yasin-4">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"طراحی UI/UX پیش از توسعه | در پروتوتایپ چه چیزهایی را تست کنیم؟","description":"راهنمای تصمیم‌گیری برای اینکه چه چیزی را نمونه‌سازی کنید، چه چیزی را با کاربر تست کنید و چه چیزهایی را به توسعه‌دهنده تحویل بدهید.","image":"https://yasin.titanaraino.chatgpt.site/concept-02/work-assets/artwork/web-platform.webp","mainEntityOfPage":"https://yasin.titanaraino.chatgpt.site/guides/ui-ux-design-before-development/fa/","inLanguage":"fa","dateModified":"2026-12-02","author":{"@type":"Person","name":"یاسین سروقد","url":"https://yasin.titanaraino.chatgpt.site/concept-02/#/about"}}</script>
+<script>try { const theme=localStorage.getItem('yasin-portfolio-theme'); document.documentElement.dataset.theme=['light','dark'].includes(theme)?theme:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'; } catch {}</script>
+<link rel="stylesheet" href="/sidefolio/dist/fonts.css">
+<link rel="stylesheet" href="/concept-02/entry-navigation.css?v=19">
+<link rel="stylesheet" href="/concept-02/connect-card.css?v=header-actions">
+<link rel="stylesheet" href="/concept-02/route-wave.css?v=4">
+<link rel="stylesheet" href="/concept-02/site-footer.css?v=text-fade">
+<link rel="stylesheet" href="/guides/website-guide.css?v=5">
+<link rel="stylesheet" href="/guides/layouts/shared.css?v=1">
+<link rel="stylesheet" href="/guides/layouts/design.css?v=4">
+<link rel="stylesheet" href="/guides/uiux-specline.css?v=2">
+<link rel="stylesheet" href="/guides/website-related-services.css?v=4">
+<link rel="stylesheet" href="/kaviyan-concept/faq.css?v=question-box">
+<link rel="stylesheet" href="/guides/guide-materials.css?v=1">
+<link rel="stylesheet" href="/concept-02/section-tags.css?v=1">
+<link rel="stylesheet" href="/guides/related-guides-expandable.css?v=1">
+<script defer src="/concept-02/route-wave.js?v=4"></script>
+<script defer src="/concept-02/shell-context.js?v=guide-locale"></script>
+<script defer src="/kaviyan-concept/portfolio-nav.js?v=regional-copy-217"></script>
+<script type="module" src="/concept-02/site-footer.mjs?v=guide-links"></script>
+<script type="module" src="/concept-02/site-scroll.mjs?v=guide-mobile"></script>
+<script type="module" src="/guides/layouts/shared-ui.mjs?v=2"></script>
+<script type="module" src="/guides/layouts/design-ui.mjs?v=3"></script>
+<script type="module" src="/concept-02/reference-motion.mjs?v=2"></script>
+<script type="module" src="/guides/related-guides-expandable.mjs?v=1"></script>
+</head>
+<body class="guide-page" data-site-scroll-anchors data-guide-service="interface-design">
+<a class="guide-skip" href="#guide-main">رفتن به محتوای اصلی</a>
+<main class="guide-wrap" id="guide-main" tabindex="-1">
+  <article aria-labelledby="guide-title" class="guide-bespoke">
+    <header class="gd-ux-hero gd-specline-hero">
+    <div class="gd-ux-intro gd-specline-intro">
+      <h1 id="guide-title">اول مسیر کاربر را <span>روشن کنید.</span></h1>
+      <p>راهنمای تصمیم‌گیری برای اینکه چه چیزی را نمونه‌سازی کنید، چه چیزی را با کاربر تست کنید و چه چیزهایی را به توسعه‌دهنده تحویل بدهید.</p>
+      <div class="gd-specline-author guide-lens"><div class="guide-byline"><a href="/concept-02/?lang=fa#/about"><img src="/sidefolio/dist/assets/yasin-sarveghad.webp" alt="" width="32" height="32">یاسین سروقد</a><time datetime="2026-12-02">۲ دسامبر ۲۰۲۶</time></div></div>
+      <div class="gd-specline-actions">
+        <div class="gd-specline-portfolio-link">
+          <span class="gd-specline-miniatures" aria-hidden="true"><img src="/guides/assets/specline/app-icons.webp" width="768" height="768" alt="" decoding="async" loading="lazy"><img src="/guides/assets/specline/sleep-onboarding.webp" width="768" height="576" alt="" decoding="async" loading="lazy"><img src="/guides/assets/specline/notifications.webp" width="768" height="768" alt="" decoding="async" loading="lazy"></span>
+          <a class="entry-store market-glass-surface guide-action" data-guide-glass href="#playground"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>دیدن نمونه‌های رابط</span></a>
+        </div>
+        <a class="entry-contact entry-contact--standalone" href="/concept-02/?lang=fa#/services/interface-design">دیدن سرویس UI/UX</a>
+      </div>
+      <dl class="gd-specline-facts">
+        <div><dt>مرحلهٔ رزرو</dt><dd>۴</dd></div><div><dt>معیار بررسی کاربردپذیری</dt><dd>۳</dd></div><div><dt>محدودهٔ طراحی</dt><dd>۳</dd></div>
+      </dl>
+    </div>
+    <figure class="gd-specline-wall">
+      <div class="gd-specline-columns" aria-hidden="true">
+        <div class="gd-specline-column">
+          <img src="/guides/assets/specline/account-dashboard.webp" width="768" height="576" alt="" decoding="async" fetchpriority="high"><img src="/guides/assets/specline/app-icons.webp" width="768" height="768" alt="" decoding="async" loading="lazy"><img src="/guides/assets/specline/boarding-pass.webp" width="768" height="576" alt="" decoding="async" loading="lazy"><img src="/guides/assets/specline/type-scale.webp" width="768" height="768" alt="" decoding="async" loading="lazy"><img src="/guides/assets/specline/card-security.webp" width="768" height="576" alt="" decoding="async" loading="lazy">
+        </div><div class="gd-specline-column">
+          <img src="/guides/assets/specline/savings-goal.webp" width="768" height="768" alt="" decoding="async" loading="lazy"><img src="/guides/assets/specline/sleep-onboarding.webp" width="768" height="576" alt="" decoding="async" loading="lazy"><img src="/guides/assets/specline/notifications.webp" width="768" height="768" alt="" decoding="async" loading="lazy"><img src="/guides/assets/specline/food-order.webp" width="768" height="576" alt="" decoding="async" loading="lazy"><img src="/guides/assets/specline/dispatch-dashboard.webp" width="768" height="576" alt="" decoding="async" loading="lazy">
+        </div>
+      </div>
+      <figcaption class="gd-specline-proof guide-lens">
+        <img src="/concept-02/work-assets/artwork/web-platform.webp" width="640" height="800" alt="" decoding="async" loading="lazy">
+        <div><small>پروتوتایپ رزرو</small><strong>بگذارید کاربر بدون شروع دوباره زمان را عوض کند.</strong></div>
+      </figcaption>
+    </figure>
+  </header>
+    <div class="gd-ux-article">
+      <aside class="gd-ux-contents">
+        <nav class="layout-toc" aria-label="بخش‌های راهنما"><details open class="guide-toc guide-lens">
+    <summary>بخش‌های راهنما<span aria-hidden="true">⌄</span></summary>
+    <ul><li><a href="#example">بررسی پروتوتایپ</a></li><li><a href="#decision">خواندن نتیجهٔ تست</a></li><li><a href="#essentials">اولویت‌های طراحی</a></li><li><a href="#choose">انتخاب محدوده</a></li><li><a href="#prepare">آماده‌سازی تحویل</a></li><li><a href="#playground">نمونه‌های طراحی رابط</a></li></ul>
+  </details></nav>
+      </aside>
+      <div class="gd-ux-reading">
+        <p class="gd-ux-summary">با کاری شروع کنید که کاربر واقعاً می‌خواهد انجام بدهد. مشخص کنید انجام موفق آن چه شکلی دارد، نقطه‌های تصمیم را نمونه‌سازی کنید و بگذارید کاربر بدون راهنمایی مسیر را امتحان کند. نتیجهٔ تست را به اصلاح مسیر و تعریف صفحه‌های لازم برای توسعه تبدیل کنید.</p>
+        <section class="guide-section gd-ux-prototype" id="example">
+          <header><h2>مسیر رزرو را امتحان کنید.</h2><p>هر مرحله را باز کنید و ببینید کاربر چطور میز مناسب پیدا می‌کند، با پرشدن زمان کنار می‌آید و تأیید رزرو را می‌گیرد.</p></header>
+          <div class="gd-ux-journey">
+            <div class="gd-ux-stage" aria-hidden="true">
+              <div class="gd-ux-chrome">
+                <i></i><i></i><i></i><span>پروتوتایپ رزرو</span>
+              </div>
+              <div class="gd-ux-frame" data-frame="0">
+                <span>جست‌وجو</span><strong>پیدا کردن فضای کار</strong>
+                <img src="/concept-02/work-assets/artwork/web-hero.webp" width="640" height="800" alt="" decoding="async" loading="lazy">
+
+                <div class="gd-ux-demo-action">میز در فضای آرام · فردا</div>
+              </div><div class="gd-ux-frame" data-frame="1">
+                <span>انتخاب</span><strong>انتخاب میز</strong>
+
+                <div class="gd-ux-times"><span dir="ltr">09:00</span><span dir="ltr">11:30</span><span dir="ltr">14:00</span></div>
+                <div class="gd-ux-demo-action">قیمت و زمان آزاد در یک نما</div>
+              </div><div class="gd-ux-frame" data-frame="2">
+                <span>بازیابی</span><strong>این زمان پر شده است</strong>
+
+                <div class="gd-ux-alert"><i>!</i>تاریخ انتخابی شما حفظ شده است.</div>
+                <div class="gd-ux-demo-action">انتخاب زمان دیگر</div>
+              </div><div class="gd-ux-frame" data-frame="3">
+                <span>تأیید</span><strong>میز شما رزرو شد</strong>
+
+                <div class="gd-ux-alert"><i>✓</i>رسید تأیید رزرو</div>
+                <div class="gd-ux-demo-action">دیدن یا تغییر رزرو</div>
+              </div>
+            </div>
+            <div class="gd-ux-journey-steps">
+              <details name="ux-booking-flow" data-ux-step="0" open>
+                <summary><span class="gd-ux-step-index" aria-hidden="true">۰۱</span><span>جست‌وجو<strong>فضایی مناسب کار پیدا کنید.</strong></span><i aria-hidden="true"></i></summary>
+                <div class="gd-ux-step-content"><p>کاربر برای تماس با مشتری یک میز در محیط آرام می‌خواهد. موقعیت، ساعت آزاد و امکان استفاده از اتاق تماس را قبل از انتخاب می‌بیند.</p><div class="gd-ux-step-result"><strong>پیدا کردن فضای کار</strong><div class="gd-ux-step-demo" aria-hidden="true"></div><span>میز در فضای آرام · فردا</span></div></div>
+              </details><details name="ux-booking-flow" data-ux-step="1">
+                <summary><span class="gd-ux-step-index" aria-hidden="true">۰۲</span><span>انتخاب<strong>گزینه‌های واقعی را مقایسه کنید.</strong></span><i aria-hidden="true"></i></summary>
+                <div class="gd-ux-step-content"><p>قیمت کامل، امکانات و شرایط لغو در یک نما دیده می‌شوند. کاربر می‌تواند زمان را بدون شروع دوباره عوض کند.</p><div class="gd-ux-step-result"><strong>انتخاب میز</strong><div class="gd-ux-step-demo" aria-hidden="true"><div class="gd-ux-times"><span dir="ltr">09:00</span><span dir="ltr">11:30</span><span dir="ltr">14:00</span></div></div><span>قیمت و زمان آزاد در یک نما</span></div></div>
+              </details><details name="ux-booking-flow" data-ux-step="2">
+                <summary><span class="gd-ux-step-index" aria-hidden="true">۰۳</span><span>بازیابی<strong>برای زمان پرشده مسیر جایگزین بگذارید.</strong></span><i aria-hidden="true"></i></summary>
+                <div class="gd-ux-step-content"><p>حین تست، زمان انتخابی دیگر آزاد نیست. پیام علت را روشن می‌کند و نزدیک‌ترین زمان‌های آزاد را با همان تاریخ نشان می‌دهد.</p><div class="gd-ux-step-result"><strong>این زمان پر شده است</strong><div class="gd-ux-step-demo" aria-hidden="true"><div class="gd-ux-alert"><i>!</i>تاریخ انتخابی شما حفظ شده است.</div></div><span>انتخاب زمان دیگر</span></div></div>
+              </details><details name="ux-booking-flow" data-ux-step="3">
+                <summary><span class="gd-ux-step-index" aria-hidden="true">۰۴</span><span>تأیید<strong>رسید و اختیار تغییر را نشان بدهید.</strong></span><i aria-hidden="true"></i></summary>
+                <div class="gd-ux-step-content"><p>صفحهٔ تأیید، ساعت، آدرس و شمارهٔ رزرو را نشان می‌دهد. راه تغییر یا لغو رزرو هم مستقیم در دسترس است.</p><div class="gd-ux-step-result"><strong>میز شما رزرو شد</strong><div class="gd-ux-step-demo" aria-hidden="true"><div class="gd-ux-alert"><i>✓</i>رسید تأیید رزرو</div></div><span>دیدن یا تغییر رزرو</span></div></div>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        <section class="guide-section gd-ux-findings" id="decision">
+          <header><h2>پروتوتایپ کجا به اصلاح نیاز دارد؟</h2><p>رفتار کاربر را مبنا قرار بدهید تا معلوم شود برچسب، مسیر یا حالت خطا نیاز به تغییر دارد.</p></header>
+          <figure class="gd-compare" data-gd-compare>
+    <figcaption id="gd-compare-caption"><strong>وقتی ساعت رزرو پر می‌شود</strong><span>نمونهٔ پروتوتایپ</span></figcaption>
+    <div class="gd-compare-stage" data-gd-compare-stage>
+      <div class="gd-compare-panel" data-version="before">
+        <div class="gd-compare-screen">
+          <div class="gd-compare-browser"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><small>پیش از اصلاح</small></div>
+          <div class="gd-compare-screen-content">
+            <h3>زمان انتخابی دیگر آزاد نیست.</h3><span class="gd-compare-date">تاریخ پاک شد</span>
+            <div class="gd-compare-slots"><span>یک تاریخ دوباره انتخاب کنید</span></div>
+            <div class="gd-compare-next">شروع دوباره</div>
+          </div>
+        </div>
+      </div><div class="gd-compare-panel" data-version="after">
+        <div class="gd-compare-screen">
+          <div class="gd-compare-browser"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><small>پس از اصلاح</small></div>
+          <div class="gd-compare-screen-content">
+            <h3>زمان دیگری را انتخاب کنید.</h3><span class="gd-compare-date">فردا · ساعت ۱۱:۳۰ پر شده</span>
+            <div class="gd-compare-slots"><bdi dir="ltr" data-chosen>09:00</bdi><bdi dir="ltr">14:00</bdi></div>
+            <div class="gd-compare-next">ادامه با زمان انتخابی</div>
+          </div>
+        </div>
+      </div>
+      <span class="gd-compare-divider" aria-hidden="true"><span class="guide-lens"><i></i><i></i></span></span>
+    </div>
+    <div class="gd-compare-controls" data-gd-compare-controls hidden>
+      <button type="button" class="guide-lens" data-gd-compare-preset="0" aria-pressed="false">قبل</button>
+      <input type="range" min="0" max="100" step="1" value="50" aria-label="نمایش تغییرهای صفحهٔ رزرو" aria-describedby="gd-compare-notes" data-gd-compare-value data-split-label="{value}٪ از طرح اصلاح‌شده">
+      <button type="button" class="guide-lens" data-gd-compare-preset="100" aria-pressed="false">بعد</button>
+    </div>
+    <div class="gd-compare-notes" id="gd-compare-notes"><p><strong>پیش از اصلاح</strong> فرم تاریخ را پاک می‌کند و بازدیدکننده باید جست‌وجو را دوباره شروع کند.</p><p><strong>پس از اصلاح</strong> تاریخ انتخاب‌شده حفظ می‌شود و ساعت‌های آزاد در همان مرحله نمایش داده می‌شوند.</p></div>
+  </figure>
+          <div class="gd-ux-findings-grid">
+            <dl class="gd-decision-list"><div><dt>گزینهٔ اشتباه را باز می‌کند</dt><dd>برچسب را با کلمه‌های آشنای کاربر عوض کنید و همان کار را دوباره تست کنید.</dd></div><div><dt>برچسب را می‌فهمد ولی آن را پیدا نمی‌کند</dt><dd>نقطهٔ ورود را به محل تصمیم نزدیک‌تر کنید و مسیر را دوباره بسنجید.</dd></div><div><dt>با پر شدن زمان دیگر نمی‌تواند ادامه بدهد</dt><dd>مسیر جایگزینی طراحی کنید که تاریخ و انتخاب‌های قبلی را نگه دارد.</dd></div></dl>
+            <div class="gd-ux-board guide-lens"><h3>بررسی پروتوتایپ رزرو</h3><dl><div><dt>یافتن میز</dt><dd>برچسب</dd></div><div><dt>انتخاب زمان</dt><dd>نقطهٔ ورود</dd></div><div><dt>زمان پرشده</dt><dd>مسیر جایگزین</dd></div></dl></div>
+          </div>
+        </section>
+
+        <section class="guide-section gd-ux-principles" id="essentials">
+          <header><h2>چه چیزی پروتوتایپ را مفید می‌کند؟</h2></header>
+          <ol><li><span class="gd-ux-principle-label"><span aria-hidden="true">۰۱</span>هدف کاربر</span><div><h3>اقدام و نقطهٔ پایانش را تعریف کنید.</h3><p>در مسیر رزرو، موفقیت می‌تواند یعنی کاربر برای فردا یک میز رزرو کند و بداند چطور رزروش را تغییر دهد. این کار مشخص را می‌شود در تست دید و ارزیابی کرد.</p></div></li><li><span class="gd-ux-principle-label"><span aria-hidden="true">۰۲</span>چیدمان اطلاعات</span><div><h3>هر جواب را همان‌جایی بگذارید که لازم است.</h3><p>قبل از درخواست تأیید رزرو، ساعت کاری، آدرس و شرایط لغو را نشان دهید. برای برچسب‌ها از کلمه‌هایی استفاده کنید که در سؤال‌های واقعی کاربران می‌بینید.</p></div></li><li><span class="gd-ux-principle-label"><span aria-hidden="true">۰۳</span>وضعیت‌های رابط</span><div><h3>تغییر و خطا را هم طراحی کنید.</h3><p>ممکن است زمان رزرو در میانهٔ خرید پر شود. تاریخ انتخاب‌شده را نگه دارید، توضیح بدهید چه شد و راه انتخاب زمان دیگری را جلوی چشم بگذارید.</p></div></li><li><span class="gd-ux-principle-label"><span aria-hidden="true">۰۴</span>تحویل طراحی</span><div><h3>یک سیستم قابل اجرا تحویل بدهید.</h3><p>مسیرها، کامپوننت‌ها، وضعیت‌های تعاملی و قواعد نمایش در اندازه‌های مختلف را یک‌جا بدهید. سؤال‌های فنی باز و صفحه‌هایی را که هنوز نیاز به تست دارند مشخص کنید.</p></div></li></ol>
+        </section>
+
+        <section class="guide-section gd-ux-scope" id="choose">
+          <header><h2>چقدر طراحی لازم دارید؟</h2><p>محدوده را با تصمیمی هماهنگ کنید که تیم باید بگیرد.</p></header>
+          <div class="gd-ux-scope-list"><details name="ux-design-scope" open><summary><span>ایدهٔ تازه</span><strong>قبل از گسترش، یک مسیر را امتحان کنید.</strong><i aria-hidden="true"></i></summary><div><p>اگر محصول در مراحل اول است، با یک پروتوتایپ کوتاه و قابل کلیک ببینید کاربر پیشنهاد را می‌فهمد و می‌تواند اقدام اصلی را انجام بدهد.</p><dl class="gd-scope-facts">
+    <div><dt>محدودهٔ شروع</dt><dd>مسیر اصلی، نمونهٔ قابل کلیک و جمع‌بندی کوتاه تست.</dd></div>
+    <div><dt>زمان گسترش</dt><dd>بعد از روشن شدن مسیر، قواعد بصری محصول را تعریف کنید.</dd></div>
+  </dl></div></details><details name="ux-design-scope"><summary><span>محصول موجود</span><strong>ببینید کاربر کجا مکث می‌کند.</strong><i aria-hidden="true"></i></summary><div><p>اگر محصول فعال است، مرحله‌ای را انتخاب کنید که در آن کاربران کمک می‌خواهند یا کار را نیمه‌کاره رها می‌کنند. با نمونه‌های پشتیبانی یا ضبط مسیر، یک بازطراحی متمرکز را تست کنید.</p><dl class="gd-scope-facts">
+    <div><dt>محدودهٔ شروع</dt><dd>بررسی یک مسیر، مقایسهٔ گزینه‌ها و جزئیات طرح انتخابی.</dd></div>
+    <div><dt>زمان گسترش</dt><dd>بعد از اجرا، تکمیل کار و خطاهای همان مسیر را بسنجید.</dd></div>
+  </dl></div></details><details name="ux-design-scope"><summary><span>سیستم طراحی</span><strong>ساخت صفحه‌های تکراری را ساده کنید.</strong><i aria-hidden="true"></i></summary><div><p>اگر چند مسیر از کنترل‌های مشابه استفاده می‌کنند، رفتار هر کامپوننت را روی صفحهٔ لمسی و با کیبورد ثبت کنید. نام و وضعیت‌ها را با تیم توسعه هماهنگ کنید.</p><dl class="gd-scope-facts">
+    <div><dt>محدودهٔ شروع</dt><dd>کتابخانهٔ کامپوننت، مثال واکنش‌گرا و قواعد تعامل.</dd></div>
+    <div><dt>زمان گسترش</dt><dd>با اضافه شدن الگوهای واقعی، کتابخانه را گسترش دهید.</dd></div>
+  </dl></div></details></div>
+        </section>
+
+        <section class="guide-section gd-ux-handoff" id="prepare">
+          <header><h2>برای تحویل آماده شوید.</h2></header>
+          <ul><li><h3>یک کار واقعی کاربر</h3><p>بگویید چه کسی، چه زمانی، چه کاری را انجام می‌دهد و از کجا می‌فهمد کارش کامل شده.</p></li><li><h3>نمونهٔ دشواری مسیر</h3><p>پیام پشتیبانی، اسکرین‌شات یا نمونه‌ای از مسیری را بیاورید که کاربر در آن گیر کرده.</p></li><li><h3>محدودیت‌های مشخص</h3><p>دستگاه‌های مهم، محدودیت‌های پلتفرم و نیازهایی را بگویید که روی نسخهٔ اول اثر دارند.</p></li></ul>
+        </section>
+        <section class="site-question-box" id="questions" aria-labelledby="questions-heading" data-question-box>
+    <header class="site-question-box__intro">
+      <span class="site-question-box__tag" data-site-section-tag data-section-icon="question">پرسش و پاسخ</span>
+      <h2 id="questions-heading">پرسش‌های متداول</h2>
+
+    </header>
+    <div class="site-question-box__panel concept-faq">
+      <details class="concept-faq-item" open>
+        <summary id="questions-question-0"><span class="concept-faq-question">پروتوتایپ چند صفحه لازم دارد؟</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+        <div class="concept-faq-body"><div><p>مسیر کامل یک کار و محتمل‌ترین حالت خطا را پوشش بدهید. چند صفحه با اطلاعات واقعی و تصمیم‌های مشخص، راحت‌تر از مجموعه‌ای بزرگ از صفحه‌های پرداخت‌شده تست می‌شوند.</p></div></div>
+      </details><details class="concept-faq-item">
+        <summary id="questions-question-1"><span class="concept-faq-question">تست با چند نفر برای مسیر فعلی ارزش دارد؟</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+        <div class="concept-faq-body"><div><p>تست با گروه کوچکی از کاربران مرتبط می‌تواند مشکلات و ایده‌های قابل‌سنجش را نشان دهد. اگر شواهد بیشتری لازم دارید، تغییرات را با کاربران بیشتر یا روی محصول فعال دوباره بررسی کنید.</p></div></div>
+      </details>
+    </div>
+  </section>
+      </div>
+    </div>
+    <section class="gd-specline-playground" id="playground" aria-labelledby="gd-playground-title">
+    <header class="gd-specline-gallery-heading" data-reference-reveal="once">
+      <div>
+        <span class="ys-section-tag" data-section-icon="grid">نمونه‌های طراحی</span>
+        <h2 id="gd-playground-title">تصمیم‌های کوچک،<span>رابط‌های روشن‌تر.</span></h2>
+      </div>
+      <p>هشت نمونه از دموی Specline را ببینید و دقت کنید آیکون‌ها، تایپوگرافی و وضعیت‌های اجزا چطور توجه را هدایت می‌کنند و پیدا کردن قدم بعدی را آسان‌تر می‌کنند.</p>
+    </header>
+    <div class="gd-specline-shots">
+      <figure data-reference-reveal="once">
+        <img src="/guides/assets/specline/app-icons.webp" width="768" height="768" alt="" decoding="async" loading="lazy"><figcaption class="guide-lens">خانوادهٔ آیکون اپ</figcaption>
+      </figure><figure data-reference-reveal="once">
+        <img src="/guides/assets/specline/control-icons.webp" width="768" height="768" alt="" decoding="async" loading="lazy"><figcaption class="guide-lens">آیکون‌های رابط</figcaption>
+      </figure><figure data-reference-reveal="once">
+        <img src="/guides/assets/specline/component-states.webp" width="768" height="768" alt="" decoding="async" loading="lazy"><figcaption class="guide-lens">وضعیت‌های کنترل‌ها</figcaption>
+      </figure><figure data-reference-reveal="once">
+        <img src="/guides/assets/specline/savings-goal.webp" width="768" height="768" alt="" decoding="async" loading="lazy"><figcaption class="guide-lens">پیشرفت پس‌انداز</figcaption>
+      </figure><figure data-reference-reveal="once">
+        <img src="/guides/assets/specline/type-scale.webp" width="768" height="768" alt="" decoding="async" loading="lazy"><figcaption class="guide-lens">مقیاس تایپوگرافی</figcaption>
+      </figure><figure data-reference-reveal="once">
+        <img src="/guides/assets/specline/notifications.webp" width="768" height="768" alt="" decoding="async" loading="lazy"><figcaption class="guide-lens">سلسله‌مراتب اعلان‌ها</figcaption>
+      </figure><figure data-reference-reveal="once">
+        <img src="/guides/assets/specline/color-palette.webp" width="768" height="768" alt="" decoding="async" loading="lazy"><figcaption class="guide-lens">سیستم رنگ</figcaption>
+      </figure><figure data-reference-reveal="once">
+        <img src="/guides/assets/specline/handoff-spec.webp" width="768" height="768" alt="" decoding="async" loading="lazy"><figcaption class="guide-lens">جزئیات اجرای تعامل</figcaption>
+      </figure>
+    </div>
+  </section>
+    <section class="guide-section guide-related impact-guides" id="related" aria-labelledby="guide-related" data-impact-guides>
+    <h2 id="guide-related">راهنماهای مرتبط</h2>
+    <div class="impact-guides-rail">
+      <article class="impact-guide" data-impact-card data-active="true" aria-labelledby="impact-guide-title-websites">
+          <div class="impact-guide-head">
+            <span class="ys-section-tag" data-site-section-tag data-section-icon="book">طراحی و ساخت وب‌سایت اختصاصی</span>
+            <span class="impact-guide-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
+          </div>
+          <div class="impact-guide-main">
+            <span class="impact-guide-display" aria-hidden="true">وب</span>
+            <h3 class="impact-guide-title" id="impact-guide-title-websites">برنامه‌ریزی وب‌سایت کسب‌وکار</h3>
+          </div>
+          <button type="button" class="impact-guide-toggle" aria-label="نمایش راهنمای طراحی و ساخت وب‌سایت اختصاصی" aria-expanded="true" aria-controls="impact-guide-detail-websites" data-impact-toggle hidden></button>
+          <div class="impact-guide-detail" id="impact-guide-detail-websites" data-impact-detail>
+            <div class="impact-guide-detail-inner">
+              <p>مسیر یک درخواست را از جست‌وجو تا رسیدن به تیم دنبال کنید و ببینید قبل از انتشار چه چیزهایی را باید تست کنید.</p>
+              <a class="entry-store market-glass-surface guide-action" data-guide-glass href="/guides/modern-business-websites/fa/" data-impact-link aria-label="خواندن راهنمای طراحی و ساخت وب‌سایت اختصاصی"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>خواندن راهنما</span></a>
+            </div>
+          </div>
+        </article><article class="impact-guide" data-impact-card aria-labelledby="impact-guide-title-motion">
+          <div class="impact-guide-head">
+            <span class="ys-section-tag" data-site-section-tag data-section-icon="book">ساخت کامپوننت تعاملی و موشن رابط</span>
+            <span class="impact-guide-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
+          </div>
+          <div class="impact-guide-main">
+            <span class="impact-guide-display" aria-hidden="true">موشن</span>
+            <h3 class="impact-guide-title" id="impact-guide-title-motion">نمایش واضح تغییرهای رابط</h3>
+          </div>
+          <button type="button" class="impact-guide-toggle" aria-label="نمایش راهنمای ساخت کامپوننت تعاملی و موشن رابط" aria-expanded="false" aria-controls="impact-guide-detail-motion" data-impact-toggle hidden></button>
+          <div class="impact-guide-detail" id="impact-guide-detail-motion" data-impact-detail>
+            <div class="impact-guide-detail-inner">
+              <p>در میانهٔ انیمیشن دورهٔ پرداخت را عوض کنید و بررسی کنید قیمت با آخرین انتخاب کاربر هماهنگ می‌ماند.</p>
+              <a class="entry-store market-glass-surface guide-action" data-guide-glass href="/guides/functional-interface-motion/fa/" data-impact-link aria-label="خواندن راهنمای ساخت کامپوننت تعاملی و موشن رابط"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>خواندن راهنما</span></a>
+            </div>
+          </div>
+        </article><article class="impact-guide" data-impact-card aria-labelledby="impact-guide-title-mobile-apps">
+          <div class="impact-guide-head">
+            <span class="ys-section-tag" data-site-section-tag data-section-icon="book">طراحی و ساخت اپلیکیشن</span>
+            <span class="impact-guide-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
+          </div>
+          <div class="impact-guide-main">
+            <span class="impact-guide-display" aria-hidden="true">اپ</span>
+            <h3 class="impact-guide-title" id="impact-guide-title-mobile-apps">برنامه‌ریزی اولین اپلیکیشن موبایل</h3>
+          </div>
+          <button type="button" class="impact-guide-toggle" aria-label="نمایش راهنمای طراحی و ساخت اپلیکیشن" aria-expanded="false" aria-controls="impact-guide-detail-mobile-apps" data-impact-toggle hidden></button>
+          <div class="impact-guide-detail" id="impact-guide-detail-mobile-apps" data-impact-detail>
+            <div class="impact-guide-detail-inner">
+              <p>رزرو نوبت را هنگام قطع اتصال امتحان کنید و ببینید نسخهٔ اول اپلیکیشن چطور باید این وضعیت را مدیریت کند.</p>
+              <a class="entry-store market-glass-surface guide-action" data-guide-glass href="/guides/mobile-app-development-guide/fa/" data-impact-link aria-label="خواندن راهنمای طراحی و ساخت اپلیکیشن"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>خواندن راهنما</span></a>
+            </div>
+          </div>
+        </article>
+    </div>
+  </section>
+    <section class="website-related-services" id="related-products" aria-labelledby="related-products-title">
+
+    <header class="website-services-intro">
+      <p class="website-services-eyebrow" data-site-section-tag data-section-icon="grid">محصولات مرتبط</p>
+      <h2 id="related-products-title">قالب‌هایی برای بررسی<br>مسیرهای مختلف کاربر</h2>
+    </header>
+    <ul class="website-services-grid">
+      <li>
+          <a class="website-service-option" href="/templates/eldaro/?lang=fa" aria-labelledby="related-product-eldaro" aria-describedby="related-product-eldaro-description related-product-eldaro-pricing">
+            <span class="website-service-thumb"><img class="website-service-image" src="/concept-02/store-assets/eldaro.webp" alt="" width="800" height="1200" loading="lazy" decoding="async"></span>
+            <div class="website-service-copy">
+              <h3 id="related-product-eldaro"><bdi>Eldaro</bdi></h3>
+              <p id="related-product-eldaro-description">طرح صفحهٔ خدمات در Figma برای بررسی اولویت محتوا پیش از توسعه.</p>
+            </div>
+            <div class="website-service-footer">
+              <div id="related-product-eldaro-pricing"><small>قیمت نمونه</small><strong><bdi>$59</bdi></strong></div>
+              <span class="website-service-arrow guide-lens" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+            </div>
+          </a>
+        </li><li>
+          <a class="website-service-option" href="/templates/coachlypro/?lang=fa" aria-labelledby="related-product-coachlypro" aria-describedby="related-product-coachlypro-description related-product-coachlypro-pricing">
+            <span class="website-service-thumb"><img class="website-service-image" src="/concept-02/store-assets/coachlypro.webp" alt="" width="800" height="1200" loading="lazy" decoding="async"></span>
+            <div class="website-service-copy">
+              <h3 id="related-product-coachlypro"><bdi>CoachlyPro</bdi></h3>
+              <p id="related-product-coachlypro-description">قالب نمونه‌کار و خدمات در Figma برای طراحی مسیر کاربر از اولین بازدید تا درخواست همکاری.</p>
+            </div>
+            <div class="website-service-footer">
+              <div id="related-product-coachlypro-pricing"><small>قیمت نمونه</small><strong><bdi>$59</bdi></strong></div>
+              <span class="website-service-arrow guide-lens" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+            </div>
+          </a>
+        </li><li>
+          <a class="website-service-option" href="/templates/aspectly-pro/?lang=fa" aria-labelledby="related-product-aspectly-pro" aria-describedby="related-product-aspectly-pro-description related-product-aspectly-pro-pricing">
+            <span class="website-service-thumb"><img class="website-service-image" src="/concept-02/store-assets/aspectly-pro.webp" alt="" width="800" height="1200" loading="lazy" decoding="async"></span>
+            <div class="website-service-copy">
+              <h3 id="related-product-aspectly-pro"><bdi>Aspectly Pro</bdi></h3>
+              <p id="related-product-aspectly-pro-description">قالب فروشگاهی Framer برای بررسی مسیر کاربر از مرور مجموعه تا انتخاب محصول.</p>
+            </div>
+            <div class="website-service-footer">
+              <div id="related-product-aspectly-pro-pricing"><small>قیمت نمونه</small><strong><bdi>$19</bdi></strong></div>
+              <span class="website-service-arrow guide-lens" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+            </div>
+          </a>
+        </li>
+    </ul>
+  </section><section class="guide-cta layout-cta" id="request" aria-labelledby="guide-cta-title">
+    <div><h2 id="guide-cta-title">محدودهٔ پروژه را مشخص کنیم.</h2><p>مسیر اصلی کاربر و جایی که انجام کار برایش سخت می‌شود را نشان بدهید تا محدودهٔ طراحی و تست را مشخص کنیم.</p></div>
+    <div class="guide-cta-actions"><a class="entry-store market-glass-surface guide-action" data-guide-glass href="/concept-02/?service=interface-design&amp;lang=fa#/contact"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>گفت‌وگو دربارهٔ پروژهٔ UI/UX</span></a><a class="entry-contact entry-contact--standalone guide-back" href="/concept-02/?lang=fa#/services/interface-design">دیدن جزئیات سرویس</a></div>
+  </section>
+  </article>
+</main>
+<footer class="ys-footer" data-yasin-footer></footer>
+</body>
+</html>

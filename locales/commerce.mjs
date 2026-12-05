@@ -1,0 +1,60 @@
+// Text for the catalogue and its local order preview. Prices always use the
+// currency in the published catalogue. Region metadata is not an exchange rate.
+export const catalogueCopy = {
+  en: {
+    descriptions: ['Storefronts with room for product ranges and clear product pages.', 'Service and portfolio layouts with a clear path to an enquiry.', 'Product pages for explaining software and inviting visitors to try it.'],
+    personal: 'Personal · one project', studio: 'Studio · multiple projects', license: 'License', setup: 'Setup',
+    template: 'Template only', branding: 'Brand setup', free: 'Free', preview: 'Preview order', save: 'Save draft',
+    saved: 'Draft saved on this device.', saveFailed: 'This browser could not save the draft.',
+    disclosure: 'This is an order preview. Your draft stays on this device. Payment and order submission are unavailable here.',
+    relatedProducts: 'Related templates', usePhoto: 'Use as a starting point', genuine: 'Price shown in US dollars',
+  },
+  fa: {
+    descriptions: ['چیدمان فروشگاهی با دسته‌بندی روشن و صفحهٔ مشخص برای هر محصول.', 'قالب معرفی خدمات و نمونه‌کار با مسیر روشن برای درخواست پروژه.', 'صفحهٔ معرفی نرم‌افزار برای توضیح کاربرد و دعوت به امتحان محصول.'],
+    personal: 'شخصی · یک پروژه', studio: 'استودیو · چند پروژه', license: 'مجوز', setup: 'راه‌اندازی',
+    template: 'فقط قالب', branding: 'تنظیم هویت بصری', free: 'رایگان', preview: 'پیش‌نمایش سفارش', save: 'ذخیرهٔ پیش‌نویس',
+    saved: 'پیش‌نویس روی همین دستگاه ذخیره شد.', saveFailed: 'مرورگر نتوانست پیش‌نویس را ذخیره کند.',
+    disclosure: 'این صفحه پیش‌نمایش سفارش است. پیش‌نویس روی همین دستگاه می‌ماند. ثبت سفارش و پرداخت در این صفحه فعال نیست.',
+    relatedProducts: 'قالب‌های مرتبط', usePhoto: 'نقطهٔ شروع طراحی', genuine: 'قیمت به دلار آمریکا',
+  },
+  es: {
+    descriptions: ['Diseños de tienda con un catálogo organizado y fichas de producto claras.', 'Páginas de servicios y portafolios con un camino claro para pedir información.', 'Páginas para explicar un producto de software e invitar a probarlo.'],
+    personal: 'Personal · un proyecto', studio: 'Estudio · varios proyectos', license: 'Licencia', setup: 'Configuración',
+    template: 'Solo la plantilla', branding: 'Adaptación de marca', free: 'Gratis', preview: 'Vista previa del pedido', save: 'Guardar borrador',
+    saved: 'Borrador guardado en este dispositivo.', saveFailed: 'El navegador no pudo guardar el borrador.',
+    disclosure: 'Esta es una vista previa. El borrador queda en este dispositivo. El envío del pedido y el pago no están disponibles aquí.',
+    relatedProducts: 'Plantillas relacionadas', usePhoto: 'Punto de partida para el diseño', genuine: 'Precio en dólares estadounidenses',
+  },
+  de: {
+    descriptions: ['Shop-Layouts mit übersichtlichem Sortiment und klaren Produktseiten.', 'Seiten für Leistungen und Projekte, die Interessierte direkt zur Anfrage führen.', 'Seiten, die eine Software erklären und zum Ausprobieren einladen.'],
+    personal: 'Persönlich · ein Projekt', studio: 'Studio · mehrere Projekte', license: 'Lizenz', setup: 'Einrichtung',
+    template: 'Nur Vorlage', branding: 'Markenanpassung', free: 'Kostenlos', preview: 'Bestellvorschau', save: 'Entwurf speichern',
+    saved: 'Der Entwurf wurde auf diesem Gerät gespeichert.', saveFailed: 'Der Browser konnte den Entwurf nicht speichern.',
+    disclosure: 'Dies ist eine Bestellvorschau. Der Entwurf bleibt auf diesem Gerät. Bestellung und Zahlung sind hier nicht verfügbar.',
+    relatedProducts: 'Passende Vorlagen', usePhoto: 'Ausgangspunkt für das Design', genuine: 'Preis in US-Dollar',
+  },
+  ar: {
+    descriptions: ['تصاميم متاجر بتصنيفات واضحة وصفحات مستقلة للمنتجات.', 'صفحات للخدمات والأعمال السابقة تسهّل على الزائر إرسال استفسار.', 'صفحات تشرح منتجاً برمجياً وتدعو الزائر إلى تجربته.'],
+    personal: 'شخصية · مشروع واحد', studio: 'استوديو · عدة مشاريع', license: 'الترخيص', setup: 'الإعداد',
+    template: 'القالب فقط', branding: 'تهيئة الهوية البصرية', free: 'مجاني', preview: 'معاينة الطلب', save: 'حفظ المسودة',
+    saved: 'حُفظت المسودة على هذا الجهاز.', saveFailed: 'تعذّر على المتصفح حفظ المسودة.',
+    disclosure: 'هذه معاينة للطلب. تبقى المسودة على هذا الجهاز. إرسال الطلب والدفع غير متاحين هنا.',
+    relatedProducts: 'قوالب مرتبطة', usePhoto: 'نقطة انطلاق للتصميم', genuine: 'السعر بالدولار الأمريكي',
+  },
+  'zh-cn': {
+    descriptions: ['为商品分类和详情页提供清晰结构的网店模板。', '展示服务与作品，让访客方便发起咨询。', '清楚介绍软件产品，并引导访客开始试用。'],
+    personal: '个人版 · 单个项目', studio: '工作室版 · 多个项目', license: '授权', setup: '设置方式',
+    template: '仅模板', branding: '品牌定制', free: '免费', preview: '预览订单', save: '保存草稿',
+    saved: '草稿已保存在此设备上。', saveFailed: '浏览器无法保存草稿。',
+    disclosure: '这里是订单预览。草稿仅保存在此设备上，此页面暂不提供订单提交和付款。',
+    relatedProducts: '相关模板', usePhoto: '用作设计起点', genuine: '价格以美元显示',
+  },
+  'zh-tw': {
+    descriptions: ['商品分類清楚，並有獨立商品頁的網路商店版型。', '呈現服務與作品，方便訪客提出專案詢問。', '清楚介紹軟體產品，並引導訪客開始試用。'],
+    personal: '個人版 · 單一專案', studio: '工作室版 · 多個專案', license: '授權', setup: '設定方式',
+    template: '僅版型', branding: '品牌客製', free: '免費', preview: '預覽訂單', save: '儲存草稿',
+    saved: '草稿已儲存在這部裝置上。', saveFailed: '瀏覽器無法儲存草稿。',
+    disclosure: '這是訂單預覽。草稿僅儲存在這部裝置上，此頁面暫不提供送出訂單或付款。',
+    relatedProducts: '相關版型', usePhoto: '作為設計起點', genuine: '價格以美元顯示',
+  },
+};

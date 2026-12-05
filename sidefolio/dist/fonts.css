@@ -1,6 +1,6 @@
 @font-face {
   font-family:"SF Pro Display";
-  src:url("assets/fonts/SFPRODISPLAYREGULAR.OTF") format("opentype");
+  src:url("assets/fonts/SFPRODISPLAYREGULAR.woff2") format("woff2"), url("assets/fonts/SFPRODISPLAYREGULAR.OTF") format("opentype");
   font-style:normal;
   font-weight:400;
   font-display:swap;
@@ -8,7 +8,7 @@
 
 @font-face {
   font-family:"SF Pro Display";
-  src:url("assets/fonts/SFPRODISPLAYMEDIUM.OTF") format("opentype");
+  src:url("assets/fonts/SFPRODISPLAYMEDIUM.woff2") format("woff2"), url("assets/fonts/SFPRODISPLAYMEDIUM.OTF") format("opentype");
   font-style:normal;
   font-weight:500;
   font-display:swap;
@@ -16,7 +16,7 @@
 
 @font-face {
   font-family:"SF Pro Display";
-  src:url("assets/fonts/SFPRODISPLAYBOLD.OTF") format("opentype");
+  src:url("assets/fonts/SFPRODISPLAYBOLD.woff2") format("woff2"), url("assets/fonts/SFPRODISPLAYBOLD.OTF") format("opentype");
   font-style:normal;
   font-weight:700;
   font-display:swap;

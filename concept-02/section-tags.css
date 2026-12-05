@@ -1,0 +1,111 @@
+@font-face {
+  font-family: Switzer;
+  src: url('/kaviyan-concept/assets/b9a2285633603111.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --ys-section-tag-ink: #0f0f0f;
+  --ys-section-tag-icon-ink: #74747c;
+  --ys-section-tag-default: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 2 9 5v10l-9 5-9-5V7zm0 10 9-5m-9 5L3 7m9 5v10'/%3E%3C/svg%3E");
+  --ys-section-tag-work: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 10h18v11H3zm-.6-1.8L20 3.5l1.2 4.3-17.6 4.7zm4.2-.9 3.8 2.1m2.1-3.7 3.8 2.1'/%3E%3C/svg%3E");
+  --ys-section-tag-services: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='7' width='18' height='13' rx='1'/%3E%3Cpath d='M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M3 11a16.5 16.5 0 0 0 18 0m-10 1h2'/%3E%3C/svg%3E");
+  --ys-section-tag-process: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h12a3 3 0 1 1 0 6H6a4 4 0 0 0 0 8h10'/%3E%3Ccircle cx='19' cy='18' r='2.5'/%3E%3C/svg%3E");
+  --ys-section-tag-book: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20c-3-2-6-2.5-9-2V5c3-.5 6 0 9 2 3-2 6-2.5 9-2v13c-3-.5-6 0-9 2zm0-13v13'/%3E%3C/svg%3E");
+  --ys-section-tag-message: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 11.5a7.5 7.5 0 0 1-7.5 7.5h-6L3 21V7a3 3 0 0 1 3-3h7.5a7.5 7.5 0 0 1 7.5 7.5zM7.5 11.5h9'/%3E%3C/svg%3E");
+  --ys-section-tag-question: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.75 9a5.25 4.5 0 1 1 5.25 4.5V15'/%3E%3Ccircle cx='12' cy='19.5' r='1.5' fill='%23000' stroke='none'/%3E%3C/svg%3E");
+  --ys-section-tag-grid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='7' height='7' rx='1.5'/%3E%3Crect x='14' y='3' width='7' height='7' rx='1.5'/%3E%3Crect x='3' y='14' width='7' height='7' rx='1.5'/%3E%3Crect x='14' y='14' width='7' height='7' rx='1.5'/%3E%3C/svg%3E");
+  --ys-section-tag-person: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='3.5'/%3E%3Cpath d='M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1'/%3E%3C/svg%3E");
+  --ys-section-tag-spark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a11 11 0 0 0 9 9 11 11 0 0 0-9 9 11 11 0 0 0-9-9 11 11 0 0 0 9-9z'/%3E%3C/svg%3E");
+}
+
+:is(html[data-theme='dark'], body.dark) {
+  --ys-section-tag-ink: #f5f5f7;
+  --ys-section-tag-icon-ink: #b6b6c1;
+}
+
+:is([data-section-icon='work'], .minimal-work .collection-top > span) { --ys-section-tag-mask: var(--ys-section-tag-work); }
+:is([data-section-icon='services'], .av-services-hero-title > .av-hero-pill) { --ys-section-tag-mask: var(--ys-section-tag-services); }
+:is([data-section-icon='process'], .glow-showcase:not(#glow-build-steps) .glow-showcase-label) { --ys-section-tag-mask: var(--ys-section-tag-process); }
+:is([data-section-icon='book'], .journal-hero > .journal-badge, .journal-editorial > span) { --ys-section-tag-mask: var(--ys-section-tag-book); }
+[data-section-icon='message'] { --ys-section-tag-mask: var(--ys-section-tag-message); }
+[data-section-icon='question'] { --ys-section-tag-mask: var(--ys-section-tag-question); }
+:is([data-section-icon='grid'], .ap-payment-card .ap-payment-eyebrow) { --ys-section-tag-mask: var(--ys-section-tag-grid); }
+:is([data-section-icon='person'], .obsidian-about :is(.ob-section-title, .ob-hero-copy) > .ob-kicker) { --ys-section-tag-mask: var(--ys-section-tag-person); }
+:is([data-section-icon='spark'], .ys-next-header .market-kicker) { --ys-section-tag-mask: var(--ys-section-tag-spark); }
+
+/* Home's icon-first section label, including the original 32px icon area. */
+:is(.ys-section-tag, [data-site-section-tag],
+    .obsidian-about :is(.ob-section-title, .ob-hero-copy) > .ob-kicker,
+    .av-services-hero-title > .av-hero-pill, .ys-next-header .market-kicker,
+    .minimal-work .collection-top > span, .journal-hero > .journal-badge,
+    .journal-editorial > span, .ap-payment-card .ap-payment-eyebrow,
+    .glow-showcase:not(#glow-build-steps) .glow-showcase-label) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  min-block-size: 0;
+  max-inline-size: 100%;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ys-section-tag-ink);
+  font: 400 11px / 1.4 Switzer, 'SF Pro Display', system-ui, sans-serif;
+  letter-spacing: -.02em;
+  text-align: start;
+  text-shadow: none;
+  text-transform: uppercase;
+  white-space: normal;
+}
+
+:is(.ys-section-tag, [data-site-section-tag],
+    .obsidian-about :is(.ob-section-title, .ob-hero-copy) > .ob-kicker,
+    .av-services-hero-title > .av-hero-pill, .ys-next-header .market-kicker,
+    .minimal-work .collection-top > span, .journal-hero > .journal-badge,
+    .journal-editorial > span, .ap-payment-card .ap-payment-eyebrow,
+    .glow-showcase:not(#glow-build-steps) .glow-showcase-label)::before {
+  content: '';
+  flex: none;
+  inline-size: 32px;
+  block-size: 32px;
+  background-color: var(--ys-section-tag-icon-ink);
+  mask: var(--ys-section-tag-mask, var(--ys-section-tag-default)) center / 24px 24px no-repeat;
+}
+
+:is(.ys-section-tag, [data-site-section-tag],
+    .obsidian-about :is(.ob-section-title, .ob-hero-copy) > .ob-kicker,
+    .av-services-hero-title > .av-hero-pill, .ys-next-header .market-kicker,
+    .minimal-work .collection-top > span, .journal-hero > .journal-badge,
+    .journal-editorial > span, .ap-payment-card .ap-payment-eyebrow,
+    .glow-showcase:not(#glow-build-steps) .glow-showcase-label):lang(fa) {
+  font-family: Vazirmatn, Tahoma, sans-serif;
+  letter-spacing: normal;
+}
+
+.av-services-hero-title > .av-hero-pill,
+.glow-showcase-card:first-child :is(.glow-showcase-label, .ys-section-tag, [data-site-section-tag]) {
+  --ys-section-tag-ink: #fff;
+  --ys-section-tag-icon-ink: #f0f1ff;
+  color: var(--ys-section-tag-ink);
+}
+
+.obsidian-about .ob-section-title > .ob-plus,
+.av-services-hero-title > .av-hero-pill > :is(.av-hero-lens, .av-hero-dot),
+.journal-hero > .journal-badge > img { display: none; }
+
+@media (forced-colors: active) {
+  :is(.ys-section-tag, [data-site-section-tag],
+      .obsidian-about :is(.ob-section-title, .ob-hero-copy) > .ob-kicker,
+      .av-services-hero-title > .av-hero-pill, .ys-next-header .market-kicker,
+      .minimal-work .collection-top > span, .journal-hero > .journal-badge,
+      .journal-editorial > span, .ap-payment-card .ap-payment-eyebrow,
+      .glow-showcase:not(#glow-build-steps) .glow-showcase-label)::before {
+    background-color: CanvasText;
+    forced-color-adjust: none;
+  }
+}

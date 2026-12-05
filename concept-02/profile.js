@@ -8,33 +8,34 @@ const expertise=[
 function serviceRows(){return `<section class="service-list">${expertise.map((x,i)=>`<article class="service-row"><span>0${i+1}</span><h2>${x[0]}</h2><div><p>${x[1]}</p><small class="service-detail">${x[2]}</small></div><button data-route="contact" aria-label="Discuss ${x[0]}">↗</button></article>`).join('')}</section>`}
 function focusRibbon(){return `<div class="focus-ribbon" aria-label="Core specialties"><span>AI systems</span><span>Workflow automation</span><span>Web experiences</span><span>Business architecture</span></div>`}
 function processSteps(){return `<section class="profile-section"><div class="section-intro"><span class="eyebrow">HOW I APPROACH THE WORK</span><h2>Clarity before complexity.</h2></div><div class="process-grid">${[['Understand','Start with the people, the process, and the outcome that matters.'],['Design','Shape a focused system with clear boundaries and useful human checkpoints.'],['Build & refine','Connect the parts, test the real journey, and refine the experience.']].map((x,i)=>`<article><span>0${i+1}</span><h3>${x[0]}</h3><p>${x[1]}</p></article>`).join('')}</div></section>`}
-function profileHome(){return hero('YASIN SARVEGHAD / AI SPECIALIST','Intelligent systems.<br><span>Simple experiences.</span>','I design AI workflows, business automations, and websites that bring complex ideas into everyday use.')+`<div class="hero-actions"><button class="contact-button" data-route="contact">Discuss your project <span>↗</span></button><button class="simple-link" data-route="services">Explore my expertise <span>↗</span></button></div>`+focusRibbon()+`<section class="profile-intro"><div><span class="eyebrow">A PRACTICAL APPROACH TO AI</span><h2>From a business problem<br> to a system that makes sense.</h2></div><div><p>I’m Yasin Sarveghad, an AI specialist, automation designer, and website builder. My work connects business thinking with carefully designed digital experiences.</p><p>As the founder of YS AI Syndicate, I explore how AI tools and connected systems can support the way a business operates.</p><button class="simple-link" data-route="about">More about me <span>↗</span></button></div></section>`+serviceRows()+processSteps()+contactStrip()}
+function profileHome(){return hero('YASIN SARVEGHAD / AI SPECIALIST','Intelligent systems.<br><span>Simple experiences.</span>','I design AI workflows, business automations, and websites that bring complex ideas into everyday use.')+`<div class="hero-actions"><button class="contact-button" data-route="contact">Discuss your project <span>↗</span></button><button class="simple-link" data-route="services">Explore my expertise <span>↗</span></button></div>`+focusRibbon()+`<section class="profile-intro"><div><span class="eyebrow">A PRACTICAL APPROACH TO AI</span><h2>From a business problem<br> to a system that makes sense.</h2></div><div><p>I’m Yasin Sarveghad, an AI specialist, automation designer, and website builder. My work connects business thinking with carefully designed digital experiences.</p><p>AI and connected tools can help your team follow through after a customer takes the next step.</p><button class="simple-link" data-route="about">More about me <span>↗</span></button></div></section>`+serviceRows()+processSteps()+contactStrip()}
+const profileDirection=()=>window.PortfolioRegional?.dir??(document.documentElement.lang==='fa'?'rtl':'ltr');
 function profileAbout(){
   const fa=document.documentElement.lang==='fa';
   const t=(en,per)=>fa?per:en;
   const photos='/kaviyan-concept/tecreate-assets/';
   const title=(label,heading)=>`<header class="ob-section-title"><span class="ob-plus" aria-hidden="true">+</span><p class="ob-kicker">${label}</p><h2>${heading}</h2></header>`;
   const practice=[
-    ['01','YS AI Syndicate',t('Founder & systems design','بنیان‌گذار و طراح سیستم'),t('Developing an initiative around AI-powered business infrastructure, with a focus on system architecture and project planning.','توسعهٔ یک ابتکار برای زیرساخت کسب‌وکار مبتنی بر هوش مصنوعی، با تمرکز بر معماری سیستم و برنامه‌ریزی پروژه.')],
+    ['01',t('AI systems','سیستم‌های هوش مصنوعی'),t('Applied AI & assistant development','هوش مصنوعی کاربردی و توسعهٔ دستیار'),t('Find a task that benefits from AI, connect the right sources and tools, and decide where the team needs to stay involved.','یک کاربرد مفید برای هوش مصنوعی پیدا می‌کنیم، منابع و ابزارهای مناسب را وصل می‌کنیم و مشخص می‌کنیم تیم کجا باید در تصمیم‌گیری بماند.')],
     ['02',t('Automation','اتوماسیون'),t('Workflows & integrations','گردش‌کارها و یکپارچه‌سازی'),t('Mapping processes and connecting tools through APIs, with clear handoffs and review points.','ترسیم فرایندها و اتصال ابزارها از طریق API، با نقاط مشخص برای تحویل کار و بازبینی.')],
     ['03',t('Web experiences','تجربه‌های وب'),t('Interface design & build','طراحی و ساخت رابط کاربری'),t('Designing responsive websites and interfaces where the information and next action are easy to find.','طراحی وب‌سایت‌ها و رابط‌های واکنش‌گرا که اطلاعات و قدم بعدی در آن‌ها به‌راحتی پیدا می‌شود.')]
   ];
-  return `<article class="obsidian-about" dir="${fa?'rtl':'ltr'}">
+  return `<article class="obsidian-about" dir="${profileDirection()}">
     <section class="ob-hero">
       <img src="${photos}about-gray-blazer.webp" fetchpriority="high" alt="${t('Yasin Sarveghad in a gray blazer','یاسین سروقد با کت خاکستری')}">
       <div class="ob-hero-copy"><p class="ob-kicker">${t('Yasin Sarveghad','یاسین سروقد')}</p>
-        <h1>${t('About','درباره من')}<sup aria-hidden="true">+</sup></h1>
-        <p>${t('AI systems, automation and interface design.','سیستم‌های هوش مصنوعی، اتوماسیون و طراحی رابط کاربری.')}</p>
+        <h1>${t('About','دربارهٔ یاسین')}<sup aria-hidden="true">+</sup></h1>
+        <p>${t('Designer and developer of digital products and AI systems.','طراح و توسعه‌دهندهٔ محصولات دیجیتال و سیستم‌های هوش مصنوعی.')}</p>
       </div>
     </section>
     <dl class="ob-facts ob-reveal">
       <div><dt>${t('Focus','تمرکز')}</dt><dd>${t('AI & automation','هوش مصنوعی و اتوماسیون')}</dd></div>
-      <div><dt>${t('Initiative','ابتکار')}</dt><dd dir="ltr">YS AI Syndicate</dd></div>
-      <div><dt>${t('Approach','روش کار')}</dt><dd>${t('Learn by building','یادگیری با ساختن')}</dd></div>
+      <div><dt>${t('Practice','حوزهٔ کاری')}</dt><dd>${t('Digital product development','توسعهٔ محصول دیجیتال')}</dd></div>
+      <div><dt>${t('Approach','روش کار')}</dt><dd>${t('Design around real work','طراحی بر اساس کار واقعی')}</dd></div>
     </dl>
     <section class="ob-split ob-reveal">
-      ${title(t('What drives me','انگیزهٔ من'),t('The mission','مأموریت'))}
-      <p class="ob-mission">${t('I start with how a business actually works. Then I design the tools, workflows and interfaces that help people spend less time on repetitive steps and make better decisions about what comes next.','از نحوهٔ واقعی کار یک کسب‌وکار شروع می‌کنم. بعد ابزارها، گردش‌کارها و رابط‌هایی می‌سازم که وقت کمتری برای کارهای تکراری بگیرند و تصمیم‌گیری دربارهٔ قدم بعدی را آسان‌تر کنند.')}</p>
+      ${title(t('Approach','روش کار'),t('From first click to follow-up','از اولین برخورد تا پیگیری'))}
+      <p class="ob-mission">${t('When a customer lands on your site, it should be easy to find the right option and know what to do next. When they send a request, your team should have the information it needs to follow up. Yasin designs and develops that whole journey.','وقتی مشتری وارد سایت‌تان می‌شود، باید راحت بفهمد چه چیزی به دردش می‌خورد و قدم بعدی چیست. وقتی درخواستش را می‌فرستد، تیم‌تان باید بتواند با اطلاعات کافی پیگیری را شروع کند. کار یاسین سروقد طراحی و توسعهٔ همین مسیر است.')}</p>
     </section>
     <div class="ob-gallery ob-reveal" aria-label="${t('Portrait gallery','گالری پرتره')}">
       <figure><img src="${photos}about-navy-profile.webp" width="706" height="941" loading="lazy" decoding="async" alt="${t('Side portrait of Yasin in a navy blazer','پرترهٔ نیم‌رخ یاسین با کت سرمه‌ای')}"></figure>
@@ -46,12 +47,11 @@ function profileAbout(){
       <div class="ob-practice">${practice.map(([number,name,role,desc])=>`<article class="ob-reveal"><span>${number}</span><div><p class="ob-kicker">${name}</p><h3>${role}</h3><p>${desc}</p></div></article>`).join('')}</div>
     </section>
     <section class="ob-split ob-reveal">
-      <div>${title(t('Story behind','داستان من'),t('A little more about me','کمی بیشتر درباره من'))}
+      <div>${title(t('Applied AI','هوش مصنوعی کاربردی'),t('From the customer experience to the system behind it','از تجربهٔ مشتری تا سیستمی که پشت آن کار می‌کند'))}
       <button class="ob-story-action entry-store market-glass-surface" type="button" data-route="work">${t('Explore my work','دیدن نمونه‌کارها')}</button></div>
       <div class="ob-story">
-        <p>${t('I’m Yasin Sarveghad, an AI specialist, automation designer and website builder. At YS AI Syndicate, I explore how AI and connected tools can support day-to-day business operations.','من یاسین سروقد هستم، متخصص هوش مصنوعی، طراح اتوماسیون و سازندهٔ وب‌سایت. در YS AI Syndicate بررسی می‌کنم که هوش مصنوعی و ابزارهای متصل چطور می‌توانند به کار روزمرهٔ کسب‌وکارها کمک کنند.')}</p>
-        <p>${t('I’ve learned by building, testing and refining ideas. Working through the details of APIs and eCommerce workflows taught me to understand each handoff before deciding what to automate.','با ساختن، آزمودن و اصلاح ایده‌ها یاد گرفته‌ام. کار با APIها و گردش‌کارهای فروش آنلاین به من یاد داد قبل از تصمیم‌گیری دربارهٔ اتوماسیون، بفهمم هر مرحله چطور به مرحلهٔ بعد وصل می‌شود.')}</p>
-        <p>${t('Beyond building products, I’m interested in education and practical uses of technology. I enjoy helping early-stage innovators turn an idea into something they can test.','در کنار ساخت محصول، به آموزش و کاربردهای عملی فناوری علاقه دارم. دوست دارم به افرادی که تازه شروع کرده‌اند کمک کنم ایده‌شان را به چیزی قابل‌آزمایش تبدیل کنند.')}</p>
+        <p>${t('Yasin helps you choose where AI can make a real difference for your business. An assistant can use your approved information to answer common questions and pass more complex requests to your team with a conversation summary.','ارزش تخصص یاسین در هوش مصنوعی این است که کمک می‌کند کاربرد درستش را برای کسب‌وکارتان پیدا کنید. مثلاً یک دستیار می‌تواند از روی اطلاعات معتبر شما به سؤال‌های پرتکرار جواب بدهد و درخواست‌های پیچیده‌تر را با خلاصهٔ گفت‌وگو به تیم برساند.')}</p>
+        <p>${t('Customers get answers sooner. Your team can pick up where the conversation left off and stay in control of decisions that need human judgment.','مشتری جوابش را زودتر می‌گیرد و تیم برای پیگیری، گفت‌وگو را از اول شروع نمی‌کند. تصمیم‌هایی که به بررسی انسانی نیاز دارند هم در اختیار تیم می‌مانند.')}</p>
       </div>
     </section>
     <section class="ob-contact ob-reveal">
@@ -74,11 +74,11 @@ function profileServices(){return hero('EXPERTISE / WAYS TO WORK TOGETHER','Less
 function profileWork(){
   const fa=document.documentElement.lang==='fa';
   const t=(en,per)=>fa?per:en;
-  return `<div class="minimal-work" dir="${t('ltr','rtl')}">
+  return `<div class="minimal-work" dir="${profileDirection()}">
     <aside class="minimal-work-profile" aria-labelledby="work-profile-name">
       <div class="minimal-work-identity">
         <img src="/sidefolio/dist/assets/yasin-sarveghad.webp" alt="" width="54" height="54">
-        <span class="minimal-work-status">${t('Independent designer','طراح مستقل')}</span>
+        <span class="minimal-work-status">${t('Independent designer & developer','طراح و توسعه‌دهندهٔ مستقل')}</span>
       </div>
       <h1 id="work-profile-name">${t('Yasin Sarveghad','یاسین سروقد')}</h1>
       <p>${t('AI systems, automation and interface design.','سیستم‌های هوش مصنوعی، اتوماسیون و طراحی رابط کاربری.')}</p>
@@ -100,4 +100,14 @@ function profileWork(){
   </div>`;
 }
 function profileNotes(){return hero('PERSPECTIVES / AI & SYSTEMS','Think clearly.<br><span>Build deliberately.</span>','The principles behind my approach to AI, automation, and digital experiences.')+`<section class="journal-list">${[['AI FOR BUSINESS','Start with the process.','A useful AI system begins with a defined need: what should improve, who will use it, and where human judgment belongs.'],['AUTOMATION DESIGN','Connect with intention.','Mapping inputs, handoffs, and exceptions helps turn a collection of tools into a coherent workflow.'],['WEB EXPERIENCES','Make the next step clear.','A website should help people understand the offer and take a useful next step. Design and automation should support that journey.']].map(x=>`<article class="journal-row"><span>${x[0]}</span><div><h2>${x[1]}</h2><p>${x[2]}</p></div></article>`).join('')}</section>`+contactStrip()}
-function profileContact(){return `<section class="hero connect-hero"><h1>What would you<br><span>like to improve?</span></h1><p>Tell me what you’d like to build or improve.</p></section><section class="contact-layout"><div class="contact-note"><div class="enquiry-profile"><img src="${assets}yasin-sarveghad.webp" alt="Yasin Sarveghad"><div>Yasin Sarveghad<small>AI specialist & automation designer</small></div></div></div><div data-connect-card></div></section>`}
+function profileContact(){
+  const fa=document.documentElement.lang==='fa';
+  const t=(en,per)=>fa?per:en;
+  const name=t('Yasin Sarveghad','یاسین سروقد');
+  return `<section class="hero connect-hero" dir="${profileDirection()}">
+    <h1>${t('What would you<br><span>like to improve?</span>','چه چیزی را<br><span>می‌خواهید بهتر کنید؟</span>')}</h1>
+    <p>${t('Share what you want to build or where the work gets stuck. One example is enough to get started.','بگویید چه چیزی می‌خواهید بسازید یا کار کجا گیر می‌کند. برای شروع یک مثال کافی است.')}</p>
+  </section><section class="contact-layout"><div class="contact-note"><div class="enquiry-profile">
+    <img src="${assets}yasin-sarveghad.webp" alt=""><div>${name}<small>${t('Design & development','طراحی و توسعه')}</small></div>
+  </div></div><div data-connect-card></div></section>`;
+}

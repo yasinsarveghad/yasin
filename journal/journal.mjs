@@ -16,7 +16,9 @@ if ('IntersectionObserver' in window && !preference.matches) {
   }
 }
 
-const activeTopic = document.querySelector(`.journal-topics a[href="${location.pathname}"]`);
+const currentPath = window.PortfolioRegional ? '/' + window.PortfolioRegional.path + '/' : location.pathname;
+const activeTopic = [...document.querySelectorAll('.journal-topics a')].find(link =>
+  link.pathname === location.pathname || link.pathname === currentPath);
 activeTopic?.setAttribute('aria-current', 'page');
 
 const actions = main.querySelectorAll('.journal-action');

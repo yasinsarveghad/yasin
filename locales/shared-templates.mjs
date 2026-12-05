@@ -1,0 +1,223 @@
+import {readFile} from 'node:fs/promises';
+import {mailbox, services} from './catalog.mjs';
+import {routeFor} from './markets.mjs';
+import {copyAttributes} from './shared-copy-targets.mjs';
+import {localizeOperationsMarkup} from './content/guide-copy-operations.mjs';
+import {localizeApprovedHref} from './shared-locale-ui.mjs';
+import {origin} from './seo.mjs';
+
+const sourceRoot = new URL('../', import.meta.url);
+const cache = new Map();
+const head = /<head(?:\s[^>]*)?>[\s\S]*?<\/head>/i;
+const headTokens = /<(script|style|title|noscript)\b(?:[^>"']|"[^"]*"|'[^']*')*>[\s\S]*?<\/\1>|<(?:meta|link)\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi;
+const body = /(<body\b(?:[^>"']|"[^"]*"|'[^']*')*>)([\s\S]*?)(<\/body>)/i;
+const bodyTokens = /<!--[\s\S]*?-->|<(script|style|pre|code|svg)\b(?:[^>"']|"[^"]*"|'[^']*')*>[\s\S]*?<\/\1>|<(?:option|time)\b[^>]*>[^<]*<\/(?:option|time)>|<\/?[a-z][\w:-]*\b(?:[^>"']|"[^"]*"|'[^']*')*>|[^<]+|</gi;
+const translatableAttributes = new Set(copyAttributes);
+const htmlToken = /<html\b(?:[^>"']|"[^"]*"|'[^']*')*>/i;
+const main = /(<main\b(?:[^>"']|"[^"]*"|'[^']*')*>)([\s\S]*?)(<\/main>)/i;
+const guidesPath = /^guides\/[a-z0-9-]+$/;
+const standalones = /^(?:work\/[a-z0-9-]+|journal(?:\/(?:topics\/)?[a-z0-9-]+)?|templates(?:\/[a-z0-9-]+(?:\/checkout)?)?)$/;
+const spaPages = /^(?:work|about|contact|services(?:\/[a-z0-9-]+)?)$/;
+const sharedScripts = new Set([
+  'appearance.js', 'aspectly-checkout.js', 'companion.js', 'connect-card.mjs', 'design.js', 'language.js', 'market-store-page.js',
+  'portfolio-nav.js', 'profile.js', 'service-request.mjs', 'services-page.js', 'shell-context.js',
+  'site-footer.mjs', 'store.js', 'home-actions.mjs', 'home-audience.mjs', 'home-content.mjs',
+  'home-studio.mjs', 'tecreate-hero.js', 'journal.mjs', 'project.mjs', 'website-guide.mjs',
+  'website-marquee-ui.mjs', 'design-ui.mjs', 'ai-promptdiff-ui.mjs', 'ai-tinycrew-ui.mjs',
+  'dashboard-arvio-ui.mjs', 'software-flowlink-ui.mjs', 'experience-ui.mjs', 'work-folders.js',
+]);
+const updatedHomeScripts = new Set(['design.js', 'home-content.mjs', 'portfolio-nav.js']);
+
+const escape = value => String(value ?? '').replace(/[&<>"']/g, char =>
+  ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[char]));
+const json = value => JSON.stringify(value).replace(/[<\u2028\u2029]/g, char =>
+  ({'<': '\\u003c', '\u2028': '\\u2028', '\u2029': '\\u2029'}[char]));
+const entities = {amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0'};
+
+function decode(value) {
+  return value.replace(/&(?:([a-z]+)|#(\d+)|#x([a-f\d]+));/gi, (entity, name, decimal, hex) => {
+    if (name) return Object.hasOwn(entities, name.toLowerCase()) ? entities[name.toLowerCase()] : entity;
+    const code = hex ? Number.parseInt(hex, 16) : Number(decimal);
+    return code <= 0x10ffff ? String.fromCodePoint(code) : entity;
+  });
+}
+
+function templateFor(path, language) {
+  if (!path) return {file: 'concept-02/home.html', route: 'home'};
+  if (path === 'services/request') return {file: 'services/request/index.html', route: 'contact', dynamic: true};
+  if (spaPages.test(path)) return {file: 'concept-02/portfolio-shell.html', route: path, dynamic: true};
+  if (guidesPath.test(path)) return {file: path + (language === 'fa' ? '/fa' : '') + '/index.html', route: 'services'};
+  if (path === 'guides') return {file: 'journal/index.html', route: 'blog'};
+  if (!standalones.test(path)) throw new RangeError('No original template for ' + path);
+  const [section, item] = path.split('/');
+  const route = section === 'templates' ? (item ? 'store/' + item : 'store') : section === 'journal' ? 'blog' : section;
+  return {file: path + '/index.html', route, dynamic: section === 'templates'};
+}
+
+function loadTemplate(file) {
+  if (!cache.has(file)) cache.set(file, readFile(new URL(file, sourceRoot), 'utf8'));
+  return cache.get(file);
+}
+
+function attribute(tag, name) {
+  const pattern = new RegExp('\\s' + name + '=\\s*(?:"([^"]*)"|\'([^\']*)\'|([^\\s>]+))', 'i');
+  return pattern.exec(tag)?.slice(1).find(value => value !== undefined)?.toLowerCase();
+}
+
+function seoKey(tag) {
+  if (/^<title\b/i.test(tag)) return 'title';
+  if (/^<script\b/i.test(tag) && attribute(tag.split('>', 1)[0], 'type') === 'application/ld+json') return 'schema';
+  if (/^<link\b/i.test(tag)) {
+    const rel = attribute(tag, 'rel');
+    if (rel === 'canonical' || (rel === 'alternate' && attribute(tag, 'hreflang'))) return rel;
+  }
+  if (/^<meta\b/i.test(tag)) {
+    const property = attribute(tag, 'property');
+    if (property?.startsWith('og:') || property?.startsWith('article:')) return property;
+    const name = attribute(tag, 'name');
+    if (name === 'description' || name === 'robots' || name?.startsWith('twitter:')) return name;
+  }
+  return '';
+}
+
+function sharedHead(original, seoDocument, context) {
+  const generatedHead = seoDocument.match(head)?.[0];
+  if (!generatedHead) throw new Error('Regional SEO document has no head for ' + context.path);
+  const tags = [...generatedHead.matchAll(headTokens)].map(([tag]) => tag).filter(seoKey);
+  const replaced = new Set(tags.map(seoKey));
+  if (!replaced.has('title') || !replaced.has('canonical')) throw new Error('Regional SEO document has no title or canonical for ' + context.path);
+  for (const key of ['alternate', 'schema', 'twitter:title', 'twitter:description', 'twitter:image']) replaced.add(key);
+  const originalHead = original.replace(headTokens, tag =>
+    replaced.has(seoKey(tag)) || (/^<meta\b/i.test(tag) && attribute(tag, 'charset')) ? '' : tag);
+  const title = tags.find(tag => seoKey(tag) === 'title');
+  context.title = decode(title.replace(/^<title\b[^>]*>|<\/title>$/gi, '').trim());
+  const contextScripts = `
+<meta charset="utf-8">
+${tags.join('\n')}
+<script>window.PortfolioRegional=${json(context)};</script>
+${context.stringsAsset ? `<script src="${escape(context.stringsAsset)}"></script>` : ''}
+<script src="/locales/shared-locale-bootstrap.js?v=1"></script>
+`;
+  return originalHead.replace(/^<head(?:\s[^>]*)?>/i, opening => opening + contextScripts)
+    .replace(/<\/head>$/i, '\n<script type="module" src="/locales/shared-locale-ui.mjs?v=2"></script>\n</head>');
+}
+
+function regionalRoot(tag, region) {
+  const traits = tag.replace(/\s(?:lang|dir|data-market)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+  return traits.replace(/^<html/i, `<html lang="${escape(region.code)}" dir="${region.dir}" data-market="${escape(region.code)}"`);
+}
+
+function guideDirectory(region, copy) {
+  const [featured, ...others] = services;
+  const label = escape(copy.ui.guides);
+  const feature = copy.services[featured.id].guide;
+  const material = (service, first = false) => {
+    const entry = copy.services[service.id];
+    const title = escape(entry.guide.title);
+    const url = escape(routeFor(region, 'guides/' + service.guide));
+    const cover = `<div class="journal-cover"><img src="${escape(service.image)}" alt="" ${first ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div>`;
+    const heading = first ? 'h2' : 'h3';
+    const body = `<div class="journal-card-copy"><div class="journal-tags"><span>${escape(entry.name)}</span></div>
+      <${heading}>${title}</${heading}><p>${escape(entry.guide.description)}</p></div>`;
+    return `<article class="journal-card${first ? ' journal-featured' : ''}" ${first ? 'data-enter style="--step:3"' : 'data-reveal'}>
+      <a href="${url}">${first ? body + cover : cover + body}</a></article>`;
+  };
+  return `<main id="journal-main" class="journal-main" lang="${escape(region.code)}" dir="${region.dir}">
+    <header class="journal-hero"><span class="journal-badge" data-enter><img src="/concept-02/favicon/favicon.svg" width="18" height="18" alt="">${label}</span>
+      <h1><span data-enter style="--step:1">${label}</span></h1><p data-enter style="--step:2">${escape(feature.description)}</p></header>
+    ${material(featured, true)}
+    <section class="journal-section"><div class="journal-section-heading" data-reveal><h2>${escape(copy.ui.related)}</h2></div>
+      <div class="journal-grid">${others.map(service => material(service)).join('')}</div></section></main>`;
+}
+
+function fallbackContent(region, path, page, copy) {
+  const [section, id] = path.split('/');
+  const outcomes = section === 'services' && copy.services[id]?.outcomes;
+  const contacts = path === 'contact' || path === 'services/request' ? ` <a href="mailto:${mailbox}">${escape(copy.ui.contact)}</a>` : '';
+  return `<noscript><section class="av-intro"><h1>${escape(page.title)}</h1><p>${escape(page.description)}</p>
+    ${outcomes?.length ? '<ul>' + outcomes.map(value => `<li>${escape(value)}</li>`).join('') + '</ul>' : ''}
+    <a href="${escape(routeFor(region))}">${escape(copy.ui.home)}</a>${contacts}</section></noscript>`;
+}
+
+function localizeText(raw, strings) {
+  const normalized = decode(raw).trim().replace(/\s+/gu, ' ');
+  if (!normalized || !Object.hasOwn(strings, normalized) || typeof strings[normalized] !== 'string') return raw;
+  const [, before, after] = /^(\s*)[\s\S]*?(\s*)$/.exec(raw);
+  return before + escape(strings[normalized]) + after;
+}
+
+function localizeBody(html, strings, region, base, knownPaths) {
+  const dates = new Intl.DateTimeFormat(region.code, {dateStyle: 'long', calendar: 'gregory', timeZone: 'UTC'});
+  const regional = {code: region.code, href(route, search, hash) {
+    const params = new URLSearchParams(search);
+    params.delete('lang');
+    return routeFor(region, route + (params.size ? '?' + params : '') + hash);
+  }};
+  return html.replace(body, (_, opening, content, closing) => opening + content.replace(bodyTokens, token => {
+    if (!token.startsWith('<')) return localizeText(token, strings);
+    if (!/^<(?!script\b|style\b|pre\b|code\b|svg\b)[a-z]/i.test(token)) return token;
+    const option = /^(<option\b[^>]*>)([^<]*)(<\/option>)$/i.exec(token);
+    if (option) {
+      const [, opener, label, closer] = option;
+      const localized = localizeText(label, strings);
+      const value = localized !== label && !/\svalue\s*=/i.test(opener) ? ` value="${escape(decode(label.trim()))}"` : '';
+      return opener.slice(0, -1) + value + '>' + localized + closer;
+    }
+    const time = /^(<time\b[^>]*>)([^<]*)(<\/time>)$/i.exec(token);
+    if (time) {
+      const instant = /\sdatetime=["'](\d{4}-\d{2}-\d{2})["']/i.exec(time[1]);
+      if (instant) {
+        const date = new Date(instant[1]);
+        if (Number.isFinite(date.valueOf())) return time[1] + escape(dates.format(date)) + time[3];
+      }
+      return time[1] + localizeText(time[2], strings) + time[3];
+    }
+    const anchor = /^<a\b/i.test(token) && !/\sdata-locale-choice\b/i.test(token);
+    return token.replace(/(\s+)([\w:-]+)(\s*=\s*)(["'])([\s\S]*?)\4/g,
+      (attributeText, space, name, equals, quote, raw) => {
+        if (anchor && name.toLowerCase() === 'href') {
+          const href = decode(raw);
+          const target = localizeApprovedHref(href, base, regional, knownPaths);
+          if (target !== href) return space + name + equals + quote + escape(target) + quote;
+        }
+        return translatableAttributes.has(name.toLowerCase())
+          ? space + name + equals + quote + localizeText(raw, strings) + quote : attributeText;
+      });
+  }) + closing);
+}
+
+export async function renderSharedPage({region, path, page, seoDocument, copy, strings, stringsAsset, knownPaths}) {
+  const template = templateFor(path, region.language);
+  const context = {code: region.code, language: region.language, dir: region.dir, path, route: template.route, template: '/' + template.file};
+  if (stringsAsset) context.stringsAsset = stringsAsset;
+  else if (strings) context.strings = strings;
+  const original = await loadTemplate(template.file);
+  if (!head.test(original)) throw new Error('Original template has no head: ' + template.file);
+  let document = original.replace(/<script\b[^>]*>/gi, tag => tag.replace(/\bsrc=(["'])([^"'?#]+)(?:\?[^"']*)?\1/i,
+    (source, quote, asset) => {
+      const script = asset.split('/').at(-1);
+      if (!sharedScripts.has(script)) return source;
+      const version = updatedHomeScripts.has(script) ? 'regional-entry-218' : 'regional-copy-217';
+      return `src=${quote}${asset}?v=${version}${quote}`;
+    }))
+    .replace(htmlToken, tag => regionalRoot(tag, region))
+    .replace(head, source => sharedHead(source, seoDocument, context));
+  if (path.startsWith('journal') || path.startsWith('work/')) {
+    document = document.replace(/<main\b[^>]*>/i, tag => tag
+      .replace(/\blang="[^"]*"/i, `lang="${escape(region.code)}"`)
+      .replace(/\bdir="[^"]*"/i, `dir="${region.dir}"`));
+  }
+  if (path && path !== 'guides' && strings) {
+    const originalBase = /<base\b[^>]+>/i.exec(original)?.[0];
+    const base = new URL((originalBase && attribute(originalBase, 'href')) || '/' + template.file, origin);
+    document = localizeBody(document, strings, region, base, knownPaths);
+    document = localizeOperationsMarkup(document, {region, path, strings});
+  }
+  if (path === 'guides') document = document.replace(main, () => guideDirectory(region, copy));
+  if (template.dynamic) {
+    const fallback = fallbackContent(region, path, page, copy);
+    document = document.replace(path === 'services/request' ? body : main, (_, opening, content, closing) =>
+      opening + content.replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>/gi, '') + fallback + closing);
+  }
+  return document;
+}

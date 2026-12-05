@@ -1,3 +1,5 @@
+@import url("./section-tags.css?v=1");
+
 :is(.ap-product,.ap-checkout) {
   --ap-ink:#141625; --ap-muted:#535d73; --ap-paper:#fff;
   --ap-panel:#f4f5fa; --ap-line:#dce0eb; --ap-blue:#0059ef;

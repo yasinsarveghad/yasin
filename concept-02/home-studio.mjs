@@ -3,6 +3,7 @@ import {mountConnectSwitchLens} from './connect-switch.mjs';
 import {glassActionContent, mountGlassAction} from './glass-action.mjs?v=1';
 
 const main = document.getElementById('main');
+const regional = window.PortfolioRegional;
 const indexSelector = '#services [data-framer-name="Service Index"]';
 const storeIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l1 12H3L4 8Zm4 0V6a4 4 0 0 1 8 0v2"/></svg>';
 const pages = [
@@ -22,7 +23,7 @@ const pages = [
     ['StorlyPro Premium', 'storlypro-premium', 'E-commerce template', 'قالب فروشگاه آنلاین'],
   ],
 ];
-const translate = (en, fa) => document.documentElement.lang === 'fa' ? fa : en;
+const translate = (en, fa) => regional?.t?.(en, fa) ?? (document.documentElement.lang === 'fa' ? fa : en);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const ease = 'cubic-bezier(.22,1,.36,1)';
 const slideDuration = 5600;
@@ -46,11 +47,11 @@ panel.innerHTML = `
         <div class="home-studio-page" ${index ? 'inert' : ''}>
           ${products.map(([title, slug, en, , image]) => `
             <article class="home-studio-slide">
-              <img src="/concept-02/${image ? 'assets/studio-products/' + image + '.webp' : 'store-assets/' + slug + '.png'}" alt="" draggable="false" loading="lazy" decoding="async">
+              <img src="/concept-02/${image ? 'assets/studio-products/' + image + '.webp' : 'store-assets/' + slug + '.webp'}" alt="" draggable="false" loading="lazy" decoding="async">
               <div class="home-studio-copy"><h3>${title}</h3><p>${en}</p></div>
               <div class="home-studio-actions">
-                <a class="entry-contact entry-contact--standalone home-action" data-home-action="connect" href="/templates/${slug}/"><span>View product</span></a>
-                <a class="entry-store market-glass-surface home-action" data-home-action="explore" href="/templates/">${glassActionContent('Store', storeIcon)}</a>
+                <a class="entry-contact entry-contact--standalone home-action" data-home-action="connect" href="${regional?.href('templates/' + slug) ?? '/templates/' + slug + '/'}"><span>View product</span></a>
+                <a class="entry-store market-glass-surface home-action" data-home-action="explore" href="${regional?.href('templates') ?? '/templates/'}">${glassActionContent('Store', storeIcon)}</a>
               </div>
             </article>`).join('')}
         </div>`).join('')}
@@ -85,7 +86,7 @@ function localize() {
   const descriptions = pages.flat();
   cards.forEach((card, index) => {
     card.dir = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
-    card.querySelector('p').textContent = descriptions[index][translate(2, 3)];
+    card.querySelector('p').textContent = translate(descriptions[index][2], descriptions[index][3]);
     card.querySelector('.entry-contact > span').textContent = translate('View product', 'مشاهدهٔ محصول');
     card.querySelector('.entry-store > span:nth-child(3)').textContent = translate('Store', 'فروشگاه');
   });
@@ -101,7 +102,6 @@ function showSlide(index, manual = false) {
     if (pageNodes[previous].contains(document.activeElement)) viewport.focus({preventScroll: true});
     status.textContent = dots[currentSlide].getAttribute('aria-label');
   }
-  rail.dataset.wrap = String(Math.abs(previous - currentSlide) > 1);
   rail.style.setProperty('--studio-slide', currentSlide);
   pageNodes.forEach((page, i) => {
     const active = i === currentSlide;
@@ -244,7 +244,13 @@ viewport.addEventListener('pointerup', event => {
   if (Math.abs(x) > 42 && Math.abs(x) > Math.abs(y) * 1.25) showSlide(currentSlide + (x < 0 ? 1 : -1), true);
   else syncAutoplay();
 });
-viewport.addEventListener('pointercancel', () => { pointer = undefined; syncAutoplay(); });
+function releasePointer(event) {
+  if (pointer?.id !== event.pointerId) return;
+  pointer = undefined;
+  syncAutoplay();
+}
+viewport.addEventListener('pointercancel', releasePointer);
+viewport.addEventListener('lostpointercapture', releasePointer);
 panel.addEventListener('focusin', syncAutoplay);
 panel.addEventListener('focusout', () => queueMicrotask(syncAutoplay));
 document.addEventListener('visibilitychange', syncAutoplay);

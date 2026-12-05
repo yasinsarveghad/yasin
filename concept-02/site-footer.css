@@ -68,16 +68,13 @@ html[data-footer-clears-kai] #yasin-companion:not([data-open]) {
 }
 .ys-footer nav h3 { color: inherit; font-size: 16px; font-weight: 600; }
 .ys-footer nav ul { display: grid; gap: 13px; margin-block-start: 13px; }
-.ys-footer nav a:hover { color: var(--footer-ink); text-decoration: underline; text-underline-offset: 4px; }
-.market-store-page:has(.ap-product) .ys-footer nav a {
-  transition: color 220ms ease;
-}
-.market-store-page:has(.ap-product) .ys-footer nav a:hover {
-  color: color-mix(in srgb, var(--footer-muted) 94%, var(--footer-panel));
+.ys-footer nav a { text-decoration: none; transition: color 220ms ease; }
+.ys-footer nav a:hover {
+  color: color-mix(in srgb, var(--footer-muted) 92%, var(--footer-panel));
   text-decoration: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .market-store-page:has(.ap-product) .ys-footer nav a { transition: none; }
+  .ys-footer nav a { transition: none; }
 }
 .ys-footer-bottom {
   display: flex;

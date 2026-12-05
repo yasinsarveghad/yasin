@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-fixed-locale="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>How to build a mobile app for iOS and Android · Yasin Sarveghad</title>
+  <meta name="description" content="Learn how to scope a first release, compare mobile web, cross-platform and native apps, and test your iOS or Android app before launch.">
+  <link rel="canonical" href="https://yasin.titanaraino.chatgpt.site/services/mobile-apps/">
+  <link rel="alternate" hreflang="en" href="https://yasin.titanaraino.chatgpt.site/services/mobile-apps/">
+  <link rel="alternate" hreflang="fa" href="https://yasin.titanaraino.chatgpt.site/services/mobile-apps/fa/">
+  <link rel="alternate" hreflang="x-default" href="https://yasin.titanaraino.chatgpt.site/services/mobile-apps/">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="How to build a mobile app for iOS and Android">
+  <meta property="og:description" content="Learn how to scope a first release, compare mobile web, cross-platform and native apps, and test your iOS or Android app before launch.">
+  <meta property="og:url" content="https://yasin.titanaraino.chatgpt.site/services/mobile-apps/">
+  <meta property="og:image" content="https://yasin.titanaraino.chatgpt.site/concept-02/work-assets/artwork/ai-hero.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/concept-02/favicon/favicon.svg?v=yasin-4">
+  <link rel="apple-touch-icon" sizes="180x180" href="/concept-02/favicon/favicon-light-180.png?v=yasin-4">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"How to build a mobile app for iOS and Android","description":"Learn how to scope a first release, compare mobile web, cross-platform and native apps, and test your iOS or Android app before launch.","mainEntityOfPage":"https://yasin.titanaraino.chatgpt.site/services/mobile-apps/","inLanguage":"en","image":"https://yasin.titanaraino.chatgpt.site/concept-02/work-assets/artwork/ai-hero.webp","author":{"@type":"Person","name":"Yasin Sarveghad","url":"https://yasin.titanaraino.chatgpt.site/concept-02/?lang=en#/about"},"dateModified":"2026-12-04","about":{"@id":"https://yasin.titanaraino.chatgpt.site/services/mobile-apps/#service"}},{"@type":"Service","@id":"https://yasin.titanaraino.chatgpt.site/services/mobile-apps/#service","name":"Mobile app development","description":"Learn how to scope a first release, compare mobile web, cross-platform and native apps, and test your iOS or Android app before launch.","url":"https://yasin.titanaraino.chatgpt.site/services/mobile-apps/","image":"https://yasin.titanaraino.chatgpt.site/concept-02/work-assets/artwork/ai-hero.webp","serviceType":"Mobile app development","provider":{"@type":"Person","name":"Yasin Sarveghad","url":"https://yasin.titanaraino.chatgpt.site/concept-02/?lang=en#/about"}}]}</script>
+  <script>try { const stored = localStorage.getItem('yasin-portfolio-theme'); document.documentElement.dataset.theme = ['light', 'dark'].includes(stored) ? stored : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch {}</script>
+  <link rel="stylesheet" href="/concept-02/design.css?revision=horizontal-dock">
+  <link rel="stylesheet" href="/concept-02/entry-navigation.css?v=19">
+  <link rel="stylesheet" href="/concept-02/route-wave.css?v=4">
+  <link rel="stylesheet" href="/concept-02/avanza-store.css?v=2">
+  <link rel="stylesheet" href="/kaviyan-concept/faq.css?v=question-box">
+  <link rel="stylesheet" href="/concept-02/services-page.css?v=reference-motion">
+  <link rel="stylesheet" href="/concept-02/mobile-glow.css?v=4">
+  <link rel="stylesheet" href="/concept-02/mobile-service-editorial.css?v=1">
+  <link rel="stylesheet" href="/concept-02/iphone-mockup.css?v=1">
+  <link rel="stylesheet" href="/concept-02/connect-card.css?v=header-actions">
+  <link rel="stylesheet" href="/concept-02/offer-card.css?v=service-card-minimal">
+  <link rel="stylesheet" href="/concept-02/site-footer.css?v=text-fade">
+  <link rel="stylesheet" href="/concept-02/section-tags.css?v=1">
+  <style>html[data-theme=dark] body.services-active{--canvas:#1b1d21;color-scheme:dark}</style>
+  <script defer src="/concept-02/shell-context.js?v=guide-locale"></script>
+  <script defer src="/concept-02/route-wave.js?v=4"></script>
+  <script defer src="/kaviyan-concept/faq.js?v=2"></script>
+  <script defer src="/kaviyan-concept/portfolio-nav.js?v=regional-copy-217"></script>
+  <script defer src="/concept-02/service-catalog.js?v=offerings-2"></script>
+  <script defer src="/concept-02/service-guide-routes.js?v=1"></script>
+  <script defer src="/concept-02/services-page.js?v=regional-copy-217"></script>
+  <script defer src="/design-system/cloud-companions/characters.js"></script>
+  <script defer src="/concept-02/companion.js?v=regional-copy-217"></script>
+  <script type="module" src="/concept-02/site-footer.mjs?v=guide-links"></script>
+  <script type="module" src="/concept-02/site-scroll.mjs?v=guide-mobile"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const main = document.querySelector('main');
+      mountServicePage(main);
+      const context = new URLSearchParams(location.search);
+      if (context.get('service') === 'mobile-apps' && context.get('view') === 'plans') {
+        main.querySelector('.av-plans')?.scrollIntoView({behavior: 'instant'});
+      }
+    }, {once: true});
+  </script>
+</head>
+<body class="services-active" data-site-scroll-anchors>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div class="page-frame"><main id="content" tabindex="-1"><article class="av-store av-services av-mobile-glow av-mobile-glow--reference" dir="ltr">
+    <nav class="av-crumbs av-enter" aria-label="Breadcrumb">
+      <a class="av-crumb-home" href="/concept-02/?lang=en#/home" aria-label="Home"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1Z"/></svg></a><svg class="av-crumb-divider" viewBox="0 0 12 12" aria-hidden="true"><path d="m4.5 2.75 3 3.25-3 3.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <a href="/concept-02/?lang=en#/services">Services</a><svg class="av-crumb-divider" viewBox="0 0 12 12" aria-hidden="true"><path d="m4.5 2.75 3 3.25-3 3.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <a href="/concept-02/?category=product&lang=en#/services">Product & Systems</a><svg class="av-crumb-divider" viewBox="0 0 12 12" aria-hidden="true"><path d="m4.5 2.75 3 3.25-3 3.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span aria-current="page">Mobile app development</span>
+    </nav>
+    <section class="glow-hero" aria-labelledby="glow-title">
+    <div class="glow-hero-copy">
+      <div class="glow-platforms" aria-label="Supported development platforms">
+        <span><img src="/concept-02/assets/glow/app-store.svg" width="40" height="40" alt="" decoding="async" ><strong>iOS</strong><small>App Store</small></span>
+        <span><img src="/concept-02/assets/glow/play-store.svg" width="40" height="40" alt="" decoding="async" ><strong>Android</strong><small>Google Play</small></span>
+      </div>
+      <h1 id="glow-title">How to build a mobile app for iOS and Android</h1>
+      <p>Turn one useful task into an app people can install and return to. Learn when a link is enough, how to choose between iOS and Android, and what to test before publishing.</p>
+      <div class="glow-hero-actions av-detail-actions">
+        <a class="entry-store market-glass-surface glow-article-link" href="#app-roadmap" data-mobile-article-jump="app-roadmap">Read the roadmap</a>
+        <a class="entry-store market-glass-surface" data-service-guide href="/guides/mobile-app-development-guide/">Read the app guide</a>
+        <button class="av-pill av-ask-service" type="button" aria-haspopup="dialog" data-ask-service="mobile-apps"><span class="av-ask-avatar" aria-hidden="true"><img src="/design-system/cloud-companions/assets/kai.webp" alt="" width="30" height="30"></span><span>Ask Kai</span></button>
+      </div>
+    </div>
+    <figure class="glow-hero-device">
+      <div class="glow-phone iphone-18-frame glow-bank-phone" aria-hidden="true">
+    <div class="glow-device-camera iphone-18-island"></div>
+    <div class="glow-device-screen iphone-18-screen"><div class="glow-bank-screen" data-glow-bank-view="overview" lang="en" dir="ltr">
+    <div class="glow-bank-status"><time datetime="09:41">9:41</time><span>▴ ▰ ▰</span></div>
+    <div class="glow-bank-navigation"><span class="glow-bank-avatar">JM</span><strong>Welcome, Jeff</strong><div><img src="/concept-02/assets/glow/bank-bell.svg" width="24" height="24" alt="" decoding="async" loading="lazy"><img src="/concept-02/assets/glow/bank-settings.svg" width="24" height="24" alt="" decoding="async" loading="lazy"></div></div>
+    <div class="glow-bank-tabs"><span data-active>Overview</span><span>Cards</span><span>Stocks</span><span>Cryptos</span><span>Cashback</span></div>
+    <div class="glow-bank-account"><small>Personal Account ⌄</small><strong><sup>$</sup> 467.20</strong></div>
+    <div class="glow-bank-panel"><div class="glow-bank-panel-title">Balance<span>›</span></div><div class="glow-bank-row glow-bank-row--cash">
+    <img src="/concept-02/assets/glow/bank-cash.svg" width="40" height="40" alt="" decoding="async" loading="lazy"><div><div><b>Cash</b><b>$467.20</b></div><small><span>Dollar</span><span>$370.13</span></small><small><span>Euro</span><span>€98.07</span></small></div>
+  </div><div class="glow-bank-row glow-bank-row--cash">
+    <img src="/concept-02/assets/glow/bank-stocks.svg" width="40" height="40" alt="" decoding="async" loading="lazy"><div><div><b>Stocks</b><b>$2067.83</b></div><small><span>3 stocks</span><span class="glow-bank-gain">3.17%</span></small></div>
+  </div></div>
+    <div class="glow-bank-panel"><div class="glow-bank-panel-title">Cards<span>›</span></div><div class="glow-bank-row glow-bank-row--card">
+    <img src="/concept-02/assets/glow/card-blue.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><div><b>Main</b><small>Debit - 2424</small></div><b>$368.13</b>
+  </div><div class="glow-bank-row glow-bank-row--card">
+    <img src="/concept-02/assets/glow/card-gold.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><div><b>Gold</b><small>Virtual - 6589</small></div><b>$2.07</b>
+  </div><div class="glow-bank-row glow-bank-row--card">
+    <img src="/concept-02/assets/glow/card-black.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><div><b>Black</b><small>Credit - 3476</small></div><b>$120.000</b>
+  </div></div><div class="glow-bank-panel"><div class="glow-bank-panel-title">Stocks<span>›</span></div><div class="glow-bank-row glow-bank-row--equity">
+    <span class="glow-bank-stock-mark" data-stock="0"><img src="/concept-02/assets/glow/stock-apple.svg" width="20" height="24" alt="" decoding="async" loading="lazy"></span><div><b>Apple</b><small>AAPL</small></div>
+    <div class="glow-bank-quote"><b>219.62</b><small class="glow-bank-gain">+6.38 · +2.99%</small></div>
+  </div><div class="glow-bank-row glow-bank-row--equity">
+    <span class="glow-bank-stock-mark" data-stock="1"><img src="/concept-02/assets/glow/stock-amd.svg" width="20" height="20" alt="" decoding="async" loading="lazy"></span><div><b>AMD</b><small>AMD</small></div>
+    <div class="glow-bank-quote"><b>173.34</b><small class="glow-bank-gain">+10.05 · +6.23%</small></div>
+  </div><div class="glow-bank-row glow-bank-row--equity">
+    <span class="glow-bank-stock-mark" data-stock="2"><img src="/concept-02/assets/glow/stock-intel.svg" width="32" height="12" alt="" decoding="async" loading="lazy"></span><div><b>Intel</b><small>INTC</small></div>
+    <div class="glow-bank-quote"><b>19.84</b><small class="glow-bank-loss">-0.56 · -2.79%</small></div>
+  </div></div>
+  </div></div>
+  </div>
+      <button class="glow-hero-preview-hit" type="button" data-service-preview aria-haspopup="dialog" aria-label="Open app preview"><span class="glow-demo-label">Glow app preview</span></button>
+    </figure>
+  </section>
+
+  <section class="glow-foundations" aria-labelledby="glow-foundations">
+    <header class="glow-section-header"><h2 id="glow-foundations">What makes an app worth opening?</h2><p>Start with a job people already want to do on their phones. A focused first version gives you something real to test before you commit to more screens.</p></header>
+    <div class="glow-foundation-grid"><article>
+      <div class="glow-foundation-visual" aria-hidden="true"><div class="glow-mini-schedule"><span>Find a space</span><span>Pick a time</span><span>Confirm</span></div></div>
+      <h3>Start with one job</h3><p>Describe the moment a person reaches for their phone and what they should be able to finish in a few taps.</p>
+    </article><article>
+      <div class="glow-foundation-visual" aria-hidden="true"><div class="glow-mini-platforms"><span>iOS</span><span>Android</span><span>Web</span></div></div>
+      <h3>Choose a way to build</h3><p>Compare a native app, a shared iOS and Android codebase, and a mobile web app against your device needs and release plans.</p>
+    </article><article>
+      <div class="glow-foundation-visual" aria-hidden="true"><img src="/concept-02/assets/glow/secure.webp" width="256" height="252" alt="" decoding="async" loading="lazy"></div>
+      <h3>Plan for real devices</h3><p>Test smaller screens, slower connections and permissions. Make it clear what users can still do when the app is offline.</p>
+    </article></div>
+  </section>
+
+  <section class="glow-approaches" aria-labelledby="glow-approaches">
+    <div class="glow-approach-art"><div class="glow-card-stack glow-visa-stack" data-reference-reveal="replay" aria-hidden="true" dir="ltr">
+    <div class="glow-pass glow-pass--black">
+      <img src="/concept-02/assets/glow/card-texture.webp" width="404" height="229" alt="" decoding="async" class="glow-visa-texture" loading="lazy">
+      <small>One-time card</small>
+      <div class="glow-visa-brand"><strong>Glow Black</strong><img src="/concept-02/assets/glow/visa.svg" width="77" height="25" alt="" decoding="async" loading="lazy"></div>
+    </div><div class="glow-pass glow-pass--gold">
+      <img src="/concept-02/assets/glow/card-texture.webp" width="404" height="229" alt="" decoding="async" class="glow-visa-texture" loading="lazy">
+      <small>One-time card</small>
+      <div class="glow-visa-brand"><strong>Glow Gold</strong><img src="/concept-02/assets/glow/visa.svg" width="77" height="25" alt="" decoding="async" loading="lazy"></div>
+    </div><div class="glow-pass glow-pass--blue">
+      <img src="/concept-02/assets/glow/card-texture.webp" width="404" height="229" alt="" decoding="async" class="glow-visa-texture" loading="lazy">
+      <small>One-time card</small>
+      <div class="glow-visa-brand"><strong>Glow</strong><img src="/concept-02/assets/glow/visa.svg" width="77" height="25" alt="" decoding="async" loading="lazy"></div>
+    </div>
+  </div></div>
+    <div class="glow-approach-copy">
+      <h2 id="glow-approaches">Three ways to build a mobile app</h2>
+      <p>The right approach depends on where people use the app and which phone capabilities you need.</p>
+      <ul><li><span class="glow-lens" aria-hidden="true">✓</span><div><h3>Mobile web app</h3><p>Start with a link if most people find you through search or visit occasionally. Test browser support for any device feature the task depends on.</p></div></li><li><span class="glow-lens" aria-hidden="true">✓</span><div><h3>Cross-platform app</h3><p>Use a shared codebase when returning users need an installed app on iOS and Android. Test permissions and navigation on each platform.</p></div></li><li><span class="glow-lens" aria-hidden="true">✓</span><div><h3>Native app</h3><p>Use platform-specific development when the core journey depends on advanced device APIs, performance or interactions unique to iOS or Android.</p></div></li></ul>
+    </div>
+  </section>
+
+  <section class="glow-showcase" aria-label="How we build the app">
+    <article class="glow-showcase-card">
+      <div class="glow-showcase-copy"><span class="glow-lens glow-showcase-label">Design</span><h2>Map the first useful journey.</h2><p>Start with a real scenario such as reserving a desk. A clickable prototype shows what people need to know, where they hesitate and how they recover if a time fills up.</p>
+        <ul><li class="glow-lens">User flow</li><li class="glow-lens">Clickable prototype</li><li class="glow-lens">Screen states</li></ul>
+        <a class="entry-contact entry-contact--standalone glow-article-link" href="#app-roadmap" data-mobile-article-jump="app-roadmap">Read the roadmap</a></div>
+      <div class="glow-showcase-device" data-reference-reveal="replay" data-reference-threshold="0"><div class="glow-phone iphone-18-frame glow-bank-phone" aria-hidden="true">
+    <div class="glow-device-camera iphone-18-island"></div>
+    <div class="glow-device-screen iphone-18-screen"><div class="glow-bank-screen" data-glow-bank-view="cashback" lang="en" dir="ltr">
+    <div class="glow-bank-status"><time datetime="09:41">9:41</time><span>▴ ▰ ▰</span></div>
+    <div class="glow-bank-navigation"><span class="glow-bank-avatar">JM</span><strong>Welcome, Jeff</strong><div><img src="/concept-02/assets/glow/bank-bell.svg" width="24" height="24" alt="" decoding="async" loading="lazy"><img src="/concept-02/assets/glow/bank-settings.svg" width="24" height="24" alt="" decoding="async" loading="lazy"></div></div>
+    <div class="glow-bank-tabs"><span>Overview</span><span>Cards</span><span>Stocks</span><span>Cryptos</span><span data-active>Cashback</span></div>
+
+    <div class="glow-bank-panel"><div class="glow-bank-panel-title">Balance<span>›</span></div><div class="glow-bank-row glow-bank-row--cash">
+    <img src="/concept-02/assets/glow/bank-cash.svg" width="40" height="40" alt="" decoding="async" loading="lazy"><div><div><b>Cash</b><b>$467.20</b></div><small><span>Dollar</span><span>$370.13</span></small><small><span>Euro</span><span>€98.07</span></small></div>
+  </div><div class="glow-bank-row glow-bank-row--cash">
+    <img src="/concept-02/assets/glow/bank-stocks.svg" width="40" height="40" alt="" decoding="async" loading="lazy"><div><div><b>Stocks</b><b>$2067.83</b></div><small><span>3 stocks</span><span class="glow-bank-gain">3.17%</span></small></div>
+  </div></div>
+    <div class="glow-bank-panel"><div class="glow-bank-panel-title">Featured<span>›</span></div><div class="glow-bank-offers"><div><img src="/concept-02/assets/glow/rewards-abstract.webp" width="600" height="337" alt="" decoding="async" loading="lazy"><b>Listenify</b><small>10% cashback</small></div><div><img src="/concept-02/assets/glow/rewards-green.webp" width="363" height="480" alt="" decoding="async" loading="lazy"><b>Lumecosta</b><small>3% cashback</small></div><div><img src="/concept-02/assets/glow/rewards-purple.webp" width="452" height="600" alt="" decoding="async" loading="lazy"><b>Pinpoint</b><small>3% cashback</small></div><div><img src="/concept-02/assets/glow/rewards-orange.webp" width="387" height="480" alt="" decoding="async" loading="lazy"><b>Lumecosta</b><small>3% cashback</small></div></div></div>
+  </div></div>
+  </div><span class="glow-demo-label">Glow app screen</span></div>
+    </article><article class="glow-showcase-card">
+      <div class="glow-showcase-copy"><span class="glow-lens glow-showcase-label">Development</span><h2>Connect it to the systems you use.</h2><p>Decide what the phone can do offline, what needs a server and which accounts or data can be shared with your existing website.</p>
+        <ul><li class="glow-lens">Accounts</li><li class="glow-lens">API integration</li><li class="glow-lens">Offline handling</li></ul>
+        <a class="entry-contact entry-contact--standalone glow-article-link" href="#app-resilience" data-mobile-article-jump="app-resilience">Read about weak connections</a></div>
+      <div class="glow-showcase-device" data-reference-reveal="replay" data-reference-threshold="0"><div class="glow-phone iphone-18-frame glow-bank-phone" aria-hidden="true">
+    <div class="glow-device-camera iphone-18-island"></div>
+    <div class="glow-device-screen iphone-18-screen"><div class="glow-bank-screen" data-glow-bank-view="stocks" lang="en" dir="ltr">
+    <div class="glow-bank-status"><time datetime="09:41">9:41</time><span>▴ ▰ ▰</span></div>
+    <div class="glow-bank-navigation"><span class="glow-bank-avatar">JM</span><strong>Welcome, Jeff</strong><div><img src="/concept-02/assets/glow/bank-bell.svg" width="24" height="24" alt="" decoding="async" loading="lazy"><img src="/concept-02/assets/glow/bank-settings.svg" width="24" height="24" alt="" decoding="async" loading="lazy"></div></div>
+    <div class="glow-bank-tabs"><span>Overview</span><span>Cards</span><span data-active>Stocks</span><span>Cryptos</span><span>Cashback</span></div>
+
+    <div class="glow-bank-panel"><div class="glow-bank-panel-title">Balance<span>›</span></div><div class="glow-bank-row glow-bank-row--cash">
+    <img src="/concept-02/assets/glow/bank-cash.svg" width="40" height="40" alt="" decoding="async" loading="lazy"><div><div><b>Cash</b><b>$467.20</b></div><small><span>Dollar</span><span>$370.13</span></small><small><span>Euro</span><span>€98.07</span></small></div>
+  </div><div class="glow-bank-row glow-bank-row--cash">
+    <img src="/concept-02/assets/glow/bank-stocks.svg" width="40" height="40" alt="" decoding="async" loading="lazy"><div><div><b>Stocks</b><b>$2067.83</b></div><small><span>3 stocks</span><span class="glow-bank-gain">3.17%</span></small></div>
+  </div></div>
+    <div class="glow-bank-panel"><div class="glow-bank-panel-title">Cards<span>›</span></div><div class="glow-bank-row glow-bank-row--card">
+    <img src="/concept-02/assets/glow/card-blue.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><div><b>Main</b><small>Debit - 2424</small></div><b>$368.13</b>
+  </div><div class="glow-bank-row glow-bank-row--card">
+    <img src="/concept-02/assets/glow/card-gold.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><div><b>Gold</b><small>Virtual - 6589</small></div><b>$2.07</b>
+  </div><div class="glow-bank-row glow-bank-row--card">
+    <img src="/concept-02/assets/glow/card-black.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><div><b>Black</b><small>Credit - 3476</small></div><b>$120.000</b>
+  </div></div><div class="glow-bank-panel"><div class="glow-bank-panel-title">Stocks<span>›</span></div><div class="glow-bank-row glow-bank-row--equity">
+    <span class="glow-bank-stock-mark" data-stock="0"><img src="/concept-02/assets/glow/stock-apple.svg" width="20" height="24" alt="" decoding="async" loading="lazy"></span><div><b>Apple</b><small>AAPL</small></div>
+    <div class="glow-bank-quote"><b>219.62</b><small class="glow-bank-gain">+6.38 · +2.99%</small></div>
+  </div><div class="glow-bank-row glow-bank-row--equity">
+    <span class="glow-bank-stock-mark" data-stock="1"><img src="/concept-02/assets/glow/stock-amd.svg" width="20" height="20" alt="" decoding="async" loading="lazy"></span><div><b>AMD</b><small>AMD</small></div>
+    <div class="glow-bank-quote"><b>173.34</b><small class="glow-bank-gain">+10.05 · +6.23%</small></div>
+  </div><div class="glow-bank-row glow-bank-row--equity">
+    <span class="glow-bank-stock-mark" data-stock="2"><img src="/concept-02/assets/glow/stock-intel.svg" width="32" height="12" alt="" decoding="async" loading="lazy"></span><div><b>Intel</b><small>INTC</small></div>
+    <div class="glow-bank-quote"><b>19.84</b><small class="glow-bank-loss">-0.56 · -2.79%</small></div>
+  </div></div>
+  </div></div>
+  </div><span class="glow-demo-label">Glow app screen</span></div>
+    </article><article class="glow-showcase-card">
+      <div class="glow-showcase-copy"><span class="glow-lens glow-showcase-label">Release</span><h2>Test the app people will install.</h2><p>Run the full flow on representative devices and fix the issues you find. Agree on store requirements, ownership and updates before release.</p>
+        <ul><li class="glow-lens">Device tests</li><li class="glow-lens">Store preparation</li><li class="glow-lens">Handover</li></ul>
+        <a class="entry-contact entry-contact--standalone glow-article-link" href="#app-release" data-mobile-article-jump="app-release">Read the launch checklist</a></div>
+      <div class="glow-showcase-device" data-reference-reveal="replay" data-reference-threshold="0"><div class="glow-phone iphone-18-frame glow-bank-phone" aria-hidden="true">
+    <div class="glow-device-camera iphone-18-island"></div>
+    <div class="glow-device-screen iphone-18-screen"><div class="glow-bank-screen" data-glow-bank-view="cryptos" lang="en" dir="ltr">
+    <div class="glow-bank-status"><time datetime="09:41">9:41</time><span>▴ ▰ ▰</span></div>
+    <div class="glow-bank-navigation"><span class="glow-bank-avatar">JM</span><strong>Welcome, Jeff</strong><div><img src="/concept-02/assets/glow/bank-bell.svg" width="24" height="24" alt="" decoding="async" loading="lazy"><img src="/concept-02/assets/glow/bank-settings.svg" width="24" height="24" alt="" decoding="async" loading="lazy"></div></div>
+    <div class="glow-bank-tabs"><span>Overview</span><span>Cards</span><span>Stocks</span><span data-active>Cryptos</span><span>Cashback</span></div>
+
+    <div class="glow-bank-panel"><div class="glow-bank-panel-title">Balance<span>›</span></div><div class="glow-bank-row glow-bank-row--cash">
+    <img src="/concept-02/assets/glow/bank-cash.svg" width="40" height="40" alt="" decoding="async" loading="lazy"><div><div><b>Cash</b><b>$467.20</b></div><small><span>Dollar</span><span>$370.13</span></small><small><span>Euro</span><span>€98.07</span></small></div>
+  </div><div class="glow-bank-row glow-bank-row--cash">
+    <img src="/concept-02/assets/glow/bank-stocks.svg" width="40" height="40" alt="" decoding="async" loading="lazy"><div><div><b>Stocks</b><b>$2067.83</b></div><small><span>3 stocks</span><span class="glow-bank-gain">3.17%</span></small></div>
+  </div></div>
+    <div class="glow-bank-panel"><div class="glow-bank-panel-title">Stocks<span>›</span></div><div class="glow-bank-row glow-bank-row--equity">
+    <span class="glow-bank-stock-mark" data-stock="0"><img src="/concept-02/assets/glow/stock-apple.svg" width="20" height="24" alt="" decoding="async" loading="lazy"></span><div><b>Apple</b><small>AAPL</small></div>
+    <div class="glow-bank-quote"><b>219.62</b><small class="glow-bank-gain">+6.38 · +2.99%</small></div>
+  </div><div class="glow-bank-row glow-bank-row--equity">
+    <span class="glow-bank-stock-mark" data-stock="1"><img src="/concept-02/assets/glow/stock-amd.svg" width="20" height="20" alt="" decoding="async" loading="lazy"></span><div><b>AMD</b><small>AMD</small></div>
+    <div class="glow-bank-quote"><b>173.34</b><small class="glow-bank-gain">+10.05 · +6.23%</small></div>
+  </div><div class="glow-bank-row glow-bank-row--equity">
+    <span class="glow-bank-stock-mark" data-stock="2"><img src="/concept-02/assets/glow/stock-intel.svg" width="32" height="12" alt="" decoding="async" loading="lazy"></span><div><b>Intel</b><small>INTC</small></div>
+    <div class="glow-bank-quote"><b>19.84</b><small class="glow-bank-loss">-0.56 · -2.79%</small></div>
+  </div></div><div class="glow-bank-panel"><div class="glow-bank-panel-title">Cryptos<span>›</span></div><div class="glow-bank-row glow-bank-row--equity">
+    <span class="glow-bank-coin-mark" data-coin="0"><img src="/concept-02/assets/glow/coin-bitcoin.svg" width="24" height="24" alt="" decoding="async" loading="lazy"></span><div><b>Bitcoin</b><small>BTC</small></div><div class="glow-bank-quote"><b>$117,153.55</b><small class="glow-bank-gain">+1.82%</small></div>
+  </div><div class="glow-bank-row glow-bank-row--equity">
+    <span class="glow-bank-coin-mark" data-coin="1"><img src="/concept-02/assets/glow/coin-ethereum.svg" width="16" height="24" alt="" decoding="async" loading="lazy"></span><div><b>Ethereum</b><small>ETH</small></div><div class="glow-bank-quote"><b>$3,871.20</b><small class="glow-bank-gain">+5.52%</small></div>
+  </div><div class="glow-bank-row glow-bank-row--equity">
+    <span class="glow-bank-coin-mark" data-coin="2"><img src="/concept-02/assets/glow/coin-dogecoin.svg" width="16" height="16" alt="" decoding="async" loading="lazy"></span><div><b>Dogecoin</b><small>DOGE</small></div><div class="glow-bank-quote"><b>$0.2190</b><small class="glow-bank-gain">+6.7%</small></div>
+  </div></div>
+  </div></div>
+  </div><span class="glow-demo-label">Glow app screen</span></div>
+    </article>
+  </section>
+
+  <section class="glow-use-cases" aria-labelledby="glow-use-cases">
+    <div class="glow-use-cases-inner">
+    <header><h2 id="glow-use-cases">Where do people need your app?</h2><p>Think about the moment someone needs to book, order, check progress or return to an account on the go.</p></header>
+    <div class="glow-editorial-grid"><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/editorial-style.webp" width="660" height="497" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">Retail</figcaption></figure><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/editorial-shop.webp" width="660" height="660" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">Orders</figcaption></figure><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/rewards-purple.webp" width="452" height="600" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">Membership</figcaption></figure><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/editorial-vectorgrid.webp" width="400" height="86" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">Business tools</figcaption></figure><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/editorial-listen.webp" width="480" height="480" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">Media</figcaption></figure><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/editorial-health.webp" width="453" height="600" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">Appointments</figcaption></figure><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/editorial-travel.webp" width="336" height="600" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">Travel</figcaption></figure></div>
+    </div>
+  </section>
+
+  <section class="glow-delivery" aria-labelledby="glow-delivery">
+    <header class="glow-section-header"><h2 id="glow-delivery">How to tell if a mobile app is ready to launch</h2><p>Use a build you can install to check the first journey on real phones. Review the data, permissions and responsibilities before submitting it to a store.</p></header>
+    <div class="glow-delivery-grid">
+      <article class="glow-output glow-output--1">
+        <div class="glow-output-copy"><h3>Test the whole task</h3><p>Give a tester the goal and watch them go from the first screen to a result. Include empty, loading and error states.</p></div>
+        <div class="glow-output-art" aria-hidden="true"><div class="glow-card-stack glow-visa-stack" data-reference-reveal="replay" aria-hidden="true" dir="ltr">
+    <div class="glow-pass glow-pass--black">
+      <img src="/concept-02/assets/glow/card-texture.webp" width="404" height="229" alt="" decoding="async" class="glow-visa-texture" loading="lazy">
+      <small>One-time card</small>
+      <div class="glow-visa-brand"><strong>Glow Black</strong><img src="/concept-02/assets/glow/visa.svg" width="77" height="25" alt="" decoding="async" loading="lazy"></div>
+    </div><div class="glow-pass glow-pass--gold">
+      <img src="/concept-02/assets/glow/card-texture.webp" width="404" height="229" alt="" decoding="async" class="glow-visa-texture" loading="lazy">
+      <small>One-time card</small>
+      <div class="glow-visa-brand"><strong>Glow Gold</strong><img src="/concept-02/assets/glow/visa.svg" width="77" height="25" alt="" decoding="async" loading="lazy"></div>
+    </div><div class="glow-pass glow-pass--blue">
+      <img src="/concept-02/assets/glow/card-texture.webp" width="404" height="229" alt="" decoding="async" class="glow-visa-texture" loading="lazy">
+      <small>One-time card</small>
+      <div class="glow-visa-brand"><strong>Glow</strong><img src="/concept-02/assets/glow/visa.svg" width="77" height="25" alt="" decoding="async" loading="lazy"></div>
+    </div>
+  </div></div>
+      </article><article class="glow-output glow-output--2">
+        <div class="glow-output-copy"><h3>Confirm the data flow</h3><p>Identify which system owns each record. Verify that account and record updates are reflected in the app after a refresh or interrupted session.</p></div>
+        <div class="glow-output-art" aria-hidden="true"><img src="/concept-02/assets/glow/global.webp" width="600" height="323" alt="" decoding="async" loading="lazy"></div>
+      </article><article class="glow-output glow-output--3">
+        <div class="glow-output-copy"><h3>Install a test build</h3><p>Use representative phones to test first use, large text, permissions, slow connections and upgrades from an earlier build.</p></div>
+        <div class="glow-output-art" aria-hidden="true"><div class="glow-preview-receipt glow-lens" data-reference-reveal="replay"><span>✓</span><strong>Build ready for testing</strong><small>iOS · Android</small></div></div>
+      </article><article class="glow-output glow-output--4">
+        <div class="glow-output-copy"><h3>Prepare for release and updates</h3><p>Decide who owns the store account and who reviews failures. Prepare the listing, privacy information and support contact before submission.</p></div>
+        <div class="glow-output-art" aria-hidden="true"><div class="glow-release-steps"><span class="glow-lens">Test ✓</span><span class="glow-lens">Prepare ✓</span><span class="glow-lens">Release ✓</span></div></div>
+      </article>
+      <dl class="glow-delivery-metrics">
+        <div><dt>Check first</dt><dd>One complete task</dd></div>
+        <div><dt>Test the edge case</dt><dd>Slow or lost connection</dd></div>
+        <div><dt>Set up before launch</dt><dd>An owner for updates</dd></div>
+      </dl>
+    </div>
+  </section>
+    <section class="mobile-service-editorial" aria-labelledby="mobile-article-title" data-mobile-editorial>
+    <header class="mobile-article-intro">
+      <h2 id="mobile-article-title">A practical roadmap for mobile app development</h2>
+      <p>Use this roadmap to make the first decisions before you build. Start from the user’s task, test the capability that determines your platform, and plan who will look after the app once it is live.</p>
+      <a class="mobile-article-byline" href="/concept-02/?lang=en#/about" rel="author"><img src="/sidefolio/dist/assets/yasin-sarveghad.webp" width="32" height="32" alt="" loading="lazy" decoding="async">Yasin Sarveghad</a>
+    </header>
+    <div class="mobile-article-columns">
+      <nav class="mobile-article-contents" aria-label="On this page">
+        <span>On this page</span>
+        <ul><li><a class="entry-contact entry-contact--standalone glow-article-link" href="#app-roadmap" data-mobile-article-jump="app-roadmap">Development roadmap</a></li><li><a class="entry-contact entry-contact--standalone glow-article-link" href="#app-platforms" data-mobile-article-jump="app-platforms">iOS, Android or web</a></li><li><a class="entry-contact entry-contact--standalone glow-article-link" href="#app-resilience" data-mobile-article-jump="app-resilience">Offline and recovery</a></li><li><a class="entry-contact entry-contact--standalone glow-article-link" href="#app-release" data-mobile-article-jump="app-release">Testing and launch</a></li><li><a class="entry-contact entry-contact--standalone glow-article-link" href="#app-questions" data-mobile-article-jump="app-questions">Common questions</a></li></ul>
+      </nav>
+      <div class="mobile-article-body">
+        <section class="mobile-article-chapter" id="app-roadmap" aria-labelledby="app-roadmap-heading">
+          <h3 id="app-roadmap-heading">Define the first useful version</h3>
+          <p>Write down the moment someone reaches for their phone, the task they want to finish and the result they should see. For a local service, that could mean checking availability, requesting a time and finding the appointment again later.</p><p>Start with the full path for that task. List the information needed, the systems that already hold it and the person who maintains it. Put extra journeys such as loyalty, billing history or recommendations in a separate list until the core path is easy to complete.</p>
+          <dl><div><dt>Sketch the journey</dt><dd>Show where someone enters, makes a decision and sees the outcome.</dd></div><div><dt>Try the risky step</dt><dd>Make a prototype of the step most likely to fail. Test it with realistic data and a phone someone will actually use.</dd></div><div><dt>Choose one release to learn from</dt><dd>Decide who will try it, which task they should complete and how their feedback will reach the team.</dd></div></dl>
+        </section><section class="mobile-article-chapter" id="app-platforms" aria-labelledby="app-platforms-heading">
+          <h3 id="app-platforms-heading">Choose a platform from the task</h3>
+          <p>A link can be the shortest route when people find the service through search or use it infrequently. If they use it often, check whether an installed app would make the repeated task easier to reach or help it work in conditions the website currently cannot handle.</p><p>When a website already holds accounts and customer records, use a shared backend where it fits. Map login, permissions and data ownership before designing a mobile route through those records.</p>
+          <dl><div><dt>Mobile web</dt><dd>Run the task in the browsers your customers use. Verify any installation, notifications or offline needs on those browsers.</dd></div><div><dt>Cross-platform</dt><dd>Use a shared build where it fits and test navigation, permissions and interrupted tasks on both iOS and Android.</dd></div><div><dt>Native</dt><dd>Prototype the key device capability early. Start on the platform your first users need and plan what maintaining a second platform would involve.</dd></div></dl>
+        </section><section class="mobile-article-chapter" id="app-resilience" aria-labelledby="app-resilience-heading">
+          <h3 id="app-resilience-heading">Design the moments when things go wrong</h3>
+          <p>Consider a person uploading a document from their phone when the network drops. The app can keep the draft and show a retry option. If the server confirms receipt, show the time and a reference. An upload still waiting for confirmation should keep its pending state.</p><p>Keep only the device data needed for the task. Explain permissions when the person needs the feature and make it clear what they can still do if they decline access.</p>
+          <dl><div><dt>Before the action</dt><dd>Show which information was saved and what the person can edit.</dd></div><div><dt>While it is pending</dt><dd>Keep the next step visible and make repeat attempts safe.</dd></div><div><dt>After confirmation</dt><dd>Show the outcome, record any reference and make the next relevant action easy to find.</dd></div></dl>
+        </section><section class="mobile-article-chapter" id="app-release" aria-labelledby="app-release-heading">
+          <h3 id="app-release-heading">Run a launch checklist on real phones</h3>
+          <p>Install a test build before preparing the store listing. Try the most common task on a small screen, with enlarged text, on a slow connection and after denying a permission. Upgrade from the previous build if you have one and check that the app preserves existing records.</p><p>For store distribution, have the account owner prepare the listing and privacy disclosures. Agree on who reads support requests, learns about crashes and decides when a fix is ready to release.</p>
+          <dl><div><dt>Pick your first test devices</dt><dd>Use evidence about your first users to decide which iOS and Android versions to test.</dd></div><div><dt>Check the handoff</dt><dd>Record how to build the app, who controls release access and how to review issues.</dd></div><div><dt>Plan the next release</dt><dd>Use feedback from the first task to decide what to improve before adding new journeys.</dd></div></dl>
+        </section>
+        <section class="site-question-box" id="app-questions" aria-labelledby="app-questions-heading" data-question-box>
+    <header class="site-question-box__intro">
+      <span class="site-question-box__tag" data-site-section-tag data-section-icon="question">FAQ</span>
+      <h3 id="app-questions-heading">Common questions about mobile app development</h3>
+
+    </header>
+    <div class="site-question-box__panel concept-faq">
+      <details class="concept-faq-item" open>
+        <summary id="app-questions-question-0"><span class="concept-faq-question">Can you turn an existing website into an app?</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+        <div class="concept-faq-body"><div><p>You can often reuse accounts, data and services that already work. Choose a task that benefits from a mobile-specific flow and decide which parts of the website are worth bringing into the app.</p></div></div>
+      </details><details class="concept-faq-item">
+        <summary id="app-questions-question-1"><span class="concept-faq-question">Should the first app launch on both iOS and Android?</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+        <div class="concept-faq-body"><div><p>Start from the devices your early users own. If both platforms matter, test the first complete task on both. If most early users are on one, releasing there first can leave more room to learn and fix issues.</p></div></div>
+      </details><details class="concept-faq-item">
+        <summary id="app-questions-question-2"><span class="concept-faq-question">What information helps estimate the effort?</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+        <div class="concept-faq-body"><div><p>Describe the task, the devices it needs to support, the existing accounts or data to reuse and who will look after updates. Features such as offline recovery or payments are easier to assess when tied to a real example.</p></div></div>
+      </details>
+    </div>
+  </section>
+      </div>
+    </div>
+    <div class="mobile-legacy-plans" data-mobile-legacy-plans></div>
+    <section class="mobile-article-ending" aria-labelledby="mobile-article-next">
+      <div><h3 id="mobile-article-next">Start with one real task</h3>
+        <p>Follow a booking from time selection to server confirmation, or share the task you would like your own users to finish.</p></div>
+      <div class="mobile-article-actions">
+        <a class="entry-contact entry-contact--standalone" href="/guides/mobile-app-development-guide/#journey">Try the booking walkthrough</a>
+        <a class="entry-contact entry-contact--standalone" data-mobile-project-request href="/concept-02/?service=mobile-apps&lang=en#/contact">Discuss an app project</a>
+      </div>
+    </section>
+  </section>
+    <dialog class="av-dialog" aria-labelledby="av-service-preview-title">
+      <div class="av-dialog-bar"><h2 id="av-service-preview-title">Mobile app development</h2>
+        <form method="dialog"><button autofocus class="av-pill" aria-label="Close preview"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form>
+      </div>
+      <div class="av-preview-tabs" role="group" aria-label="Preview images">
+        <button type="button" class="av-pill" data-av-slide="0" aria-pressed="true">Overview</button>
+        <button type="button" class="av-pill" data-av-slide="1" aria-pressed="false">Detail</button>
+      </div>
+      <div class="av-dialog-image"><figure class="glow-bank-preview" data-av-image tabindex="0" aria-label="Glow banking app overview"><div class="glow-bank-screen" data-glow-bank-view="overview" lang="en" dir="ltr">
+    <div class="glow-bank-status"><time datetime="09:41">9:41</time><span>▴ ▰ ▰</span></div>
+    <div class="glow-bank-navigation"><span class="glow-bank-avatar">JM</span><strong>Welcome, Jeff</strong><div><img src="/concept-02/assets/glow/bank-bell.svg" width="24" height="24" alt="" decoding="async" loading="lazy"><img src="/concept-02/assets/glow/bank-settings.svg" width="24" height="24" alt="" decoding="async" loading="lazy"></div></div>
+    <div class="glow-bank-tabs"><span data-active>Overview</span><span>Cards</span><span>Stocks</span><span>Cryptos</span><span>Cashback</span></div>
+    <div class="glow-bank-account"><small>Personal Account ⌄</small><strong><sup>$</sup> 467.20</strong></div>
+    <div class="glow-bank-panel"><div class="glow-bank-panel-title">Balance<span>›</span></div><div class="glow-bank-row glow-bank-row--cash">
+    <img src="/concept-02/assets/glow/bank-cash.svg" width="40" height="40" alt="" decoding="async" loading="lazy"><div><div><b>Cash</b><b>$467.20</b></div><small><span>Dollar</span><span>$370.13</span></small><small><span>Euro</span><span>€98.07</span></small></div>
+  </div><div class="glow-bank-row glow-bank-row--cash">
+    <img src="/concept-02/assets/glow/bank-stocks.svg" width="40" height="40" alt="" decoding="async" loading="lazy"><div><div><b>Stocks</b><b>$2067.83</b></div><small><span>3 stocks</span><span class="glow-bank-gain">3.17%</span></small></div>
+  </div></div>
+    <div class="glow-bank-panel"><div class="glow-bank-panel-title">Cards<span>›</span></div><div class="glow-bank-row glow-bank-row--card">
+    <img src="/concept-02/assets/glow/card-blue.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><div><b>Main</b><small>Debit - 2424</small></div><b>$368.13</b>
+  </div><div class="glow-bank-row glow-bank-row--card">
+    <img src="/concept-02/assets/glow/card-gold.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><div><b>Gold</b><small>Virtual - 6589</small></div><b>$2.07</b>
+  </div><div class="glow-bank-row glow-bank-row--card">
+    <img src="/concept-02/assets/glow/card-black.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><div><b>Black</b><small>Credit - 3476</small></div><b>$120.000</b>
+  </div></div><div class="glow-bank-panel"><div class="glow-bank-panel-title">Stocks<span>›</span></div><div class="glow-bank-row glow-bank-row--equity">
+    <span class="glow-bank-stock-mark" data-stock="0"><img src="/concept-02/assets/glow/stock-apple.svg" width="20" height="24" alt="" decoding="async" loading="lazy"></span><div><b>Apple</b><small>AAPL</small></div>
+    <div class="glow-bank-quote"><b>219.62</b><small class="glow-bank-gain">+6.38 · +2.99%</small></div>
+  </div><div class="glow-bank-row glow-bank-row--equity">
+    <span class="glow-bank-stock-mark" data-stock="1"><img src="/concept-02/assets/glow/stock-amd.svg" width="20" height="20" alt="" decoding="async" loading="lazy"></span><div><b>AMD</b><small>AMD</small></div>
+    <div class="glow-bank-quote"><b>173.34</b><small class="glow-bank-gain">+10.05 · +6.23%</small></div>
+  </div><div class="glow-bank-row glow-bank-row--equity">
+    <span class="glow-bank-stock-mark" data-stock="2"><img src="/concept-02/assets/glow/stock-intel.svg" width="32" height="12" alt="" decoding="async" loading="lazy"></span><div><b>Intel</b><small>INTC</small></div>
+    <div class="glow-bank-quote"><b>19.84</b><small class="glow-bank-loss">-0.56 · -2.79%</small></div>
+  </div></div>
+  </div></figure>
+          <figure class="glow-bank-preview" data-av-image tabindex="0" hidden aria-label="Glow banking app cashback screen"><div class="glow-bank-screen" data-glow-bank-view="cashback" lang="en" dir="ltr">
+    <div class="glow-bank-status"><time datetime="09:41">9:41</time><span>▴ ▰ ▰</span></div>
+    <div class="glow-bank-navigation"><span class="glow-bank-avatar">JM</span><strong>Welcome, Jeff</strong><div><img src="/concept-02/assets/glow/bank-bell.svg" width="24" height="24" alt="" decoding="async" loading="lazy"><img src="/concept-02/assets/glow/bank-settings.svg" width="24" height="24" alt="" decoding="async" loading="lazy"></div></div>
+    <div class="glow-bank-tabs"><span>Overview</span><span>Cards</span><span>Stocks</span><span>Cryptos</span><span data-active>Cashback</span></div>
+
+    <div class="glow-bank-panel"><div class="glow-bank-panel-title">Balance<span>›</span></div><div class="glow-bank-row glow-bank-row--cash">
+    <img src="/concept-02/assets/glow/bank-cash.svg" width="40" height="40" alt="" decoding="async" loading="lazy"><div><div><b>Cash</b><b>$467.20</b></div><small><span>Dollar</span><span>$370.13</span></small><small><span>Euro</span><span>€98.07</span></small></div>
+  </div><div class="glow-bank-row glow-bank-row--cash">
+    <img src="/concept-02/assets/glow/bank-stocks.svg" width="40" height="40" alt="" decoding="async" loading="lazy"><div><div><b>Stocks</b><b>$2067.83</b></div><small><span>3 stocks</span><span class="glow-bank-gain">3.17%</span></small></div>
+  </div></div>
+    <div class="glow-bank-panel"><div class="glow-bank-panel-title">Featured<span>›</span></div><div class="glow-bank-offers"><div><img src="/concept-02/assets/glow/rewards-abstract.webp" width="600" height="337" alt="" decoding="async" loading="lazy"><b>Listenify</b><small>10% cashback</small></div><div><img src="/concept-02/assets/glow/rewards-green.webp" width="363" height="480" alt="" decoding="async" loading="lazy"><b>Lumecosta</b><small>3% cashback</small></div><div><img src="/concept-02/assets/glow/rewards-purple.webp" width="452" height="600" alt="" decoding="async" loading="lazy"><b>Pinpoint</b><small>3% cashback</small></div><div><img src="/concept-02/assets/glow/rewards-orange.webp" width="387" height="480" alt="" decoding="async" loading="lazy"><b>Lumecosta</b><small>3% cashback</small></div></div></div>
+  </div></figure></div>
+    </dialog>
+  </article></main></div>
+  <footer class="ys-footer" data-yasin-footer></footer>
+</body>
+</html>

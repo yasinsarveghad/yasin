@@ -1,5 +1,11 @@
 import {mountClearGlass} from './clear-glass.mjs?v=3';
 import {glassActionContent, mountGlassAction} from './glass-action.mjs?v=1';
+import {legacyMarketPickerURL, regionalSwitchPath} from './legacy-market-route.mjs?v=6';
+import {getMarket, routeFor} from '../locales/markets.mjs?v=1';
+import {wireLocaleChoices} from '../locales/locale-preference.mjs?v=1';
+import {chooseEntryLocale} from '../locales/locale-entry.mjs?v=3';
+import {wireMarketSuggestion} from '../locales/market-suggestion.mjs?v=3';
+import {localeFlag, shortLanguage} from '../locales/locale-flags.mjs?v=1';
 
 const destinations = [
   ['work', 'Work', 'نمونه‌کارها'],
@@ -8,48 +14,142 @@ const destinations = [
   ['about', 'About', 'درباره'],
   ['blog', 'Journal', 'مجله'],
 ];
-const pageURL = route => route === 'store' ? '/templates/' : route === 'blog' ? '/journal/' : '/concept-02/#/' + route;
-
-const localeFlags = {
-  en: '<svg viewBox="0 0 30 22" aria-hidden="true"><rect width="30" height="22" rx="5" fill="#18336b"/><path stroke="#fff" stroke-width="5" d="M0 0l30 22M30 0L0 22"/><path stroke="#c73440" stroke-width="2" d="M0 0l30 22M30 0L0 22"/><path stroke="#fff" stroke-width="8" d="M15 0v22M0 11h30"/><path stroke="#c73440" stroke-width="4" d="M15 0v22M0 11h30"/></svg>',
-  fa: '<svg viewBox="0 0 30 22" aria-hidden="true"><rect width="30" height="22" rx="5" fill="#fff"/><path fill="#239f40" d="M0 0h30v7.33H0z"/><path fill="#da0000" d="M0 14.67h30V22H0z"/><g fill="none" stroke="#da0000" stroke-width=".75"><path d="M15 8.3v5.5m-1.2-4.5q-3 2 .2 4m2.2-4q3 2-.2 4m-2.2-4q1.2 2 2.4 0m-2.5 4h2.6"/></g></svg>',
+const pageURL = route => {
+  const regional = window.PortfolioRegional;
+  if (regional) return regional.href(route === 'home' ? '' : route === 'store' ? 'templates' : route === 'blog' ? 'journal' : route);
+  const path = route === 'store' ? '/templates/' : route === 'blog' ? '/journal/' : '/concept-02/';
+  const requested = new URLSearchParams(location.search).get('lang');
+  const page = document.documentElement;
+  const locale = page.dataset.fixedLocale || (requested === 'en' || requested === 'fa' ? requested : page.lang === 'fa' ? 'fa' : '');
+  const query = locale === 'fa' || locale === 'en' ? '?lang=' + locale : '';
+  return path + query + (path === '/concept-02/' ? '#/' + route : '');
 };
 
-function mountLanguagePicker(picker) {
+const languages = [
+  {title: 'English', locale: 'en-US', legacy: 'en', flag: 'en-GB'},
+  {title: 'فارسی', locale: 'fa-IR', legacy: 'fa'},
+  {title: 'Español', locale: 'es-ES'},
+  {title: 'Deutsch', locale: 'de-DE'},
+  {title: '简体中文', locale: 'zh-CN'},
+  {title: 'العربية', locale: 'ar-AE'},
+];
+const languageLabel = {
+  en: 'Choose language and region',
+  fa: 'انتخاب زبان و منطقه',
+  es: 'Elegir idioma y región',
+  de: 'Sprache und Region auswählen',
+  'zh-cn': '选择语言和地区',
+  'zh-tw': '選擇語言和地區',
+  ar: 'اختيار اللغة والمنطقة',
+};
+const regionLabels = {
+  en: ['Regions', 'All languages and regions'],
+  fa: ['منطقه‌ها', 'همهٔ زبان‌ها و منطقه‌ها'],
+  es: ['Regiones', 'Todos los idiomas y regiones'],
+  de: ['Regionen', 'Alle Sprachen und Regionen'],
+  'zh-cn': ['地区', '所有语言和地区'],
+  'zh-tw': ['地區', '所有語言和地區'],
+  ar: ['المناطق', 'جميع اللغات والمناطق'],
+};
+const choiceContent = (locale, flag = locale) =>
+  `${localeFlag(flag)}<span class="language-code" aria-hidden="true">${shortLanguage(locale)}</span>`;
+const languageChoices = languages.map(({title, locale, legacy, flag = locale}) =>
+  `<a href="${routeFor(locale)}" hreflang="${legacy ?? locale}" lang="${legacy ?? locale}" aria-label="${title}" data-locale-choice="${locale}"${legacy ? ` data-legacy-language="${legacy}"` : ''}>
+    ${choiceContent(locale, flag)}
+  </a>`
+).join('');
+
+function unstoredTheme() {
+  const theme = document.documentElement.dataset.theme;
+  if (theme !== 'light' && theme !== 'dark') return '';
+  try {
+    if (window.localStorage.getItem('yasin-portfolio-theme') === theme) return '';
+  } catch {
+    // An explicit theme still works when browser storage is unavailable.
+  }
+  return theme;
+}
+
+function mountLanguagePicker(picker, currentRoute, syncMarkets) {
+  const regional = window.PortfolioRegional;
+  const currentMarket = getMarket(regional?.code);
   const trigger = picker.querySelector('button');
-  const option = picker.querySelector('a');
+  const currentFlag = trigger.querySelector('[data-current-language-flag]');
   const panel = picker.querySelector('.language-options');
+  const options = panel.querySelectorAll('[data-locale-choice]');
+  const getLanguage = () => window.PortfolioLanguage?.current ?? document.documentElement.lang;
   const setOpen = open => {
     picker.toggleAttribute('data-open', open);
     trigger.setAttribute('aria-expanded', String(open));
     panel.inert = !open;
   };
   function sync() {
-    const persian = (window.PortfolioLanguage?.current ?? document.documentElement.lang) === 'fa';
-    const next = persian ? 'en' : 'fa';
-    trigger.innerHTML = localeFlags[persian ? 'fa' : 'en'] + '<span class="language-caret" aria-hidden="true">⌄</span>';
-    trigger.setAttribute('aria-label', persian ? 'انتخاب زبان' : 'Choose language');
-    option.lang = next;
-    option.innerHTML = localeFlags[next] + (persian ? '<span>EN</span>' : '<span>فا</span>');
-    option.setAttribute('aria-label', persian ? 'English' : 'فارسی');
-    updateHref();
+    const locale = getLanguage();
+    const flag = currentMarket?.code ?? (locale === 'fa' ? 'fa-IR' : 'en-GB');
+    if (currentFlag.dataset.flag !== flag) {
+      currentFlag.innerHTML = localeFlag(flag);
+      currentFlag.dataset.flag = flag;
+    }
+    trigger.setAttribute('aria-label', languageLabel[currentMarket?.language ?? locale] ?? languageLabel.en);
+    updateLinks(locale);
+    syncMarkets();
   }
-  function updateHref() {
-    const url = new URL(location.href);
-    url.searchParams.set('lang', option.lang);
-    option.href = url.href;
+  function updateLinks(active) {
+    const theme = unstoredTheme();
+    const path = regionalSwitchPath(location, currentRoute(), theme, regional?.path);
+    for (const [index, option] of options.entries()) {
+      if (currentMarket) {
+        const base = languages[index].locale;
+        const locale = getMarket(base.split('-')[0] + '-' + currentMarket.region) ?? getMarket(base);
+        if (option.dataset.regionChoice !== locale.code) {
+          option.dataset.regionChoice = locale.code;
+          option.dataset.localeChoice = locale.code;
+          option.lang = option.hreflang = locale.code;
+          option.setAttribute('aria-label', locale.languageName);
+          option.innerHTML = choiceContent(locale.code);
+        }
+        if (locale.code === currentMarket.code) option.setAttribute('aria-current', 'true');
+        else option.removeAttribute('aria-current');
+        option.href = routeFor(locale, path);
+        continue;
+      }
+      const legacy = option.dataset.legacyLanguage;
+      if (legacy === active) option.setAttribute('aria-current', 'true');
+      else option.removeAttribute('aria-current');
+      if (!legacy) {
+        option.href = routeFor(option.dataset.localeChoice, path);
+        continue;
+      }
+      const alternate = document.documentElement.dataset.fixedLocale &&
+        document.head.querySelector(`link[rel="alternate"][hreflang="${legacy}"]`);
+      const url = new URL(alternate?.href ?? location.href);
+      if (!alternate) url.searchParams.set('lang', legacy);
+      else {
+        url.hash = location.hash;
+        if (theme) url.searchParams.set('theme', theme);
+      }
+      option.href = url.href;
+    }
   }
   trigger.addEventListener('click', () => {
-    updateHref();
+    sync();
     setOpen(panel.inert);
   });
-  option.addEventListener('click', event => {
-    if (!window.PortfolioLanguage || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  panel.addEventListener('click', event => {
+    const option = event.target.closest?.('[data-locale-choice]');
+    if (!option || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const legacy = option.dataset.legacyLanguage;
+    const alreadySelected = currentMarket ? option.dataset.localeChoice === currentMarket.code : getLanguage() === legacy;
+    const interfaceLanguage = !document.documentElement.dataset.fixedLocale && window.PortfolioLanguage;
+    if (!alreadySelected && (currentMarket || !legacy || !interfaceLanguage)) return;
     event.preventDefault();
-    window.PortfolioLanguage.set(option.lang);
+    if (!alreadySelected) interfaceLanguage.set(legacy);
     sync();
     setOpen(false);
     trigger.focus();
+  });
+  picker.addEventListener('focusout', event => {
+    if (event.relatedTarget && !picker.contains(event.relatedTarget)) setOpen(false);
   });
   picker.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || panel.inert) return;
@@ -61,11 +161,12 @@ function mountLanguagePicker(picker) {
   });
   new MutationObserver(sync).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
   sync();
-  return () => setOpen(false);
+  return {close: () => setOpen(false), sync};
 }
 
-export function mountEntryNavigation({dock, dialog, navigate, openMenu, currentRoute}) {
-  const persian = document.documentElement.lang === 'fa';
+export function mountEntryNavigation({dock, dialog, navigate, openMenu, currentRoute, onReady}) {
+  const regional = window.PortfolioRegional;
+  const persian = (regional?.language ?? document.documentElement.lang) === 'fa';
   const label = (english, farsi) => persian ? farsi : english;
   const link = (route, text, className = '', accessibleName = '') =>
     `<a href="${pageURL(route)}" data-entry-route="${route}" class="${className}"${accessibleName ? ` aria-label="${accessibleName}"` : ''}>${text}</a>`;
@@ -79,8 +180,13 @@ export function mountEntryNavigation({dock, dialog, navigate, openMenu, currentR
   header.innerHTML = `<nav aria-label="${label('Site navigation', 'ناوبری سایت')}">
     <div class="entry-identity">${link('home', `<img src="/concept-02/favicon/favicon.svg" alt="" width="26" height="26">`, 'entry-brand', label('Yasin — Home', 'یاسین، صفحهٔ اصلی'))}<div class="entry-language">
       <span class="entry-language-lens" aria-hidden="true"></span>
-      <button class="language-trigger" type="button" aria-expanded="false" aria-controls="entry-language-options"></button>
-      <div class="language-options" id="entry-language-options" inert><a></a></div>
+      <button class="language-trigger" type="button" aria-expanded="false" aria-controls="entry-language-options">
+        <span data-current-language-flag aria-hidden="true"></span><span class="language-caret" aria-hidden="true">⌄</span>
+      </button>
+      <div class="language-options" id="entry-language-options" inert>
+        ${languageChoices}
+        <a class="language-market-link" href="/markets/">${label('Regions', 'منطقه‌ها')}</a>
+      </div>
     </div></div>
     <div class="entry-links">${destinations.map(([route, en, fa]) => link(route, label(en, fa))).join('')}</div>
     <div class="entry-actions">
@@ -89,11 +195,16 @@ export function mountEntryNavigation({dock, dialog, navigate, openMenu, currentR
     </div>
     <button type="button" class="entry-menu" aria-haspopup="dialog" aria-expanded="false">${label('Menu', 'منو')}</button>
   </nav>`;
+  wireLocaleChoices(header);
 
-  const styles = document.createElement('link');
-  styles.rel = 'stylesheet';
-  styles.href = '/concept-02/entry-navigation.css?v=16';
-  document.head.append(styles);
+  const stylesPath = '/concept-02/entry-navigation.css?v=19';
+  let styles = document.head.querySelector(`link[href="${stylesPath}"]`);
+  if (!styles) {
+    styles = document.createElement('link');
+    styles.rel = 'stylesheet';
+    styles.href = stylesPath;
+    document.head.append(styles);
+  }
   document.body.prepend(header);
   const dockRoot = dock.getRootNode();
   if (dockRoot !== document) {
@@ -101,7 +212,29 @@ export function mountEntryNavigation({dock, dialog, navigate, openMenu, currentR
     dockRoot.append(dockStyles);
   }
   const menu = header.querySelector('.entry-menu');
-  const closeLanguage = mountLanguagePicker(header.querySelector('.entry-language'));
+  const marketLink = header.querySelector('.language-market-link');
+  const menuMarketLink = document.createElement('a');
+  menuMarketLink.className = 'menu-market-link';
+  const menuFooter = dialog.querySelector('.pairing-footer');
+  menuFooter?.insertBefore(menuMarketLink, menuFooter.querySelector('.card-done'));
+  function updateMarketLinks() {
+    const locale = regional?.language ?? document.documentElement.lang;
+    const url = legacyMarketPickerURL(location, currentRoute(), locale, unstoredTheme(), regional?.path);
+    marketLink.href = menuMarketLink.href = url;
+    const [caption, name] = regionLabels[locale] ?? regionLabels.en;
+    marketLink.textContent = menuMarketLink.textContent = caption;
+    marketLink.setAttribute('aria-label', name);
+    menuMarketLink.setAttribute('aria-label', name);
+  }
+  const languagePicker = mountLanguagePicker(header.querySelector('.entry-language'), currentRoute, updateMarketLinks);
+  let marketChoice;
+  const getSuggestedMarket = view => {
+    if (regional) return Promise.resolve(regional.code);
+    marketChoice ??= chooseEntryLocale(view);
+    return marketChoice;
+  };
+  wireMarketSuggestion(marketLink, {chooseLocale: getSuggestedMarket});
+  if (menuFooter) wireMarketSuggestion(menuMarketLink, {chooseLocale: getSuggestedMarket});
   let scrolled = window.scrollY >= 64;
   let frame = 0;
   function syncScroll() {
@@ -109,14 +242,17 @@ export function mountEntryNavigation({dock, dialog, navigate, openMenu, currentR
     scrolled = window.scrollY >= (scrolled ? 28 : 64);
     header.dataset.scrolled = String(scrolled);
     dock.dataset.entryHidden = String(!scrolled);
-    if (scrolled && !header.inert) closeLanguage();
+    if (scrolled && !header.inert) languagePicker.close();
     header.inert = scrolled;
     dock.inert = !scrolled;
   }
   let lastRoute;
   function updateRoute() {
     const current = currentRoute();
-    if (current !== lastRoute) closeLanguage();
+    if (current !== lastRoute) {
+      languagePicker.close();
+      languagePicker.sync();
+    }
     lastRoute = current;
     const route = current.split('/')[0];
     for (const anchor of header.querySelectorAll('[data-entry-route]')) {
@@ -141,17 +277,23 @@ export function mountEntryNavigation({dock, dialog, navigate, openMenu, currentR
     menu.setAttribute('aria-expanded', 'false');
     if (!header.inert) menu.focus({preventScroll: true});
   });
-  styles.addEventListener('load', () => {
+  const reveal = () => {
     syncScroll();
     updateRoute();
     document.body.classList.add('entry-navigation-ready');
     header.hidden = false;
+    onReady?.();
     mountClearGlass(header.querySelector('.entry-language-lens'));
     mountGlassAction(header.querySelector('.entry-store')).catch(() => {});
     window.addEventListener('scroll', () => {
       if (!frame) frame = requestAnimationFrame(syncScroll);
     }, {passive: true});
     window.addEventListener('pageshow', syncScroll);
-  }, {once: true});
+  };
+  if (styles.sheet) reveal();
+  else {
+    styles.addEventListener('load', reveal, {once: true});
+    if (onReady) styles.addEventListener('error', onReady, {once: true});
+  }
   return updateRoute;
 }

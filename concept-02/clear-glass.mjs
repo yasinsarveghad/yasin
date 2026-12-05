@@ -49,6 +49,10 @@ export function mountClearGlass(lens) {
     styles.add(root);
   }
   lens.classList.add('ys-clear-glass');
+  // Keep the glass material on touch screens while skipping the canvas
+  // displacement maps and resize work they would otherwise require.
+  if (matchMedia('(pointer: coarse), (prefers-reduced-transparency: reduce), (prefers-contrast: more)').matches ||
+      navigator.connection?.saveData) return;
   if (!CSS.supports('backdrop-filter', 'url("#glass")')) return;
 
   const strength = Number.parseFloat(getComputedStyle(lens).getPropertyValue('--clear-glass-strength')) || 16;

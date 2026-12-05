@@ -1,0 +1,104 @@
+/* The dock's optical layers over the surface underneath each text field. */
+.guide-wrap :is(
+  .guide-lens, .guide-form-preview > :is(span, strong), .guide-pipeline span,
+  .guide-service-preview, .guide-service-preview dl > div, .gd-ux-times span, .gd-ux-demo-action,
+  :is(.gd-ux-journey-steps, .gd-ux-scope-list) details, .gd-ux-step-result,
+  .guide-metric-list > div, .gd-ux-board dl > div, .gd-dash-filters label,
+  .gd-dash-timeline-result, .sys-auto-port, .sys-auto-branches details, .sys-event-body dl, .sys-message,
+  .exp-reduce-control, .exp-motion-scope details,
+  .ops-blueprint-table details, .ops-triage-choice, .ops-retest-field label, .ops-incident-count,
+  .ops-approach-fit
+) {
+  border: 0;
+  background: var(--guide-lens-highlight), var(--guide-lens-fill), var(--guide-lens-base);
+  box-shadow: var(--guide-lens-shadow), inset 0 0 0 1px var(--guide-lens-edge);
+}
+.guide-wrap :is(figcaption.guide-lens, .sys-ai-note, .gd-ux-cover-note, .ops-record, .ops-diagnostic-note) {
+  --guide-lens-base: color-mix(in srgb, var(--guide-paper) 83%, transparent);
+  -webkit-backdrop-filter: var(--dock-lens-filter);
+  backdrop-filter: var(--dock-lens-filter);
+}
+.guide-wrap :is(label, button.guide-lens):is(:has(:checked), [aria-selected='true']) {
+  --guide-lens-base: color-mix(in srgb, var(--guide-blue) 56%, var(--guide-paper));
+}
+.guide-wrap .gd-dash-filters label:has(input:checked) {
+  --guide-lens-base: #f0f5ff;
+  --guide-lens-fill: var(--dock-lens-fill);
+  --guide-lens-edge: var(--dock-lens-border);
+  --guide-lens-shadow: var(--dock-lens-shadow);
+  --guide-lens-highlight: var(--dock-lens-highlight);
+}
+.guide-wrap .exp-phone-mockup {
+  --guide-lens-base: #f1eafa;
+  --guide-lens-fill: var(--dock-lens-fill);
+  --guide-lens-edge: var(--dock-lens-border);
+  --guide-lens-shadow: var(--dock-lens-shadow);
+  --guide-lens-highlight: var(--dock-lens-highlight);
+}
+.guide-wrap .exp-phone-mockup :is(.exp-phone-times > *, .exp-phone-record) {
+  border: 0;
+  background: var(--guide-lens-highlight), var(--guide-lens-fill), var(--guide-lens-base);
+  box-shadow: var(--guide-lens-shadow);
+}
+.guide-wrap :is(.entry-store, .entry-contact--standalone) {
+  max-inline-size: 100%;
+  white-space: normal;
+  text-decoration: none;
+  text-align: start;
+}
+.guide-wrap button:is(.entry-store, .entry-contact--standalone) {
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+.guide-wrap .exp-step-link { gap: 7px; }
+.guide-wrap .exp-step-link[aria-pressed='true'] { background-color: var(--exp-tint); }
+.guide-wrap .guide-action--jump .entry-store-icon svg { scale: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .guide-wrap :is(.guide-faq, .gd-ux-scope-list, .sys-ai-models, .sys-auto-branches, .exp-motion-scope)
+    details[open] > :is(p, div, dl) {
+    animation: guide-detail-in 320ms var(--guide-ease) both;
+  }
+  .guide-faq summary span { transition: rotate 330ms var(--guide-ease); }
+  .sys-auto-event[open] .sys-event-body { animation: guide-detail-in 420ms var(--guide-ease) both; }
+  .sys-auto-nodes li[data-run-state='current'] .sys-auto-port {
+    animation: guide-workflow-step 500ms var(--guide-ease);
+  }
+}
+@keyframes guide-detail-in {
+  from { opacity: .45; translate: 0 5px; }
+  to { opacity: 1; translate: none; }
+}
+@keyframes guide-workflow-step {
+  0%, 100% { scale: 1; }
+  46% { scale: 1.13; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .guide-wrap :is(.guide-lens, .guide-service-preview) {
+    --guide-lens-base: var(--guide-paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (forced-colors: active) {
+  .guide-wrap :is(summary, button.guide-lens, .ops-triage-choice, .exp-billing-choice) {
+    outline: 1px solid CanvasText;
+    outline-offset: -2px;
+  }
+}
+
+/* Compare controls share the header's typography and the dock's moving lens. */
+.guide-wrap .connect-switch .connect-lens {
+  border: 0;
+  background: var(--guide-lens-highlight), var(--guide-lens-fill), var(--guide-lens-base);
+  box-shadow: var(--guide-lens-shadow), inset 0 0 0 1px var(--guide-lens-edge);
+}
+.guide-wrap .connect-switch button[aria-selected='true'] { color: var(--guide-ink); }
+.guide-wrap .connect-switch button:focus-visible { z-index: 2; }
+.guide-wrap .sys-auto-replay .entry-store-icon svg { scale: none; }
+@media (forced-colors: active) {
+  .guide-wrap .connect-switch button[aria-selected='true'] {
+    color: HighlightText;
+    background: Highlight;
+  }
+}

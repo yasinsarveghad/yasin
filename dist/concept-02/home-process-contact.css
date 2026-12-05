@@ -1,0 +1,123 @@
+@import url('/concept-02/dock-lens-tokens.css');
+
+#main #process :is(#process-front, #process-back) {
+  --process-paper: #1d1d1f;
+  --process-ink: #f5f5f7;
+  --process-muted: #b5b5ba;
+  --process-divider: #454549;
+  --process-green: #30d158;
+  --process-blue: #64d2ff;
+  background-color: var(--process-paper) !important;
+  color: var(--process-ink);
+}
+#main #process :is(#process-front, #process-back) .framer-text {
+  --framer-text-color: var(--process-ink) !important;
+  --locale-color: var(--process-ink) !important;
+  color: var(--process-ink) !important;
+}
+#main #process #process-front :is([data-framer-name="Description"], [data-framer-name="Ruler"]) .framer-text,
+#main #process #process-back .framer-nh89q6 .framer-text {
+  --framer-text-color: var(--process-muted) !important;
+  --locale-color: var(--process-muted) !important;
+  color: var(--process-muted) !important;
+}
+#main #process #process-front :is([data-framer-name^="Track"], [data-framer-name="Week"], [data-framer-name="Line"]) {
+  --border-color: var(--process-divider);
+}
+#main #process #process-front [data-framer-name="Clip"] {
+  --border-color: rgb(255 255 255 / 19%);
+  background: #38383d !important;
+}
+#main #process #process-front [data-framer-name="Grip"] { background: var(--process-grip, #a1a1a6); }
+#main #process #process-front [data-framer-name="Track Build"] [data-framer-name="Clip"] {
+  --border-color: #fff;
+  --process-grip: #6e6e73;
+  background: #fff !important;
+}
+#main #process #process-front [data-framer-name="Track Build"] [data-framer-name="Clip"] .framer-text {
+  --framer-text-color: #1d1d1f !important;
+  --locale-color: #1d1d1f !important;
+  color: #1d1d1f !important;
+}
+#main #process :is(#process-playhead, #process-playhead > *) { background-color: var(--process-blue); }
+#main #process #process-back [data-framer-name="Ring Outer"] { --border-color: var(--process-blue); }
+#main #process #process-back [data-framer-name="Ring Inner"] { --border-color: var(--process-green); }
+#main #process #process-back #process-burst [data-framer-name="Bit"] { background: var(--process-green); }
+#main #process #process-back #process-burst [data-framer-name="Bit"]:nth-child(even) { background: var(--process-blue); }
+#main #process #process-back .framer-srcl3s .framer-text {
+  --framer-text-color: var(--process-green) !important;
+  --locale-color: var(--process-green) !important;
+  color: var(--process-green) !important;
+}
+#main #process #process-back #process-badge {
+  border: 1px solid var(--dock-lens-dark-border);
+  background: var(--dock-lens-dark-fill) !important;
+  box-shadow: var(--dock-lens-dark-shadow);
+  -webkit-backdrop-filter: blur(6px) var(--dock-lens-filter);
+  backdrop-filter: var(--clear-glass-refraction, blur(6px) var(--dock-lens-filter));
+  color: var(--process-green);
+  isolation: isolate;
+}
+#process #process-badge::before {
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  background: var(--dock-lens-highlight);
+  opacity: .55;
+  pointer-events: none;
+  content: "";
+}
+#process #process-badge svg { position: relative; color: inherit; --21h8s6: currentColor; }
+#main #process #process-badge svg path { stroke: var(--process-green) !important; }
+
+#main #contact [data-connect-card] { width: 100%; max-width: 100%; }
+#main #contact .connect-card { font-family: "SF Pro Display", Vazirmatn, system-ui, sans-serif; }
+html[lang="fa"] #main #contact .connect-card { font-family: Vazirmatn, system-ui, sans-serif; }
+#main #contact .connect-card :is(button, a):focus-visible { outline: 2px solid var(--connect-focus); outline-offset: 2px; }
+
+#main #projects [data-home-action="project"] [data-framer-name="Stat"] { display: none; }
+#main #projects [data-home-action="project"] [data-framer-name="Category"] [data-framer-name="Dot"] {
+  transition: background-color 220ms ease;
+}
+#main #projects [data-home-action="project"]:focus-visible [data-framer-name="Category"] [data-framer-name="Dot"] {
+  background-color: #248a3d !important;
+}
+@media (hover: hover) {
+  #main #projects [data-home-action="project"]:hover [data-framer-name="Category"] [data-framer-name="Dot"] {
+    background-color: #248a3d !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #main #projects [data-home-action="project"] [data-framer-name="Category"] [data-framer-name="Dot"] { transition: none; }
+}
+#main [data-home-hidden] { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  #main #process [data-framer-name="Flip Stage"] { opacity: 1 !important; transform: none !important; }
+}
+
+@media (max-width: 809px) {
+  #main #process { padding-block: 68px; }
+  #main #process .framer-mwj239 { width: 100%; gap: 28px; }
+  #main #process .framer-3jgf0p { flex-direction: column; align-items: start; gap: 14px; }
+  #main #process :is(.framer-hvab3p, .framer-1mpxzd0) { width: 100%; }
+  #main #process #process-front { padding: 10px 12px 16px; }
+  #main #process #process-front :is([data-framer-name="Ruler"], [data-framer-name^="Track"]) > [data-framer-name="Head"] {
+    width: min(38%, 140px);
+    padding-inline-end: 7px;
+  }
+  #main #process #process-front :is([data-framer-name="Weeks"], [data-framer-name="Lines"]) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  #main #process #process-front [data-framer-name="Clip"] { padding-inline: 3px; justify-content: center; }
+  #main #process #process-front [data-framer-name="Clip"] .framer-text { font-size: 10px; line-height: 1; white-space: nowrap; }
+  #main #process #process-front [data-framer-name="Grip"] { display: none; }
+  #main #process #process-front [data-framer-name="Description"] .framer-text { font-size: 11px; line-height: 1.25; }
+  #main #process #process-playhead { left: calc(38% + 4px); }
+  #main #process #process-back { padding: 16px; gap: 16px; }
+}
+
+@media (max-width: 360px) {
+  #main #process #process-front [data-framer-name="Clip"] .framer-text { font-size: 9px; }
+  #main #process #process-back [data-framer-name="Mark"] { scale: .83; }
+}

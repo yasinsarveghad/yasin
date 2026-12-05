@@ -6,27 +6,46 @@ const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const mail = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>';
 const send = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m21 3-5 18-4-9-9-4 18-5ZM12 12l9-9"/></svg>';
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[char]));
-const name = ['name', 'Name', 'text', 'Your name'];
-const email = ['email', 'Email', 'email', 'you@company.com'];
-const quickFields = [name, email, ['message', 'Message', 'textarea', 'Write your message…']];
+const name = ['name', ['Name','نام'], 'text', ['Your name','نام شما']];
+const email = ['email', ['Email','ایمیل'], 'email', ['you@company.com','you@company.com']];
+const quickFields = [name, email, ['message', ['Message','پیام'], 'textarea', ['Write your message…','پیامتان را بنویسید…']]];
 const projectSteps = [
-  {label:'Project', title:'Tell me about the project.', fields:[
-    ['service','Service','radio',['AI system','Workflow automation','Website design','API integration','Help me define the scope']],
-    ['overview','Project overview','textarea','What would you like to build?'],
+  {label:['Project','پروژه'], edit:'ویرایش پروژه', title:['Tell me about the project.','از پروژه‌تان بگویید.'], fields:[
+    ['service',['Service','خدمت'],'radio',[
+      ...serviceCatalog.map(([, en, fa]) => [en, fa]),
+      ['Help me choose a service','برای انتخاب خدمت کمک می‌خواهم'],
+    ]],
+    ['overview',['Project overview','معرفی پروژه'],'textarea',['What would you like to build?','دوست دارید چه چیزی بسازید؟']],
   ]},
-  {label:'Goals', title:'Define the goals.', fields:[
-    ['situation','Current situation','textarea','What happens today?'],
-    ['outcome','Desired outcome','textarea','What should work better?'],
+  {label:['Goals','هدف‌ها'], edit:'ویرایش هدف‌ها', title:['Define the goals.','هدف‌ها را مشخص کنید.'], fields:[
+    ['situation',['Current situation','وضعیت فعلی'],'textarea',['What happens today?','الان کار چطور پیش می‌رود؟']],
+    ['outcome',['Desired outcome','نتیجهٔ موردنظر'],'textarea',['What should work better?','چه چیزی باید بهتر شود؟']],
   ]},
-  {label:'Scope', title:'Set the project scope.', fields:[
-    ['company','Company or project','text','Your company or project',true],
-    ['stage','Project stage','select',['Exploring an idea','Improving an existing system','Ready to start']],
-    ['timeline','Timeline','select',['Flexible / let’s discuss','Within a month','In 1–3 months','Later']],
-    ['budget','Budget','select',['Not sure yet','Under $2,500','$2,500–$5,000','$5,000–$10,000','$10,000+'],true],
-    ['reference','Reference link','url','https://',true],
+  {label:['Scope','محدوده'], edit:'ویرایش محدوده', title:['Set the project scope.','محدودهٔ پروژه را مشخص کنید.'], fields:[
+    ['company',['Company or project','نام شرکت یا پروژه'],'text',['Your company or project','شرکت یا پروژهٔ شما'],true],
+    ['stage',['Project stage','مرحلهٔ پروژه'],'select',[
+      ['Exploring an idea','در حال بررسی یک ایده'],
+      ['Improving an existing system','در حال بهبود یک سیستم فعلی'],
+      ['Ready to start','آمادهٔ شروع'],
+    ]],
+    ['timeline',['Timeline','زمان‌بندی'],'select',[
+      ['Flexible / let’s discuss','زمان انعطاف‌پذیر است'],
+      ['Within a month','تا یک ماه آینده'],
+      ['In 1–3 months','۱ تا ۳ ماه آینده'],
+      ['Later','بعدتر'],
+    ]],
+    ['budget',['Budget','بودجه'],'select',[
+      ['Not sure yet','هنوز مشخص نیست'],
+      ['Under $2,500','کمتر از ۲٬۵۰۰ دلار'],
+      ['$2,500–$5,000','۲٬۵۰۰ تا ۵٬۰۰۰ دلار'],
+      ['$5,000–$10,000','۵٬۰۰۰ تا ۱۰٬۰۰۰ دلار'],
+      ['$10,000+','۱۰٬۰۰۰ دلار یا بیشتر'],
+    ],true],
+    ['reference',['Reference link','لینک مرجع'],'url',['https://','https://'],true],
   ]},
-  {label:'Review', title:'Review and send.', fields:[name,email]},
+  {label:['Review','بازبینی'], title:['Review and send.','بازبینی و ارسال'], fields:[name,email]},
 ];
+const persianNumber = new Intl.NumberFormat('fa');
 const submitButton = (label, icon) => `<button class="entry-store market-glass-surface connect-primary" type="submit">${glassActionContent(label, icon)}</button>`;
 const button = (label, action, value = '') => `<button class="entry-contact entry-contact--standalone connect-secondary" type="button" data-${action}="${value}">${label}</button>`;
 
@@ -34,22 +53,27 @@ function mount(card) {
   const drafts = {quick:{}, project:{}};
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const query = new URLSearchParams(location.search);
-  const fromPlan = location.hash==='#/contact' && typeof serviceCatalog!=='undefined'
-    ? serviceCatalog.find(item=>item[0]===query.get('service')) : null;
-  const tier = fromPlan && servicePlanNames.find(plan=>plan[0]===query.get('plan'));
-  const fa = document.documentElement.lang==='fa';
-  const planName = tier ? fromPlan[fa?2:1]+' · '+tier[fa?2:1] : '';
-  const steps = tier ? [
-    {...projectSteps[0],fields:projectSteps[0].fields.filter(([key])=>key!=='service')},
+  const regional = window.PortfolioRegional;
+  const isContact = regional?.path === 'contact' || location.hash === '#/contact';
+  const selectedService = isContact && typeof findService === 'function' ? findService(query.get('service')) : null;
+  const collaboration = isContact && query.get('intent') === 'collaboration';
+  const tier = selectedService && servicePlanNames.find(([id]) => id === query.get('plan'));
+  let fa = document.documentElement.lang === 'fa';
+  const t = (en, per) => regional?.t(en, per) ?? (fa ? per : en);
+  const contextLabel = () => collaboration ? t('Direct collaboration','همکاری مستقیم')
+    : selectedService ? [selectedService, tier].filter(Boolean).map(([, en, per]) => t(en, per)).join(' · ') : '';
+  let projectContext = contextLabel();
+  const steps = projectContext ? [
+    {...projectSteps[0], fields:projectSteps[0].fields.filter(([key]) => key !== 'service')},
     ...projectSteps.slice(1),
   ] : projectSteps;
-  let mode = planName ? 'project' : 'quick', step = 0, editing = false, ready = false;
+  let mode = projectContext ? 'project' : 'quick', step = 0, editing = false, ready = false;
   let revision = 0, motion, heightMotion, glassCleanup, outgoing;
   card.className = 'connect-card';
-  card.innerHTML = `${planName ? `<p class="connect-selected-plan">${escape(planName)}</p>` : ''}<div class="connect-switch" role="tablist" aria-label="Contact options">
+  card.innerHTML = `${projectContext ? `<p class="connect-selected-plan">${escape(projectContext)}</p>` : ''}<div class="connect-switch" role="tablist">
     <span class="connect-lens" aria-hidden="true"></span>
-    <button type="button" id="connect-quick" role="tab" data-mode="quick" aria-controls="connect-panel">Quick contact</button>
-    <button type="button" id="connect-project" role="tab" data-mode="project" aria-controls="connect-panel">Project consultation</button>
+    <button type="button" id="connect-quick" role="tab" data-mode="quick" aria-controls="connect-panel"></button>
+    <button type="button" id="connect-project" role="tab" data-mode="project" aria-controls="connect-panel"></button>
   </div><div class="connect-viewport"><div id="connect-panel" role="tabpanel"></div></div>`;
   const viewport = card.querySelector('.connect-viewport');
   const panel = card.querySelector('#connect-panel');
@@ -58,17 +82,28 @@ function mount(card) {
   const switchLens = mountConnectSwitchLens(track,()=>tabs.find(tab=>tab.dataset.mode===mode));
   const fields = () => mode === 'quick' ? quickFields : steps[step].fields;
   const title = text => `<h2 tabindex="-1">${text}</h2>`;
+  const back = () => t('Back','بازگشت');
+  const openEmail = () => t('Open email app','باز کردن برنامهٔ ایمیل');
+  const format = number => fa ? persianNumber.format(number) : number;
+
+  function localizeHeader() {
+    track.setAttribute('aria-label', t('Contact options','گزینه‌های ارتباط'));
+    tabs[0].textContent = t('Quick contact','تماس سریع');
+    tabs[1].textContent = t('Project consultation','مشاورهٔ پروژه');
+    const context = card.querySelector('.connect-selected-plan');
+    if (context) context.textContent = projectContext;
+  }
 
   function field([key,label,type,detail,optional]) {
     const value = drafts[mode][key] ?? '';
     const rules = `name="${key}"${optional ? '' : ' required'}`;
     const error = `<small class="connect-error" id="connect-error-${key}" hidden></small>`;
-    if (type === 'radio') return `<fieldset class="connect-services"><legend>${label}</legend><div>${detail.map((item,i) => `<label><input type="radio" name="${key}" value="${escape(item)}"${i === 0 ? ' required' : ''}${item === value ? ' checked' : ''}><span>${escape(item)}</span></label>`).join('')}</div>${error}</fieldset>`;
+    if (type === 'radio') return `<fieldset class="connect-services"><legend>${t(...label)}</legend><div>${detail.map(([en, per],i) => `<label><input type="radio" name="${key}" value="${escape(en)}"${i === 0 ? ' required' : ''}${en === value ? ' checked' : ''}><span>${escape(t(en,per))}</span></label>`).join('')}</div>${error}</fieldset>`;
     let control;
-    if (type === 'select') control = `<select ${rules}>${detail.map(item => `<option${item === value ? ' selected' : ''}>${escape(item)}</option>`).join('')}</select>`;
-    else if (type === 'textarea') control = `<textarea ${rules} rows="4" maxlength="2400" placeholder="${detail}">${escape(value)}</textarea>`;
-    else control = `<input ${rules} type="${type}" maxlength="${type === 'url' ? 500 : 254}" autocomplete="${key === 'name' || key === 'email' ? key : 'off'}" placeholder="${detail}" value="${escape(value)}">`;
-    return `<label class="connect-field"><span>${label}${optional ? ' <small>(optional)</small>' : ''}</span>${control}${error}</label>`;
+    if (type === 'select') control = `<select ${rules}>${detail.map(([en,per]) => `<option value="${escape(en)}"${en === value ? ' selected' : ''}>${escape(t(en,per))}</option>`).join('')}</select>`;
+    else if (type === 'textarea') control = `<textarea ${rules} rows="4" maxlength="2400" placeholder="${escape(t(...detail))}">${escape(value)}</textarea>`;
+    else control = `<input ${rules} type="${type}"${(regional?.dir === 'rtl' || fa) && (type === 'url' || type === 'email') ? ' dir="ltr"' : ''} maxlength="${type === 'url' ? 500 : 254}" autocomplete="${key === 'name' || key === 'email' ? key : 'off'}" placeholder="${escape(t(...detail))}" value="${escape(value)}">`;
+    return `<label class="connect-field"><span>${t(...label)}${optional ? ` <small>${t('(optional)','(اختیاری)')}</small>` : ''}</span>${control}${error}</label>`;
   }
 
   function fieldMarkup() {
@@ -76,10 +111,18 @@ function mount(card) {
     return fields().map(field).join('');
   }
 
+  function displayValue([key,,type,detail]) {
+    const value = drafts[mode][key];
+    if (type !== 'select' && type !== 'radio') return value;
+    const label = detail.find(([en]) => en === value);
+    return label ? t(...label) : value;
+  }
+
   function draft() {
     const definitions = mode === 'quick' ? quickFields : [name,email,...steps.slice(0,3).flatMap(item => item.fields)];
-    const body = (planName ? 'Selected plan: '+planName+'\n\n' : '') + definitions.filter(([key]) => drafts[mode][key]).map(([key,label]) => label + ': ' + drafts[mode][key]).join('\n\n');
-    const subject = mode === 'quick' ? 'Portfolio enquiry' : 'Project consultation';
+    const context = mode === 'project' && projectContext ? t('Request: ','درخواست: ') + projectContext + '\n\n' : '';
+    const body = context + definitions.filter(([key]) => drafts[mode][key]).map(definition => t(...definition[1]) + ': ' + displayValue(definition)).join('\n\n');
+    const subject = mode === 'quick' ? t('Portfolio enquiry','درخواست ارتباط با یاسین سروقد') : t('Project consultation','مشاورهٔ پروژه');
     return {body, url:`mailto:${address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`};
   }
 
@@ -115,19 +158,25 @@ function mount(card) {
     if (ready) {
       panel.innerHTML = `<div class="connect-ready">
         <svg viewBox="0 0 72 72" aria-hidden="true"><circle class="connect-halo" cx="36" cy="36" r="33"/><circle class="connect-ring" cx="36" cy="36" r="28"/><path class="connect-tick" pathLength="1" d="m23 36 9 9 17-19"/></svg>
-        ${title(mode === 'quick' ? 'Message ready.' : 'Project brief ready.')}
-        <p>Send the draft from your email app.</p><div class="connect-actions">
-        <a class="entry-store market-glass-surface connect-primary" href="${escape(draft().url)}">${glassActionContent('Open email app', mail)}</a>${button('Copy draft','copy')}${button('Back','return')}</div>
+        ${title(mode === 'quick' ? t('Message ready.','پیام آماده است.') : t('Project brief ready.','شرح پروژه آماده است.'))}
+        <p>${t('Send the draft from your email app.','پیش‌نویس را از برنامهٔ ایمیل خود ارسال کنید.')}</p><div class="connect-actions">
+        <a class="entry-store market-glass-surface connect-primary" href="${escape(draft().url)}">${glassActionContent(openEmail(), mail)}</a>${button(t('Copy draft','کپی پیش‌نویس'),'copy')}${button(back(),'return')}</div>
         <small role="status" data-copy-status></small></div>`;
     } else {
       const project = mode === 'project';
-      const progress = project ? `<div class="connect-progress"><span>${step+1} of 4 · ${steps[step].label}</span><span class="connect-bars" aria-hidden="true">${steps.map((_,i) => `<i${i <= step ? ' class="filled"' : ''}></i>`).join('')}</span></div>` : '';
-      const review = project && step === 3 ? `<dl class="connect-review">${steps.slice(0,3).map(({label,fields},i) => `<div><dt>${label}</dt><dd>${fields.filter(([key]) => drafts.project[key]).map(([key]) => escape(drafts.project[key])).join(' · ')}</dd>${button('Edit '+label.toLowerCase(),'edit',i)}</div>`).join('')}</dl>` : '';
-      const label = !project ? 'Prepare message' : editing ? 'Update brief' : step < 3 ? 'Next' : 'Prepare project brief';
-      panel.innerHTML = `<form novalidate>${progress}${title(project ? steps[step].title : 'Send a message.')}${review}${fieldMarkup()}
-        <div class="connect-actions${project ? ' connect-step-actions' : ''}">${project && (step || editing) ? button('Back','back') : ''}${submitButton(label, project && step < 3 && !editing ? arrow : send)}
-        ${project ? '' : `<a class="entry-contact entry-contact--standalone connect-secondary" data-direct href="${escape(draft().url)}">Open email app</a>`}</div>
-        ${!project || step === 3 ? '<small class="connect-hint">Review the draft, then send it from your email app.</small>' : ''}</form>`;
+      const [stepLabel, persianStepLabel] = steps[step].label;
+      const progress = project ? `<div class="connect-progress"><span>${t(`${step + 1} of ${steps.length} · ${stepLabel}`, `${format(step + 1)} از ${format(steps.length)} · ${persianStepLabel}`)}</span><span class="connect-bars" aria-hidden="true">${steps.map((_,i) => `<i${i <= step ? ' class="filled"' : ''}></i>`).join('')}</span></div>` : '';
+      const review = project && step === 3 ? `<dl class="connect-review">${steps.slice(0,3).map(({label,edit,fields},i) => {
+        const values = fields.filter(([key]) => drafts.project[key]).map(definition => escape(displayValue(definition)));
+        return `<div><dt>${t(...label)}</dt><dd>${values.join(' · ')}</dd>${button(t('Edit '+label[0].toLowerCase(),edit),'edit',i)}</div>`;
+      }).join('')}</dl>` : '';
+      const label = !project ? t('Prepare message','آماده‌سازی پیام')
+        : editing ? t('Update brief','به‌روزرسانی شرح پروژه')
+        : step < 3 ? t('Next','ادامه') : t('Prepare project brief','آماده‌سازی شرح پروژه');
+      panel.innerHTML = `<form novalidate>${progress}${title(project ? t(...steps[step].title) : t('Send a message.','پیام بفرستید.'))}${review}${fieldMarkup()}
+        <div class="connect-actions${project ? ' connect-step-actions' : ''}">${project && (step || editing) ? button(back(),'back') : ''}${submitButton(label, project && step < 3 && !editing ? arrow : send)}
+        ${project ? '' : `<a class="entry-contact entry-contact--standalone connect-secondary" data-direct href="${escape(draft().url)}">${openEmail()}</a>`}</div>
+        ${!project || step === 3 ? `<small class="connect-hint">${t('Review the draft, then send it from your email app.','پیش‌نویس را بازبینی کنید و بعد از برنامهٔ ایمیل خود بفرستید.')}</small>` : ''}</form>`;
     }
     const glass = panel.querySelector('.connect-primary');
     if (glass) mountGlassAction(glass).then(cleanup => {
@@ -161,7 +210,12 @@ function mount(card) {
       first ??= input;
       input.setAttribute('aria-invalid','true');
       input.setAttribute('aria-describedby',error.id);
-      error.textContent = blank ? (group ? 'Choose a service to continue.' : 'Please complete this field.') : 'Enter a valid ' + label.toLowerCase() + '.';
+      if (blank) {
+        error.textContent = group ? t('Choose a service to continue.','برای ادامه یک خدمت انتخاب کنید.') : t('Please complete this field.','این فیلد را پر کنید.');
+      } else {
+        const message = {email:'یک نشانی ایمیل معتبر وارد کنید.',reference:'یک لینک معتبر وارد کنید.'};
+        error.textContent = t('Enter a valid ' + label[0].toLowerCase() + '.', message[key] ?? 'مقدار واردشده را بررسی کنید.');
+      }
     }
     first?.focus();
     return !first;
@@ -230,9 +284,9 @@ function mount(card) {
       const status = panel.querySelector('[data-copy-status]');
       try {
         await navigator.clipboard.writeText(draft().body);
-        status.textContent = 'Draft copied.';
+        status.textContent = t('Draft copied.','پیش‌نویس کپی شد.');
       } catch {
-        status.textContent = 'Could not copy. Open the email draft to continue.';
+        status.textContent = t('Could not copy. Open the email draft to continue.','کپی نشد. برای ادامه پیش‌نویس را در برنامهٔ ایمیل باز کنید.');
       }
     }
   });
@@ -248,13 +302,26 @@ function mount(card) {
     }
     render({focus:true});
   });
+  const localeObserver = new MutationObserver(() => {
+    const next = document.documentElement.lang === 'fa';
+    if (fa === next) return;
+    const form = panel.querySelector('form');
+    if (form) save(form);
+    fa = next;
+    projectContext = contextLabel();
+    localizeHeader();
+    render({initial:true});
+  });
+  localeObserver.observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
   const lifecycle = new MutationObserver(() => {
     if (card.isConnected) return;
     lifecycle.disconnect();
+    localeObserver.disconnect();
     switchLens.destroy();
     glassCleanup?.();
   });
   lifecycle.observe(main, {childList:true, subtree:true});
+  localizeHeader();
   render({initial:true});
 }
 

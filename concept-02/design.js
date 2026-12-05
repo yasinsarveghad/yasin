@@ -5,9 +5,12 @@ const assets='../sidefolio/dist/assets/';
 const navItems=[{id:'home',label:'Home'},{id:'work',label:'Work'},{id:'store',label:'Store'},{id:'about',label:'About'},{id:'more',label:'More'}];
 const destinations=[['home','Home'],['about','About'],['work','Selected work'],['services','Services'],['store','The collection'],['blog','Journal'],['contact','Contact']];
 const dock=document.querySelector('[data-dock]'),main=document.querySelector('main');
+const regional=window.PortfolioRegional;
+const regionalPathFor=route=>route==='home'?'':route==='blog'?'journal':route.replace(/^store(?=\/|$)/,'templates');
 const compact=matchMedia('(max-width:1099px)'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
-const routeFromHash=()=>{const r=location.hash.replace(/^#\/?/,'');return (r.startsWith('store/')||/^services\/[a-z-]+$/.test(r)||['home','work','store','about','services','blog','contact'].includes(r))?r:'home'};
-let section=routeFromHash(),category='All',view='grid',keyboard=false,moreOpen=false,searchIndex=-1;
+const routeFromHash=()=>{const r=location.hash.replace(/^#\/?/,'');return (r.startsWith('store/')||/^services\/[a-z0-9-]+$/.test(r)||['home','work','store','about','services','blog','contact'].includes(r))?r:'home'};
+let renderedURL;
+let section=regional?.route||routeFromHash(),category='All',view='grid',keyboard=false,moreOpen=false,searchIndex=-1;
 const saved=new Set();
 const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Match the horizontal glass dock used on the storefront.
@@ -60,16 +63,27 @@ function layoutDock(){
  });dock.dataset.ready='true';updateEntryRoute?.();
 }
 let updateEntryRoute;
+function revealShell() {
+  document.body.dataset.portfolioRendered = '';
+  const context = new URLSearchParams(location.search);
+  if (section === 'services/' + context.get('service') && context.get('view') === 'plans') {
+    main.querySelector('.av-plans')?.scrollIntoView({behavior: 'instant'});
+  }
+}
 buildDock();
-import('/concept-02/entry-navigation.mjs?v=18').then(({mountEntryNavigation}) => {
+import('/concept-02/entry-navigation.mjs?v=29').then(({mountEntryNavigation}) => {
   updateEntryRoute = mountEntryNavigation({
     dock,
     dialog: document.getElementById('more-panel'),
     navigate,
     openMenu: () => openDialog('more-panel'),
     currentRoute: () => section,
+    onReady: revealShell,
   });
-}).catch(error => console.error('Unable to load site navigation', error));
+}).catch(error => {
+  revealShell();
+  console.error('Unable to load site navigation', error);
+});
 new ResizeObserver(layoutDock).observe(dock);
 compact.addEventListener('change',()=>{setExpanded(false);if(document.querySelector('#more-panel').open)document.querySelector('#more-panel').close();layoutDock()});
 document.fonts.ready.then(()=>{layoutDock();requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.add('ui-ready')))});
@@ -93,8 +107,19 @@ const contactStrip=()=>`<section class="contact-strip"><div><h2>Make the complex
 function contact(){return profileContact()}
 let disposeAboutStoryAction;
 function render(){
-  if(section==='blog'){location.replace('/journal/'+location.search);return;}
-  if(section==='home'){window.showPortfolioWave?.();location.reload();return;}
+  renderedURL=location.href;
+  if(section==='blog'){
+    if(!regional)location.replace('/journal/'+location.search);
+    else if(regional.path!=='journal')location.replace(regional.href('journal',location.search));
+    return;
+  }
+  if(section==='home'&&(!regional||regional.path)){
+    window.showPortfolioWave?.();
+    if(regional)location.replace(regional.href('',location.search));
+    else if(location.pathname==='/concept-02/')location.reload();
+    else location.replace('/concept-02/'+location.search+'#/home');
+    return;
+  }
   WorkFolders.unmount();window.PortfolioStore?.unmount();
   disposeAboutStoryAction?.();
   disposeAboutStoryAction=undefined;
@@ -128,20 +153,48 @@ function renderProducts(){
   grid.innerHTML=items.map(productCard).join('');grid.className='product-grid '+view;
   document.querySelector('.count').textContent=String(items.length).padStart(2,'0')+' objects';
 }
-function navigate(route){
-  if(route==='blog'){location.assign('/journal/'+location.search);return;}
+function navigate(route,{fromHistory=false}={}){
+  if(regional){
+    if(fromHistory)return;
+    const path=regionalPathFor(route);
+    if(path===regional.path){
+      if(expanded)setExpanded(false);
+      document.querySelectorAll('dialog[open]').forEach(dialog=>dismissDialog(dialog));
+      window.scrollTo({top:0,behavior:reduce.matches?'instant':'smooth'});
+      return;
+    }
+    if(route==='home'||route==='store'||route.startsWith('store/'))window.showPortfolioWave?.();
+    location.assign(regional.href(path));
+    return;
+  }
+  const context=new URLSearchParams(location.search);
+  const language=context.get('lang') ?? (document.documentElement.lang==='fa'?'fa':null);
+  const locale=new URLSearchParams();
+  if(language==='en'||language==='fa')locale.set('lang',language);
+  const suffix=locale.size?'?'+locale:'';
+  if(route==='blog'){location.assign('/journal/'+suffix);return;}
   const storeRoute=route.match(/^store(?:\/([a-z0-9-]+))?$/);
-  if(storeRoute&&!new URLSearchParams(location.search).has('order-preview')){
+  if(storeRoute&&!context.has('order-preview')){
     window.showPortfolioWave?.();
-    location.assign('/templates/'+(storeRoute[1]?storeRoute[1]+'/':'')+location.search);
+    location.assign('/templates/'+(storeRoute[1]?storeRoute[1]+'/':'')+suffix);
     return;
   }
   const update=()=>{
-    section=route;if(location.hash!=='#/'+route)history.pushState(null,'',location.pathname+location.search+'#/'+route);if(expanded)setExpanded(false);document.querySelectorAll('dialog[open]').forEach(d=>d.id==='more-panel'?dismissDialog(d):d.close());moreOpen=false;render();window.scrollTo({top:0,behavior:'instant'});
+    const keepOrder=storeRoute&&context.has('order-preview');
+    const search=keepOrder?location.search:suffix;
+    if(!fromHistory&&(section!==route||search!==location.search)){
+      history.pushState(null,'',location.pathname+search+'#/'+route);
+    }
+    section=route;
+    if(expanded)setExpanded(false);
+    document.querySelectorAll('dialog[open]').forEach(d=>d.id==='more-panel'?dismissDialog(d):d.close());
+    moreOpen=false;
+    render();
+    window.scrollTo({top:0,behavior:'instant'});
     if(keyboard)main.focus({preventScroll:true});
   };
   const serviceTransition=[section,route].every(path=>path==='services'||path.startsWith('services/'));
-  if(serviceTransition&&!reduce.matches&&document.startViewTransition&&CSS.supports('selector(:active-view-transition-type(services))')){
+  if(!fromHistory&&serviceTransition&&!reduce.matches&&document.startViewTransition&&CSS.supports('selector(:active-view-transition-type(services))')){
     document.startViewTransition({update,types:['services']});
     return;
   }
@@ -167,8 +220,15 @@ function pulseIcon(button){playSymbol(button)}
 let toastTimer;
 function toast(text){const t=document.querySelector('#toast');t.textContent=text;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2800)}
 function search(q=''){
-  const items=[...destinations.map(([id,name])=>({kind:'Page',id,name})),...products.map(p=>({kind:p.type,id:p.id,name:p.name}))].filter(x=>(x.name+' '+x.kind).toLowerCase().includes(q.trim().toLowerCase()));
-  document.querySelector('#search-results').innerHTML=items.length?items.map(x=>`<button ${x.kind==='Page'?'data-route':'data-product'}="${x.id}"><span>${escapeHTML(x.name)}</span><small>${x.kind} ↗</small></button>`).join(''):'<button disabled>No results. Try “template” or “about”.</button>';searchIndex=-1;
+  const label=value=>regional?.t?.(value) ?? value;
+  const normalize=value=>value.normalize('NFKD').toLowerCase().replace(/\p{Mark}/gu,'');
+  const needle=normalize(q.trim());
+  const items=[...destinations.map(([id,name])=>({kind:'Page',id,name})),...products.map(p=>({kind:p.type,id:p.id,name:p.name}))]
+    .filter(item=>normalize([item.name,item.kind,label(item.name),label(item.kind)].join(' ')).includes(needle));
+  document.querySelector('#search-results').innerHTML=items.length
+    ?items.map(item=>`<button ${item.kind==='Page'?'data-route':'data-product'}="${item.id}"><span>${escapeHTML(label(item.name))}</span><small>${escapeHTML(label(item.kind))} ↗</small></button>`).join('')
+    :'<button disabled>'+escapeHTML(label('No results. Try “template” or “about”.'))+'</button>';
+  searchIndex=-1;
 }
 function openSearch(){search();document.querySelector('#search-input').value='';openDialog('search-panel');document.querySelector('#search-input').focus()}
 document.querySelector('#search-input').addEventListener('input',e=>search(e.target.value));
@@ -249,6 +309,10 @@ handle.addEventListener('pointerup',releaseCard);handle.addEventListener('pointe
 
 
 
-window.addEventListener('hashchange',()=>{const route=routeFromHash();if(route!==section)navigate(route)});
+function syncHistory(){
+  if(!regional&&location.href!==renderedURL)navigate(routeFromHash(),{fromHistory:true});
+}
+window.addEventListener('popstate',syncHistory);
+window.addEventListener('hashchange',syncHistory);
 
 window.addEventListener('portfolio-context-change',()=>{if(section==='store'||section.startsWith('store/')||((section==='about'||section==='services'||section.startsWith('services/'))&&main.querySelector('.obsidian-about,.av-services')?.dir!==(document.documentElement.lang==='fa'?'rtl':'ltr')))render()});

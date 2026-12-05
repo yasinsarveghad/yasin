@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en-AU" dir="ltr" data-market="en-AU" data-fixed-locale="en">
+<head>
+<meta charset="utf-8">
+<title>What to plan before building a mobile app · Yasin Sarveghad</title>
+<meta name="description" content="Choose the smallest useful first version, understand when a web app is enough and design around real conditions such as lost connections and interruptions.">
+<link rel="canonical" href="https://yasin.titanaraino.chatgpt.site/guides/mobile-app-development-guide/">
+<link rel="alternate" hreflang="en-US" href="https://yasin.titanaraino.chatgpt.site/guides/mobile-app-development-guide/">
+<link rel="alternate" hreflang="es-ES" href="https://yasin.titanaraino.chatgpt.site/es-es/guides/mobile-app-development-guide/">
+<link rel="alternate" hreflang="de-DE" href="https://yasin.titanaraino.chatgpt.site/de-de/guides/mobile-app-development-guide/">
+<link rel="alternate" hreflang="zh-CN" href="https://yasin.titanaraino.chatgpt.site/zh-cn/guides/mobile-app-development-guide/">
+<link rel="alternate" hreflang="zh-TW" href="https://yasin.titanaraino.chatgpt.site/zh-tw/guides/mobile-app-development-guide/">
+<link rel="alternate" hreflang="fa-IR" href="https://yasin.titanaraino.chatgpt.site/guides/mobile-app-development-guide/fa/">
+<link rel="alternate" hreflang="ar-AE" href="https://yasin.titanaraino.chatgpt.site/ar-ae/guides/mobile-app-development-guide/">
+<link rel="alternate" hreflang="en" href="https://yasin.titanaraino.chatgpt.site/guides/mobile-app-development-guide/">
+<link rel="alternate" hreflang="fa" href="https://yasin.titanaraino.chatgpt.site/guides/mobile-app-development-guide/fa/">
+<link rel="alternate" hreflang="x-default" href="https://yasin.titanaraino.chatgpt.site/guides/mobile-app-development-guide/">
+<meta property="og:title" content="What to plan before building a mobile app · Yasin Sarveghad">
+<meta property="og:description" content="Choose the smallest useful first version, understand when a web app is enough and design around real conditions such as lost connections and interruptions.">
+<meta property="og:url" content="https://yasin.titanaraino.chatgpt.site/guides/mobile-app-development-guide/">
+<meta property="og:locale" content="en_AU">
+<meta property="og:image" content="https://yasin.titanaraino.chatgpt.site/concept-02/work-assets/artwork/ai-hero.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","name":"What to plan before building a mobile app","description":"Choose the smallest useful first version, understand when a web app is enough and design around real conditions such as lost connections and interruptions.","url":"https://yasin.titanaraino.chatgpt.site/guides/mobile-app-development-guide/","inLanguage":"en-AU","headline":"What to plan before building a mobile app","author":{"@type":"Person","name":"Yasin Sarveghad","url":"https://yasin.titanaraino.chatgpt.site/en-au/about/"},"image":"https://yasin.titanaraino.chatgpt.site/concept-02/work-assets/artwork/ai-hero.webp"}</script>
+<script>window.PortfolioRegional={"code":"en-AU","language":"en","dir":"ltr","path":"guides/mobile-app-development-guide","route":"services","template":"/guides/mobile-app-development-guide/index.html","stringsAsset":"/locales/shared-locale-copy/56a5918aa03e7f33e250.js","title":"What to plan before building a mobile app · Yasin Sarveghad"};</script>
+<script src="/locales/shared-locale-copy/56a5918aa03e7f33e250.js"></script>
+<script src="/locales/shared-locale-bootstrap.js?v=1"></script>
+
+
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+
+
+
+
+
+
+
+
+
+
+
+
+
+<meta property="og:type" content="article">
+
+
+
+
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/concept-02/favicon/favicon.svg?v=yasin-4">
+<link rel="apple-touch-icon" sizes="180x180" href="/concept-02/favicon/favicon-light-180.png?v=yasin-4">
+
+<script>try { const theme=localStorage.getItem('yasin-portfolio-theme'); document.documentElement.dataset.theme=['light','dark'].includes(theme)?theme:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'; } catch {}</script>
+<link rel="stylesheet" href="/sidefolio/dist/fonts.css">
+<link rel="stylesheet" href="/concept-02/entry-navigation.css?v=19">
+<link rel="stylesheet" href="/concept-02/connect-card.css?v=header-actions">
+<link rel="stylesheet" href="/concept-02/route-wave.css?v=4">
+<link rel="stylesheet" href="/concept-02/site-footer.css?v=text-fade">
+<link rel="stylesheet" href="/guides/website-guide.css?v=5">
+<link rel="stylesheet" href="/guides/layouts/shared.css?v=1">
+<link rel="stylesheet" href="/guides/layouts/experience.css?v=4">
+<link rel="stylesheet" href="/concept-02/avanza-store.css?v=2">
+<link rel="stylesheet" href="/concept-02/mobile-glow.css?v=4">
+<link rel="stylesheet" href="/concept-02/iphone-mockup.css?v=1">
+<link rel="stylesheet" href="/guides/mobile-guide-glow.css?v=2">
+<link rel="stylesheet" href="/guides/website-related-services.css?v=4">
+<link rel="stylesheet" href="/kaviyan-concept/faq.css?v=question-box">
+<link rel="stylesheet" href="/guides/guide-materials.css?v=1">
+<link rel="stylesheet" href="/concept-02/section-tags.css?v=1">
+<link rel="stylesheet" href="/guides/related-guides-expandable.css?v=1">
+<script defer src="/concept-02/route-wave.js?v=4"></script>
+<script defer src="/concept-02/shell-context.js?v=regional-copy-217"></script>
+<script defer src="/kaviyan-concept/portfolio-nav.js?v=regional-entry-218"></script>
+<script type="module" src="/concept-02/site-footer.mjs?v=regional-copy-217"></script>
+<script type="module" src="/concept-02/site-scroll.mjs?v=guide-mobile"></script>
+<script type="module" src="/guides/layouts/shared-ui.mjs?v=2"></script>
+<script type="module" src="/guides/layouts/experience-ui.mjs?v=regional-copy-217"></script>
+<script type="module" src="/concept-02/reference-motion.mjs?v=2"></script>
+<script type="module" src="/guides/related-guides-expandable.mjs?v=1"></script>
+
+<script type="module" src="/locales/shared-locale-ui.mjs?v=2"></script>
+</head>
+<body class="guide-page" data-site-scroll-anchors data-guide-service="mobile-apps">
+<a class="guide-skip" href="#guide-main">Skip to content</a>
+<main class="guide-wrap" id="guide-main" tabindex="-1">
+  <article aria-labelledby="guide-title" class="guide-bespoke">
+<div class="exp-app exp-app--glow">
+    <div class="av-store av-mobile-glow" dir="ltr">
+      <header class="glow-hero" aria-labelledby="guide-title">
+    <div class="glow-hero-copy">
+      <h1 id="guide-title">What to plan before building a mobile app</h1>
+      <p>Choose the smallest useful first version, understand when a web app is enough and design around real conditions such as lost connections and interruptions.</p>
+      <div class="glow-platforms" aria-label="App store platforms">
+        <span><img src="/concept-02/assets/glow/app-store.svg" width="40" height="40" alt="" decoding="async" ><strong>iOS</strong><small>App Store</small></span>
+        <span><img src="/concept-02/assets/glow/play-store.svg" width="40" height="40" alt="" decoding="async" ><strong>Android</strong><small>Google Play</small></span>
+      </div>
+      <div class="glow-hero-actions av-detail-actions">
+        <a class="entry-store market-glass-surface guide-action guide-action--jump" data-guide-glass href="#journey"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></span><span>Try the booking demo</span></a>
+        <a class="entry-contact entry-contact--standalone" href="/en-au/services/mobile-apps/">View the app service</a>
+      </div>
+      <div class="guide-byline"><a href="/en-au/about/"><img src="/sidefolio/dist/assets/yasin-sarveghad.webp" alt="" width="32" height="32">Yasin Sarveghad</a><time datetime="2026-12-02">2 December 2026</time></div>
+    </div>
+    <figure class="glow-hero-device">
+      <div class="glow-phone iphone-18-frame" aria-hidden="true">
+      <div class="glow-device-camera iphone-18-island"></div>
+      <div class="glow-device-screen iphone-18-screen">
+        <div class="glow-device-status"><time dir="ltr">9:41</time><span>● ▰</span></div>
+        <div class="glow-device-intro"><span class="glow-device-mark">YS</span><strong>Book an appointment</strong></div>
+        <div class="glow-device-tabs"><b>Explore</b><span>Bookings</span><span>Profile</span></div>
+        <div class="glow-device-summary"><small>Appointment</small><strong>Choose an available time</strong></div>
+
+        <div class="glow-device-rows"><div><img src="/concept-02/assets/glow/card-blue.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>Find a service</span><b>›</b></div><div><img src="/concept-02/assets/glow/card-gold.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>Choose a time</span><b>›</b></div><div><img src="/concept-02/assets/glow/card-black.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>View availability</span><b>›</b></div></div>
+      </div>
+    </div><figcaption class="glow-demo-label">Example appointment app</figcaption>
+    </figure>
+  </header>
+
+  <section class="glow-foundations" aria-labelledby="glow-foundations">
+    <header class="glow-section-header"><h2 id="glow-foundations">What makes an app worth opening?</h2><p>Start with a job people already want to do on their phones. A focused first version gives you something real to test before you commit to more screens.</p></header>
+    <div class="glow-foundation-grid"><article>
+      <div class="glow-foundation-visual" aria-hidden="true"><div class="glow-mini-schedule"><span>Find a space</span><span>Pick a time</span><span>Confirm</span></div></div>
+      <h3>Build one complete journey first.</h3><p>Define what starts the task, what success looks like and what the user needs next. For an appointment app, let someone find a time, book it and find the confirmation later.</p>
+    </article><article>
+      <div class="glow-foundation-visual" aria-hidden="true"><div class="glow-mini-platforms"><span>iOS</span><span>Android</span><span>Web</span></div></div>
+      <h3>Check the device features you need.</h3><p>List requirements like offline access, push notifications, camera use or app-store distribution. Test any feature that determines whether a mobile site, a cross-platform app or a native app will work.</p>
+    </article><article>
+      <div class="glow-foundation-visual" aria-hidden="true"><img src="/concept-02/assets/glow/secure.webp" width="256" height="252" alt="" decoding="async" loading="lazy"></div>
+      <h3>Design for weak connections.</h3><p>Keep useful information available while the connection recovers. Save user input where appropriate and clearly distinguish a pending request from an action the server has confirmed.</p>
+    </article></div>
+  </section>
+
+  <section class="glow-approaches" id="platforms" aria-labelledby="glow-approaches">
+    <div class="glow-approach-art"><div class="glow-card-stack" data-reference-reveal="replay" aria-hidden="true"><div class="glow-pass glow-pass--black"><span>Mobile web</span><b>YS</b></div><div class="glow-pass glow-pass--gold"><span>Native app</span><b>YS</b></div><div class="glow-pass glow-pass--blue"><span>Cross-platform</span><b>YS</b></div></div></div>
+    <div class="glow-approach-copy">
+      <h2 id="glow-approaches">Three ways to build a mobile app</h2>
+      <p>Pick the lowest-maintenance option that can handle the task. Test the capability that would rule it out.</p>
+      <ul><li><span class="glow-lens" aria-hidden="true">✓</span><div><h3>Mobile web</h3><p>A strong starting point for occasional use or a journey people discover through search. Check browser support for any installation, offline or notification needs before committing.</p></div></li><li><span class="glow-lens" aria-hidden="true">✓</span><div><h3>Cross-platform app</h3><p>Useful for repeat use where customers expect an installed app. Share suitable parts of the code and review navigation, permissions and device behavior separately on iOS and Android.</p></div></li><li><span class="glow-lens" aria-hidden="true">✓</span><div><h3>Native app</h3><p>Consider native development when the main task relies on device APIs, sustained performance or platform-specific interaction patterns. Validate the highest-risk capability early.</p></div></li></ul>
+    </div>
+  </section>
+
+  <section class="glow-showcase" id="glow-build-steps" aria-label="Steps to build an app">
+    <article class="glow-showcase-card">
+      <div class="glow-showcase-copy"><span class="ys-section-tag" data-section-icon="process">Prototype</span><h2>Make the first booking testable.</h2><p>Start with one appointment from time selection to confirmation. Watch where people get stuck and test a different time before adding more screens.</p>
+        <ul><li class="glow-lens">User task</li><li class="glow-lens">Availability</li><li class="glow-lens">Confirmation</li></ul>
+        <a class="entry-store market-glass-surface guide-action guide-action--jump" data-guide-glass href="#journey"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></span><span>Try the booking demo</span></a></div>
+      <div class="glow-showcase-device"><div class="glow-phone iphone-18-frame" aria-hidden="true">
+      <div class="glow-device-camera iphone-18-island"></div>
+      <div class="glow-device-screen iphone-18-screen">
+        <div class="glow-device-status"><time dir="ltr">9:41</time><span>● ▰</span></div>
+        <div class="glow-device-intro"><span class="glow-device-mark">YS</span><strong>Booking pending</strong></div>
+        <div class="glow-device-tabs"><b>Explore</b><span>Bookings</span><span>Profile</span></div>
+        <div class="glow-device-summary"><small>Appointment</small><strong>Details saved for retry</strong></div>
+        <div class="glow-device-collage"><img src="/concept-02/assets/glow/rewards-abstract.webp" width="600" height="337" alt="" decoding="async" loading="lazy"><img src="/concept-02/assets/glow/rewards-green.webp" width="363" height="480" alt="" decoding="async" loading="lazy"><img src="/concept-02/assets/glow/rewards-purple.webp" width="452" height="600" alt="" decoding="async" loading="lazy"><img src="/concept-02/assets/glow/rewards-orange.webp" width="387" height="480" alt="" decoding="async" loading="lazy"></div>
+        <div class="glow-device-rows"><div><img src="/concept-02/assets/glow/card-blue.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>Selected appointment</span><b>›</b></div><div><img src="/concept-02/assets/glow/card-gold.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>Details saved on device</span><b>›</b></div><div><img src="/concept-02/assets/glow/card-black.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>Retry when online</span><b>›</b></div></div>
+      </div>
+    </div><span class="glow-demo-label">Illustrative app screen</span></div>
+    </article><article class="glow-showcase-card">
+      <div class="glow-showcase-copy"><span class="ys-section-tag" data-section-icon="process">Development</span><h2>Keep the booking through a dropped connection.</h2><p>Save the chosen time and form details on the device when appropriate. Keep the booking visibly pending until the server rechecks availability and confirms it.</p>
+        <ul><li class="glow-lens">Saved input</li><li class="glow-lens">Pending state</li><li class="glow-lens">Server response</li></ul>
+        <a class="entry-store market-glass-surface guide-action guide-action--jump" data-guide-glass href="#platforms"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></span><span>Compare platforms</span></a></div>
+      <div class="glow-showcase-device"><div class="glow-phone iphone-18-frame" aria-hidden="true">
+      <div class="glow-device-camera iphone-18-island"></div>
+      <div class="glow-device-screen iphone-18-screen">
+        <div class="glow-device-status"><time dir="ltr">9:41</time><span>● ▰</span></div>
+        <div class="glow-device-intro"><span class="glow-device-mark">YS</span><strong>Appointment confirmed</strong></div>
+        <div class="glow-device-tabs"><b>Explore</b><span>Bookings</span><span>Profile</span></div>
+        <div class="glow-device-summary"><small>Appointment</small><strong>Booking reference is available</strong></div>
+
+        <div class="glow-device-rows"><div><img src="/concept-02/assets/glow/card-blue.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>Availability checked</span><b>›</b></div><div><img src="/concept-02/assets/glow/card-gold.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>Confirmed by server</span><b>›</b></div><div><img src="/concept-02/assets/glow/card-black.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>Booking reference</span><b>›</b></div></div>
+      </div>
+    </div><span class="glow-demo-label">Illustrative app screen</span></div>
+    </article><article class="glow-showcase-card">
+      <div class="glow-showcase-copy"><span class="ys-section-tag" data-section-icon="process">Testing and release</span><h2>Test the app on the phones people use.</h2><p>Check your main journey at small screen sizes, through a permission prompt and on a slow connection. Then define who monitors failures and ships updates.</p>
+        <ul><li class="glow-lens">Device tests</li><li class="glow-lens">Release readiness</li><li class="glow-lens">Maintenance</li></ul>
+        <a class="entry-store market-glass-surface guide-action guide-action--jump" data-guide-glass href="#launch"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></span><span>Prepare for launch</span></a></div>
+      <div class="glow-showcase-device"><div class="glow-phone iphone-18-frame" aria-hidden="true">
+      <div class="glow-device-camera iphone-18-island"></div>
+      <div class="glow-device-screen iphone-18-screen">
+        <div class="glow-device-status"><time dir="ltr">9:41</time><span>● ▰</span></div>
+        <div class="glow-device-intro"><span class="glow-device-mark">YS</span><strong>Your next appointment</strong></div>
+        <div class="glow-device-tabs"><b>Explore</b><span>Bookings</span><span>Profile</span></div>
+        <div class="glow-device-summary"><small>Appointment</small><strong>View details or reschedule</strong></div>
+
+        <div class="glow-device-rows"><div><img src="/concept-02/assets/glow/card-blue.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>Time and location</span><b>›</b></div><div><img src="/concept-02/assets/glow/card-gold.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>Change appointment</span><b>›</b></div><div><img src="/concept-02/assets/glow/card-black.webp" width="128" height="80" alt="" decoding="async" loading="lazy"><span>Reminder preferences</span><b>›</b></div></div>
+      </div>
+    </div><span class="glow-demo-label">Illustrative app screen</span></div>
+    </article>
+  </section>
+
+  <section class="glow-use-cases" aria-labelledby="glow-use-cases">
+    <header><h2 id="glow-use-cases">Where do people need your app?</h2><p>Think about the moment someone needs to book, order, check progress or return to an account on the go.</p></header>
+    <div class="glow-editorial-grid"><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/editorial-style.webp" width="660" height="497" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">Retail</figcaption></figure><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/editorial-shop.webp" width="660" height="660" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">Orders</figcaption></figure><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/rewards-purple.webp" width="452" height="600" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">Membership</figcaption></figure><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/editorial-listen.webp" width="480" height="480" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">Media</figcaption></figure><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/editorial-health.webp" width="453" height="600" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">Appointments</figcaption></figure><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/editorial-travel.webp" width="336" height="600" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">Travel</figcaption></figure><figure data-reference-reveal="replay"><img src="/concept-02/assets/glow/rewards-orange.webp" width="387" height="480" alt="" decoding="async" loading="lazy"><figcaption class="glow-lens">Local services</figcaption></figure></div>
+  </section>
+
+  <section class="glow-delivery" id="launch" aria-labelledby="glow-delivery">
+    <header class="glow-section-header"><h2 id="glow-delivery">What to check before you publish</h2><p>Use a build you can install to test the first journey. Set a clear release owner before publishing on the first platform.</p></header>
+    <div class="glow-delivery-grid">
+      <article class="glow-output glow-output--1">
+        <div class="glow-output-copy"><h3>A reviewed first journey</h3><p>Get from the first screen to confirmation in one run. Repeat with a full slot and make sure the app offers another time.</p></div>
+        <div class="glow-output-art" aria-hidden="true"><div class="glow-card-stack" data-reference-reveal="replay" aria-hidden="true"><div class="glow-pass glow-pass--black"><span>Mobile web</span><b>YS</b></div><div class="glow-pass glow-pass--gold"><span>Native app</span><b>YS</b></div><div class="glow-pass glow-pass--blue"><span>Cross-platform</span><b>YS</b></div></div></div>
+      </article><article class="glow-output glow-output--2">
+        <div class="glow-output-copy"><h3>A plan for weak connections</h3><p>Use a slow or disconnected test device to check what the app stores and what it needs to confirm with the server.</p></div>
+        <div class="glow-output-art" aria-hidden="true"><img src="/concept-02/assets/glow/global.webp" width="600" height="323" alt="" decoding="async" loading="lazy"></div>
+      </article><article class="glow-output glow-output--3">
+        <div class="glow-output-copy"><h3>An installation test</h3><p>Install a test build on the devices you intend to support. Check the first launch, text size, permissions and the upgrade from an earlier build.</p></div>
+        <div class="glow-output-art" aria-hidden="true"><div class="glow-preview-receipt glow-lens" data-reference-reveal="replay"><span>✓</span><strong>Build ready for testing</strong><small>iOS · Android</small></div></div>
+      </article><article class="glow-output glow-output--4">
+        <div class="glow-output-copy"><h3>Plan for life after launch.</h3><p>Budget for testing on real devices, distribution, updates and support. Decide how the team will learn about crashes, fix them and guide users through changes.</p></div>
+        <div class="glow-output-art" aria-hidden="true"><div class="glow-release-steps"><span class="glow-lens">Test ✓</span><span class="glow-lens">Prepare ✓</span><span class="glow-lens">Release ✓</span></div></div>
+      </article>
+      <dl class="glow-delivery-metrics"><div><dt>First task</dt><dd>Book a slot</dd></div><div><dt>Return visit</dt><dd>Manage the booking</dd></div><div><dt>Test first</dt><dd>Recover after a dropped connection</dd></div>
+      </dl>
+    </div>
+  </section>
+    </div>
+    <div class="exp-app-guide-reading">
+      <nav class="layout-toc" aria-label="On this page"><details open class="guide-toc guide-lens">
+    <summary>On this page<span aria-hidden="true">⌄</span></summary>
+    <ul><li><a href="#journey">Booking walkthrough</a></li><li><a href="#platforms">Choose a platform</a></li><li><a href="#launch">Launch priorities</a></li><li><a href="#prepare">Before you build</a></li></ul>
+  </details></nav>
+
+    <section class="exp-block exp-journey" id="journey" aria-labelledby="journey-heading" data-exp-app-story>
+      <header>
+        <h2 id="journey-heading">Follow a booking through a dropped connection</h2>
+        <p>Play the booking demo or choose each step. See what the app can save offline, then follow the request until the server confirms the appointment.</p>
+      </header>
+      <div class="exp-journey-grid">
+        <figure class="exp-device-stage">
+          <div class="exp-phone-mockup iphone-18-frame" id="booking-preview" role="region" tabindex="0" aria-label="Interactive booking screen">
+            <div class="exp-phone-camera iphone-18-island" aria-hidden="true"></div>
+            <div class="iphone-18-screen">
+              <div class="exp-phone-scene" data-exp-device-scene="0">
+    <div class="exp-phone-state"><p class="exp-phone-status"><span aria-hidden="true">1</span> Search</p>
+      <p class="exp-phone-network" data-exp-connection="online">Online</p></div>
+    <strong class="exp-phone-title">Book an appointment</strong>
+    <p class="exp-phone-copy">Choose an available time</p>
+    <div class="exp-phone-times"><span>10:30</span><strong>13:00</strong><span>15:30</span></div>
+  </div><div class="exp-phone-scene" data-exp-device-scene="1" hidden>
+    <div class="exp-phone-state"><p class="exp-phone-status"><span aria-hidden="true">2</span> Request</p>
+      <p class="exp-phone-network" data-exp-connection="offline">Offline</p></div>
+    <strong class="exp-phone-title">Booking pending</strong>
+    <p class="exp-phone-copy">Details saved for retry</p>
+    <div class="exp-phone-record"><span>Appointment request</span><strong>Saved on this device</strong></div>
+  </div><div class="exp-phone-scene" data-exp-device-scene="2" hidden>
+    <div class="exp-phone-state"><p class="exp-phone-status"><span aria-hidden="true">3</span> Reconnect</p>
+      <p class="exp-phone-network" data-exp-connection="reconnect">Connection restored</p></div>
+    <strong class="exp-phone-title">Checking availability</strong>
+    <p class="exp-phone-copy">Waiting for confirmation from the server</p>
+    <div class="exp-phone-record"><span>Selected time</span><strong>Checking 13:00 again</strong></div>
+  </div><div class="exp-phone-scene" data-exp-device-scene="3" hidden>
+    <div class="exp-phone-state"><p class="exp-phone-status"><span aria-hidden="true">4</span> Confirm</p>
+      <p class="exp-phone-network" data-exp-connection="online">Confirmed by server</p></div>
+    <strong class="exp-phone-title">Appointment confirmed</strong>
+    <p class="exp-phone-copy">Booking reference is available</p>
+    <div class="exp-phone-record"><span>Booking reference</span><strong><bdi>AX-218</bdi></strong></div>
+  </div><div class="exp-phone-scene" data-exp-device-scene="4" hidden>
+    <div class="exp-phone-state"><p class="exp-phone-status"><span aria-hidden="true">5</span> Return</p>
+      <p class="exp-phone-network" data-exp-connection="online">Booking saved</p></div>
+    <strong class="exp-phone-title">Your next appointment</strong>
+    <p class="exp-phone-copy">View details or reschedule</p>
+    <div class="exp-phone-record"><span>Your appointment</span><strong>Tuesday at 13:00</strong></div>
+  </div>
+              <span class="exp-phone-tap" data-exp-device-tap aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="exp-booking-controls" data-exp-booking-controls hidden>
+            <button type="button" class="entry-contact entry-contact--standalone exp-booking-icon" data-exp-device-prev aria-controls="booking-preview" aria-label="Previous step" aria-disabled="true"><span aria-hidden="true">‹</span></button>
+            <button type="button" class="entry-contact entry-contact--standalone guide-lens exp-booking-play" data-exp-device-play aria-controls="booking-preview" data-label-play="Play booking demo" data-label-pause="Pause demo" data-label-resume="Resume demo" data-label-replay="Replay demo">Play booking demo</button>
+            <button type="button" class="entry-contact entry-contact--standalone exp-booking-icon" data-exp-device-next aria-controls="booking-preview" aria-label="Next step"><span aria-hidden="true">›</span></button>
+            <div class="exp-booking-progress" role="group" aria-label="Booking stages">
+              <button type="button" data-exp-progress-step="0" aria-controls="booking-preview" aria-label="Search" aria-current="step"><span aria-hidden="true"></span></button><button type="button" data-exp-progress-step="1" aria-controls="booking-preview" aria-label="Request"><span aria-hidden="true"></span></button><button type="button" data-exp-progress-step="2" aria-controls="booking-preview" aria-label="Reconnect"><span aria-hidden="true"></span></button><button type="button" data-exp-progress-step="3" aria-controls="booking-preview" aria-label="Confirm"><span aria-hidden="true"></span></button><button type="button" data-exp-progress-step="4" aria-controls="booking-preview" aria-label="Return"><span aria-hidden="true"></span></button>
+            </div>
+            <span class="exp-booking-count" data-exp-booking-count aria-hidden="true">1 / 5</span>
+          </div>
+          <span class="exp-sr" role="status" data-exp-device-announcement></span>
+          <figcaption>Illustrative booking interface</figcaption>
+        </figure>
+        <ol class="exp-app-steps">
+          <li data-exp-app-step="0">
+            <span class="exp-step-ordinal" aria-hidden="true">1</span>
+            <div>
+              <h3>Show available times.</h3>
+              <p>A customer opens a local service app and chooses a time. The app shows when availability was last checked and refreshes it before the booking is submitted.</p>
+              <button type="button" class="exp-step-link entry-contact entry-contact--standalone" data-exp-device-button="0" aria-controls="booking-preview" aria-pressed="true" hidden>Show on phone<span class="exp-sr"> Search</span></button>
+            </div>
+          </li><li data-exp-app-step="1">
+            <span class="exp-step-ordinal" aria-hidden="true">2</span>
+            <div>
+              <h3>Keep the request through an interruption.</h3>
+              <p>The connection drops while the customer confirms the time. The app preserves the details, shows that confirmation is pending and lets the customer retry when connected.</p>
+              <button type="button" class="exp-step-link entry-contact entry-contact--standalone" data-exp-device-button="1" aria-controls="booking-preview" aria-pressed="false" hidden>Show on phone<span class="exp-sr"> Request</span></button>
+            </div>
+          </li><li data-exp-app-step="2">
+            <span class="exp-step-ordinal" aria-hidden="true">3</span>
+            <div>
+              <h3>Check the time again when the connection returns.</h3>
+              <p>Send the saved request and recheck availability. While the app waits for the server, keep the booking visibly pending.</p>
+              <button type="button" class="exp-step-link entry-contact entry-contact--standalone" data-exp-device-button="2" aria-controls="booking-preview" aria-pressed="false" hidden>Show on phone<span class="exp-sr"> Reconnect</span></button>
+            </div>
+          </li><li data-exp-app-step="3">
+            <span class="exp-step-ordinal" aria-hidden="true">4</span>
+            <div>
+              <h3>Show success after the server confirms it.</h3>
+              <p>The server checks whether the time is still available and returns a booking reference. If someone else took the slot, the app offers alternatives without asking the customer to re-enter everything.</p>
+              <button type="button" class="exp-step-link entry-contact entry-contact--standalone" data-exp-device-button="3" aria-controls="booking-preview" aria-pressed="false" hidden>Show on phone<span class="exp-sr"> Confirm</span></button>
+            </div>
+          </li><li data-exp-app-step="4">
+            <span class="exp-step-ordinal" aria-hidden="true">5</span>
+            <div>
+              <h3>Make it easy to manage the appointment.</h3>
+              <p>The customer returns later and finds the time, location and rescheduling action in one place. A reminder can help if the customer chooses to receive it.</p>
+              <button type="button" class="exp-step-link entry-contact entry-contact--standalone" data-exp-device-button="4" aria-controls="booking-preview" aria-pressed="false" hidden>Show on phone<span class="exp-sr"> Return</span></button>
+            </div>
+          </li>
+        </ol>
+      </div>
+      <div class="exp-mobile-decision">
+        <h3>Use the booking example to choose a platform</h3>
+        <dl class="exp-advice"><div><dt>Most customers book once through a link</dt><dd>Try the mobile web flow on the browsers they use.</dd></div><div><dt>Customers return regularly on iOS and Android</dt><dd>Test one installed flow on both devices before scoping the full app.</dd></div><div><dt>The core task depends on a device capability</dt><dd>Prototype that capability on a real device before choosing a platform.</dd></div></dl>
+      </div>
+    </section>
+
+    <section class="exp-block exp-prepare" id="prepare" aria-labelledby="prepare-heading">
+    <h2 id="prepare-heading">What to bring to the first conversation</h2>
+    <dl><div><dt>A recurring situation</dt><dd>Tell us when the person reaches for their phone and what they should be able to finish in that situation.</dd></div><div><dt>Device requirements</dt><dd>List the devices, operating systems and features your audience needs, including offline access if it matters.</dd></div><div><dt>An owner after release</dt><dd>Decide who gathers feedback, reviews failures and plans changes once the app is in use.</dd></div></dl>
+  </section>
+    <section class="site-question-box" id="questions" aria-labelledby="questions-heading" data-question-box>
+    <header class="site-question-box__intro">
+      <span class="site-question-box__tag" data-site-section-tag data-section-icon="question">Questions and answers</span>
+      <h2 id="questions-heading">Frequently asked questions</h2>
+
+    </header>
+    <div class="site-question-box__panel concept-faq">
+      <details class="concept-faq-item" open>
+        <summary id="questions-question-0"><span class="concept-faq-question">Should the first version launch on both iOS and Android?</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+        <div class="concept-faq-body"><div><p>Use audience evidence and your release budget. If most early users are on one platform, launching there can leave more time to validate the core journey and handle feedback.</p></div></div>
+      </details><details class="concept-faq-item">
+        <summary id="questions-question-1"><span class="concept-faq-question">Does an app need to work offline?</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+        <div class="concept-faq-body"><div><p>Decide what would be useful when the connection drops. Reading saved information, keeping an unfinished form and confirming a booking each have different requirements. Keep confirmation tied to a successful server response.</p></div></div>
+      </details>
+    </div>
+  </section>
+    <section class="guide-section guide-related impact-guides" id="related" aria-labelledby="guide-related" data-impact-guides>
+    <h2 id="guide-related">Related guides</h2>
+    <div class="impact-guides-rail">
+      <article class="impact-guide" data-impact-card data-active="true" aria-labelledby="impact-guide-title-interface-design">
+          <div class="impact-guide-head">
+            <span class="ys-section-tag" data-site-section-tag data-section-icon="book">UI/UX design</span>
+            <span class="impact-guide-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
+          </div>
+          <div class="impact-guide-main">
+            <span class="impact-guide-display" aria-hidden="true">UX</span>
+            <h3 class="impact-guide-title" id="impact-guide-title-interface-design">Test the flow before development</h3>
+          </div>
+          <button type="button" class="impact-guide-toggle" aria-label="Show the guide on UI/UX design" aria-expanded="true" aria-controls="impact-guide-detail-interface-design" data-impact-toggle hidden></button>
+          <div class="impact-guide-detail" id="impact-guide-detail-interface-design" data-impact-detail>
+            <div class="impact-guide-detail-inner">
+              <p>Try a desk booking prototype and see how to help a user pick another time when their slot is taken.</p>
+              <a class="entry-store market-glass-surface guide-action" data-guide-glass href="/en-au/guides/ui-ux-design-before-development/" data-impact-link aria-label="Read the guide on UI/UX design"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>Read the guide</span></a>
+            </div>
+          </div>
+        </article><article class="impact-guide" data-impact-card aria-labelledby="impact-guide-title-software">
+          <div class="impact-guide-head">
+            <span class="ys-section-tag" data-site-section-tag data-section-icon="book">Custom software</span>
+            <span class="impact-guide-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
+          </div>
+          <div class="impact-guide-main">
+            <span class="impact-guide-display" aria-hidden="true">Code</span>
+            <h3 class="impact-guide-title" id="impact-guide-title-software">Decide what to build first</h3>
+          </div>
+          <button type="button" class="impact-guide-toggle" aria-label="Show the guide on Custom software" aria-expanded="false" aria-controls="impact-guide-detail-software" data-impact-toggle hidden></button>
+          <div class="impact-guide-detail" id="impact-guide-detail-software" data-impact-detail>
+            <div class="impact-guide-detail-inner">
+              <p>Follow a laptop repair to decide which stages, roles and exceptions your first version should handle.</p>
+              <a class="entry-store market-glass-surface guide-action" data-guide-glass href="/en-au/guides/custom-software-for-business-workflows/" data-impact-link aria-label="Read the guide on Custom software"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>Read the guide</span></a>
+            </div>
+          </div>
+        </article><article class="impact-guide" data-impact-card aria-labelledby="impact-guide-title-motion">
+          <div class="impact-guide-head">
+            <span class="ys-section-tag" data-site-section-tag data-section-icon="book">Interactive components &amp; motion</span>
+            <span class="impact-guide-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
+          </div>
+          <div class="impact-guide-main">
+            <span class="impact-guide-display" aria-hidden="true">Motion</span>
+            <h3 class="impact-guide-title" id="impact-guide-title-motion">Make interface changes clear</h3>
+          </div>
+          <button type="button" class="impact-guide-toggle" aria-label="Show the guide on Interactive components &amp; motion" aria-expanded="false" aria-controls="impact-guide-detail-motion" data-impact-toggle hidden></button>
+          <div class="impact-guide-detail" id="impact-guide-detail-motion" data-impact-detail>
+            <div class="impact-guide-detail-inner">
+              <p>Switch billing periods mid-transition and check that the price and selected plan stay in sync.</p>
+              <a class="entry-store market-glass-surface guide-action" data-guide-glass href="/en-au/guides/functional-interface-motion/" data-impact-link aria-label="Read the guide on Interactive components &amp; motion"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>Read the guide</span></a>
+            </div>
+          </div>
+        </article>
+    </div>
+  </section>
+    <section class="website-related-services" id="related-products" aria-labelledby="related-products-title">
+
+    <header class="website-services-intro">
+      <p class="website-services-eyebrow" data-site-section-tag data-section-icon="grid">Related templates</p>
+      <h2 id="related-products-title">Templates for<br>your app launch page.</h2>
+    </header>
+    <ul class="website-services-grid">
+      <li>
+          <a class="website-service-option" href="/en-au/templates/marketlypro/" aria-labelledby="related-product-marketlypro" aria-describedby="related-product-marketlypro-description related-product-marketlypro-pricing">
+            <span class="website-service-thumb"><img class="website-service-image" src="/concept-02/store-assets/marketlypro.webp" alt="" width="800" height="1200" loading="lazy" decoding="async"></span>
+            <div class="website-service-copy">
+              <h3 id="related-product-marketlypro"><bdi>MarketlyPro</bdi></h3>
+              <p id="related-product-marketlypro-description">A one-page Framer layout to introduce an app and give visitors a clear download link.</p>
+            </div>
+            <div class="website-service-footer">
+              <div id="related-product-marketlypro-pricing"><small>Preview price</small><strong><bdi>Free</bdi></strong></div>
+              <span class="website-service-arrow guide-lens" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+            </div>
+          </a>
+        </li><li>
+          <a class="website-service-option" href="/en-au/templates/avelio/" aria-labelledby="related-product-avelio" aria-describedby="related-product-avelio-description related-product-avelio-pricing">
+            <span class="website-service-thumb"><img class="website-service-image" src="/concept-02/store-assets/avelio.webp" alt="" width="800" height="1200" loading="lazy" decoding="async"></span>
+            <div class="website-service-copy">
+              <h3 id="related-product-avelio"><bdi>Avelio</bdi></h3>
+              <p id="related-product-avelio-description">A Framer software site for showing app screens, use cases and the first steps.</p>
+            </div>
+            <div class="website-service-footer">
+              <div id="related-product-avelio-pricing"><small>Preview price</small><strong><bdi>$59</bdi></strong></div>
+              <span class="website-service-arrow guide-lens" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+            </div>
+          </a>
+        </li><li>
+          <a class="website-service-option" href="/en-au/templates/mindspring/" aria-labelledby="related-product-mindspring" aria-describedby="related-product-mindspring-description related-product-mindspring-pricing">
+            <span class="website-service-thumb"><img class="website-service-image" src="/concept-02/store-assets/mindspring.webp" alt="" width="800" height="1200" loading="lazy" decoding="async"></span>
+            <div class="website-service-copy">
+              <h3 id="related-product-mindspring"><bdi>MindSpring</bdi></h3>
+              <p id="related-product-mindspring-description">A multipage Framer website for an app that needs feature pages and a fuller product story.</p>
+            </div>
+            <div class="website-service-footer">
+              <div id="related-product-mindspring-pricing"><small>Preview price</small><strong><bdi>$59</bdi></strong></div>
+              <span class="website-service-arrow guide-lens" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+            </div>
+          </a>
+        </li>
+    </ul>
+  </section><section class="guide-cta layout-cta" id="request" aria-labelledby="guide-cta-title">
+    <div><h2 id="guide-cta-title">Let’s scope your project.</h2><p>Tell me the situation your user is in, the task they need to finish and which devices matter. We can define a first release around that journey.</p></div>
+    <div class="guide-cta-actions"><a class="entry-store market-glass-surface guide-action" data-guide-glass href="/en-au/contact/?service=mobile-apps"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>Scope a mobile app</span></a><a class="entry-contact entry-contact--standalone guide-back" href="/en-au/services/mobile-apps/">Service</a></div>
+  </section>
+    </div>
+  </div>
+  </article>
+</main>
+<footer class="ys-footer" data-yasin-footer></footer>
+</body>
+</html>

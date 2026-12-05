@@ -1,0 +1,10 @@
+:root, :host {
+  --dock-lens-fill: linear-gradient(155deg,#ffffff16,#ffffff03 55%,#ffffff1f);
+  --dock-lens-border: #ffffffd0;
+  --dock-lens-shadow: inset 0 2px 1px #fff,inset 1px 0 1px #ffffffc0,inset -1px 0 1px #ffffff8c,inset 0 -2px 2px #ffffffc0,0 1px 2px #36364240,0 5px 12px -5px #33333b36;
+  --dock-lens-highlight: radial-gradient(ellipse at 8% 0%,#ffffffae,transparent 30%),radial-gradient(ellipse at 100% 110%,#ffffff80,transparent 32%);
+  --dock-lens-filter: saturate(1.3) contrast(1.04);
+  --dock-lens-dark-fill: linear-gradient(160deg,#ffffff19,#ffffff02 60%,#ffffff19);
+  --dock-lens-dark-border: #ffffff55;
+  --dock-lens-dark-shadow: inset 0 1px 1px #ffffff80,inset 0 -1px 1px #ffffff55,0 3px 6px #0005;
+}

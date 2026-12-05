@@ -1,0 +1,96 @@
+body.regional-services-index, body:has([data-regional-service-index]) {
+  --canvas: #f3f4f6;
+  background: var(--canvas);
+}
+html[data-theme="dark"] body:has([data-regional-service-index]),
+body.dark:has([data-regional-service-index]) {
+  --canvas: #1b1d21;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) body:has([data-regional-service-index]) { --canvas: #1b1d21; }
+}
+
+body:has([data-regional-service-index]) > .regional-header {
+  position: absolute;
+  inset: 0 0 auto;
+  background: transparent;
+  border-block-end: 0;
+  backdrop-filter: none;
+  color: #fff;
+}
+body:has([data-regional-service-index]) > .regional-header .regional-mark img {
+  filter: brightness(0) invert(1);
+}
+body:has([data-regional-service-index]) > .regional-header :is(.regional-primary a, .regional-contact-nav) {
+  color: #f2f3fb;
+}
+body:has([data-regional-service-index]) > .regional-header :is(.regional-icon-button, .regional-store-nav) {
+  color: #fff;
+  background: #20294eaa;
+  box-shadow: inset 0 1px 1px #fff5;
+}
+body:has([data-regional-service-index]) > .regional-header :is(.regional-icon-button, .regional-store-nav):hover {
+  background: #20294e;
+}
+body:has([data-regional-service-index]) > .regional-header :focus-visible { outline-color: #fff; }
+
+.regional-main:has(> [data-regional-service-index]) { inline-size: 100%; }
+[data-regional-service-index] { font-family: inherit; }
+[data-regional-service-index] :is(.ys-offer-card, .ys-next-steps) { font-family: inherit; }
+html:is(:lang(es), :lang(de), :lang(zh)) [data-regional-service-index] .av-hero-word {
+  max-inline-size: 100%;
+  white-space: normal;
+}
+
+[data-regional-service-index] .av-filter-bar {
+  --nav-border: #dddee3;
+  --glass-ease: cubic-bezier(.22, .8, .2, 1);
+  isolation: isolate;
+}
+[data-regional-service-index] .av-filter-bar .liquid-lens {
+  position: absolute;
+  border-radius: 999px;
+  border: 1px solid var(--dock-lens-border);
+  background: var(--dock-lens-fill);
+  box-shadow: var(--dock-lens-shadow);
+  pointer-events: none;
+  transition: transform .45s var(--glass-ease), width .45s var(--glass-ease), height .4s var(--glass-ease);
+}
+[data-regional-service-index] .av-filter-bar .liquid-lens::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: inherit;
+  background: var(--dock-lens-highlight);
+}
+[data-regional-service-index] .av-filter-bar .liquid-nav-item {
+  z-index: 1;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+}
+[data-regional-service-index] .av-filter-bar .liquid-nav-item:not([data-selected="true"]):hover {
+  background: color-mix(in srgb, var(--card) 65%, transparent);
+}
+[data-regional-service-index] .av-filter-bar .liquid-nav-item:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -4px;
+}
+body.dark [data-regional-service-index] .av-filter-bar {
+  --nav-border: #ffffff20;
+}
+body.dark [data-regional-service-index] .av-filter-bar .liquid-lens {
+  border-color: var(--dock-lens-dark-border);
+  background: var(--dock-lens-dark-fill);
+  box-shadow: var(--dock-lens-dark-shadow);
+}
+[data-regional-service-index] .av-filter-bar .liquid-lens:not([style]) { visibility: hidden; }
+[data-regional-service-index] .ys-next-header .market-kicker { display: inline-block; }
+
+@media (width < 470px) {
+  [data-regional-service-index] .av-filter-bar { border-radius: 20px; }
+  html:is(:lang(es), :lang(de), :lang(zh)) [data-regional-service-index] .av-services-hero h1 {
+    font-size: clamp(2.35rem, 10vw, 3.5rem);
+  }
+  [data-regional-service-index] .ys-offer-action { text-align: center; white-space: normal; }
+}

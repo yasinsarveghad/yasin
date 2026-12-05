@@ -232,13 +232,16 @@ body.store-active .page-frame{width:min(1280px,calc(100% - 240px))}body.store-ac
   pointer-events: none;
 }
 .market-hero-art > span {
-  background: var(--spotlight-light-image) center / cover no-repeat;
+  background: center / cover no-repeat;
   opacity: 0;
+}
+.market-hero-art > :is([data-current], [data-incoming]) {
+  background-image: var(--spotlight-light-image);
 }
 .market-hero-art > [data-current] { opacity: 1; }
 .market-hero-art > [data-incoming] { z-index: 1; }
 .market-hero-art { z-index: 0; }
-:is(html[data-theme=dark], body.dark) .market-hero-art > span {
+:is(html[data-theme=dark], body.dark) .market-hero-art > :is([data-current], [data-incoming]) {
   background-image: var(--spotlight-dark-image);
 }
 .market-hero > :not(.market-hero-art) { position: relative; z-index: 1; }

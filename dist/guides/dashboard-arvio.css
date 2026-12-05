@@ -1,0 +1,381 @@
+.arvio-guide {
+  --arvio-space: clamp(58px, 8vw, 104px);
+  --arvio-radius: clamp(19px, 2.4vw, 28px);
+  --arvio-surface: color-mix(in srgb, var(--guide-paper) 86%, var(--guide-bg));
+  --arvio-visual: color-mix(in srgb, var(--guide-blue) 56%, var(--guide-bg));
+  --arvio-line: color-mix(in srgb, var(--guide-ink) 12%, transparent);
+  --arvio-shadow: 0 2px 6px #15223808, 0 16px 38px -27px #15223870;
+  max-inline-size: 1100px;
+  margin-inline: auto;
+}
+html[data-theme='dark'] .arvio-guide { --arvio-shadow: 0 15px 44px -22px #000b; }
+.arvio-guide :is(figure,img) { min-inline-size: 0; }
+.arvio-guide img { display: block; max-inline-size: 100%; block-size: auto; }
+.arvio-guide p { color: var(--guide-muted); }
+.arvio-guide .guide-section { margin-block: var(--arvio-space); }
+.arvio-guide .arvio-sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  padding: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.arvio-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+  align-items: center;
+  gap: clamp(20px,3.5vw,42px);
+  padding-block: clamp(60px,9.5vw,124px) clamp(48px,8vw,104px);
+}
+.arvio-hero-copy { z-index: 1; min-inline-size: 0; container-type: inline-size; }
+.arvio-hero h1 {
+  font-size: clamp(2.5rem,13.6cqi,4.625rem);
+  font-weight: 640;
+  line-height: 1.02;
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+html[lang='fa'] .arvio-hero h1 { font-size: clamp(2.15rem,11.8cqi,4.125rem); line-height: 1.26; }
+.arvio-hero-lead { max-inline-size: 42ch; margin-block-start: 20px; font-size: clamp(1.05rem,2vw,1.225rem); line-height: 1.55; text-wrap: pretty; }
+.arvio-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 12px; margin-block-start: 25px; }
+.arvio-actions a { text-decoration: none; }
+.arvio-hero .guide-byline { justify-content: flex-start; margin-block: 20px; }
+.arvio-hero-media {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-self: center;
+  min-inline-size: 0;
+  padding: clamp(16px,2.4vw,30px);
+  overflow: clip;
+  overflow-clip-margin: 10px;
+  isolation: isolate;
+}
+.arvio-hero-media::before {
+  position: absolute;
+  z-index: -1;
+  inset: 3% 0 0;
+  background: var(--arvio-visual);
+  mask-image: radial-gradient(ellipse 68% 67% at 62% 53%, #000 25%, transparent 100%);
+  content: '';
+}
+.arvio-hero-frame {
+  --arvio-tilt: 1;
+  --arvio-perspective: perspective(1500px) rotateZ(calc(5deg * var(--arvio-tilt))) rotateX(9deg) rotateY(calc(-15deg * var(--arvio-tilt)));
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: clamp(4px, .9vw, 9px);
+  border: 1px solid var(--arvio-line);
+  border-radius: clamp(11px,2.4vw,20px);
+  background: var(--arvio-surface);
+  box-shadow: 0 15px 33px -15px color-mix(in srgb, var(--guide-ink) 37%, transparent), 0 1px 8px color-mix(in srgb, var(--guide-ink) 8%, transparent);
+  transform: var(--arvio-perspective);
+}
+html[dir='rtl'] .arvio-hero-frame { --arvio-tilt: -1; }
+html[dir='rtl'] .arvio-hero-media::before { mask-image: radial-gradient(ellipse 68% 67% at 38% 53%, #000 25%, transparent 100%); }
+.arvio-window-bar { display: flex; gap: 6px; block-size: clamp(12px,2vw,22px); padding-inline: 7px; align-items: center; }
+.arvio-window-bar i { inline-size: 6px; block-size: 6px; border-radius: 50%; background: #a4afc8; }
+.arvio-hero-frame img { inline-size: 100%; aspect-ratio: 1440 / 1024; object-fit: contain; border-radius: clamp(7px,1vw,12px); }
+
+/* The template's logo lane becomes a strip of dashboard sources. */
+.arvio-signals { position: relative; display: flex; gap: 8px; align-items: center; max-inline-size: 485px; }
+.arvio-signal-list { display: flex; gap: 5px 16px; flex-wrap: wrap; list-style: none; color: var(--guide-muted); font-size: .78rem; font-weight: 650; }
+.arvio-signal-viewport { display: none; min-inline-size: 0; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 10% 90%, transparent); }
+.arvio-signal-track, .arvio-signal-group { display: flex; align-items: center; inline-size: max-content; }
+.arvio-signal-group { list-style: none; gap: 64px; padding-inline-end: 64px; }
+.arvio-signal-group li { display: flex; align-items: center; gap: 8px; color: var(--guide-muted); font-size: .9rem; font-weight: 660; white-space: nowrap; }
+.arvio-signal-group svg { inline-size: 19px; block-size: 19px; opacity: .8; }
+.arvio-guide .arvio-signal-pause { flex: 0 0 44px; display: grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: 50%; color: var(--guide-ink); cursor: pointer; }
+.arvio-signal-pause i { inline-size: 9px; block-size: 11px; border-inline: 2px solid currentColor; }
+.arvio-signal-pause[aria-pressed='true'] i { inline-size: 0; block-size: 0; border-block: 5px solid transparent; border-inline: 0; border-inline-start: 7px solid currentColor; }
+
+/* Three-card introduction and the alternating product rows. */
+.arvio-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px 34px; }
+.arvio-heading > :first-child { flex: 1 1 0; min-inline-size: 0; }
+.arvio-heading h2 { max-inline-size: 20ch; }
+.arvio-heading p { flex: 0 1 36ch; max-inline-size: 38ch; font-size: 1rem; line-height: 1.57; text-wrap: pretty; }
+.arvio-guide .arvio-heading--center { display: grid; justify-items: center; text-align: center; }
+.arvio-guide .arvio-heading--center > :is(h2,p) { max-inline-size: 25ch; }
+.arvio-guide .arvio-heading--center p { max-inline-size: 61ch; margin: 0; }
+.arvio-heading--center h2 span { color: var(--guide-muted); }
+.arvio-guide .guide-section h2 {
+  font-size: clamp(2rem, 4.12vw, 3.55rem);
+  font-weight: 630;
+  letter-spacing: -.051em;
+  line-height: 1.09;
+}
+html[lang='fa'] .arvio-guide .guide-section h2 { font-size: clamp(1.75rem,3.67vw,3.25rem); letter-spacing: normal; line-height: 1.36; }
+.arvio-guide h3 { font-size: clamp(1.15rem,1.8vw,1.43rem); font-weight: 630; line-height: 1.23; letter-spacing: -.024em; text-wrap: balance; }
+html[lang='fa'] .arvio-guide h3 { line-height: 1.44; }
+.arvio-badge { display: inline-flex; align-items: center; gap: 8px; margin-block-end: 14px; padding: 6px 12px; border-radius: 999px; font-size: .76rem; font-weight: 660; }
+.arvio-badge i { inline-size: 7px; block-size: 7px; flex: none; border-radius: 50%; background: var(--guide-accent); }
+
+.arvio-guide .arvio-introduction {
+  position: relative;
+  isolation: isolate;
+  padding-block: clamp(36px,6.5vw,80px);
+  margin-block-start: 0;
+}
+.arvio-introduction::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: color-mix(in srgb, var(--guide-paper) 40%, var(--guide-bg));
+  border-radius: 30px;
+  content: '';
+}
+.arvio-three { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); grid-auto-rows: 1fr; gap: clamp(14px,2.4vw,26px); }
+.arvio-overview-cards { padding-inline: clamp(0px,2.4vw,24px); }
+.arvio-overview-card, .arvio-step, .arvio-benefit {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  padding: clamp(18px,2.7vw,32px);
+  border-radius: var(--arvio-radius);
+  background: var(--guide-paper);
+  box-shadow: var(--arvio-shadow);
+}
+.arvio-overview-card { min-block-size: 345px; gap: 24px; }
+.arvio-overview-card p, .arvio-step p, .arvio-benefit p { margin-block-start: 8px; max-inline-size: 40ch; font-size: .96rem; line-height: 1.57; text-wrap: pretty; }
+.arvio-overview-card figure {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.27;
+  overflow: clip;
+  margin-block-start: auto;
+  border-radius: clamp(13px,1.6vw,18px);
+  background: var(--arvio-surface);
+}
+.arvio-overview-card figure img { inline-size: 100%; object-fit: cover; }
+.arvio-toc { display: flex; justify-content: center; margin-block-start: 25px; }
+.arvio-toc .layout-toc { max-inline-size: min(100% - 24px, 690px); }
+
+.arvio-features { display: grid; gap: clamp(42px,8vw,80px); }
+.arvio-feature { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: center; gap: clamp(24px,4.8vw,48px); }
+.arvio-feature--reverse .arvio-visual-frame { order: 2; }
+.arvio-visual-frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.44;
+  overflow: clip;
+  border-radius: var(--arvio-radius);
+  background: linear-gradient(var(--guide-stage-wash),var(--guide-stage-wash)),var(--product-card-gradient);
+  box-shadow: var(--arvio-shadow);
+}
+.arvio-visual-frame > div { inline-size: 93%; margin-inline-start: -8%; padding: 5px; border-radius: 14px; background: #eef0f8; box-shadow: 0 18px 28px #12234a28; transform: perspective(900px) rotateY(11deg) rotateZ(-3deg) translateY(8%); }
+.arvio-feature--reverse .arvio-visual-frame > div { margin-inline-start: 8%; transform: perspective(900px) rotateY(-11deg) rotateZ(3deg) translateY(8%); }
+html[dir='rtl'] .arvio-visual-frame > div { transform: perspective(900px) rotateY(-11deg) rotateZ(3deg) translateY(8%); }
+html[dir='rtl'] .arvio-feature--reverse .arvio-visual-frame > div { transform: perspective(900px) rotateY(11deg) rotateZ(-3deg) translateY(8%); }
+.arvio-visual-frame img { inline-size: 100%; border-radius: 10px; }
+.arvio-feature-copy { padding: clamp(2px,2vw,20px); }
+.arvio-feature-copy h2 { max-inline-size: 19ch; }
+.arvio-feature-copy p { margin-block: 14px 22px; max-inline-size: 45ch; line-height: 1.57; text-wrap: pretty; }
+.arvio-inputs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 11px 12px; list-style: none; }
+.arvio-inputs li { display: flex; align-items: center; gap: 8px; color: var(--guide-ink); font-size: .9rem; }
+.arvio-inputs svg { flex: 0 0 17px; inline-size: 17px; block-size: 17px; color: var(--guide-accent); }
+
+/* Illustrated workflow cards, then the tabbed interface and live sample. */
+.arvio-step-list { list-style: none; }
+.arvio-step { min-block-size: 365px; gap: 22px; }
+.arvio-step-number { display: inline-flex; align-items: center; gap: 7px; align-self: start; padding: 5px 10px; border-radius: 999px; color: var(--guide-accent); font-size: .76rem; font-weight: 680; }
+.arvio-step-number span { color: var(--guide-muted); }
+.arvio-step figure { display: grid; place-items: center; min-block-size: 112px; margin-block-start: auto; border-radius: 16px; background: var(--arvio-visual); }
+.arvio-step img { inline-size: min(91%, 248px); }
+
+.arvio-interface-selector {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(210px, 1fr) minmax(0,2fr);
+  align-items: center;
+  gap: clamp(14px,2.8vw,32px);
+  min-inline-size: 0;
+  margin: 0;
+  padding: clamp(16px,3.6vw,40px);
+  overflow: clip;
+  border: 0;
+  border-radius: clamp(22px,3vw,38px);
+  background: var(--arvio-surface);
+  box-shadow: var(--arvio-shadow);
+}
+.arvio-interface-options { z-index: 1; display: grid; gap: 10px; }
+.arvio-option { position: relative; min-inline-size: 0; padding: 5px; border-radius: 14px; }
+.arvio-option input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; }
+.arvio-option label { display: flex; min-block-size: 46px; gap: 10px; align-items: center; border-radius: 12px; padding-inline: 7px; cursor: pointer; }
+.arvio-option input:focus-visible + label { outline: 2px solid var(--guide-accent); outline-offset: 3px; }
+.arvio-option:has(input:checked) { background: var(--guide-paper); box-shadow: inset 0 0 0 1px var(--arvio-line), var(--arvio-shadow); }
+.arvio-option-icon, .arvio-benefit-icon { display: inline-flex; align-items: center; flex: none; color: var(--guide-accent); }
+.arvio-option-icon svg { inline-size: 21px; block-size: 21px; }
+.arvio-benefit-icon svg { inline-size: 27px; block-size: 27px; }
+.arvio-option label strong { color: var(--guide-ink); font-size: .97rem; font-weight: 650; }
+.arvio-option p { min-block-size: 0; font-size: .88rem; line-height: 1.51; }
+.arvio-option p > span { display: block; padding: 0 7px 8px; }
+.arvio-interface-visuals { min-inline-size: 0; }
+.arvio-interface-panel { position: relative; overflow: clip; padding: 7px; border-radius: clamp(13px,2vw,20px); background: #e4e9f5; box-shadow: 0 16px 34px -18px #1623458a; }
+.arvio-interface-panel + .arvio-interface-panel { margin-block-start: 14px; }
+.arvio-interface-panel img { inline-size: 100%; border-radius: 11px; }
+.arvio-lens-caption { position: absolute; inset-inline-start: 14px; inset-block-end: 14px; padding: 5px 11px; border-radius: 999px; color: var(--guide-ink); font-size: .73rem; font-weight: 650; }
+@supports selector(:has(input:checked)) {
+  [data-arvio-tabs]:not([data-arvio-ready]) .arvio-option:not(:has(input:checked)) .arvio-option-note { display: none; }
+  .arvio-interface-visuals { display: grid; }
+  [data-arvio-tabs]:not([data-arvio-ready]) .arvio-interface-panel { display: none; grid-area: 1 / 1; margin-block: 0; }
+  [data-arvio-tabs]:not([data-arvio-ready]):has(input[value='0']:checked) [data-arvio-panel='0'],
+  [data-arvio-tabs]:not([data-arvio-ready]):has(input[value='1']:checked) [data-arvio-panel='1'],
+  [data-arvio-tabs]:not([data-arvio-ready]):has(input[value='2']:checked) [data-arvio-panel='2'] { display: block; }
+}
+[data-arvio-ready] .arvio-option-note { display: grid; grid-template-rows: 0fr; opacity: 0; }
+[data-arvio-ready] .arvio-option-note > p { overflow: clip; }
+[data-arvio-ready] [data-arvio-selected] .arvio-option-note { grid-template-rows: 1fr; opacity: 1; }
+[data-arvio-ready] .arvio-interface-visuals, .arvio-queues[data-arvio-ready] { display: grid; }
+.arvio-guide [data-arvio-ready] :is(.arvio-interface-panel, .gd-dash-view) {
+  display: block;
+  grid-area: 1 / 1;
+  z-index: 0;
+  margin-block: 0;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  animation: none;
+}
+.arvio-guide [data-arvio-ready] :is(.arvio-interface-panel, .gd-dash-view)[aria-hidden='false'] {
+  z-index: 1;
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+.arvio-dispatch { margin-block-start: clamp(36px,5vw,60px); }
+.arvio-dispatch > p { max-inline-size: 67ch; margin-block: 10px 22px; }
+.arvio-dispatch .arvio-verify { max-inline-size: 80ch; margin-block-start: 16px; }
+.arvio-dispatch .arvio-verify strong { color: var(--guide-ink); }
+#dashboard-lab { scroll-margin-block-start: 28px; }
+.arvio-guide .gd-dash-board-mark { display: inline-flex; inline-size: auto; block-size: auto; background: none; }
+.arvio-guide .gd-dash-board-mark svg { inline-size: 22px; block-size: 22px; }
+.arvio-guide .gd-dash-table-wrap summary:focus-visible { outline-offset: -2px; }
+.arvio-disclosure-body { display: flow-root; min-block-size: 0; }
+.arvio-confirmation { display: grid; gap: 5px; padding: 0 7px 7px; }
+.arvio-confirmation button { min-block-size: 44px; padding: 7px 9px; border-radius: 8px; color: var(--guide-ink); font: inherit; font-weight: 620; text-align: start; text-wrap: pretty; cursor: pointer; }
+.arvio-confirmation button:focus-visible { outline-offset: -2px; }
+.arvio-guide .arvio-confirm-status { min-block-size: 2.8em; padding: 0; font-size: .78rem; line-height: 1.4; }
+[data-arvio-confirmed] .arvio-confirm-status { color: var(--guide-accent); font-weight: 620; }
+
+/* Benefits and the final two-column comparison. */
+.arvio-benefit { min-block-size: 220px; gap: 22px; justify-content: space-between; }
+.arvio-benefit h3 { font-size: clamp(1.1rem,1.65vw,1.35rem); }
+.arvio-comparison-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: center; gap: clamp(22px,4vw,42px); }
+.arvio-comparison-grid header p { max-inline-size: 40ch; margin-block: 16px 24px; }
+.arvio-matrix-shell { min-inline-size: 0; overflow: clip; padding: 5px; border-radius: 23px; background: var(--arvio-visual); box-shadow: var(--arvio-shadow); }
+.arvio-matrix { inline-size: 100%; min-inline-size: 0; overflow: clip; border-collapse: separate; border-spacing: 0; table-layout: fixed; border-radius: 18px; background: var(--guide-paper); font-size: clamp(.74rem,1.25vw,.94rem); line-height: 1.32; text-align: start; }
+.arvio-matrix :is(th,td) { padding: clamp(8px,1.35vw,15px); text-align: start; overflow-wrap: anywhere; }
+.arvio-matrix thead th { color: var(--guide-ink); font-weight: 680; }
+.arvio-matrix thead th:first-child { inline-size: 33%; }
+.arvio-matrix :is(th,td):nth-child(2) { color: var(--guide-accent); background: color-mix(in srgb, var(--guide-blue) 58%, var(--guide-paper)); font-weight: 660; }
+.arvio-matrix tbody td:last-child { color: var(--guide-muted); }
+.arvio-matrix tbody :is(th,td) { border-block-start: 1px solid var(--arvio-line); }
+.arvio-metric-notes { margin-block-start: 26px; padding: 15px 0; border-block: 1px solid var(--arvio-line); }
+.arvio-metric-notes summary { min-block-size: 44px; padding-block: 8px; cursor: pointer; color: var(--guide-ink); font-weight: 620; }
+.arvio-metric-notes p { margin-block: 6px 12px; }
+.arvio-metric-notes dl { display: grid; gap: 8px; }
+.arvio-metric-notes dt { color: var(--guide-ink); font-weight: 620; }
+.arvio-metric-notes dd { color: var(--guide-muted); }
+.arvio-metric-visual { margin-block-start: 14px; padding: 13px 15px; border-radius: 16px; }
+.arvio-guide .arvio-comparison .guide-faq { margin-block-start: 24px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .arvio-hero-frame { animation: arvio-hero-in 1.15s var(--guide-ease) 1s backwards; }
+  html[dir='rtl'] .arvio-hero-frame { --arvio-entry-x: -150px; }
+  .arvio-hero-copy > :is(h1,.arvio-hero-lead,.arvio-actions,.guide-byline,.arvio-signals) { animation: arvio-hero-copy .85s var(--guide-ease) var(--arvio-copy-delay, 0s) backwards; }
+  .arvio-guide[data-arvio-hero-paused] :is(.arvio-hero-frame, .arvio-hero-copy > *) { animation-play-state: paused; }
+  .arvio-hero-lead { --arvio-copy-delay: .18s; }
+  .arvio-actions { --arvio-copy-delay: .4s; }
+  .arvio-hero .guide-byline { --arvio-copy-delay: .58s; }
+  .arvio-hero .arvio-signals { --arvio-copy-delay: .8s; }
+  .arvio-signals[data-arvio-moving] .arvio-signal-viewport { display: block; }
+  .arvio-signals[data-arvio-moving] .arvio-signal-list { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .arvio-signals[data-arvio-moving] .arvio-signal-track { animation: arvio-signals-slide 22s linear infinite; }
+  html[dir='rtl'] .arvio-signal-track { --arvio-track-offset: 50%; }
+  .arvio-signals:is([data-paused], [data-arvio-offscreen]) .arvio-signal-track { animation-play-state: paused; }
+  .arvio-guide [data-arvio-revealed] { animation: arvio-rise .82s cubic-bezier(.2,.8,.25,1.04) calc(.2s + var(--arvio-index,0) * .2s) both; }
+  .arvio-option-note { transition: grid-template-rows 320ms var(--guide-ease), opacity 240ms ease; }
+  .arvio-guide [data-arvio-ready] :is(.arvio-interface-panel, .gd-dash-view) {
+    translate: 0 5px;
+    transition: opacity 320ms cubic-bezier(.44,0,.56,1), translate 320ms var(--guide-ease), visibility 0s linear 320ms;
+  }
+  .arvio-guide [data-arvio-ready] :is(.arvio-interface-panel, .gd-dash-view)[aria-hidden='false'] { translate: none; transition-delay: 0s; }
+  .arvio-guide .gd-dash-table-wrap summary i { transition: rotate 260ms var(--guide-ease); }
+  .arvio-confirmation button { transition: scale 160ms var(--guide-ease); }
+  .arvio-confirmation button:active { scale: .98; }
+  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+    .arvio-guide :is(.gd-dash-table-wrap details, .arvio-metric-notes)::details-content {
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transition: block-size 320ms var(--guide-ease), opacity 240ms ease, content-visibility 320ms allow-discrete;
+    }
+    .arvio-guide :is(.gd-dash-table-wrap details, .arvio-metric-notes)[open]::details-content { block-size: auto; opacity: 1; }
+  }
+  @media (hover: hover) and (pointer:fine) {
+    .arvio-overview-card img, .arvio-step img, .arvio-benefit-icon, .arvio-visual-frame > div { transition: transform .5s var(--guide-ease); }
+    .arvio-visual-frame > div { transition-property: transform, scale, translate; }
+    .arvio-overview-card:hover img { transform: perspective(1200px) translateY(-5px) rotateX(5deg) scale(1.045); }
+    .arvio-step:hover img { transform: translateY(-6px) scale(1.035); }
+    .arvio-benefit:hover .arvio-benefit-icon { transform: translateY(-3px); }
+    .arvio-visual-frame:hover > div { scale: 1.03; translate: 0 -7px; }
+  }
+}
+@keyframes arvio-hero-in {
+  from { opacity: .02; translate: var(--arvio-entry-x, 150px) 0; }
+}
+@keyframes arvio-hero-copy { from { opacity: .65; transform: translateY(32px); } }
+@keyframes arvio-signals-slide { to { transform: translateX(var(--arvio-track-offset,-50%)); } }
+@keyframes arvio-rise { from { opacity: .45; transform: translateY(40px); } }
+
+@media (max-width: 930px) {
+  .arvio-inputs { grid-template-columns: minmax(0,1fr); }
+  .arvio-overview-card, .arvio-step, .arvio-benefit { padding: 18px; }
+  .arvio-step-list, .arvio-benefit-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .arvio-step { min-block-size: 320px; }
+  .arvio-comparison-grid { grid-template-columns: minmax(0,1fr); }
+  .arvio-comparison-grid header { text-align: center; }
+  .arvio-comparison-grid header p { margin-inline: auto; }
+  .arvio-matrix-shell { inline-size: min(100%, 560px); margin-inline: auto; }
+}
+@media (max-width: 810px) {
+  .arvio-hero { grid-template-columns: minmax(0,1fr); gap: 18px; }
+  .arvio-hero-copy { inline-size: min(100%, 550px); }
+  .arvio-hero-media { inline-size: min(100%, 640px); margin-inline: auto; }
+  .arvio-hero-frame { --arvio-entry-x: 46px; --arvio-perspective: perspective(1500px) rotateX(4deg); }
+  html[dir='rtl'] .arvio-hero-frame { --arvio-entry-x: -46px; }
+}
+@media (max-width: 650px) {
+  .arvio-hero { padding-block: clamp(38px,12vw,80px) 25px; }
+  .arvio-hero h1 { font-size: clamp(2.36rem,12.5cqi,4.4rem); }
+  html[lang='fa'] .arvio-hero h1 { font-size: clamp(1.95rem,11.1cqi,3.9rem); }
+  .arvio-hero-media { padding: 9px 4px 17px; }
+  .arvio-hero-frame { --arvio-perspective: none; }
+  .arvio-guide .arvio-heading { display: grid; align-items: start; gap: 8px; }
+  .arvio-guide :is(.arvio-heading h2,.arvio-heading>p) { max-inline-size: none; }
+  .arvio-guide .arvio-heading p { margin: 0; }
+  .arvio-three { grid-template-columns: minmax(0,1fr); grid-auto-rows: auto; }
+  .arvio-overview-cards { padding-inline: 11px; }
+  .arvio-feature { grid-template-columns: minmax(0,1fr); }
+  .arvio-feature--reverse .arvio-visual-frame { order: 0; }
+  .arvio-feature-copy { padding: 0; }
+  .arvio-inputs { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .arvio-overview-card, .arvio-step, .arvio-benefit { min-block-size: 0; }
+  .arvio-interface-selector { grid-template-columns: minmax(0,1fr); }
+  .arvio-interface-visuals { grid-row: 1; }
+  .arvio-lens-caption { display: none; }
+  .arvio-benefit { gap: 16px; }
+  .arvio-comparison-grid header { text-align: start; }
+  .arvio-comparison-grid header p { margin-inline: 0; }
+}
+@media (max-width: 359px) {
+  .arvio-inputs { grid-template-columns: minmax(0,1fr); }
+}

@@ -1,7 +1,9 @@
 (() => {
   const key = 'yasin-welcome-signature-v2';
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  if (reducedMotion.matches) return;
+  const compact = matchMedia('(pointer: coarse), (max-width: 599px)');
+  const skipIntro = () => reducedMotion.matches || compact.matches || navigator.connection?.saveData;
+  if (skipIntro()) return;
   try {
     if (localStorage.getItem(key)) return;
   } catch {
@@ -16,7 +18,7 @@
   } else play();
 
   function play() {
-    if (reducedMotion.matches || document.querySelector('.welcome-curtain')) return;
+    if (skipIntro() || document.querySelector('.welcome-curtain')) return;
     document.querySelector('.portfolio-route-wave')?.remove();
     const curtain = document.createElement('div');
     curtain.className = 'welcome-curtain';

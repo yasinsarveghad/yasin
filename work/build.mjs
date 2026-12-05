@@ -2,7 +2,7 @@ import {mkdirSync, writeFileSync} from 'node:fs';
 import {projects} from './projects.mjs';
 import {details} from './project-details.mjs';
 
-const origin = 'https://yasin-portfolio.titanaraino.chatgpt.site';
+import {alternateTags, editorialAlternates, origin} from '../locales/seo.mjs';
 const assets = '/concept-02/work-assets/artwork/';
 const collection = '/concept-02/#/work';
 const escape = value => String(value).replace(/[&<>"']/g, char => ({
@@ -114,6 +114,7 @@ projects.forEach((project, index) => {
 <title>${title} · Yasin Sarveghad</title>
 <meta name="description" content="${description}">
 <link rel="canonical" href="${canonical}">
+${alternateTags(editorialAlternates('work/' + project.slug, url(project.slug)))}
 <meta property="og:type" content="article">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
@@ -122,16 +123,17 @@ projects.forEach((project, index) => {
 <link rel="icon" type="image/svg+xml" sizes="any" href="/concept-02/favicon/favicon.svg?v=yasin-4"><link rel="apple-touch-icon" sizes="180x180" href="/concept-02/favicon/favicon-light-180.png?v=yasin-4">
 <link rel="stylesheet" href="/sidefolio/dist/fonts.css">
 <link rel="stylesheet" href="/concept-02/glass-action.css?v=1">
-<link rel="stylesheet" href="/concept-02/site-footer.css?v=social-pointer">
+<link rel="stylesheet" href="/concept-02/site-footer.css?v=text-fade">
 <link rel="stylesheet" href="/work/project.css?v=8">
+<script type="module" src="/concept-02/site-scroll.mjs?v=1"></script>
 </head>
 <body class="wk-page wk-${project.id}">
 <script src="/concept-02/shell-context.js"></script>
 ${projectPage(project,related,'en')}
 <template id="wk-persian">${projectPage(project,related,'fa')}</template>
 <footer class="ys-footer" data-yasin-footer></footer>
-<script defer src="/kaviyan-concept/portfolio-nav.js?revision=work-projects-4"></script>
-<script type="module" src="/work/project.mjs?v=4"></script>
+<script defer src="/kaviyan-concept/portfolio-nav.js?v=regional-copy-217"></script>
+<script type="module" src="/work/project.mjs?v=regional-copy-217"></script>
 <script type="module" src="/concept-02/site-footer.mjs?v=social-pointer"></script>
 </body>
 </html>

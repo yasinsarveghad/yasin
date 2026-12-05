@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en-GB" dir="ltr" data-market="en-GB" data-fixed-locale="en">
+<head>
+<meta charset="utf-8">
+<title>How to diagnose slow pages, broken forms and failed integrations · Yasin Sarveghad</title>
+<meta name="description" content="Learn how to reproduce a website problem, narrow down the failing step and confirm the repair. Follow a contact form that looks successful even when a request fails.">
+<link rel="canonical" href="https://yasin.titanaraino.chatgpt.site/guides/website-troubleshooting-guide/">
+<link rel="alternate" hreflang="en-US" href="https://yasin.titanaraino.chatgpt.site/guides/website-troubleshooting-guide/">
+<link rel="alternate" hreflang="es-ES" href="https://yasin.titanaraino.chatgpt.site/es-es/guides/website-troubleshooting-guide/">
+<link rel="alternate" hreflang="de-DE" href="https://yasin.titanaraino.chatgpt.site/de-de/guides/website-troubleshooting-guide/">
+<link rel="alternate" hreflang="zh-CN" href="https://yasin.titanaraino.chatgpt.site/zh-cn/guides/website-troubleshooting-guide/">
+<link rel="alternate" hreflang="zh-TW" href="https://yasin.titanaraino.chatgpt.site/zh-tw/guides/website-troubleshooting-guide/">
+<link rel="alternate" hreflang="fa-IR" href="https://yasin.titanaraino.chatgpt.site/guides/website-troubleshooting-guide/fa/">
+<link rel="alternate" hreflang="ar-AE" href="https://yasin.titanaraino.chatgpt.site/ar-ae/guides/website-troubleshooting-guide/">
+<link rel="alternate" hreflang="en" href="https://yasin.titanaraino.chatgpt.site/guides/website-troubleshooting-guide/">
+<link rel="alternate" hreflang="fa" href="https://yasin.titanaraino.chatgpt.site/guides/website-troubleshooting-guide/fa/">
+<link rel="alternate" hreflang="x-default" href="https://yasin.titanaraino.chatgpt.site/guides/website-troubleshooting-guide/">
+<meta property="og:title" content="How to diagnose slow pages, broken forms and failed integrations · Yasin Sarveghad">
+<meta property="og:description" content="Learn how to reproduce a website problem, narrow down the failing step and confirm the repair. Follow a contact form that looks successful even when a request fails.">
+<meta property="og:url" content="https://yasin.titanaraino.chatgpt.site/guides/website-troubleshooting-guide/">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image" content="https://yasin.titanaraino.chatgpt.site/concept-02/work-assets/artwork/integrations-hero.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","name":"How to diagnose slow pages, broken forms and failed integrations","description":"Learn how to reproduce a website problem, narrow down the failing step and confirm the repair. Follow a contact form that looks successful even when a request fails.","url":"https://yasin.titanaraino.chatgpt.site/guides/website-troubleshooting-guide/","inLanguage":"en-GB","headline":"How to diagnose slow pages, broken forms and failed integrations","author":{"@type":"Person","name":"Yasin Sarveghad","url":"https://yasin.titanaraino.chatgpt.site/en-gb/about/"},"image":"https://yasin.titanaraino.chatgpt.site/concept-02/work-assets/artwork/integrations-hero.webp"}</script>
+<script>window.PortfolioRegional={"code":"en-GB","language":"en","dir":"ltr","path":"guides/website-troubleshooting-guide","route":"services","template":"/guides/website-troubleshooting-guide/index.html","stringsAsset":"/locales/shared-locale-copy/38747fc0768a5889953f.js","title":"How to diagnose slow pages, broken forms and failed integrations · Yasin Sarveghad"};</script>
+<script src="/locales/shared-locale-copy/38747fc0768a5889953f.js"></script>
+<script src="/locales/shared-locale-bootstrap.js?v=1"></script>
+
+
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+
+
+
+
+
+
+
+
+
+
+
+
+
+<meta property="og:type" content="article">
+
+
+
+
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/concept-02/favicon/favicon.svg?v=yasin-4">
+<link rel="apple-touch-icon" sizes="180x180" href="/concept-02/favicon/favicon-light-180.png?v=yasin-4">
+
+<script>try { const theme=localStorage.getItem('yasin-portfolio-theme'); document.documentElement.dataset.theme=['light','dark'].includes(theme)?theme:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'; } catch {}</script>
+<link rel="stylesheet" href="/sidefolio/dist/fonts.css">
+<link rel="stylesheet" href="/concept-02/entry-navigation.css?v=19">
+<link rel="stylesheet" href="/concept-02/connect-card.css?v=header-actions">
+<link rel="stylesheet" href="/concept-02/route-wave.css?v=4">
+<link rel="stylesheet" href="/concept-02/site-footer.css?v=text-fade">
+<link rel="stylesheet" href="/guides/website-guide.css?v=5">
+<link rel="stylesheet" href="/guides/layouts/shared.css?v=1">
+<link rel="stylesheet" href="/guides/layouts/operations.css?v=4">
+<link rel="stylesheet" href="/guides/support-zenvix.css?v=1">
+<link rel="stylesheet" href="/guides/website-related-services.css?v=4">
+<link rel="stylesheet" href="/kaviyan-concept/faq.css?v=question-box">
+<link rel="stylesheet" href="/guides/guide-materials.css?v=1">
+<link rel="stylesheet" href="/concept-02/section-tags.css?v=1">
+<link rel="stylesheet" href="/guides/related-guides-expandable.css?v=1">
+<script defer src="/concept-02/route-wave.js?v=4"></script>
+<script defer src="/concept-02/shell-context.js?v=regional-copy-217"></script>
+<script defer src="/kaviyan-concept/portfolio-nav.js?v=regional-entry-218"></script>
+<script type="module" src="/concept-02/site-footer.mjs?v=regional-copy-217"></script>
+<script type="module" src="/concept-02/site-scroll.mjs?v=guide-mobile"></script>
+<script type="module" src="/guides/layouts/shared-ui.mjs?v=2"></script>
+<script type="module" src="/guides/support-zenvix-ui.mjs?v=1"></script>
+<script type="module" src="/guides/related-guides-expandable.mjs?v=1"></script>
+
+<script type="module" src="/locales/shared-locale-ui.mjs?v=2"></script>
+</head>
+<body class="guide-page" data-site-scroll-anchors data-guide-service="technical-support">
+<a class="guide-skip" href="#guide-main">Skip to content</a>
+<main class="guide-wrap" id="guide-main" tabindex="-1">
+  <article aria-labelledby="guide-title" class="guide-bespoke">
+<div class="ops-guide ops-support">
+    <div class="zenvix" data-zenvix>
+    <header class="zenvix-hero" data-zenvix-hero data-zenvix-section="hero">
+      <div class="zenvix-hero-copy">
+        <span class="ys-section-tag" data-section-icon="services">Website troubleshooting</span>
+        <h1 id="guide-title"><span class="zenvix-title-line">Find the cause.</span> <span class="zenvix-title-line">Verify the fix.</span></h1>
+        <p>Learn how to reproduce a website problem, narrow down the failing step and confirm the repair. Follow a contact form that looks successful even when a request fails.</p>
+        <div class="zenvix-hero-actions"><a class="entry-store market-glass-surface guide-action guide-action--jump" data-guide-glass href="#example"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></span><span>Follow the test case</span></a><a href="/en-gb/contact/?service=technical-support" class="entry-contact entry-contact--standalone">Request a diagnosis</a></div>
+        <div class="guide-byline"><a href="/en-gb/about/"><img src="/sidefolio/dist/assets/yasin-sarveghad.webp" alt="" width="32" height="32">Yasin Sarveghad</a><time datetime="2026-12-04">4 December 2026</time></div>
+      </div>
+      <figure class="zenvix-trace" aria-labelledby="zenvix-trace-caption">
+    <figcaption class="zenvix-visually-hidden" id="zenvix-trace-caption">Illustrative trace. The form reported success on eight attempts, but only seven reached the destination. Test case TEST-021 is the missing record.</figcaption>
+    <div class="zenvix-trace-stage" aria-hidden="true">
+      <div class="zenvix-orbit zenvix-orbit--outer"></div><div class="zenvix-orbit zenvix-orbit--inner"></div>
+      <div class="zenvix-readout zenvix-trace-tally">
+        <div><span>Test requests delivered</span><strong>7 <small>/ 8</small></strong></div>
+        <span class="zenvix-trace-status"><i></i>One missing</span>
+      </div>
+      <div class="zenvix-trace-connector"></div>
+      <div class="zenvix-readout zenvix-trace-chart">
+        <header><span><strong>Delivery trace</strong><small>Illustrative data</small></span><bdi dir="ltr">TEST-021</bdi></header>
+        <div class="zenvix-chart-bars">
+          <div><span class="zenvix-chart-well"><span class="zenvix-chart-bar" style="--zenvix-bar:43%"></span></span><small>01</small></div><div><span class="zenvix-chart-well"><span class="zenvix-chart-bar" style="--zenvix-bar:64%"></span></span><small>02</small></div><div><span class="zenvix-chart-well"><span class="zenvix-chart-bar" style="--zenvix-bar:52%"></span></span><small>03</small></div><div><span class="zenvix-chart-well"><span class="zenvix-chart-bar zenvix-chart-bar--selected" style="--zenvix-bar:94%"></span></span><small>04</small></div><div><span class="zenvix-chart-well"><span class="zenvix-chart-bar" style="--zenvix-bar:66%"></span></span><small>05</small></div><div><span class="zenvix-chart-well"><span class="zenvix-chart-bar" style="--zenvix-bar:86%"></span></span><small>06</small></div><div><span class="zenvix-chart-well"><span class="zenvix-chart-bar" style="--zenvix-bar:57%"></span></span><small>07</small></div><div><span class="zenvix-chart-well"><span class="zenvix-chart-bar" style="--zenvix-bar:73%"></span></span><small>08</small></div>
+        </div>
+        <div class="zenvix-chart-key"><span><i></i>Record arrived</span><span><i></i>No record</span></div>
+      </div>
+    </div>
+  </figure>
+    </header>
+    <section class="zenvix-strip" data-zenvix-strip data-zenvix-section="evidence" aria-labelledby="zenvix-evidence-title">
+    <div class="zenvix-strip-content" data-zenvix-reveal="strip">
+      <div class="zenvix-strip-head">
+        <h2 id="zenvix-evidence-title" tabindex="-1">Evidence to gather before making a change</h2>
+        <button class="zenvix-strip-pause guide-lens" type="button" data-zenvix-pause data-zenvix-pause-label="Pause the evidence strip" data-zenvix-resume-label="Resume the evidence strip" aria-label="Pause the evidence strip" aria-pressed="false" hidden><span aria-hidden="true"></span></button>
+      </div>
+      <div class="zenvix-strip-window"><div class="zenvix-strip-track"><ul><li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M7 13h5m-5 3h9"/></svg><span>Page URL</span></li><li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M4 12h16m-8-8a14 14 0 0 1 0 16m0-16a14 14 0 0 0 0 16"/></svg><span>Browser</span></li><li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10 18h4"/></svg><span>Device</span></li><li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg><span>Time of failure</span></li><li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h8l8 8-7 7-8-8V5Z"/><circle cx="8.5" cy="8.5" r="1"/></svg><span>Reference ID</span></li><li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span>Expected result</span></li><li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M7 15v-4m5 4V8m5 7V5"/></svg><span>Observed result</span></li></ul><ul class="zenvix-strip-clone" aria-hidden="true"><li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M7 13h5m-5 3h9"/></svg><span>Page URL</span></li><li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M4 12h16m-8-8a14 14 0 0 1 0 16m0-16a14 14 0 0 0 0 16"/></svg><span>Browser</span></li><li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10 18h4"/></svg><span>Device</span></li><li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg><span>Time of failure</span></li><li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h8l8 8-7 7-8-8V5Z"/><circle cx="8.5" cy="8.5" r="1"/></svg><span>Reference ID</span></li><li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span>Expected result</span></li><li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M7 15v-4m5 4V8m5 7V5"/></svg><span>Observed result</span></li></ul></div></div>
+    </div>
+  </section>
+    <section class="zenvix-pillars" data-zenvix-pillars data-zenvix-section="pillars" aria-labelledby="zenvix-pillars-title">
+      <header class="zenvix-pillars-head" data-zenvix-reveal="head">
+        <h2 id="zenvix-pillars-title">Start with what you can observe.</h2>
+        <p>Capture one repeatable example before making changes. Record the page, the steps, the expected result and what happened. Then follow the action across the interface, the application and any external tool until you find the first step that behaves differently.</p>
+      </header>
+      <div class="zenvix-pillar-grid">
+        <article class="zenvix-pillar" data-zenvix-reveal="pillar" style="--zenvix-card-index:0">
+          <span class="zenvix-pillar-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11 16-7-6 16-3-7-7-2Zm7 2 5-5"/></svg></span><div><h3>Broken interaction</h3><p>Check where the user gets stuck.</p></div><div class="zenvix-preview-panel"><header><strong>Form trace</strong><bdi dir="ltr">TEST-021</bdi></header>
+      <ul><li><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg> Browser validation</span><strong>Passed</strong></li><li><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11 16-7-6 16-3-7-7-2Zm7 2 5-5"/></svg> Destination record</span><strong>Missing</strong></li></ul>
+      <p class="zenvix-preview-footer">Compare the receipt with the actual record.</p></div>
+        </article><article class="zenvix-pillar" data-zenvix-reveal="pillar" style="--zenvix-card-index:1">
+          <span class="zenvix-pillar-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0m-8 0 4-5"/></svg></span><div><h3>Slow page</h3><p>Measure the delay people feel.</p></div><div class="zenvix-preview-panel"><header><strong>Load baseline</strong><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10 18h4"/></svg></header>
+      <div class="zenvix-preview-metric"><span class="zenvix-preview-chip">Mobile · test run</span><strong>3.8 s</strong><span>Until main content appears</span></div>
+      <p class="zenvix-preview-footer">Repeat under the same network conditions.</p></div>
+        </article><article class="zenvix-pillar" data-zenvix-reveal="pillar" style="--zenvix-card-index:2">
+          <span class="zenvix-pillar-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 14 4-4m-6 6-1 1a3 3 0 0 1-4-4l4-4a3 3 0 0 1 4 0m2 6a3 3 0 0 0 4 0l4-4a3 3 0 0 0-4-4l-1 1"/></svg></span><div><h3>Unreliable integration</h3><p>Trace what happens between systems.</p></div><div class="zenvix-preview-panel"><header><strong>Delivery log</strong><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 14 4-4m-6 6-1 1a3 3 0 0 1-4-4l4-4a3 3 0 0 1 4 0m2 6a3 3 0 0 0 4 0l4-4a3 3 0 0 0-4-4l-1 1"/></svg></header>
+      <div class="zenvix-preview-note"><span class="zenvix-preview-note-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h8l8 8-7 7-8-8V5Z"/><circle cx="8.5" cy="8.5" r="1"/></svg></span><div><strong><bdi dir="ltr">TEST-021</bdi></strong><small>Contact form handoff</small></div></div>
+      <p class="zenvix-preview-note-text">The destination received no record for this test.</p><p class="zenvix-preview-footer">Check the required field before retrying.</p></div>
+        </article>
+      </div>
+    </section>
+  </div>
+    <div class="ops-support-toc"><nav class="layout-toc" aria-label="On this page"><details open class="guide-toc guide-lens">
+    <summary>On this page<span aria-hidden="true">⌄</span></summary>
+    <ul><li><a href="#choose">Choose a symptom</a></li><li><a href="#example">Trace one incident</a></li><li><a href="#essentials">Repair principles</a></li><li><a href="#decision">Retest before release</a></li><li><a href="#prepare">Gather the evidence</a></li></ul>
+  </details></nav></div>
+    <section class="ops-section ops-triage" id="choose" aria-labelledby="choose-title">
+    <header class="ops-section-head">
+    <span class="ys-section-tag" data-section-icon="book">First check</span>
+    <h2 id="choose-title">What is going wrong?</h2>
+    <p class="ops-muted">Choose the symptom you can observe, then find the earliest point that behaves differently.</p>
+  </header>
+    <fieldset class="ops-triage-field">
+      <legend>Choose an issue to troubleshoot</legend>
+      <div class="ops-triage-choices">
+        <label class="ops-triage-choice">
+          <input type="radio" name="support-issue" value="0" aria-controls="ops-triage-0" checked>
+          <span>Broken interaction</span>
+        </label><label class="ops-triage-choice">
+          <input type="radio" name="support-issue" value="1" aria-controls="ops-triage-1">
+          <span>Slow page</span>
+        </label><label class="ops-triage-choice">
+          <input type="radio" name="support-issue" value="2" aria-controls="ops-triage-2">
+          <span>Unreliable integration</span>
+        </label>
+      </div>
+      <div class="ops-triage-panels">
+        <section id="ops-triage-0" class="ops-triage-panel" data-ops-case="0" aria-labelledby="ops-triage-heading-0">
+          <div class="ops-triage-main"><p class="ops-kicker">Broken interaction</p><h3 id="ops-triage-heading-0">Check where the user gets stuck.</h3><p class="ops-muted">Start with the exact input and device. Confirm whether validation, submission or the confirmation message fails, then repair the first incorrect state.</p></div>
+          <dl class="ops-triage-result guide-lens"><div><dt>What the repair covers</dt><dd>One affected journey, a focused fix and a regression check</dd></div><div><dt>What to check next</dt><dd>Add a repeatable check for the same flow before modifying adjacent features.</dd></div></dl>
+        </section><section id="ops-triage-1" class="ops-triage-panel" data-ops-case="1" aria-labelledby="ops-triage-heading-1">
+          <div class="ops-triage-main"><p class="ops-kicker">Slow page</p><h3 id="ops-triage-heading-1">Measure the delay people feel.</h3><p class="ops-muted">Capture a baseline using a real device or realistic network conditions. Check whether the wait comes from the main content, a slow interaction or late layout changes before selecting a fix.</p></div>
+          <dl class="ops-triage-result guide-lens"><div><dt>What the repair covers</dt><dd>A baseline, an identified bottleneck and before-and-after checks</dd></div><div><dt>What to check next</dt><dd>Monitor real user performance after release when enough data is available.</dd></div></dl>
+        </section><section id="ops-triage-2" class="ops-triage-panel" data-ops-case="2" aria-labelledby="ops-triage-heading-2">
+          <div class="ops-triage-main"><p class="ops-kicker">Unreliable integration</p><h3 id="ops-triage-heading-2">Trace what happens between systems.</h3><p class="ops-muted">Follow a single record through both tools. Check whether the destination received it, whether retrying can duplicate it and how the team learns about an unresolved failure.</p></div>
+          <dl class="ops-triage-result guide-lens"><div><dt>What the repair covers</dt><dd>One failing handoff, safe retry behavior and a clear failure status</dd></div><div><dt>What to check next</dt><dd>Review similar handoffs after confirming the first repair under normal and degraded conditions.</dd></div></dl>
+        </section>
+      </div>
+    </fieldset>
+  </section>
+    <section class="ops-section ops-incident" id="example" aria-labelledby="example-title">
+    <header class="ops-section-head">
+    <span class="ys-section-tag" data-section-icon="book">Incident walkthrough</span>
+    <h2 id="example-title">A form said “sent.” The request wasn’t there.</h2>
+    <p class="ops-muted">Keep the same test reference from first report to final verification.</p>
+  </header>
+    <div class="ops-incident-layout ops-incident-case">
+      <div class="ops-incident-reference guide-lens">
+        <div><p class="ops-kicker">Illustrative incident</p><h3>Contact form delivery</h3></div>
+        <dl><div><dt>Test reference</dt><dd><bdi>TEST-021</bdi></dd></div></dl>
+      </div>
+      <fieldset class="ops-case-selector" data-ops-stage-selector="incident">
+    <legend class="ops-case-sr">Incident investigation stages</legend>
+    <div class="ops-case-controls">
+      <label class="ops-case-choice guide-lens">
+        <input type="radio" name="ops-incident-stage" value="0" aria-controls="ops-incident-panel-0" checked>
+        <span class="ops-case-index" aria-hidden="true">01</span>
+        <span>Symptom</span>
+      </label><label class="ops-case-choice guide-lens">
+        <input type="radio" name="ops-incident-stage" value="1" aria-controls="ops-incident-panel-1">
+        <span class="ops-case-index" aria-hidden="true">02</span>
+        <span>Cause</span>
+      </label><label class="ops-case-choice guide-lens">
+        <input type="radio" name="ops-incident-stage" value="2" aria-controls="ops-incident-panel-2">
+        <span class="ops-case-index" aria-hidden="true">03</span>
+        <span>Verify</span>
+      </label>
+    </div>
+    <div class="ops-case-panels">
+      <section
+        class="ops-case-panel" id="ops-incident-panel-0" data-ops-stage-panel="0"
+        aria-labelledby="ops-incident-heading-0">
+        <div class="ops-case-copy">
+          <p class="ops-kicker">Symptom</p>
+          <h3 id="ops-incident-heading-0">Send a test enquiry.</h3><p class="ops-muted">A team hears that contact requests are missing. A test submission displays success, but the expected reference never appears in the destination tool.</p>
+
+        </div>
+        <dl class="ops-case-fields guide-lens"><div><dt>Form state</dt><dd>“Sent” displayed</dd></div><div><dt>Destination</dt><dd>No record at the destination</dd></div></dl>
+      </section><section
+        class="ops-case-panel" id="ops-incident-panel-1" data-ops-stage-panel="1"
+        aria-labelledby="ops-incident-heading-1">
+        <div class="ops-case-copy">
+          <p class="ops-kicker">Cause</p>
+          <h3 id="ops-incident-heading-1">Check the point where it failed.</h3><p class="ops-muted">A reference ID connects the submission to a recorded error. The destination expects a field the form no longer sends. That narrows the issue to the handoff.</p>
+          <div class="ops-case-detail guide-lens"><strong>Restore the expected field and status.</strong><p>The form sends the required field and displays success only after the request is stored. If the handoff fails, the team can see the failure and the customer gets a clear next step.</p></div>
+        </div>
+        <dl class="ops-case-fields guide-lens"><div><dt>Finding</dt><dd>Field mismatch found</dd></div><div><dt>Evidence</dt><dd>Submission and destination compared</dd></div><div><dt>Repair state</dt><dd>Failure state is visible</dd></div></dl>
+      </section><section
+        class="ops-case-panel" id="ops-incident-panel-2" data-ops-stage-panel="2"
+        aria-labelledby="ops-incident-heading-2">
+        <div class="ops-case-copy">
+          <p class="ops-kicker">Verify</p>
+          <h3 id="ops-incident-heading-2">Test all the meaningful outcomes.</h3><p class="ops-muted">A valid submission arrives once. A missing field is flagged before submission. A simulated outage produces a recoverable state with enough context for the team.</p>
+
+        </div>
+        <dl class="ops-case-fields guide-lens"><div><dt>Valid request</dt><dd>One record in the destination</dd></div><div><dt>Missing field</dt><dd>The form explains the correction</dd></div><div><dt>Destination unavailable</dt><dd>The team can retry the request</dd></div></dl>
+      </section>
+    </div>
+  </fieldset>
+    </div>
+  </section>
+    <section class="ops-section ops-support-basics" id="essentials" aria-labelledby="essentials-title">
+      <header class="ops-section-head">
+    <span class="ys-section-tag" data-section-icon="book">Diagnostic practice</span>
+    <h2 id="essentials-title">Make the repair repeatable.</h2>
+
+  </header>
+      <div class="ops-support-basics-grid"><div class="ops-basic"><p class="ops-kicker">Evidence</p><h3>Make the problem repeatable.</h3><p class="ops-muted">Write down the steps, browser or device, time and a reference ID if one exists. Repeat with test data in a safe environment and compare against a known working attempt.</p></div><div class="ops-basic"><p class="ops-kicker">Diagnosis</p><h3>Find the first step that breaks.</h3><p class="ops-muted">Compare what the page shows with what the application records. Then check whether the next system accepted the handoff. A success message can hide a failure downstream.</p></div><div class="ops-basic"><p class="ops-kicker">Repair</p><h3>Change the smallest relevant part.</h3><p class="ops-muted">Fix the condition that caused the failure. Keep the change easy to review and test, and preserve a route to the last working version in case the release needs to be reversed.</p></div><div class="ops-basic"><p class="ops-kicker">Verification</p><h3>Try success and failure before release.</h3><p class="ops-muted">Retest the original case, an ordinary successful case and an edge case. Check whether the repaired flow tells the user what happened and leaves the team enough information to follow up.</p></div></div>
+    </section>
+    <section class="ops-section ops-retest" id="decision" aria-labelledby="decision-title">
+    <div>
+      <header class="ops-section-head">
+    <span class="ys-section-tag" data-section-icon="book">Release decision</span>
+    <h2 id="decision-title">Can the team release the fix?</h2>
+    <p class="ops-muted">Set a decision for each outcome before touching the live site.</p>
+  </header>
+      <dl class="ops-retest-rules"><div><dt>A normal test request arrives once</dt><dd class="ops-muted">Confirm the record and user-facing status agree.</dd></div><div><dt>A required value is missing</dt><dd class="ops-muted">Check that the form keeps other inputs and tells the user what to correct.</dd></div><div><dt>The destination is unavailable</dt><dd class="ops-muted">Release only after the request can be recovered and the team can see the failure.</dd></div></dl>
+    </div>
+    <fieldset class="ops-retest-field guide-lens">
+      <legend>Contact form release check</legend>
+      <label><input type="checkbox"><span><strong>Normal request</strong><small>One stored record</small></span></label><label><input type="checkbox"><span><strong>Missing field</strong><small>Useful correction message</small></span></label><label><input type="checkbox"><span><strong>Destination offline</strong><small>Visible retry path</small></span></label>
+    </fieldset>
+  </section>
+    <section class="ops-section ops-preparation" id="prepare" aria-labelledby="prepare-title">
+    <header class="ops-section-head">
+    <span class="ys-section-tag" data-section-icon="book">Fix brief</span>
+    <h2 id="prepare-title">What to share when you request a fix.</h2>
+
+  </header>
+    <ul class="ops-preparation-list">
+      <li><h3>The exact page and steps</h3><p class="ops-muted">Share the link, the expected result and the steps that produce the problem. A screenshot or recording can help when the issue is intermittent.</p></li><li><h3>A safe test record</h3><p class="ops-muted">Use dummy information or a sanitized reference. Tell the team which accounts or environments can be used for testing.</p></li><li><h3>The impact of the issue</h3><p class="ops-muted">Explain who is affected, how often it happens and any workaround the team uses. That helps prioritize the fix and choose what to verify.</p></li>
+    </ul>
+  </section>
+    <section class="site-question-box" id="questions" aria-labelledby="questions-heading" data-question-box>
+    <header class="site-question-box__intro">
+      <span class="site-question-box__tag" data-site-section-tag data-section-icon="question">Questions and answers</span>
+      <h2 id="questions-heading">Frequently asked questions</h2>
+
+    </header>
+    <div class="site-question-box__panel concept-faq">
+      <details class="concept-faq-item" open>
+        <summary id="questions-question-0"><span class="concept-faq-question">What if the issue only happens sometimes?</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+        <div class="concept-faq-body"><div><p>Capture several examples with timestamps, devices and reference IDs. Look for what the failed attempts have in common and what differs from a successful attempt.</p></div></div>
+      </details><details class="concept-faq-item">
+        <summary id="questions-question-1"><span class="concept-faq-question">How do I know the fix really worked?</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+        <div class="concept-faq-body"><div><p>Agree on observable acceptance checks. Repeat the original steps, try normal and failure cases, and verify that the expected outcome is visible in the destination system.</p></div></div>
+      </details>
+    </div>
+  </section>
+    <section class="guide-section guide-related impact-guides" id="related" aria-labelledby="guide-related" data-impact-guides>
+    <h2 id="guide-related">Related guides</h2>
+    <div class="impact-guides-rail">
+      <article class="impact-guide" data-impact-card data-active="true" aria-labelledby="impact-guide-title-websites">
+          <div class="impact-guide-head">
+            <span class="ys-section-tag" data-site-section-tag data-section-icon="book">Custom websites</span>
+            <span class="impact-guide-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
+          </div>
+          <div class="impact-guide-main">
+            <span class="impact-guide-display" aria-hidden="true">Web</span>
+            <h3 class="impact-guide-title" id="impact-guide-title-websites">Plan a business website</h3>
+          </div>
+          <button type="button" class="impact-guide-toggle" aria-label="Show the guide on Custom websites" aria-expanded="true" aria-controls="impact-guide-detail-websites" data-impact-toggle hidden></button>
+          <div class="impact-guide-detail" id="impact-guide-detail-websites" data-impact-detail>
+            <div class="impact-guide-detail-inner">
+              <p>Follow an enquiry from search to your team and see what to verify before launch.</p>
+              <a class="entry-store market-glass-surface guide-action" data-guide-glass href="/en-gb/guides/modern-business-websites/" data-impact-link aria-label="Read the guide on Custom websites"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>Read the guide</span></a>
+            </div>
+          </div>
+        </article><article class="impact-guide" data-impact-card aria-labelledby="impact-guide-title-software">
+          <div class="impact-guide-head">
+            <span class="ys-section-tag" data-site-section-tag data-section-icon="book">Custom software</span>
+            <span class="impact-guide-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
+          </div>
+          <div class="impact-guide-main">
+            <span class="impact-guide-display" aria-hidden="true">Code</span>
+            <h3 class="impact-guide-title" id="impact-guide-title-software">Decide what to build first</h3>
+          </div>
+          <button type="button" class="impact-guide-toggle" aria-label="Show the guide on Custom software" aria-expanded="false" aria-controls="impact-guide-detail-software" data-impact-toggle hidden></button>
+          <div class="impact-guide-detail" id="impact-guide-detail-software" data-impact-detail>
+            <div class="impact-guide-detail-inner">
+              <p>Follow a laptop repair to decide which stages, roles and exceptions your first version should handle.</p>
+              <a class="entry-store market-glass-surface guide-action" data-guide-glass href="/en-gb/guides/custom-software-for-business-workflows/" data-impact-link aria-label="Read the guide on Custom software"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>Read the guide</span></a>
+            </div>
+          </div>
+        </article><article class="impact-guide" data-impact-card aria-labelledby="impact-guide-title-automation">
+          <div class="impact-guide-head">
+            <span class="ys-section-tag" data-site-section-tag data-section-icon="book">Workflow automation</span>
+            <span class="impact-guide-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
+          </div>
+          <div class="impact-guide-main">
+            <span class="impact-guide-display" aria-hidden="true">Flow</span>
+            <h3 class="impact-guide-title" id="impact-guide-title-automation">Automate a repeated handoff</h3>
+          </div>
+          <button type="button" class="impact-guide-toggle" aria-label="Show the guide on Workflow automation" aria-expanded="false" aria-controls="impact-guide-detail-automation" data-impact-toggle hidden></button>
+          <div class="impact-guide-detail" id="impact-guide-detail-automation" data-impact-detail>
+            <div class="impact-guide-detail-inner">
+              <p>Run a return through connected tools and see where a teammate makes the approval decision.</p>
+              <a class="entry-store market-glass-surface guide-action" data-guide-glass href="/en-gb/guides/workflow-automation-guide/" data-impact-link aria-label="Read the guide on Workflow automation"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>Read the guide</span></a>
+            </div>
+          </div>
+        </article>
+    </div>
+  </section>
+    <section class="website-related-services" id="related-products" aria-labelledby="related-products-title">
+
+    <header class="website-services-intro">
+      <p class="website-services-eyebrow" data-site-section-tag data-section-icon="grid">Related templates</p>
+      <h2 id="related-products-title">Templates to compare<br>key website paths.</h2>
+    </header>
+    <ul class="website-services-grid">
+      <li>
+          <a class="website-service-option" href="/en-gb/templates/aspectly-pro/" aria-labelledby="related-product-aspectly-pro" aria-describedby="related-product-aspectly-pro-description related-product-aspectly-pro-pricing">
+            <span class="website-service-thumb"><img class="website-service-image" src="/concept-02/store-assets/aspectly-pro.webp" alt="" width="800" height="1200" loading="lazy" decoding="async"></span>
+            <div class="website-service-copy">
+              <h3 id="related-product-aspectly-pro"><bdi>Aspectly Pro</bdi></h3>
+              <p id="related-product-aspectly-pro-description">A Framer storefront to look at while reviewing the path from a collection to a product.</p>
+            </div>
+            <div class="website-service-footer">
+              <div id="related-product-aspectly-pro-pricing"><small>Preview price</small><strong><bdi>$19</bdi></strong></div>
+              <span class="website-service-arrow guide-lens" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+            </div>
+          </a>
+        </li><li>
+          <a class="website-service-option" href="/en-gb/templates/shoply-pro/" aria-labelledby="related-product-shoply-pro" aria-describedby="related-product-shoply-pro-description related-product-shoply-pro-pricing">
+            <span class="website-service-thumb"><img class="website-service-image" src="/concept-02/store-assets/shoply-pro.webp" alt="" width="800" height="1200" loading="lazy" decoding="async"></span>
+            <div class="website-service-copy">
+              <h3 id="related-product-shoply-pro"><bdi>Shoply Pro</bdi></h3>
+              <p id="related-product-shoply-pro-description">A Webflow storefront to compare product and collection layouts on mobile.</p>
+            </div>
+            <div class="website-service-footer">
+              <div id="related-product-shoply-pro-pricing"><small>Preview price</small><strong><bdi>$19</bdi></strong></div>
+              <span class="website-service-arrow guide-lens" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+            </div>
+          </a>
+        </li><li>
+          <a class="website-service-option" href="/en-gb/templates/avelio-premium/" aria-labelledby="related-product-avelio-premium" aria-describedby="related-product-avelio-premium-description related-product-avelio-premium-pricing">
+            <span class="website-service-thumb"><img class="website-service-image" src="/concept-02/store-assets/avelio-premium.webp" alt="" width="800" height="1200" loading="lazy" decoding="async"></span>
+            <div class="website-service-copy">
+              <h3 id="related-product-avelio-premium"><bdi>Avelio Premium</bdi></h3>
+              <p id="related-product-avelio-premium-description">A Webflow service site to compare how visitors move from the service overview to contact.</p>
+            </div>
+            <div class="website-service-footer">
+              <div id="related-product-avelio-premium-pricing"><small>Preview price</small><strong><bdi>$19</bdi></strong></div>
+              <span class="website-service-arrow guide-lens" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+            </div>
+          </a>
+        </li>
+    </ul>
+  </section><section class="guide-cta layout-cta" id="request" aria-labelledby="guide-cta-title">
+    <div><h2 id="guide-cta-title">Let’s scope your project.</h2><p>Send the affected page, what you expect and one example of what happened. We can isolate the failing step and define a check for the repair.</p></div>
+    <div class="guide-cta-actions"><a class="entry-store market-glass-surface guide-action" data-guide-glass href="/en-gb/contact/?service=technical-support"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>Request a technical diagnosis</span></a><a class="entry-contact entry-contact--standalone guide-back" href="/en-gb/services/technical-support/">Service</a></div>
+  </section>
+  </div>
+  </article>
+</main>
+<footer class="ys-footer" data-yasin-footer></footer>
+</body>
+</html>

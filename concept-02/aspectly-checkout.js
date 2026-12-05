@@ -1,14 +1,26 @@
 (() => {
   'use strict';
-  const t = (en, fa) => document.documentElement.lang === 'fa' ? fa : en;
+  const regional = window.PortfolioRegional;
+  const rtl = () => document.documentElement.dir === 'rtl' || document.documentElement.lang === 'fa';
+  const t = (en, fa) => en === '←' ? rtl() ? '→' : en :
+    regional?.t ? regional.t(en,fa) : document.documentElement.lang === 'fa' ? fa : en;
   const esc = value => String(value).replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
   const defaults = { name: '', color: '#fa7900', font: 'system-ui', layout: 'split', density: '3', showProducts: true, headline: '', cta: '' };
   const state = { ...defaults, license: 'personal', path: 'brand', setupChoice: false, paymentMethod: 'card', tab: 'brand', device: 'wide', delivery: 'standard', email: '', notes: '', brandName: '', brandUrl: '', brandCategory: '', brandCountry: '', brandSize: '', brandGoal: '', brandPages: '', brandAssetsStatus: '', brandAudience: '', brandColors: '', brandFont: '', brandTab: 'brand', brandScope: [], logo: '', files: [] };
-  const productSlug = location.pathname?.match(/^\/templates\/([a-z0-9-]+)(?:\/checkout)?\/?$/)?.[1] || 'aspectly-pro';
+  const pathname = regional ? '/' + regional.path.replace(/^\/+/, '') : location.pathname;
+  const productSlug = pathname?.match(/^\/templates\/([a-z0-9-]+)(?:\/checkout)?\/?$/)?.[1] || 'aspectly-pro';
   const productUrl = '/templates/' + productSlug + '/';
   const checkoutUrl=productUrl+'checkout/';
+  function localizedHref(path, params = {}, fragment = '') {
+    const query = new URLSearchParams(params);
+    if (regional) return regional.href(path.replace(/^\/|\/$/g, ''), query.toString(), fragment);
+    const requested = new URLSearchParams(location.search).get('lang');
+    const locale = requested === 'en' || requested === 'fa' ? requested : t('', 'fa');
+    if (locale) query.set('lang', locale);
+    return path + (query.size ? '?' + query : '') + fragment;
+  }
   const draftSuffix = productSlug === 'aspectly-pro' ? '' : ':' + productSlug;
   const sessionKey = 'yasin-aspectly-checkout' + draftSuffix;
   let product, frames, stage='product', checkoutBody, releaseActionGlass;
@@ -29,7 +41,7 @@
       sessionStorage.setItem(sessionKey,JSON.stringify(draft));
     } catch {}
   }
-  const checkoutHref = () => checkoutUrl+'?setup='+state.path+'#'+state.path;
+  const checkoutHref = () => localizedHref(checkoutUrl, {setup:state.path}, '#' + state.path);
   function navigate(step) {
     remember();
     const url=new URL(location.href);
@@ -39,7 +51,8 @@
     show(step);
   }
   function restoreStage() {
-    const selectedSetup=new URLSearchParams(location.search).get('setup');
+    const setup=new URLSearchParams(location.search).get('setup');
+    const selectedSetup=setup==='template' ? 'self' : setup==='branding' ? 'brand' : setup;
     const explicitSetup=selectedSetup==='brand'||selectedSetup==='self';
     if(explicitSetup) {state.path=selectedSetup;state.setupChoice=true;}
     const step=location.hash.slice(1);
@@ -57,8 +70,10 @@
     show(next);
   }
   const studio = () => state.license === 'studio';
-  const amount = () => '$' + (studio() ? product.price + 40 : product.price) + ' USD';
-  const buyLabel = () => !studio() && product.price === 0 ? t('Continue with free license','ادامه با مجوز رایگان') : t('Buy for ', 'خرید با ') + '$' + (studio() ? product.price + 40 : product.price);
+  const formatPrice = value => regional?.price ? regional.price(value,'USD') : '$' + value;
+  const amount = () => formatPrice(studio() ? product.price + 40 : product.price) + (regional ? '' : ' USD');
+  const buyLabel = () => !studio() && product.price === 0 ? t('Continue with free license','ادامه با مجوز رایگان') :
+    t('Buy for {price}', 'خرید با {price}').replace('{price}', formatPrice(studio() ? product.price + 40 : product.price));
   const license = () => studio() ? t('Studio', 'استودیو') : t('Personal', 'شخصی');
   const setupName = () => state.path === 'self' ? t('Self setup', 'راه‌اندازی شخصی') : t('Brand setup', 'راه‌اندازی سفارشی');
   const main = () => document.querySelector('.ap-product');
@@ -87,15 +102,15 @@
       ? cast.character(kai,'/design-system/cloud-companions/assets/').replace('0 0 320 310','0 22 320 220')
       : '<img src="/design-system/cloud-companions/assets/kai.webp" alt="" width="30" height="30">';
     return `<div class="ys-market ap-product${studio() ? ' ap-studio' : ''}"><header class="ap-product-head"><div>
-      <a href="/templates/">${t('Store','فروشگاه')}</a><h1>${esc(product.name)}</h1>
-      <p>${t('A '+product.platform+' website template.','قالب وب‌سایت برای '+product.platform+'.')}</p></div><button class="av-pill av-ask-service ap-ask" type="button" aria-haspopup="dialog" data-ap-action="kai">
+      <a href="${localizedHref('/templates/')}">${t('Store','فروشگاه')}</a><h1>${esc(product.name)}</h1>
+      <p>${t('A {platform} website template.','قالب وب‌سایت برای {platform}.').replace('{platform}', product.platform)}</p></div><button class="av-pill av-ask-service ap-ask" type="button" aria-haspopup="dialog" data-ap-action="kai">
         <span class="av-ask-avatar" aria-hidden="true">${avatar}</span><span dir="auto">${t('Ask Kai','از کای بپرسید')}</span>
       </button></header>
       <div class="ap-grid"><div class="ap-gallery">${photo(0)}<div class="ap-thumbnails">${[1,2,3].map(photo).join('')}</div></div>
       <aside class="ap-rail"><section class="ap-card ap-buy" id="choose-license">
         <fieldset><legend>${t('Choose a license','انتخاب مجوز')}${requirement(true)}</legend>
-          ${choice('license','personal',t('Personal','شخصی'),t('One project','یک پروژه'),'$'+item.price)}
-          ${choice('license','studio',t('Studio','استودیو'),t('Multiple projects','چند پروژه'),'$'+(item.price+40))}
+          ${choice('license','personal',t('Personal','شخصی'),t('One project','یک پروژه'),formatPrice(item.price))}
+          ${choice('license','studio',t('Studio','استودیو'),t('Multiple projects','چند پروژه'),formatPrice(item.price+40))}
         </fieldset><fieldset><legend>${t('Make it yours','روش راه‌اندازی')}${requirement(true)}</legend>
           ${choice('path','self',t('Template only','فقط قالب'),t('Use the template as-is.','از قالب آماده استفاده کنید.'))}
           ${choice('path','brand',t('Brand setup','راه‌اندازی سفارشی'),t('We’ll apply your logo, colors, and typography.','لوگو، رنگ‌ها و فونت برندتان را اعمال می‌کنیم.'))}
@@ -125,7 +140,8 @@
       <div class="ap-total"><strong>${state.path === 'brand' ? t('License price','قیمت مجوز') : t('Total','مبلغ کل')}</strong><bdi>${amount()}</bdi></div></section>`;
   }
   function segment(group, items, active) {
-    return `<div class="ap-segment" role="group" aria-label="${group}">${items.map(([id,label]) =>
+    const groupLabel = group === 'device' ? t('Preview device','دستگاه پیش‌نمایش') : t('Editor sections','بخش‌های ویرایش');
+    return `<div class="ap-segment" role="group" aria-label="${esc(groupLabel)}">${items.map(([id,label]) =>
       `<button type="button" data-ap-${group}="${id}" aria-pressed="${id === active}">${label}</button>`).join('')}</div>`;
   }
   const editorTabs = () => [['brand',t('Brand','برند')],['layout',t('Layout','چیدمان')],['content',t('Content','محتوا')]];
@@ -223,7 +239,7 @@
     ]) + field('brandPages',t('Must-have pages or features','صفحه‌ها یا امکانات ضروری'),'text',
       'maxlength="200" placeholder="'+t('e.g. Shop, FAQ, booking','مثلاً فروشگاه، سؤالات متداول، رزرو')+'"') : '') + `<label class="ap-field"><span class="ap-field-title">${t('Hero layout','چیدمان تصویر اصلی')}${requirement(false)}</span>
       <select name="layout"><option value="split" ${state.layout==='split'?'selected':''}>${t('Split','کنار متن')}</option><option value="stack" ${state.layout==='stack'?'selected':''}>${t('Stacked','زیر متن')}</option></select></label>
-      <label class="ap-field"><span class="ap-field-title">${t('Products per row','محصول در هر ردیف')}${requirement(false)}</span><select name="density">${[2,3,4].map(n=>`<option ${state.density===String(n)?'selected':''}>${n}</option>`).join('')}</select></label>
+      <label class="ap-field"><span class="ap-field-title">${t('Products per row','محصول در هر ردیف')}${requirement(false)}</span><select name="density">${[2,3,4].map(n=>`<option value="${n}" ${state.density===String(n)?'selected':''}>${numberFormat().format(n)}</option>`).join('')}</select></label>
       <label class="ap-switch"><input type="checkbox" name="showProducts" ${state.showProducts?'checked':''}>${t('Show product grid','نمایش گرید محصولات')}</label>${custom?customizationScope():''}`;
     if (active === 'content') return (custom ? field('brandAudience',t('Who is the site for?','مخاطب اصلی سایت کیست؟'),'text','maxlength="140"') +
       briefSelect('brandAssetsStatus',t('Copy and photos','متن‌ها و عکس‌ها'),[
@@ -231,9 +247,9 @@
       ]) : '') + field('headline',t('Hero headline','تیتر اصلی'),'text','maxlength="70"') + field('cta',t('Button label','متن دکمه'),'text','maxlength="24"');
     if (custom) return brandBrief();
     return field('name',t('Store name','نام فروشگاه'),'text','maxlength="40"') +
-      `<label class="ap-field"><span class="ap-field-title">${t('Logo (optional)','لوگو (اختیاری)')}${requirement(false)}</span><input type="file" name="logo" accept="image/png,image/jpeg,image/webp"></label>` +
+      `<label class="ap-field"><span class="ap-field-title">${t('Logo','لوگو')}${requirement(false)}</span><input type="file" name="logo" accept="image/png,image/jpeg,image/webp"></label>` +
       field('color',t('Accent color','رنگ تأکیدی'),'color') +
-      `<label class="ap-field"><span class="ap-field-title">${t('Typography','تایپوگرافی')}${requirement(false)}</span><select name="font">${[['system-ui','System'],['Georgia','Georgia'],['Helvetica','Helvetica']].map(([v,l])=>`<option value="${v}" ${state.font===v?'selected':''}>${l}</option>`).join('')}</select></label>`;
+      `<label class="ap-field"><span class="ap-field-title">${t('Typography','تایپوگرافی')}${requirement(false)}</span><select name="font">${[['system-ui',t('System font','فونت سیستم')],['Georgia','Georgia'],['Helvetica','Helvetica']].map(([v,l])=>`<option value="${v}" ${state.font===v?'selected':''}>${l}</option>`).join('')}</select></label>`;
   }
   function paintPreview() {
     updateAssembly();
@@ -243,8 +259,8 @@
     target.style.setProperty('--ap-brand',state.color);
     target.style.fontFamily = state.font;
     const name = esc(state.name || product.name);
-    target.innerHTML = `<div class="ap-mock-nav">${state.logo ? `<img src="${state.logo}" alt="">` : ''}${name}</div>
-      <div class="ap-mock-hero"><div><strong>${esc(state.headline || state.name || product.name)}</strong><p>${t('Website template','قالب وب‌سایت')}</p><span>${esc(state.cta || t('Shop now','خرید'))}</span></div><img src="${frames[0].src}" alt=""></div>
+    target.innerHTML = `<div class="ap-mock-nav" translate="no">${state.logo ? `<img src="${state.logo}" alt="">` : ''}${name}</div>
+      <div class="ap-mock-hero"><div><strong translate="no">${esc(state.headline || state.name || product.name)}</strong><p>${t('Website template','قالب وب‌سایت')}</p><span translate="no">${esc(state.cta || t('Shop now','خرید'))}</span></div><img src="${frames[0].src}" alt=""></div>
       ${state.showProducts ? `<div class="ap-mock-items" style="--count:${state.density}">${Array.from({length:Number(state.density)},(_,i)=>`<img src="${frames[i%3+1].src}" alt="">`).join('')}</div>` : ''}`;
   }
   function selfSetup() {
@@ -272,7 +288,8 @@
     ['11-50','11–50 people','۱۱ تا ۵۰ نفر'], ['51-200','51–200 people','۵۱ تا ۲۰۰ نفر'],
     ['201+','201+ people','۲۰۱ نفر یا بیشتر'],
   ];
-  const regionNames = new Intl.DisplayNames([t('en','fa')],{type:'region'});
+  const displayLocale = () => regional?.code || (document.documentElement.lang === 'fa' ? 'fa' : 'en');
+  const numberFormat = () => new Intl.NumberFormat(displayLocale());
   const countryCodes = 'AW AF AO AI AX AL AD AE AR AM AS AQ TF AG AU AT AZ BI BE BJ BQ BF BD BG BH BS BA BL BY BZ BM BO BR BB BN BT BV BW CF CA CC CH CL CN CI CM CD CG CK CO KM CV CR CU CW CX KY CY CZ DE DJ DM DK DO DZ EC EG ER EH ES EE ET FI FJ FK FR FO FM GA GB GE GG GH GI GN GP GM GW GQ GR GD GL GT GF GU GY HK HM HN HR HT HU ID IM IN IO IE IR IQ IS IL IT JM JE JO JP KZ KE KG KH KI KN KR KW LA LB LR LY LC LI LK LS LT LU LV MO MF MA MC MD MG MV MX MH MK ML MT MM ME MN MP MZ MR MS MQ MU MW MY YT NA NC NE NF NG NI NU NL NO NP NR NZ OM PK PA PN PE PH PW PG PL PR KP PT PY PS PF QA RE RO RU RW SA SD SN SG GS SH SJ SB SL SV SM SO PM RS SS ST SR SK SI SE SZ SX SC SY TC TD TG TH TJ TK TM TL TO TT TN TR TV TW TZ UG UA UM UY US UZ VA VC VE VG VI VN VU WF WS YE ZA ZM ZW'.split(' ');
   const localeOptions = items => items.map(([key,en,fa])=>[key,t(en,fa)]);
   function brandSelect(key, label, placeholder, items) {
@@ -372,8 +389,10 @@
     if(menu && !(event.target instanceof Node && menu.contains(event.target))) menu.hidePopover();
   }
   function brandSetup() {
+    const locale=displayLocale();
+    const regionNames=new Intl.DisplayNames([locale],{type:'region'});
     const countries=countryCodes.map(code=>[code,regionNames.of(code)])
-      .sort((a,b)=>a[1].localeCompare(b[1],document.documentElement.lang));
+      .sort((a,b)=>a[1].localeCompare(b[1],locale));
     return `<div class="ap-brand-form">
       <section class="ap-card ap-brand-section" aria-labelledby="ap-brand-identity">
         <h2 id="ap-brand-identity">${t('Brand identity','هویت برند')}</h2>
@@ -563,13 +582,13 @@
       return chars.length > max ? chars.slice(0,max-1).join('')+'…' : value;
     };
     const headline = preview.querySelector('[data-assembly-headline]');
-    const rtl = document.documentElement.lang === 'fa';
-    headline.setAttribute('direction', rtl ? 'rtl' : 'ltr');
+    const rightToLeft = rtl();
+    headline.setAttribute('direction', rightToLeft ? 'rtl' : 'ltr');
     headline.setAttribute('text-anchor', 'start');
-    headline.setAttribute('x', rtl ? '122' : '17');
+    headline.setAttribute('x', rightToLeft ? '122' : '17');
     headline.textContent = fit(state.headline || t('Your headline','تیتر شما'), 17);
     const cta = preview.querySelector('[data-assembly-cta]');
-    cta.setAttribute('direction', rtl ? 'rtl' : 'ltr');
+    cta.setAttribute('direction', rightToLeft ? 'rtl' : 'ltr');
     cta.textContent = fit(state.cta || t('Shop now','خرید کنید'), 15);
     headline.removeAttribute('textLength');
     cta.removeAttribute('textLength');
@@ -633,7 +652,7 @@
       <p class="ap-payment-caption" id="ap-card-preview-note">${t('Field preview · Card entry opens after a secure payment provider is connected.','پیش‌نمایش فیلدها · ورود اطلاعات کارت پس از اتصال درگاه امن فعال می‌شود.')}</p>
       <fieldset class="ap-card-fields" disabled aria-describedby="ap-card-preview-note"><legend class="ap-sr-only">${t('Card details preview','پیش‌نمایش مشخصات کارت')}</legend>
         <label>${t('Card number','شماره کارت')} ${requirement(true)}<input type="text" placeholder="0000 0000 0000 0000" inputmode="numeric" autocomplete="off"></label>
-        <div class="ap-payment-field-pair"><label>${t('Expiration date','تاریخ انقضا')} ${requirement(true)}<input type="text" placeholder="MM / YY" autocomplete="off"></label><label>${t('Security code','کد امنیتی')} ${requirement(true)}<input type="text" placeholder="CVV" autocomplete="off"></label></div>
+        <div class="ap-payment-field-pair"><label>${t('Expiration date','تاریخ انقضا')} ${requirement(true)}<input type="text" placeholder="${esc(t('MM / YY','ماه / سال'))}" autocomplete="off"></label><label>${t('Security code','کد امنیتی')} ${requirement(true)}<input type="text" placeholder="CVV" autocomplete="off"></label></div>
         <h3 class="ap-billing-heading">${t('Billing details','اطلاعات صورتحساب')}</h3>
         <label>${t('Name on card','نام روی کارت')} ${requirement(true)}<input type="text" placeholder="${t('Full name','نام و نام خانوادگی')}" autocomplete="off"></label>
         <label>${t('Billing country or region','کشور یا منطقهٔ صورتحساب')} ${requirement(true)}<select><option>${t('Select country or region','انتخاب کشور یا منطقه')}</option></select></label>
@@ -671,10 +690,11 @@
     const [title,body,action,nextAction]=options[next];
     const step = next==='payment'?2:next==='review'?1:0;
     const stepCount=3;
-    document.title=title+' · '+product.name+' · Yasin Store';
+    document.title=title+' · '+product.name+' · '+t('Yasin Store','فروشگاه یاسین');
     checkoutBody.dataset.stage=next;
-    checkoutBody.innerHTML = `<header class="ap-check-head"><div class="entry-actions"><button type="button" class="entry-contact ap-back" data-ap-action="back"><span aria-hidden="true">${t('←','→')}</span> ${t('Back','بازگشت')}</button></div><a class="ap-check-brand" href="${productUrl}"><img src="/concept-02/favicon/favicon.svg" width="26" height="26" alt=""><span>${esc(product.name)}</span></a><nav class="connect-progress" aria-label="${t('Checkout progress','پیشرفت سفارش')}">
-      <span aria-current="step">${step+1} ${t('of','از')} ${stepCount} · ${[t('Setup','راه‌اندازی'),state.path==='brand'?t('Customize','شخصی‌سازی'):t('Review','مرور'),t('Payment','پرداخت')][step]}</span>
+    const stepNumber = numberFormat();
+    checkoutBody.innerHTML = `<header class="ap-check-head"><div class="entry-actions"><button type="button" class="entry-contact ap-back" data-ap-action="back"><span aria-hidden="true">${t('←','→')}</span> ${t('Back','بازگشت')}</button></div><a class="ap-check-brand" href="${localizedHref(productUrl)}"><img src="/concept-02/favicon/favicon.svg" width="26" height="26" alt=""><span>${esc(product.name)}</span></a><nav class="connect-progress" aria-label="${t('Checkout progress','پیشرفت سفارش')}">
+      <span aria-current="step">${t('{step} of {total}', '{step} از {total}').replace('{step}', stepNumber.format(step+1)).replace('{total}', stepNumber.format(stepCount))} · ${[t('Setup','راه‌اندازی'),state.path==='brand'?t('Customize','شخصی‌سازی'):t('Review','مرور'),t('Payment','پرداخت')][step]}</span>
       <span class="ap-step-dots" aria-hidden="true">${Array.from({length:stepCount},(_,i)=>`<i data-step-state="${i===step?'current':i<step?'done':'upcoming'}"></i>`).join('')}</span></nav></header>
       <form class="ap-flow"><div class="ap-flow-title"><h1 tabindex="-1">${title}</h1><p class="ap-step-requirements">${next==='brand'?t('Brand name and contact email are required. All other details are optional.','نام برند و ایمیل تماس اجباری هستند؛ سایر اطلاعات اختیاری است.'):next==='self'?t('All customization fields are optional. You can continue with the defaults.','تمام تنظیمات اختیاری هستند؛ می‌توانید با پیش‌فرض‌ها ادامه دهید.'):next==='review'&&state.path==='brand'?t('All design preferences are optional. Share only what matters to your brand.','همهٔ ترجیحات طراحی اختیاری‌اند؛ فقط موارد مهم برای برندتان را مشخص کنید.'):next==='review'?t('A contact email is required for digital delivery.','ایمیل تماس برای تحویل دیجیتال اجباری است.'):t('Payment preview · Save your preferred method with your draft.','پیش‌نمایش پرداخت · روش دلخواه را همراه پیش‌نویس ذخیره کنید.')}</p>${next==='brand'? `<p>${t('Tell us how the template should look and work for your brand.','بگویید قالب برای برندتان چه ظاهر و عملکردی داشته باشد.')}</p>`:''}</div><div class="ap-check-grid">${body()}</div><footer class="ap-actions"><span class="ap-action-lens" aria-hidden="true"></span>
       ${next==='self'?button(t('Use defaults','تنظیمات پیش‌فرض'),'defaults'):''}
@@ -952,9 +972,9 @@
       case 'back':
         if(stage==='payment') navigate('review');
         else if(stage==='review') navigate(state.path);
-        else location.assign(productUrl);
+        else location.assign(localizedHref(productUrl));
         break;
-      case 'license': location.assign(productUrl+'#choose-license'); break;
+      case 'license': location.assign(localizedHref(productUrl, {}, '#choose-license')); break;
       case 'setup': navigate(state.path); break;
       case 'review': navigate('review'); break;
       case 'defaults':

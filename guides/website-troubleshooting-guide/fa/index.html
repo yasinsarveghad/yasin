@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-fixed-locale="fa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>چطور کندی صفحه، خرابی فرم و قطع اتصال ابزارها را بررسی کنیم؟ · یاسین سروقد</title>
+<meta name="description" content="یاد بگیرید مشکل سایت را دوباره ایجاد کنید، مرحلهٔ خطادار را پیدا کنید و نتیجهٔ اصلاح را بسنجید. در نمونهٔ این راهنما، فرم پیام موفقیت می‌دهد ولی درخواست به مقصد نمی‌رسد.">
+<link rel="canonical" href="https://yasin.titanaraino.chatgpt.site/guides/website-troubleshooting-guide/fa/">
+<link rel="alternate" hreflang="en-US" href="https://yasin.titanaraino.chatgpt.site/guides/website-troubleshooting-guide/">
+<link rel="alternate" hreflang="es-ES" href="https://yasin.titanaraino.chatgpt.site/es-es/guides/website-troubleshooting-guide/">
+<link rel="alternate" hreflang="de-DE" href="https://yasin.titanaraino.chatgpt.site/de-de/guides/website-troubleshooting-guide/">
+<link rel="alternate" hreflang="zh-CN" href="https://yasin.titanaraino.chatgpt.site/zh-cn/guides/website-troubleshooting-guide/">
+<link rel="alternate" hreflang="zh-TW" href="https://yasin.titanaraino.chatgpt.site/zh-tw/guides/website-troubleshooting-guide/">
+<link rel="alternate" hreflang="fa-IR" href="https://yasin.titanaraino.chatgpt.site/guides/website-troubleshooting-guide/fa/">
+<link rel="alternate" hreflang="ar-AE" href="https://yasin.titanaraino.chatgpt.site/ar-ae/guides/website-troubleshooting-guide/">
+<link rel="alternate" hreflang="en" href="https://yasin.titanaraino.chatgpt.site/guides/website-troubleshooting-guide/">
+<link rel="alternate" hreflang="fa" href="https://yasin.titanaraino.chatgpt.site/guides/website-troubleshooting-guide/fa/">
+<link rel="alternate" hreflang="x-default" href="https://yasin.titanaraino.chatgpt.site/guides/website-troubleshooting-guide/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="چطور کندی صفحه، خرابی فرم و قطع اتصال ابزارها را بررسی کنیم؟">
+<meta property="og:description" content="یاد بگیرید مشکل سایت را دوباره ایجاد کنید، مرحلهٔ خطادار را پیدا کنید و نتیجهٔ اصلاح را بسنجید. در نمونهٔ این راهنما، فرم پیام موفقیت می‌دهد ولی درخواست به مقصد نمی‌رسد.">
+<meta property="og:image" content="https://yasin.titanaraino.chatgpt.site/concept-02/work-assets/artwork/integrations-hero.webp">
+<meta property="og:url" content="https://yasin.titanaraino.chatgpt.site/guides/website-troubleshooting-guide/fa/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/concept-02/favicon/favicon.svg?v=yasin-4">
+<link rel="apple-touch-icon" sizes="180x180" href="/concept-02/favicon/favicon-light-180.png?v=yasin-4">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"چطور کندی صفحه، خرابی فرم و قطع اتصال ابزارها را بررسی کنیم؟","description":"یاد بگیرید مشکل سایت را دوباره ایجاد کنید، مرحلهٔ خطادار را پیدا کنید و نتیجهٔ اصلاح را بسنجید. در نمونهٔ این راهنما، فرم پیام موفقیت می‌دهد ولی درخواست به مقصد نمی‌رسد.","image":"https://yasin.titanaraino.chatgpt.site/concept-02/work-assets/artwork/integrations-hero.webp","mainEntityOfPage":"https://yasin.titanaraino.chatgpt.site/guides/website-troubleshooting-guide/fa/","inLanguage":"fa","dateModified":"2026-12-04","author":{"@type":"Person","name":"یاسین سروقد","url":"https://yasin.titanaraino.chatgpt.site/concept-02/#/about"}}</script>
+<script>try { const theme=localStorage.getItem('yasin-portfolio-theme'); document.documentElement.dataset.theme=['light','dark'].includes(theme)?theme:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'; } catch {}</script>
+<link rel="stylesheet" href="/sidefolio/dist/fonts.css">
+<link rel="stylesheet" href="/concept-02/entry-navigation.css?v=19">
+<link rel="stylesheet" href="/concept-02/connect-card.css?v=header-actions">
+<link rel="stylesheet" href="/concept-02/route-wave.css?v=4">
+<link rel="stylesheet" href="/concept-02/site-footer.css?v=text-fade">
+<link rel="stylesheet" href="/guides/website-guide.css?v=5">
+<link rel="stylesheet" href="/guides/layouts/shared.css?v=1">
+<link rel="stylesheet" href="/guides/layouts/operations.css?v=4">
+<link rel="stylesheet" href="/guides/support-zenvix.css?v=1">
+<link rel="stylesheet" href="/guides/website-related-services.css?v=4">
+<link rel="stylesheet" href="/kaviyan-concept/faq.css?v=question-box">
+<link rel="stylesheet" href="/guides/guide-materials.css?v=1">
+<link rel="stylesheet" href="/concept-02/section-tags.css?v=1">
+<link rel="stylesheet" href="/guides/related-guides-expandable.css?v=1">
+<script defer src="/concept-02/route-wave.js?v=4"></script>
+<script defer src="/concept-02/shell-context.js?v=guide-locale"></script>
+<script defer src="/kaviyan-concept/portfolio-nav.js?v=regional-copy-217"></script>
+<script type="module" src="/concept-02/site-footer.mjs?v=guide-links"></script>
+<script type="module" src="/concept-02/site-scroll.mjs?v=guide-mobile"></script>
+<script type="module" src="/guides/layouts/shared-ui.mjs?v=2"></script>
+<script type="module" src="/guides/support-zenvix-ui.mjs?v=1"></script>
+<script type="module" src="/guides/related-guides-expandable.mjs?v=1"></script>
+</head>
+<body class="guide-page" data-site-scroll-anchors data-guide-service="technical-support">
+<a class="guide-skip" href="#guide-main">رفتن به محتوای اصلی</a>
+<main class="guide-wrap" id="guide-main" tabindex="-1">
+  <article aria-labelledby="guide-title" class="guide-bespoke">
+<div class="ops-guide ops-support">
+    <div class="zenvix" data-zenvix>
+    <header class="zenvix-hero" data-zenvix-hero data-zenvix-section="hero">
+      <div class="zenvix-hero-copy">
+        <span class="ys-section-tag" data-section-icon="services">عیب‌یابی وب‌سایت</span>
+        <h1 id="guide-title"><span class="zenvix-title-line">علت را پیدا کنید.</span> <span class="zenvix-title-line">رفع مشکل را بسنجید.</span></h1>
+        <p>یاد بگیرید مشکل سایت را دوباره ایجاد کنید، مرحلهٔ خطادار را پیدا کنید و نتیجهٔ اصلاح را بسنجید. در نمونهٔ این راهنما، فرم پیام موفقیت می‌دهد ولی درخواست به مقصد نمی‌رسد.</p>
+        <div class="zenvix-hero-actions"><a class="entry-store market-glass-surface guide-action guide-action--jump" data-guide-glass href="#example"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></span><span>دنبال‌کردن نمونهٔ خطا</span></a><a href="/concept-02/?service=technical-support&amp;lang=fa#/contact" class="entry-contact entry-contact--standalone">درخواست بررسی فنی</a></div>
+        <div class="guide-byline"><a href="/concept-02/?lang=fa#/about"><img src="/sidefolio/dist/assets/yasin-sarveghad.webp" alt="" width="32" height="32">یاسین سروقد</a><time datetime="2026-12-04">۴ دسامبر ۲۰۲۶</time></div>
+      </div>
+      <figure class="zenvix-trace" aria-labelledby="zenvix-trace-caption">
+    <figcaption class="zenvix-visually-hidden" id="zenvix-trace-caption">نمونهٔ بررسی. فرم برای هشت تلاش پیام موفقیت داد، اما فقط هفت مورد به مقصد رسید. پروندهٔ آزمایشی TEST-021 همان مورد جاافتاده است.</figcaption>
+    <div class="zenvix-trace-stage" aria-hidden="true">
+      <div class="zenvix-orbit zenvix-orbit--outer"></div><div class="zenvix-orbit zenvix-orbit--inner"></div>
+      <div class="zenvix-readout zenvix-trace-tally">
+        <div><span>درخواست‌های آزمایشی رسیده</span><strong>۷ <small>/ ۸</small></strong></div>
+        <span class="zenvix-trace-status"><i></i>یک مورد نرسیده</span>
+      </div>
+      <div class="zenvix-trace-connector"></div>
+      <div class="zenvix-readout zenvix-trace-chart">
+        <header><span><strong>ردگیری ارسال</strong><small>دادهٔ نمونه</small></span><bdi dir="ltr">TEST-021</bdi></header>
+        <div class="zenvix-chart-bars">
+          <div><span class="zenvix-chart-well"><span class="zenvix-chart-bar" style="--zenvix-bar:43%"></span></span><small>۰۱</small></div><div><span class="zenvix-chart-well"><span class="zenvix-chart-bar" style="--zenvix-bar:64%"></span></span><small>۰۲</small></div><div><span class="zenvix-chart-well"><span class="zenvix-chart-bar" style="--zenvix-bar:52%"></span></span><small>۰۳</small></div><div><span class="zenvix-chart-well"><span class="zenvix-chart-bar zenvix-chart-bar--selected" style="--zenvix-bar:94%"></span></span><small>۰۴</small></div><div><span class="zenvix-chart-well"><span class="zenvix-chart-bar" style="--zenvix-bar:66%"></span></span><small>۰۵</small></div><div><span class="zenvix-chart-well"><span class="zenvix-chart-bar" style="--zenvix-bar:86%"></span></span><small>۰۶</small></div><div><span class="zenvix-chart-well"><span class="zenvix-chart-bar" style="--zenvix-bar:57%"></span></span><small>۰۷</small></div><div><span class="zenvix-chart-well"><span class="zenvix-chart-bar" style="--zenvix-bar:73%"></span></span><small>۰۸</small></div>
+        </div>
+        <div class="zenvix-chart-key"><span><i></i>درخواست رسید</span><span><i></i>درخواست نرسید</span></div>
+      </div>
+    </div>
+  </figure>
+    </header>
+    <section class="zenvix-strip" data-zenvix-strip data-zenvix-section="evidence" aria-labelledby="zenvix-evidence-title">
+    <div class="zenvix-strip-content" data-zenvix-reveal="strip">
+      <div class="zenvix-strip-head">
+        <h2 id="zenvix-evidence-title" tabindex="-1">قبل از تغییر، این شواهد را جمع کنید</h2>
+        <button class="zenvix-strip-pause guide-lens" type="button" data-zenvix-pause data-zenvix-pause-label="توقف نوار شواهد" data-zenvix-resume-label="ادامهٔ نوار شواهد" aria-label="توقف نوار شواهد" aria-pressed="false" hidden><span aria-hidden="true"></span></button>
+      </div>
+      <div class="zenvix-strip-window"><div class="zenvix-strip-track"><ul><li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M7 13h5m-5 3h9"/></svg><span>نشانی صفحه</span></li><li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M4 12h16m-8-8a14 14 0 0 1 0 16m0-16a14 14 0 0 0 0 16"/></svg><span>مرورگر</span></li><li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10 18h4"/></svg><span>دستگاه</span></li><li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg><span>زمان خطا</span></li><li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h8l8 8-7 7-8-8V5Z"/><circle cx="8.5" cy="8.5" r="1"/></svg><span>شناسهٔ پیگیری</span></li><li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span>نتیجهٔ مورد انتظار</span></li><li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M7 15v-4m5 4V8m5 7V5"/></svg><span>نتیجهٔ واقعی</span></li></ul><ul class="zenvix-strip-clone" aria-hidden="true"><li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M7 13h5m-5 3h9"/></svg><span>نشانی صفحه</span></li><li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M4 12h16m-8-8a14 14 0 0 1 0 16m0-16a14 14 0 0 0 0 16"/></svg><span>مرورگر</span></li><li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10 18h4"/></svg><span>دستگاه</span></li><li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg><span>زمان خطا</span></li><li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h8l8 8-7 7-8-8V5Z"/><circle cx="8.5" cy="8.5" r="1"/></svg><span>شناسهٔ پیگیری</span></li><li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg><span>نتیجهٔ مورد انتظار</span></li><li><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M7 15v-4m5 4V8m5 7V5"/></svg><span>نتیجهٔ واقعی</span></li></ul></div></div>
+    </div>
+  </section>
+    <section class="zenvix-pillars" data-zenvix-pillars data-zenvix-section="pillars" aria-labelledby="zenvix-pillars-title">
+      <header class="zenvix-pillars-head" data-zenvix-reveal="head">
+        <h2 id="zenvix-pillars-title">از چیزی شروع کنید که قابل مشاهده است.</h2>
+        <p>قبل از تغییر، یک نمونهٔ قابل تکرار ثبت کنید. صفحه، مراحل، نتیجهٔ مورد انتظار و اتفاق واقعی را بنویسید. سپس همان کار را در رابط، برنامه و ابزار بیرونی دنبال کنید تا اولین مرحلهٔ مشکل‌دار مشخص شود.</p>
+      </header>
+      <div class="zenvix-pillar-grid">
+        <article class="zenvix-pillar" data-zenvix-reveal="pillar" style="--zenvix-card-index:0">
+          <span class="zenvix-pillar-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11 16-7-6 16-3-7-7-2Zm7 2 5-5"/></svg></span><div><h3>تعامل خراب</h3><p>ببینید کاربر کجا گیر می‌کند.</p></div><div class="zenvix-preview-panel"><header><strong>ردگیری فرم</strong><bdi dir="ltr">TEST-021</bdi></header>
+      <ul><li><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg> اعتبارسنجی مرورگر</span><strong>موفق</strong></li><li><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11 16-7-6 16-3-7-7-2Zm7 2 5-5"/></svg> پروندهٔ مقصد</span><strong>پیدا نشد</strong></li></ul>
+      <p class="zenvix-preview-footer">پیام موفقیت را با پروندهٔ واقعی تطبیق دهید.</p></div>
+        </article><article class="zenvix-pillar" data-zenvix-reveal="pillar" style="--zenvix-card-index:1">
+          <span class="zenvix-pillar-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17a8 8 0 1 1 16 0m-8 0 4-5"/></svg></span><div><h3>صفحهٔ کند</h3><p>تأخیری را که کاربر حس می‌کند اندازه بگیرید.</p></div><div class="zenvix-preview-panel"><header><strong>سنجش اولیهٔ بارگیری</strong><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10 18h4"/></svg></header>
+      <div class="zenvix-preview-metric"><span class="zenvix-preview-chip">موبایل، تست آزمایشی</span><strong>۳٫۸ ثانیه</strong><span>تا نمایش محتوای اصلی</span></div>
+      <p class="zenvix-preview-footer">در همان شرایط شبکه دوباره تست کنید.</p></div>
+        </article><article class="zenvix-pillar" data-zenvix-reveal="pillar" style="--zenvix-card-index:2">
+          <span class="zenvix-pillar-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 14 4-4m-6 6-1 1a3 3 0 0 1-4-4l4-4a3 3 0 0 1 4 0m2 6a3 3 0 0 0 4 0l4-4a3 3 0 0 0-4-4l-1 1"/></svg></span><div><h3>اتصال ناپایدار</h3><p>انتقال داده را در هر دو ابزار دنبال کنید.</p></div><div class="zenvix-preview-panel"><header><strong>گزارش ارسال</strong><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 14 4-4m-6 6-1 1a3 3 0 0 1-4-4l4-4a3 3 0 0 1 4 0m2 6a3 3 0 0 0 4 0l4-4a3 3 0 0 0-4-4l-1 1"/></svg></header>
+      <div class="zenvix-preview-note"><span class="zenvix-preview-note-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h8l8 8-7 7-8-8V5Z"/><circle cx="8.5" cy="8.5" r="1"/></svg></span><div><strong><bdi dir="ltr">TEST-021</bdi></strong><small>ارسال فرم تماس به ابزار مقصد</small></div></div>
+      <p class="zenvix-preview-note-text">مقصد برای این تست پرونده‌ای دریافت نکرد.</p><p class="zenvix-preview-footer">قبل از تلاش دوباره، فیلد ضروری را بررسی کنید.</p></div>
+        </article>
+      </div>
+    </section>
+  </div>
+    <div class="ops-support-toc"><nav class="layout-toc" aria-label="بخش‌های راهنما"><details open class="guide-toc guide-lens">
+    <summary>بخش‌های راهنما<span aria-hidden="true">⌄</span></summary>
+    <ul><li><a href="#choose">انتخاب نشانه</a></li><li><a href="#example">پیگیری یک خطا</a></li><li><a href="#essentials">اصول رفع مشکل</a></li><li><a href="#decision">تست دوباره پیش از انتشار</a></li><li><a href="#prepare">آماده‌کردن شواهد</a></li></ul>
+  </details></nav></div>
+    <section class="ops-section ops-triage" id="choose" aria-labelledby="choose-title">
+    <header class="ops-section-head">
+    <span class="ys-section-tag" data-section-icon="book">بررسی اولیه</span>
+    <h2 id="choose-title">چه مشکلی پیش آمده؟</h2>
+    <p class="ops-muted">نشانه‌ای را که می‌بینید انتخاب کنید و بعد اولین مرحله‌ای را پیدا کنید که رفتارش متفاوت است.</p>
+  </header>
+    <fieldset class="ops-triage-field">
+      <legend>یک مشکل را برای بررسی انتخاب کنید</legend>
+      <div class="ops-triage-choices">
+        <label class="ops-triage-choice">
+          <input type="radio" name="support-issue" value="0" aria-controls="ops-triage-0" checked>
+          <span>تعامل خراب</span>
+        </label><label class="ops-triage-choice">
+          <input type="radio" name="support-issue" value="1" aria-controls="ops-triage-1">
+          <span>صفحهٔ کند</span>
+        </label><label class="ops-triage-choice">
+          <input type="radio" name="support-issue" value="2" aria-controls="ops-triage-2">
+          <span>اتصال ناپایدار</span>
+        </label>
+      </div>
+      <div class="ops-triage-panels">
+        <section id="ops-triage-0" class="ops-triage-panel" data-ops-case="0" aria-labelledby="ops-triage-heading-0">
+          <div class="ops-triage-main"><p class="ops-kicker">تعامل خراب</p><h3 id="ops-triage-heading-0">ببینید کاربر کجا گیر می‌کند.</h3><p class="ops-muted">با همان ورودی و دستگاه شروع کنید. پیدا کنید اعتبارسنجی، ارسال یا پیام تأیید کدام‌یک رفتار نادرست دارد و اولین حالت اشتباه را برطرف کنید.</p></div>
+          <dl class="ops-triage-result guide-lens"><div><dt>محدودهٔ اصلاح</dt><dd>یک مسیر آسیب‌دیده، اصلاح متمرکز و تست تکرار مشکل</dd></div><div><dt>بررسی بعدی</dt><dd>برای همان مسیر یک بررسی قابل تکرار بسازید و بعد سراغ تغییرهای نزدیک به آن بروید.</dd></div></dl>
+        </section><section id="ops-triage-1" class="ops-triage-panel" data-ops-case="1" aria-labelledby="ops-triage-heading-1">
+          <div class="ops-triage-main"><p class="ops-kicker">صفحهٔ کند</p><h3 id="ops-triage-heading-1">تأخیری را که کاربر حس می‌کند اندازه بگیرید.</h3><p class="ops-muted">در شرایط واقعی گوشی یا شبکه، وضعیت فعلی را بسنجید. پیش از انتخاب اصلاح، جدا کنید تأخیر از بارگیری محتوا، پاسخ به تعامل یا جابه‌جایی دیرهنگام چیدمان می‌آید.</p></div>
+          <dl class="ops-triage-result guide-lens"><div><dt>محدودهٔ اصلاح</dt><dd>اندازه‌گیری اولیه، شناسایی عامل کندی و مقایسهٔ قبل و بعد</dd></div><div><dt>بررسی بعدی</dt><dd>بعد از انتشار، وقتی دادهٔ کافی دارید، عملکرد در بازدیدهای واقعی را بررسی کنید.</dd></div></dl>
+        </section><section id="ops-triage-2" class="ops-triage-panel" data-ops-case="2" aria-labelledby="ops-triage-heading-2">
+          <div class="ops-triage-main"><p class="ops-kicker">اتصال ناپایدار</p><h3 id="ops-triage-heading-2">انتقال داده را در هر دو ابزار دنبال کنید.</h3><p class="ops-muted">یک پرونده را در ابزار مبدأ و مقصد بررسی کنید. ببینید مقصد آن را دریافت کرده، تلاش دوباره آن را تکراری می‌کند و تیم چطور از خطای حل‌نشده باخبر می‌شود.</p></div>
+          <dl class="ops-triage-result guide-lens"><div><dt>محدودهٔ اصلاح</dt><dd>یک انتقال خطادار، تلاش دوبارهٔ امن و وضعیت روشن خطا</dd></div><div><dt>بررسی بعدی</dt><dd>پس از بررسی رفتار در حالت عادی و اختلال، مسیرهای انتقال مشابه را بررسی کنید.</dd></div></dl>
+        </section>
+      </div>
+    </fieldset>
+  </section>
+    <section class="ops-section ops-incident" id="example" aria-labelledby="example-title">
+    <header class="ops-section-head">
+    <span class="ys-section-tag" data-section-icon="book">نمونهٔ عیب‌یابی</span>
+    <h2 id="example-title">فرم پیام «ارسال شد» داد، ولی درخواستی ثبت نشد.</h2>
+    <p class="ops-muted">همان شناسهٔ آزمایشی را از گزارش اول تا تأیید نهایی دنبال کنید.</p>
+  </header>
+    <div class="ops-incident-layout ops-incident-case">
+      <div class="ops-incident-reference guide-lens">
+        <div><p class="ops-kicker">نمونهٔ پرونده</p><h3>ارسال فرم تماس</h3></div>
+        <dl><div><dt>شناسهٔ آزمایشی</dt><dd><bdi>TEST-021</bdi></dd></div></dl>
+      </div>
+      <fieldset class="ops-case-selector" data-ops-stage-selector="incident">
+    <legend class="ops-case-sr">مراحل بررسی خطا</legend>
+    <div class="ops-case-controls">
+      <label class="ops-case-choice guide-lens">
+        <input type="radio" name="ops-incident-stage" value="0" aria-controls="ops-incident-panel-0" checked>
+        <span class="ops-case-index" aria-hidden="true">۰۱</span>
+        <span>نشانه</span>
+      </label><label class="ops-case-choice guide-lens">
+        <input type="radio" name="ops-incident-stage" value="1" aria-controls="ops-incident-panel-1">
+        <span class="ops-case-index" aria-hidden="true">۰۲</span>
+        <span>علت</span>
+      </label><label class="ops-case-choice guide-lens">
+        <input type="radio" name="ops-incident-stage" value="2" aria-controls="ops-incident-panel-2">
+        <span class="ops-case-index" aria-hidden="true">۰۳</span>
+        <span>تأیید</span>
+      </label>
+    </div>
+    <div class="ops-case-panels">
+      <section
+        class="ops-case-panel" id="ops-incident-panel-0" data-ops-stage-panel="0"
+        aria-labelledby="ops-incident-heading-0">
+        <div class="ops-case-copy">
+          <p class="ops-kicker">نشانه</p>
+          <h3 id="ops-incident-heading-0">یک درخواست آزمایشی بفرستید.</h3><p class="ops-muted">تیم متوجه می‌شود بعضی درخواست‌های تماس به ابزار مقصد نمی‌رسند. فرم برای درخواست آزمایشی پیام موفقیت می‌دهد، ولی شناسهٔ درخواست در ابزار مقصد پیدا نمی‌شود.</p>
+
+        </div>
+        <dl class="ops-case-fields guide-lens"><div><dt>وضعیت فرم</dt><dd>«ارسال شد» نمایش داده شد</dd></div><div><dt>مقصد</dt><dd>پرونده در مقصد پیدا نشد</dd></div></dl>
+      </section><section
+        class="ops-case-panel" id="ops-incident-panel-1" data-ops-stage-panel="1"
+        aria-labelledby="ops-incident-heading-1">
+        <div class="ops-case-copy">
+          <p class="ops-kicker">علت</p>
+          <h3 id="ops-incident-heading-1">محل خطا را مشخص کنید.</h3><p class="ops-muted">با شناسهٔ درخواست، خطای ثبت‌شده پیدا می‌شود. مقصد منتظر فیلدی است که فرم دیگر نمی‌فرستد. مسئله در انتقال اطلاعات بین دو ابزار است.</p>
+          <div class="ops-case-detail guide-lens"><strong>فیلد مورد نیاز و پیام وضعیت را اصلاح کنید.</strong><p>فرم اطلاعات لازم را می‌فرستد و فقط بعد از ذخیرهٔ درخواست، موفقیت را نشان می‌دهد. اگر انتقال خطا بدهد، تیم وضعیت را می‌بیند و مشتری قدم بعدی را می‌فهمد.</p></div>
+        </div>
+        <dl class="ops-case-fields guide-lens"><div><dt>یافته</dt><dd>مغایرت فیلد پیدا شد</dd></div><div><dt>شواهد</dt><dd>ارسال و دریافت مقایسه شدند</dd></div><div><dt>وضعیت اصلاح</dt><dd>خطا قابل مشاهده است</dd></div></dl>
+      </section><section
+        class="ops-case-panel" id="ops-incident-panel-2" data-ops-stage-panel="2"
+        aria-labelledby="ops-incident-heading-2">
+        <div class="ops-case-copy">
+          <p class="ops-kicker">تأیید</p>
+          <h3 id="ops-incident-heading-2">حالت‌های مهم را امتحان کنید.</h3><p class="ops-muted">درخواست معتبر یک‌بار به مقصد می‌رسد. ورودی ناقص پیش از ارسال مشخص می‌شود و در اختلال آزمایشی، وضعیت قابل بازیابی همراه با اطلاعات لازم به تیم می‌رسد.</p>
+
+        </div>
+        <dl class="ops-case-fields guide-lens"><div><dt>درخواست معتبر</dt><dd>یک پرونده در مقصد ثبت شد</dd></div><div><dt>فیلد ناقص</dt><dd>فرم راه اصلاح را نشان می‌دهد</dd></div><div><dt>قطعی مقصد</dt><dd>تیم می‌تواند دوباره تلاش کند</dd></div></dl>
+      </section>
+    </div>
+  </fieldset>
+    </div>
+  </section>
+    <section class="ops-section ops-support-basics" id="essentials" aria-labelledby="essentials-title">
+      <header class="ops-section-head">
+    <span class="ys-section-tag" data-section-icon="book">روش عیب‌یابی</span>
+    <h2 id="essentials-title">عیب‌یابی را تکرارپذیر کنید.</h2>
+
+  </header>
+      <div class="ops-support-basics-grid"><div class="ops-basic"><p class="ops-kicker">شواهد</p><h3>مشکل را قابل تکرار کنید.</h3><p class="ops-muted">مراحل، مرورگر یا گوشی، زمان و شناسهٔ مرتبط را یادداشت کنید. در محیط مناسب با دادهٔ آزمایشی تکرار کنید و با یک تلاش موفق مقایسه کنید.</p></div><div class="ops-basic"><p class="ops-kicker">تشخیص</p><h3>اولین مرحلهٔ مشکل‌دار را پیدا کنید.</h3><p class="ops-muted">آنچه صفحه نشان می‌دهد با ثبت برنامه مقایسه کنید. بعد بررسی کنید ابزار مقصد داده را پذیرفته یا نه. گاهی موفقیت در ظاهر صفحه، خطای مرحلهٔ بعد را پنهان می‌کند.</p></div><div class="ops-basic"><p class="ops-kicker">اصلاح</p><h3>کوچک‌ترین بخش مرتبط را تغییر بدهید.</h3><p class="ops-muted">شرطی را اصلاح کنید که باعث خطا شده است. تغییر را قابل بررسی و تست نگه دارید و برای مواقعی که انتشار باید برگردد، راه بازگشت به آخرین نسخهٔ سالم را آماده کنید.</p></div><div class="ops-basic"><p class="ops-kicker">تأیید</p><h3>موفقیت و خطا را پیش از انتشار امتحان کنید.</h3><p class="ops-muted">نمونهٔ اولیه، یک مورد عادی موفق و یک حالت مرزی را تست کنید. ببینید کاربر می‌فهمد چه شده و تیم اطلاعات کافی برای رسیدگی دارد.</p></div></div>
+    </section>
+    <section class="ops-section ops-retest" id="decision" aria-labelledby="decision-title">
+    <div>
+      <header class="ops-section-head">
+    <span class="ys-section-tag" data-section-icon="book">تصمیم انتشار</span>
+    <h2 id="decision-title">اصلاح آمادهٔ انتشار است؟</h2>
+    <p class="ops-muted">قبل از تغییر سایت اصلی، برای هر نتیجه معیار قابل مشاهده تعیین کنید.</p>
+  </header>
+      <dl class="ops-retest-rules"><div><dt>درخواست معتبر یک‌بار می‌رسد</dt><dd class="ops-muted">وضعیت نمایش‌داده‌شده به کاربر را با پروندهٔ ثبت‌شده تطبیق دهید.</dd></div><div><dt>یک فیلد ضروری خالی است</dt><dd class="ops-muted">فرم اطلاعات دیگر را نگه دارد و مشخص کند چه چیزی باید اصلاح شود.</dd></div><div><dt>مقصد در دسترس نیست</dt><dd class="ops-muted">وقتی منتشر کنید که درخواست قابل بازیابی و خطا برای تیم قابل مشاهده باشد.</dd></div></dl>
+    </div>
+    <fieldset class="ops-retest-field guide-lens">
+      <legend>بررسی انتشار فرم تماس</legend>
+      <label><input type="checkbox"><span><strong>درخواست معتبر</strong><small>یک پرونده ذخیره شد</small></span></label><label><input type="checkbox"><span><strong>فیلد ناقص</strong><small>پیام راهنمای اصلاح</small></span></label><label><input type="checkbox"><span><strong>قطع اتصال مقصد</strong><small>مسیر تلاش دوباره مشخص است</small></span></label>
+    </fieldset>
+  </section>
+    <section class="ops-section ops-preparation" id="prepare" aria-labelledby="prepare-title">
+    <header class="ops-section-head">
+    <span class="ys-section-tag" data-section-icon="book">شرح مشکل</span>
+    <h2 id="prepare-title">برای درخواست بررسی چه چیزهایی بفرستید؟</h2>
+
+  </header>
+    <ul class="ops-preparation-list">
+      <li><h3>صفحه و مراحل دقیق</h3><p class="ops-muted">لینک، نتیجهٔ مورد انتظار و مراحل ایجاد مشکل را بدهید. برای خطای گاه‌به‌گاه، اسکرین‌شات یا ضبط صفحه مفید است.</p></li><li><h3>دادهٔ امن برای آزمایش</h3><p class="ops-muted">از اطلاعات ساختگی یا شناسهٔ بدون جزئیات شخصی استفاده کنید. مشخص کنید در کدام حساب یا محیط می‌شود تست انجام داد.</p></li><li><h3>اثر مشکل روی کار</h3><p class="ops-muted">بگویید چه کسانی درگیرند، مشکل چند وقت یک‌بار رخ می‌دهد و آیا راه موقت دارید. این اطلاعات به اولویت‌بندی و انتخاب تست کمک می‌کند.</p></li>
+    </ul>
+  </section>
+    <section class="site-question-box" id="questions" aria-labelledby="questions-heading" data-question-box>
+    <header class="site-question-box__intro">
+      <span class="site-question-box__tag" data-site-section-tag data-section-icon="question">پرسش و پاسخ</span>
+      <h2 id="questions-heading">پرسش‌های متداول</h2>
+
+    </header>
+    <div class="site-question-box__panel concept-faq">
+      <details class="concept-faq-item" open>
+        <summary id="questions-question-0"><span class="concept-faq-question">اگر مشکل فقط گاهی رخ بدهد چه کنیم؟</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+        <div class="concept-faq-body"><div><p>چند مثال همراه با زمان، دستگاه و شناسه ثبت کنید. نقطه‌های مشترک تلاش‌های ناموفق را پیدا کنید و با یک نمونهٔ موفق مقایسه کنید.</p></div></div>
+      </details><details class="concept-faq-item">
+        <summary id="questions-question-1"><span class="concept-faq-question">چطور مطمئن شویم اصلاح جواب داده است؟</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+        <div class="concept-faq-body"><div><p>روی معیارهایی توافق کنید که نتیجه‌شان قابل مشاهده باشد. مراحل اولیه را تکرار کنید، حالت عادی و خطا را امتحان کنید و ببینید نتیجهٔ درست در ابزار مقصد دیده می‌شود.</p></div></div>
+      </details>
+    </div>
+  </section>
+    <section class="guide-section guide-related impact-guides" id="related" aria-labelledby="guide-related" data-impact-guides>
+    <h2 id="guide-related">راهنماهای مرتبط</h2>
+    <div class="impact-guides-rail">
+      <article class="impact-guide" data-impact-card data-active="true" aria-labelledby="impact-guide-title-websites">
+          <div class="impact-guide-head">
+            <span class="ys-section-tag" data-site-section-tag data-section-icon="book">طراحی و ساخت وب‌سایت اختصاصی</span>
+            <span class="impact-guide-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
+          </div>
+          <div class="impact-guide-main">
+            <span class="impact-guide-display" aria-hidden="true">وب</span>
+            <h3 class="impact-guide-title" id="impact-guide-title-websites">برنامه‌ریزی وب‌سایت کسب‌وکار</h3>
+          </div>
+          <button type="button" class="impact-guide-toggle" aria-label="نمایش راهنمای طراحی و ساخت وب‌سایت اختصاصی" aria-expanded="true" aria-controls="impact-guide-detail-websites" data-impact-toggle hidden></button>
+          <div class="impact-guide-detail" id="impact-guide-detail-websites" data-impact-detail>
+            <div class="impact-guide-detail-inner">
+              <p>مسیر یک درخواست را از جست‌وجو تا رسیدن به تیم دنبال کنید و ببینید قبل از انتشار چه چیزهایی را باید تست کنید.</p>
+              <a class="entry-store market-glass-surface guide-action" data-guide-glass href="/guides/modern-business-websites/fa/" data-impact-link aria-label="خواندن راهنمای طراحی و ساخت وب‌سایت اختصاصی"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>خواندن راهنما</span></a>
+            </div>
+          </div>
+        </article><article class="impact-guide" data-impact-card aria-labelledby="impact-guide-title-software">
+          <div class="impact-guide-head">
+            <span class="ys-section-tag" data-site-section-tag data-section-icon="book">توسعهٔ نرم‌افزار اختصاصی</span>
+            <span class="impact-guide-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
+          </div>
+          <div class="impact-guide-main">
+            <span class="impact-guide-display" aria-hidden="true">کد</span>
+            <h3 class="impact-guide-title" id="impact-guide-title-software">انتخاب امکانات نسخهٔ اول نرم‌افزار</h3>
+          </div>
+          <button type="button" class="impact-guide-toggle" aria-label="نمایش راهنمای توسعهٔ نرم‌افزار اختصاصی" aria-expanded="false" aria-controls="impact-guide-detail-software" data-impact-toggle hidden></button>
+          <div class="impact-guide-detail" id="impact-guide-detail-software" data-impact-detail>
+            <div class="impact-guide-detail-inner">
+              <p>یک تعمیر لپ‌تاپ را از پذیرش تا تحویل دنبال کنید تا مرحله‌ها، نقش‌ها و استثناهای لازم برای نسخهٔ اول را مشخص کنید.</p>
+              <a class="entry-store market-glass-surface guide-action" data-guide-glass href="/guides/custom-software-for-business-workflows/fa/" data-impact-link aria-label="خواندن راهنمای توسعهٔ نرم‌افزار اختصاصی"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>خواندن راهنما</span></a>
+            </div>
+          </div>
+        </article><article class="impact-guide" data-impact-card aria-labelledby="impact-guide-title-automation">
+          <div class="impact-guide-head">
+            <span class="ys-section-tag" data-site-section-tag data-section-icon="book">اتوماسیون گردش‌کار</span>
+            <span class="impact-guide-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
+          </div>
+          <div class="impact-guide-main">
+            <span class="impact-guide-display" aria-hidden="true">فرایند</span>
+            <h3 class="impact-guide-title" id="impact-guide-title-automation">خودکارسازی یک مرحلهٔ تکراری</h3>
+          </div>
+          <button type="button" class="impact-guide-toggle" aria-label="نمایش راهنمای اتوماسیون گردش‌کار" aria-expanded="false" aria-controls="impact-guide-detail-automation" data-impact-toggle hidden></button>
+          <div class="impact-guide-detail" id="impact-guide-detail-automation" data-impact-detail>
+            <div class="impact-guide-detail-inner">
+              <p>یک مرجوعی را بین ابزارهای متصل اجرا کنید و ببینید تصمیم تأیید درخواست در کدام مرحله به تیم می‌رسد.</p>
+              <a class="entry-store market-glass-surface guide-action" data-guide-glass href="/guides/workflow-automation-guide/fa/" data-impact-link aria-label="خواندن راهنمای اتوماسیون گردش‌کار"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>خواندن راهنما</span></a>
+            </div>
+          </div>
+        </article>
+    </div>
+  </section>
+    <section class="website-related-services" id="related-products" aria-labelledby="related-products-title">
+
+    <header class="website-services-intro">
+      <p class="website-services-eyebrow" data-site-section-tag data-section-icon="grid">محصولات مرتبط</p>
+      <h2 id="related-products-title">قالب‌هایی برای مقایسهٔ<br>مسیرهای اصلی وب‌سایت</h2>
+    </header>
+    <ul class="website-services-grid">
+      <li>
+          <a class="website-service-option" href="/templates/aspectly-pro/?lang=fa" aria-labelledby="related-product-aspectly-pro" aria-describedby="related-product-aspectly-pro-description related-product-aspectly-pro-pricing">
+            <span class="website-service-thumb"><img class="website-service-image" src="/concept-02/store-assets/aspectly-pro.webp" alt="" width="800" height="1200" loading="lazy" decoding="async"></span>
+            <div class="website-service-copy">
+              <h3 id="related-product-aspectly-pro"><bdi>Aspectly Pro</bdi></h3>
+              <p id="related-product-aspectly-pro-description">قالب فروشگاهی Framer برای مقایسه هنگام بررسی مسیر مجموعه تا صفحهٔ محصول.</p>
+            </div>
+            <div class="website-service-footer">
+              <div id="related-product-aspectly-pro-pricing"><small>قیمت نمونه</small><strong><bdi>$19</bdi></strong></div>
+              <span class="website-service-arrow guide-lens" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+            </div>
+          </a>
+        </li><li>
+          <a class="website-service-option" href="/templates/shoply-pro/?lang=fa" aria-labelledby="related-product-shoply-pro" aria-describedby="related-product-shoply-pro-description related-product-shoply-pro-pricing">
+            <span class="website-service-thumb"><img class="website-service-image" src="/concept-02/store-assets/shoply-pro.webp" alt="" width="800" height="1200" loading="lazy" decoding="async"></span>
+            <div class="website-service-copy">
+              <h3 id="related-product-shoply-pro"><bdi>Shoply Pro</bdi></h3>
+              <p id="related-product-shoply-pro-description">قالب فروشگاهی Webflow برای مقایسهٔ چیدمان محصول و مجموعه در موبایل.</p>
+            </div>
+            <div class="website-service-footer">
+              <div id="related-product-shoply-pro-pricing"><small>قیمت نمونه</small><strong><bdi>$19</bdi></strong></div>
+              <span class="website-service-arrow guide-lens" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+            </div>
+          </a>
+        </li><li>
+          <a class="website-service-option" href="/templates/avelio-premium/?lang=fa" aria-labelledby="related-product-avelio-premium" aria-describedby="related-product-avelio-premium-description related-product-avelio-premium-pricing">
+            <span class="website-service-thumb"><img class="website-service-image" src="/concept-02/store-assets/avelio-premium.webp" alt="" width="800" height="1200" loading="lazy" decoding="async"></span>
+            <div class="website-service-copy">
+              <h3 id="related-product-avelio-premium"><bdi>Avelio Premium</bdi></h3>
+              <p id="related-product-avelio-premium-description">قالب وب‌سایت خدماتی Webflow برای مقایسهٔ مسیر بازدیدکننده از معرفی خدمات تا تماس.</p>
+            </div>
+            <div class="website-service-footer">
+              <div id="related-product-avelio-premium-pricing"><small>قیمت نمونه</small><strong><bdi>$19</bdi></strong></div>
+              <span class="website-service-arrow guide-lens" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+            </div>
+          </a>
+        </li>
+    </ul>
+  </section><section class="guide-cta layout-cta" id="request" aria-labelledby="guide-cta-title">
+    <div><h2 id="guide-cta-title">محدودهٔ پروژه را مشخص کنیم.</h2><p>صفحهٔ مشکل‌دار، نتیجهٔ مورد انتظار و یک نمونهٔ خطا را بفرستید. مرحلهٔ خطادار را پیدا می‌کنیم و معیار بررسی اصلاح را مشخص می‌کنیم.</p></div>
+    <div class="guide-cta-actions"><a class="entry-store market-glass-surface guide-action" data-guide-glass href="/concept-02/?service=technical-support&amp;lang=fa#/contact"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>درخواست بررسی مشکل فنی</span></a><a class="entry-contact entry-contact--standalone guide-back" href="/concept-02/?lang=fa#/services/technical-support">دیدن جزئیات سرویس</a></div>
+  </section>
+  </div>
+  </article>
+</main>
+<footer class="ys-footer" data-yasin-footer></footer>
+</body>
+</html>

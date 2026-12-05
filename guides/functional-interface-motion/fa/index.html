@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-fixed-locale="fa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>موشن کاربردی در رابط کاربری | چطور تغییر را برای کاربر روشن کنیم؟ · یاسین سروقد</title>
+<meta name="description" content="ببینید موشن کجا تغییر را برای کاربر روشن می‌کند، چطور وضعیت‌های یک تعامل را طراحی کنید و پیش از انتشار چه چیزهایی را تست کنید.">
+<link rel="canonical" href="https://yasin.titanaraino.chatgpt.site/guides/functional-interface-motion/fa/">
+<link rel="alternate" hreflang="en-US" href="https://yasin.titanaraino.chatgpt.site/guides/functional-interface-motion/">
+<link rel="alternate" hreflang="es-ES" href="https://yasin.titanaraino.chatgpt.site/es-es/guides/functional-interface-motion/">
+<link rel="alternate" hreflang="de-DE" href="https://yasin.titanaraino.chatgpt.site/de-de/guides/functional-interface-motion/">
+<link rel="alternate" hreflang="zh-CN" href="https://yasin.titanaraino.chatgpt.site/zh-cn/guides/functional-interface-motion/">
+<link rel="alternate" hreflang="zh-TW" href="https://yasin.titanaraino.chatgpt.site/zh-tw/guides/functional-interface-motion/">
+<link rel="alternate" hreflang="fa-IR" href="https://yasin.titanaraino.chatgpt.site/guides/functional-interface-motion/fa/">
+<link rel="alternate" hreflang="ar-AE" href="https://yasin.titanaraino.chatgpt.site/ar-ae/guides/functional-interface-motion/">
+<link rel="alternate" hreflang="en" href="https://yasin.titanaraino.chatgpt.site/guides/functional-interface-motion/">
+<link rel="alternate" hreflang="fa" href="https://yasin.titanaraino.chatgpt.site/guides/functional-interface-motion/fa/">
+<link rel="alternate" hreflang="x-default" href="https://yasin.titanaraino.chatgpt.site/guides/functional-interface-motion/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="موشن کاربردی در رابط کاربری | چطور تغییر را برای کاربر روشن کنیم؟">
+<meta property="og:description" content="ببینید موشن کجا تغییر را برای کاربر روشن می‌کند، چطور وضعیت‌های یک تعامل را طراحی کنید و پیش از انتشار چه چیزهایی را تست کنید.">
+<meta property="og:image" content="https://yasin.titanaraino.chatgpt.site/concept-02/work-assets/artwork/strategy-hero.webp">
+<meta property="og:url" content="https://yasin.titanaraino.chatgpt.site/guides/functional-interface-motion/fa/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/concept-02/favicon/favicon.svg?v=yasin-4">
+<link rel="apple-touch-icon" sizes="180x180" href="/concept-02/favicon/favicon-light-180.png?v=yasin-4">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"موشن کاربردی در رابط کاربری | چطور تغییر را برای کاربر روشن کنیم؟","description":"ببینید موشن کجا تغییر را برای کاربر روشن می‌کند، چطور وضعیت‌های یک تعامل را طراحی کنید و پیش از انتشار چه چیزهایی را تست کنید.","image":"https://yasin.titanaraino.chatgpt.site/concept-02/work-assets/artwork/strategy-hero.webp","mainEntityOfPage":"https://yasin.titanaraino.chatgpt.site/guides/functional-interface-motion/fa/","inLanguage":"fa","dateModified":"2026-12-04","author":{"@type":"Person","name":"یاسین سروقد","url":"https://yasin.titanaraino.chatgpt.site/concept-02/#/about"}}</script>
+<script>try { const theme=localStorage.getItem('yasin-portfolio-theme'); document.documentElement.dataset.theme=['light','dark'].includes(theme)?theme:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'; } catch {}</script>
+<link rel="stylesheet" href="/sidefolio/dist/fonts.css">
+<link rel="stylesheet" href="/concept-02/entry-navigation.css?v=19">
+<link rel="stylesheet" href="/concept-02/connect-card.css?v=header-actions">
+<link rel="stylesheet" href="/concept-02/route-wave.css?v=4">
+<link rel="stylesheet" href="/concept-02/site-footer.css?v=text-fade">
+<link rel="stylesheet" href="/guides/website-guide.css?v=5">
+<link rel="stylesheet" href="/guides/layouts/shared.css?v=1">
+<link rel="stylesheet" href="/guides/layouts/experience.css?v=4">
+<link rel="stylesheet" href="/guides/motion-janeb.css?v=1">
+<link rel="stylesheet" href="/guides/website-related-services.css?v=4">
+<link rel="stylesheet" href="/kaviyan-concept/faq.css?v=question-box">
+<link rel="stylesheet" href="/guides/guide-materials.css?v=1">
+<link rel="stylesheet" href="/concept-02/section-tags.css?v=1">
+<link rel="stylesheet" href="/guides/related-guides-expandable.css?v=1">
+<script defer src="/concept-02/route-wave.js?v=4"></script>
+<script defer src="/concept-02/shell-context.js?v=guide-locale"></script>
+<script defer src="/kaviyan-concept/portfolio-nav.js?v=regional-copy-217"></script>
+<script type="module" src="/concept-02/site-footer.mjs?v=guide-links"></script>
+<script type="module" src="/concept-02/site-scroll.mjs?v=guide-mobile"></script>
+<script type="module" src="/guides/layouts/shared-ui.mjs?v=2"></script>
+<script type="module" src="/guides/layouts/experience-ui.mjs?v=4"></script>
+<script type="module" src="/guides/motion-janeb-ui.mjs?v=1"></script>
+<script type="module" src="/guides/related-guides-expandable.mjs?v=1"></script>
+</head>
+<body class="guide-page" data-site-scroll-anchors data-guide-service="motion">
+<a class="guide-skip" href="#guide-main">رفتن به محتوای اصلی</a>
+<main class="guide-wrap" id="guide-main" tabindex="-1">
+  <article aria-labelledby="guide-title" class="guide-bespoke">
+<div class="exp-motion">
+    <header class="motion-janeb-hero" data-janeb-hero>
+    <div class="motion-janeb-atmosphere" aria-hidden="true">
+      <div class="motion-janeb-flower"><img src="/guides/assets/janeb/dandelion.svg" width="148" height="148" alt="" decoding="async" data-janeb-rotor></div>
+      <div class="motion-janeb-flower"><img src="/guides/assets/janeb/dandelion.svg" width="148" height="148" alt="" decoding="async" data-janeb-rotor></div>
+    </div>
+    <div class="motion-janeb-heading">
+      <h1 id="guide-title" aria-label="هر حرکت باید معنایی داشته باشد."><span class="motion-janeb-title-line" data-janeb-line="0" aria-hidden="true"><span class="motion-janeb-word"><span data-janeb-glyph>هر</span></span> <span class="motion-janeb-word"><span data-janeb-glyph>حرکت</span></span> <span class="motion-janeb-word"><span data-janeb-glyph>باید</span></span></span> <span class="motion-janeb-title-line" data-janeb-line="1" aria-hidden="true"><span class="motion-janeb-word"><span data-janeb-glyph>معنایی</span></span> <span class="motion-janeb-word"><span data-janeb-glyph>داشته</span></span> <span class="motion-janeb-word"><span data-janeb-glyph>باشد.</span></span></span></h1>
+      <div class="motion-janeb-play">
+        <div class="motion-janeb-toggle-slot">
+          <span class="motion-janeb-fan-hint" aria-hidden="true">موشن را روشن کنید<img src="/guides/assets/janeb/switch-arrow.svg" width="120" height="90" alt="" decoding="async" loading="lazy"></span>
+          <button type="button" class="motion-janeb-fan guide-lens" data-janeb-fan role="switch" aria-checked="false" aria-label="پیش‌نمایش موشن" hidden><span aria-hidden="true"><i></i><i></i></span></button>
+        </div>
+        <div class="motion-janeb-clip" aria-hidden="true">
+          <video width="432" height="232" poster="/guides/assets/janeb/hero-loop.webp" data-janeb-video data-src="/guides/assets/janeb/hero-loop.mp4" preload="none" muted loop playsinline></video>
+        </div>
+      </div>
+    </div>
+    <div class="motion-janeb-author guide-lens"><div class="guide-byline"><a href="/concept-02/?lang=fa#/about"><img src="/sidefolio/dist/assets/yasin-sarveghad.webp" alt="" width="32" height="32">یاسین سروقد</a><time datetime="2026-12-04">۴ دسامبر ۲۰۲۶</time></div></div>
+    <p class="motion-janeb-lead">ببینید موشن کجا تغییر را برای کاربر روشن می‌کند، چطور وضعیت‌های یک تعامل را طراحی کنید و پیش از انتشار چه چیزهایی را تست کنید.</p>
+    <a class="entry-store market-glass-surface guide-action guide-action--jump" data-guide-glass href="#lab"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg></span><span>موشن را امتحان کنید</span></a>
+  </header>
+    <section class="motion-janeb-section motion-janeb-studies" id="motion-studies" aria-labelledby="motion-studies-title">
+    <header class="motion-janeb-section-head">
+      <span class="ys-section-tag" data-section-icon="work">نمونه‌های منتخب</span>
+      <h2 id="motion-studies-title">موشن در عمل</h2>
+      <p>با این شش تصویر از مرجع Jane B، تصمیم‌های طراحی موشن را در بخش‌های راهنما بررسی کنید.</p>
+    </header>
+    <div class="motion-janeb-projects"><article>
+      <a class="motion-janeb-project" href="#rules">
+        <div class="motion-janeb-project-media">
+          <div class="motion-janeb-project-frame">
+            <img src="/guides/assets/janeb/aurora.webp" width="960" height="960" alt="" decoding="async" loading="lazy" data-janeb-reveal="project">
+            <span class="motion-janeb-project-category guide-lens">معرفی محصول</span>
+            <span class="motion-janeb-project-arrow guide-lens" aria-hidden="true">↖</span>
+          </div>
+        </div>
+        <div class="motion-janeb-project-info"><h3>توجه را به یک جزئیات ببرید</h3><p>بخشی را که اهمیت دارد با یک حرکت کوتاه معرفی کنید.</p></div>
+      </a>
+    </article><article>
+      <a class="motion-janeb-project" href="#lab">
+        <div class="motion-janeb-project-media">
+          <div class="motion-janeb-project-frame">
+            <img src="/guides/assets/janeb/tidepool.webp" width="960" height="960" alt="" decoding="async" loading="lazy" data-janeb-reveal="project">
+            <span class="motion-janeb-project-category guide-lens">موشن رابط</span>
+            <span class="motion-janeb-project-arrow guide-lens" aria-hidden="true">↖</span>
+          </div>
+        </div>
+        <div class="motion-janeb-project-info"><h3>نشان بدهید سوییچ چه چیزی را تغییر می‌دهد</h3><p>کنترل را در جای خودش نگه دارید و محتوای نزدیک آن را به‌روز کنید.</p></div>
+      </a>
+    </article><article>
+      <a class="motion-janeb-project" href="#scope">
+        <div class="motion-janeb-project-media">
+          <div class="motion-janeb-project-frame">
+            <img src="/guides/assets/janeb/nordlight.webp" width="960" height="960" alt="" decoding="async" loading="lazy" data-janeb-reveal="project">
+            <span class="motion-janeb-project-category guide-lens">هدایت بصری</span>
+            <span class="motion-janeb-project-arrow guide-lens" aria-hidden="true">↖</span>
+          </div>
+        </div>
+        <div class="motion-janeb-project-info"><h3>ارتباط بصری را در یک توالی حفظ کنید</h3><p>برای نماهای مرتبط از مقیاس، جهت و زمان‌بندی هماهنگ استفاده کنید.</p></div>
+      </a>
+    </article><article>
+      <a class="motion-janeb-project" href="#rules">
+        <div class="motion-janeb-project-media">
+          <div class="motion-janeb-project-frame">
+            <img src="/guides/assets/janeb/loop.webp" width="960" height="960" alt="" decoding="async" loading="lazy" data-janeb-reveal="project">
+            <span class="motion-janeb-project-category guide-lens">طراحی لوپ</span>
+            <span class="motion-janeb-project-arrow guide-lens" aria-hidden="true">↖</span>
+          </div>
+        </div>
+        <div class="motion-janeb-project-info"><h3>قطع و ادامهٔ حرکت را ساده کنید</h3><p>حرکت تکرارشونده باید با خروج کاربر از آن بخش متوقف شود.</p></div>
+      </a>
+    </article><article>
+      <a class="motion-janeb-project" href="#lab">
+        <div class="motion-janeb-project-media">
+          <div class="motion-janeb-project-frame">
+            <img src="/guides/assets/janeb/prism.webp" width="960" height="960" alt="" decoding="async" loading="lazy" data-janeb-reveal="project">
+            <span class="motion-janeb-project-category guide-lens">انتخاب</span>
+            <span class="motion-janeb-project-arrow guide-lens" aria-hidden="true">↖</span>
+          </div>
+        </div>
+        <div class="motion-janeb-project-info"><h3>انتخاب فعال را واضح کنید</h3><p>برچسب و نتیجه را با هر لمس هماهنگ نگه دارید.</p></div>
+      </a>
+    </article><article>
+      <a class="motion-janeb-project" href="#prepare">
+        <div class="motion-janeb-project-media">
+          <div class="motion-janeb-project-frame">
+            <img src="/guides/assets/janeb/fieldnotes.webp" width="960" height="960" alt="" decoding="async" loading="lazy" data-janeb-reveal="project">
+            <span class="motion-janeb-project-category guide-lens">تحویل</span>
+            <span class="motion-janeb-project-arrow guide-lens" aria-hidden="true">↖</span>
+          </div>
+        </div>
+        <div class="motion-janeb-project-info"><h3>وضعیت‌های حرکت را مستند کنید</h3><p>نقطهٔ شروع، پایان و برگشت حرکت را مشخص کنید.</p></div>
+      </a>
+    </article></div>
+  </section>
+    <section class="motion-janeb-section motion-janeb-principles" id="motion-principles" aria-labelledby="motion-principles-title">
+    <header class="motion-janeb-section-head">
+      <span class="ys-section-tag" data-section-icon="process">تصمیم‌های موشن</span>
+      <h2 id="motion-principles-title">چرا موشن خوب واضح است؟</h2>
+      <p>هفت انتخاب که پیش از انتشار یک کامپوننت تعاملی باید انجام بدهید.</p>
+    </header>
+    <div class="motion-janeb-bento"><div class="motion-janeb-column" data-janeb-reveal="column">
+      <article class="motion-janeb-benefit" data-janeb-benefit="purpose">
+        <img src="/guides/assets/janeb/purpose.webp" width="560" height="840" alt="" decoding="async" loading="lazy"><div class="motion-janeb-benefit-copy">
+          <span>هدف</span>
+          <h3>تغییر را روشن کنید</h3><p>چیزی را حرکت بدهید که درک نتیجه را برای کاربر ساده می‌کند.</p>
+        </div>
+      </article><article class="motion-janeb-benefit" data-janeb-benefit="collaboration">
+        <img src="/guides/assets/janeb/collaboration.webp" width="560" height="840" alt="" decoding="async" loading="lazy"><div class="motion-janeb-benefit-copy">
+          <span>فوکوس</span>
+          <h3>جای اقدام را ثابت نگه دارید</h3><p>بگذارید لمس یا کلید بعدی از همان نقطه عمل کند.</p>
+        </div>
+      </article>
+    </div><div class="motion-janeb-column" data-janeb-reveal="column">
+      <article class="motion-janeb-benefit" data-janeb-benefit="preview">
+        <img src="/guides/assets/janeb/preview.webp" width="560" height="840" alt="" decoding="async" loading="lazy"><div class="motion-janeb-benefit-copy">
+
+          <h3>زود پیش‌نمایش بگیرید</h3>
+        </div>
+      </article><article class="motion-janeb-benefit" data-janeb-benefit="first-frame">
+        <img src="/guides/assets/janeb/first-frame.webp" width="560" height="840" alt="" decoding="async" loading="lazy"><div class="motion-janeb-benefit-copy">
+          <span>زمان‌بندی</span>
+          <h3>اولین واکنش را سریع نشان بدهید</h3><p>زمان حرکت را طوری تنظیم کنید که تغییر خوانا باشد.</p>
+        </div>
+      </article><article class="motion-janeb-benefit" data-janeb-benefit="delivery">
+        <img src="/guides/assets/janeb/delivery.webp" width="560" height="840" alt="" decoding="async" loading="lazy"><div class="motion-janeb-benefit-copy">
+
+          <h3>وقفه را تست کنید</h3>
+        </div>
+      </article>
+    </div><div class="motion-janeb-column" data-janeb-reveal="column">
+      <article class="motion-janeb-benefit" data-janeb-benefit="scenes">
+        <img src="/guides/assets/janeb/scenes.webp" width="560" height="840" alt="" decoding="async" loading="lazy"><div class="motion-janeb-benefit-copy">
+          <span>دسترسی</span>
+          <h3>معنا را با حرکت کمتر حفظ کنید</h3><p>انتخاب، فوکوس و نتیجه همچنان باید روشن باشند.</p>
+        </div>
+      </article><article class="motion-janeb-benefit" data-janeb-benefit="handoff">
+        <img src="/guides/assets/janeb/handoff.webp" width="560" height="840" alt="" decoding="async" loading="lazy"><div class="motion-janeb-benefit-copy">
+          <span>تحویل</span>
+          <h3>همهٔ وضعیت‌ها را مشخص کنید</h3><p>رفتار را در شروع، برگشت و پایان تعریف کنید.</p>
+        </div>
+      </article>
+    </div></div>
+  </section>
+
+    <div class="exp-motion-overview"><nav class="layout-toc" aria-label="بخش‌های راهنما"><details open class="guide-toc guide-lens">
+    <summary>بخش‌های راهنما<span aria-hidden="true">⌄</span></summary>
+    <ul><li><a href="#motion-studies">موشن در عمل</a></li><li><a href="#motion-principles">تصمیم‌های موشن</a></li><li><a href="#lab">محیط آزمایش موشن</a></li><li><a href="#rules">موشن کجا کمک می‌کند</a></li><li><a href="#scope">تعیین دامنهٔ کار</a></li><li><a href="#prepare">آماده‌کردن شرح کار</a></li></ul>
+  </details></nav><p>لحظه‌ای را انتخاب کنید که نیاز به توضیح دارد، مثلاً وقتی تغییر فیلتر نتیجه‌ها را عوض می‌کند یا فرم وارد وضعیت ارسال می‌شود. معلوم کنید چه چیزی ثابت می‌ماند، توجه کاربر باید به کجا برود و در حالت کاهش حرکت نتیجه چطور فهمیده می‌شود.</p></div>
+
+    <section class="exp-block exp-motion-lab" id="lab" aria-labelledby="lab-heading" data-exp-motion-lab>
+      <header><h2 id="lab-heading">دورهٔ پرداخت را عوض کنید و برگردانید.</h2><p>حتی با تغییر سریع هم گزینهٔ انتخاب‌شده، قیمت و مبلغ قابل پرداخت باید با هم هماهنگ باشند. همان تغییر را با حرکت کمتر هم امتحان کنید.</p></header>
+      <div class="exp-lab-shell">
+        <div class="exp-lab-settings" data-exp-motion-settings hidden>
+          <fieldset>
+            <legend>دورهٔ پرداخت</legend>
+            <div class="exp-billing-options">
+              <span class="exp-billing-lens guide-lens" data-exp-billing-lens aria-hidden="true" hidden></span>
+              <label class="exp-billing-choice guide-lens">
+    <input type="radio" name="exp-billing-period" value="monthly" checked>
+    <span>پرداخت ماهانه</span>
+  </label>
+              <label class="exp-billing-choice guide-lens">
+    <input type="radio" name="exp-billing-period" value="annual">
+    <span>پرداخت سالانه</span>
+  </label>
+            </div>
+          </fieldset>
+          <label class="exp-reduce-control"><input type="checkbox" data-exp-reduce-motion> <span>کاهش حرکت در این نمونه</span></label>
+        </div>
+        <div class="exp-price-stage">
+          <div class="exp-price-display" data-exp-price-display hidden>
+            <p data-exp-price-label>پرداخت ماهانه</p>
+            <p class="exp-price-amount"><strong data-exp-price-value>۲۴ دلار</strong><span>در ماه</span></p>
+            <p data-exp-price-detail>هر ماه ۲۴ دلار پرداخت می‌شود.</p>
+            <div class="exp-billing-rhythm" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <dl class="exp-price-static" data-exp-price-static>
+            <div data-exp-price-case="monthly"><dt>پرداخت ماهانه</dt><dd><strong data-exp-case-value>۲۴ دلار</strong> <span>در ماه</span></dd><dd data-exp-case-detail>هر ماه ۲۴ دلار پرداخت می‌شود.</dd></div>
+            <div data-exp-price-case="annual"><dt>پرداخت سالانه</dt><dd><strong data-exp-case-value>۱۸ دلار</strong> <span>در ماه</span></dd><dd data-exp-case-detail>سالی یک بار ۲۱۶ دلار پرداخت می‌شود.</dd></div>
+          </dl>
+          <p class="exp-lab-caption">قیمت‌ها صرفاً برای نمونه‌اند.</p>
+          <span class="exp-sr" role="status" data-exp-price-announcement></span>
+        </div>
+      </div>
+      <dl class="exp-motion-dissection">
+        <div><dt>مقایسه</dt><dd><strong>انتخاب فعال را مشخص کنید.</strong><p>بازدیدکننده پلن ماهانه و سالانه را مقایسه می‌کند. کنترل انتخاب در همان جای آشناست و نام و امکانات هر پلن تغییر موقعیت نمی‌دهند.</p></dd></div><div><dt>تغییر</dt><dd><strong>نشان بدهید چه اطلاعاتی عوض شد.</strong><p>با انتخاب پرداخت سالانه، مبلغ و جزئیات پرداخت در جای خود به‌روز می‌شوند. جمع مبلغ پرداختی همچنان خواناست.</p></dd></div><div><dt>وقفه</dt><dd><strong>آخرین انتخاب را اجرا کنید.</strong><p>اگر بازدیدکننده پیش از پایان حرکت، دوباره ماهانه را انتخاب کند، کنترل روی ماهانه قرار می‌گیرد و مبلغ و توضیح پرداخت با انتخاب هماهنگ می‌شوند.</p></dd></div><div><dt>کاهش حرکت</dt><dd><strong>معنای تغییر را حفظ کنید.</strong><p>با فعال بودن کاهش حرکت، وضعیت انتخاب و مبلغ‌ها بدون جابه‌جایی عوض می‌شوند. فوکوس روی سوییچ می‌ماند تا کاربر با کیبورد از همان نقطه ادامه بدهد.</p></dd></div>
+      </dl>
+    </section>
+
+    <section class="exp-block exp-motion-rules" id="rules" aria-labelledby="rules-heading">
+      <header><h2 id="rules-heading">کدام تغییر به موشن نیاز دارد؟</h2><p>رفتار رابط را براساس چیزی انتخاب کنید که کاربر موقع تغییر باید بفهمد.</p></header>
+      <dl class="exp-advice"><div><dt>محتوای مرتبط در جای تازه ظاهر می‌شود</dt><dd>به‌صورت کوتاه از همان کنترلی که آن را باز کرده نمایش بدهید.</dd></div><div><dt>فقط یک مقدار یا برچسب تغییر می‌کند</dt><dd>همان‌جا به‌روز کنید و اجازه بدهید متن در تمام مدت خوانا بماند.</dd></div><div><dt>حرکت کاهش یافته یا قطع شده</dt><dd>آخرین وضعیت را مستقیم نشان بدهید و متن و فوکوس را حفظ کنید.</dd></div></dl>
+      <ul class="exp-notes">
+        <li><p>هدف</p><h3>برای هر تغییر یک کار مشخص در نظر بگیرید.</h3><div>وقتی کاربر جزئیات قیمت را باز می‌کند، ارتباط آن را با دکمهٔ بازکننده نشان دهید. اگر چیزی ذخیره می‌شود، تأیید را همان نزدیکی نمایش دهید.</div></li><li><p>حفظ موقعیت</p><h3>به کاربر کمک کنید جای خودش را گم نکند.</h3><div>موقع تغییر محتوا، کنترل اصلی و برچسب‌های مهم را در جای ثابتی نگه دارید. کاربر بتواند همان اقدام را بدون دنبال کردن دکمه تکرار کند.</div></li><li><p>وقفه</p><h3>کلیک سریع و تغییر نظر را هم تست کنید.</h3><div>کلیک پشت‌سرهم، برگشت سریع و اینترنت کند را امتحان کنید. وضعیت نهایی را بر اساس آخرین انتخاب نشان دهید و پیشرفت یا خطا را قابل مشاهده نگه دارید.</div></li><li><p>دسترس‌پذیری</p><h3>نتیجه را در حالت کاهش حرکت هم روشن کنید.</h3><div>به تنظیم کاهش حرکت احترام بگذارید. برچسب وضعیت، فوکوس کیبورد و پیام لازم برای فهمیدن نتیجه را حفظ کنید.</div></li>
+      </ul>
+    </section>
+
+    <section class="exp-block exp-motion-scope" id="scope" aria-labelledby="scope-heading">
+      <h2 id="scope-heading">دامنهٔ کار موشن چقدر است؟</h2>
+      <details open>
+        <summary>یک کامپوننت <span aria-hidden="true">+</span></summary>
+        <div class="exp-scope-content"><h3>تغییر را همان‌جا توضیح بدهید.</h3><p>وقتی یک دکمه یا کنترل باعث سردرگمی می‌شود، روی همان کامپوننت تمرکز کنید. حالت‌های شروع، بارگذاری، موفقیت و خطا را کنار هم طراحی کنید.</p>
+          <dl><div><dt>دامنهٔ کار</dt><dd>یک کامپوننت و قواعد تعامل برای وضعیت‌های اصلی.</dd></div><div><dt>قدم بعدی</dt><dd>بعد از تست در صفحهٔ واقعی، الگو را در کنترل‌های مشابه به کار ببرید.</dd></div></dl>
+        </div>
+      </details><details>
+        <summary>تغییر یک بخش <span aria-hidden="true">+</span></summary>
+        <div class="exp-scope-content"><h3>در تغییرهای بزرگ، تمرکز را حفظ کنید.</h3><p>وقتی فیلتر، تب یا انتخاب مقایسه، بخشی از صفحه را تغییر می‌دهد، چیدمان را به کنترل‌ها متصل نگه دارید تا محتوای تازه هنگام ظاهر شدن خوانا بماند.</p>
+          <dl><div><dt>دامنهٔ کار</dt><dd>یک بخش، واکنش‌گرایی و تست جابه‌جایی سریع.</dd></div><div><dt>قدم بعدی</dt><dd>الگو را در دیگر بخش‌های مهم همان مسیر امتحان کنید.</dd></div></dl>
+        </div>
+      </details><details>
+        <summary>سیستم موشن <span aria-hidden="true">+</span></summary>
+        <div class="exp-scope-content"><h3>رفتار محصول را یکپارچه کنید.</h3><p>وقتی چند مسیر به حرکت نیاز دارند، الگوهای مشترک حرکت، زمان‌بندی، حالت کاهش حرکت و رفتار هنگام وقفه را با مثال قابل اجرا تعریف کنید.</p>
+          <dl><div><dt>دامنهٔ کار</dt><dd>قواعد مشترک و نمونه‌های قابل استفاده برای الگوهای اصلی.</dd></div><div><dt>قدم بعدی</dt><dd>با اضافه شدن تعامل‌های جدید، مسیرهای مهم را دوباره تست کنید.</dd></div></dl>
+        </div>
+      </details>
+    </section>
+
+    <section class="exp-block exp-prepare" id="prepare" aria-labelledby="prepare-heading">
+    <h2 id="prepare-heading">در شرح کار موشن چه چیزهایی بنویسید</h2>
+    <dl><div><dt>لحظهٔ مبهم تعامل</dt><dd>یک ویدیوی کوتاه بیاورید که اقدام کاربر و نقطه‌ای را که نتیجه واضح نبوده نشان بدهد.</dd></div><div><dt>وضعیت‌های مهم</dt><dd>مسیر عادی، وقفه‌ها و خطاها را مشخص کنید، از جمله برگشت به انتخاب قبلی یا تلاش دوباره.</dd></div><div><dt>محل استفاده</dt><dd>دستگاه‌های هدف، کامپوننت فعلی و هر نیاز کاهش حرکت یا دسترس‌پذیری را بگویید.</dd></div></dl>
+  </section>
+    <section class="site-question-box" id="questions" aria-labelledby="questions-heading" data-question-box>
+    <header class="site-question-box__intro">
+      <span class="site-question-box__tag" data-site-section-tag data-section-icon="question">پرسش و پاسخ</span>
+      <h2 id="questions-heading">پرسش‌های متداول</h2>
+
+    </header>
+    <div class="site-question-box__panel concept-faq">
+      <details class="concept-faq-item" open>
+        <summary id="questions-question-0"><span class="concept-faq-question">آیا همهٔ تعامل‌ها باید انیمیشن داشته باشند؟</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+        <div class="concept-faq-body"><div><p>موشن جایی ارزش دارد که تغییر را نشان بدهد یا به کاربر کمک کند موقعیتش را حفظ کند. برای تغییرهای کوچک، عوض شدن مستقیم وضعیت با یک متن روشن می‌تواند کافی باشد.</p></div></div>
+      </details><details class="concept-faq-item">
+        <summary id="questions-question-1"><span class="concept-faq-question">چطور بفهمیم موشن واقعاً کمک می‌کند؟</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+        <div class="concept-faq-body"><div><p>یک کار را با حرکت و بدون آن به کاربر بدهید. بعد بپرسید چه چیزی تغییر کرده و قدم بعدی چیست. همان کار را با کیبورد و حالت کاهش حرکت هم بررسی کنید.</p></div></div>
+      </details>
+    </div>
+  </section>
+    <section class="guide-section guide-related impact-guides" id="related" aria-labelledby="guide-related" data-impact-guides>
+    <h2 id="guide-related">راهنماهای مرتبط</h2>
+    <div class="impact-guides-rail">
+      <article class="impact-guide" data-impact-card data-active="true" aria-labelledby="impact-guide-title-interface-design">
+          <div class="impact-guide-head">
+            <span class="ys-section-tag" data-site-section-tag data-section-icon="book">طراحی رابط و تجربهٔ کاربری</span>
+            <span class="impact-guide-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
+          </div>
+          <div class="impact-guide-main">
+            <span class="impact-guide-display" aria-hidden="true">تجربه</span>
+            <h3 class="impact-guide-title" id="impact-guide-title-interface-design">آزمایش مسیر کاربر پیش از توسعه</h3>
+          </div>
+          <button type="button" class="impact-guide-toggle" aria-label="نمایش راهنمای طراحی رابط و تجربهٔ کاربری" aria-expanded="true" aria-controls="impact-guide-detail-interface-design" data-impact-toggle hidden></button>
+          <div class="impact-guide-detail" id="impact-guide-detail-interface-design" data-impact-detail>
+            <div class="impact-guide-detail-inner">
+              <p>رزرو میز را در یک نمونهٔ تعاملی امتحان کنید و ببینید وقتی زمان موردنظر پر شده چطور کاربر را به انتخاب دیگری می‌رسانید.</p>
+              <a class="entry-store market-glass-surface guide-action" data-guide-glass href="/guides/ui-ux-design-before-development/fa/" data-impact-link aria-label="خواندن راهنمای طراحی رابط و تجربهٔ کاربری"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>خواندن راهنما</span></a>
+            </div>
+          </div>
+        </article><article class="impact-guide" data-impact-card aria-labelledby="impact-guide-title-websites">
+          <div class="impact-guide-head">
+            <span class="ys-section-tag" data-site-section-tag data-section-icon="book">طراحی و ساخت وب‌سایت اختصاصی</span>
+            <span class="impact-guide-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
+          </div>
+          <div class="impact-guide-main">
+            <span class="impact-guide-display" aria-hidden="true">وب</span>
+            <h3 class="impact-guide-title" id="impact-guide-title-websites">برنامه‌ریزی وب‌سایت کسب‌وکار</h3>
+          </div>
+          <button type="button" class="impact-guide-toggle" aria-label="نمایش راهنمای طراحی و ساخت وب‌سایت اختصاصی" aria-expanded="false" aria-controls="impact-guide-detail-websites" data-impact-toggle hidden></button>
+          <div class="impact-guide-detail" id="impact-guide-detail-websites" data-impact-detail>
+            <div class="impact-guide-detail-inner">
+              <p>مسیر یک درخواست را از جست‌وجو تا رسیدن به تیم دنبال کنید و ببینید قبل از انتشار چه چیزهایی را باید تست کنید.</p>
+              <a class="entry-store market-glass-surface guide-action" data-guide-glass href="/guides/modern-business-websites/fa/" data-impact-link aria-label="خواندن راهنمای طراحی و ساخت وب‌سایت اختصاصی"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>خواندن راهنما</span></a>
+            </div>
+          </div>
+        </article><article class="impact-guide" data-impact-card aria-labelledby="impact-guide-title-mobile-apps">
+          <div class="impact-guide-head">
+            <span class="ys-section-tag" data-site-section-tag data-section-icon="book">طراحی و ساخت اپلیکیشن</span>
+            <span class="impact-guide-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
+          </div>
+          <div class="impact-guide-main">
+            <span class="impact-guide-display" aria-hidden="true">اپ</span>
+            <h3 class="impact-guide-title" id="impact-guide-title-mobile-apps">برنامه‌ریزی اولین اپلیکیشن موبایل</h3>
+          </div>
+          <button type="button" class="impact-guide-toggle" aria-label="نمایش راهنمای طراحی و ساخت اپلیکیشن" aria-expanded="false" aria-controls="impact-guide-detail-mobile-apps" data-impact-toggle hidden></button>
+          <div class="impact-guide-detail" id="impact-guide-detail-mobile-apps" data-impact-detail>
+            <div class="impact-guide-detail-inner">
+              <p>رزرو نوبت را هنگام قطع اتصال امتحان کنید و ببینید نسخهٔ اول اپلیکیشن چطور باید این وضعیت را مدیریت کند.</p>
+              <a class="entry-store market-glass-surface guide-action" data-guide-glass href="/guides/mobile-app-development-guide/fa/" data-impact-link aria-label="خواندن راهنمای طراحی و ساخت اپلیکیشن"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>خواندن راهنما</span></a>
+            </div>
+          </div>
+        </article>
+    </div>
+  </section>
+    <section class="website-related-services" id="related-products" aria-labelledby="related-products-title">
+
+    <header class="website-services-intro">
+      <p class="website-services-eyebrow" data-site-section-tag data-section-icon="grid">محصولات مرتبط</p>
+      <h2 id="related-products-title">قالب‌هایی برای امتحان کردن<br>موشن در موقعیت واقعی</h2>
+    </header>
+    <ul class="website-services-grid">
+      <li>
+          <a class="website-service-option" href="/templates/aspectly-pro/?lang=fa" aria-labelledby="related-product-aspectly-pro" aria-describedby="related-product-aspectly-pro-description related-product-aspectly-pro-pricing">
+            <span class="website-service-thumb"><img class="website-service-image" src="/concept-02/store-assets/aspectly-pro.webp" alt="" width="800" height="1200" loading="lazy" decoding="async"></span>
+            <div class="website-service-copy">
+              <h3 id="related-product-aspectly-pro"><bdi>Aspectly Pro</bdi></h3>
+              <p id="related-product-aspectly-pro-description">قالب فروشگاهی Framer برای بررسی اینکه موشن کجا به مرور و انتخاب محصول کمک می‌کند.</p>
+            </div>
+            <div class="website-service-footer">
+              <div id="related-product-aspectly-pro-pricing"><small>قیمت نمونه</small><strong><bdi>$19</bdi></strong></div>
+              <span class="website-service-arrow guide-lens" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+            </div>
+          </a>
+        </li><li>
+          <a class="website-service-option" href="/templates/coachly/?lang=fa" aria-labelledby="related-product-coachly" aria-describedby="related-product-coachly-description related-product-coachly-pricing">
+            <span class="website-service-thumb"><img class="website-service-image" src="/concept-02/store-assets/coachly.webp" alt="" width="800" height="1200" loading="lazy" decoding="async"></span>
+            <div class="website-service-copy">
+              <h3 id="related-product-coachly"><bdi>Coachly</bdi></h3>
+              <p id="related-product-coachly-description">قالب خدمات Framer برای آزمایش اینکه حرکت چطور توجه را از نمونه‌کار به درخواست همکاری هدایت می‌کند.</p>
+            </div>
+            <div class="website-service-footer">
+              <div id="related-product-coachly-pricing"><small>قیمت نمونه</small><strong><bdi>$19</bdi></strong></div>
+              <span class="website-service-arrow guide-lens" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+            </div>
+          </a>
+        </li><li>
+          <a class="website-service-option" href="/templates/mindspring/?lang=fa" aria-labelledby="related-product-mindspring" aria-describedby="related-product-mindspring-description related-product-mindspring-pricing">
+            <span class="website-service-thumb"><img class="website-service-image" src="/concept-02/store-assets/mindspring.webp" alt="" width="800" height="1200" loading="lazy" decoding="async"></span>
+            <div class="website-service-copy">
+              <h3 id="related-product-mindspring"><bdi>MindSpring</bdi></h3>
+              <p id="related-product-mindspring-description">قالب وب‌سایت نرم‌افزاری در Framer برای بررسی ریتم نمایش امکانات در یک صفحه.</p>
+            </div>
+            <div class="website-service-footer">
+              <div id="related-product-mindspring-pricing"><small>قیمت نمونه</small><strong><bdi>$59</bdi></strong></div>
+              <span class="website-service-arrow guide-lens" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+            </div>
+          </a>
+        </li>
+    </ul>
+  </section><section class="guide-cta layout-cta" id="request" aria-labelledby="guide-cta-title">
+    <div><h2 id="guide-cta-title">محدودهٔ پروژه را مشخص کنیم.</h2><p>لحظه‌ای را که کاربر باید بهتر بفهمد به من نشان بدهید. می‌توانیم یک تعامل بسازیم و آن را برای همان تغییر تست کنیم.</p></div>
+    <div class="guide-cta-actions"><a class="entry-store market-glass-surface guide-action" data-guide-glass href="/concept-02/?service=motion&amp;lang=fa#/contact"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>گفت‌وگو دربارهٔ کامپوننت تعاملی</span></a><a class="entry-contact entry-contact--standalone guide-back" href="/concept-02/?lang=fa#/services/motion">دیدن جزئیات سرویس</a></div>
+  </section>
+  </div>
+  </article>
+</main>
+<footer class="ys-footer" data-yasin-footer></footer>
+</body>
+</html>

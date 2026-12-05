@@ -1,0 +1,31 @@
+.guide-bespoke {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.guide-bespoke :is(section, header, div)[id] { scroll-margin-block-start: 28px; }
+.guide-bespoke img { max-inline-size: 100%; }
+.guide-bespoke :where(button, input, summary) { font-family: inherit; }
+.guide-bespoke .guide-byline { justify-content: flex-start; }
+.guide-bespoke .layout-toc {
+  margin-block: clamp(18px, 3.5vw, 46px);
+  max-inline-size: 58rem;
+}
+.guide-bespoke .layout-toc ul {
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,160px),1fr));
+  gap: 5px;
+}
+.guide-bespoke .layout-faq { margin-block: clamp(58px, 9.5vw, 132px); }
+.guide-bespoke .layout-faq h2 {
+  font-size: clamp(1.7rem, 3.4vw, 3rem);
+  font-weight: 630;
+  letter-spacing: -.038em;
+  line-height: 1.18;
+  margin-block-end: 7px;
+}
+html[dir='rtl'] .guide-bespoke .layout-faq h2 { letter-spacing: 0; line-height: 1.45; }
+.guide-bespoke .layout-cta {
+  margin-block-start: clamp(50px, 8vw, 120px);
+}
+@media (max-width: 700px) {
+  .guide-bespoke .layout-toc ul { grid-template-columns: minmax(0,1fr); }
+}

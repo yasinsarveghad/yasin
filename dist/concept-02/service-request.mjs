@@ -1,0 +1,237 @@
+import {glassActionContent, mountGlassAction} from './glass-action.mjs?v=1';
+import {requestOptions} from './service-request-options.mjs?v=2';
+
+const query = new URLSearchParams(location.search);
+const regional = window.PortfolioRegional;
+const service = findService(query.get('service'));
+const plan = servicePlanNames.find(([id]) => id === query.get('plan'));
+const locale = ['en','fa'].includes(query.get('lang')) ? {lang: query.get('lang')} : {};
+const catalogHref = regional?.href('services') ?? ('/concept-02/' + (locale.lang ? '?lang=' + locale.lang : '') + '#/services');
+const homeHref = regional?.href() ?? '/concept-02/#/home';
+const hasPlans = service && service !== legacyConsultation;
+const planContext = hasPlans && new URLSearchParams({service: service[0], ...(plan && {plan: plan[0]}), view: 'plans', ...locale});
+const backHref = hasPlans ? (regional?.href('services/' + service[0], planContext)
+  ?? ('/concept-02/?' + planContext + '#/services/' + service[0])) : catalogHref;
+const fa = document.documentElement.lang === 'fa';
+const t = (en, per) => regional?.t(en, per) ?? (fa ? per : en);
+const label = ([, en, per]) => t(en, per);
+const fill = (pattern, fields) => pattern.replace(/\{([a-z]+)\}/g, (token, key) => fields[key] ?? token);
+const root = document.querySelector('[data-service-request]');
+const deliveryEndpoint = document.querySelector('meta[name="service-request-endpoint"]')?.content.trim();
+const svg = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
+const check = svg('<path d="m4 12 5 5L20 6"/>');
+const mail = svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>');
+const back = svg('<path d="m14.5 5.5-6 6.5 6 6.5"/>');
+const send = svg('<path d="m3 10 18-7-7 18-2.5-8.5L3 10Zm8.5 2.5L21 3"/>');
+const plus = svg('<path d="M12 5v14M5 12h14"/>');
+
+document.documentElement.dir = regional?.dir ?? (fa ? 'rtl' : 'ltr');
+document.title = t('Service request · Yasin', 'درخواست خدمات | یاسین');
+
+function header(withBack) {
+  return `<header class="sr-header">${withBack ? `<a class="entry-contact entry-contact--standalone sr-back" href="${backHref}" data-request-return>${back}<span>${hasPlans ? t('Back to plans','بازگشت به پلن‌ها') : t('Back to services','بازگشت به خدمات')}</span></a>` : ''}
+    <a class="sr-brand" href="${homeHref}" aria-label="${t('Yasin · Home','یاسین، صفحهٔ اصلی')}"><img src="/concept-02/favicon/favicon.svg" alt="" width="32" height="32"></a>
+    ${withBack ? `<span class="sr-header-label">${t('Service request','درخواست خدمات')}</span>` : ''}</header>`;
+}
+
+root.addEventListener('click', event => {
+  const link = event.target.closest('[data-request-return]');
+  if (!link || !hasPlans || event.button !== 0 || event.metaKey || event.ctrlKey ||
+      event.shiftKey || event.altKey) return;
+  const nav = window.navigation;
+  const previous = nav?.entries()[nav.currentEntry?.index - 1];
+  if (!previous?.url) return;
+  const expected = new URL(link.href);
+  const actual = new URL(previous.url);
+  if (actual.origin !== expected.origin || actual.pathname !== expected.pathname ||
+      actual.hash !== expected.hash || ['service', 'plan'].some(key =>
+        actual.searchParams.get(key) !== expected.searchParams.get(key))) return;
+  event.preventDefault();
+  history.back();
+});
+
+function activateGlass() {
+  root.querySelectorAll('.entry-store').forEach(action => mountGlassAction(action).catch(() => {}));
+}
+
+function showConfirmation() {
+  document.title = t('Request sent · Yasin','درخواست ارسال شد | یاسین');
+  if (regional) regional.title = document.title;
+  root.innerHTML = `${header(false)}<main class="sr-success" aria-labelledby="sr-success-title">
+    <div class="sr-success-inner">
+      <div class="sr-medallion" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path pathLength="1" d="m12 24 8 8 16-17" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="sr-success-message"><h1 id="sr-success-title" tabindex="-1">${t('Request sent.','درخواست ارسال شد.')}</h1>
+      <p>${t('Thanks for sharing your project.','ممنون که از پروژه‌تان گفتید.')}</p></div>
+      <div class="sr-consultation">${mail}<div><h2>${t('Your consultation','مشاورهٔ شما')}</h2>
+      <p>${t('I’ll email you within 24 hours to discuss your project and next steps.','حداکثر تا ۲۴ ساعت آینده دربارهٔ پروژه‌تان و قدم‌های بعدی به شما ایمیل می‌زنم.')}</p></div></div>
+      <div class="sr-success-action"><a class="entry-store market-glass-surface" href="${catalogHref}">${glassActionContent(t('Back to services','بازگشت به خدمات'),back)}</a></div>
+    </div></main>`;
+  window.scrollTo(0, 0);
+  root.querySelector('h1').focus({preventScroll:true});
+  activateGlass();
+}
+
+function renderForm() {
+  const options = requestOptions[service[0]];
+  const artwork = ['fold', 'ribbon', 'arc'][servicePlanNames.indexOf(plan)];
+  const planSummary = fill(t('{plan} plan', 'پلن {plan}'), {plan: label(plan)});
+  const choice = (key, type, option) => `<label class="sr-choice"><input type="${type}" name="${key}" value="${option[0]}"${type === 'radio' ? ' required' : ''}><span>${type === 'checkbox' ? `<i>${check}</i>` : ''}${label(option)}</span></label>`;
+  const optional = `<small>${t('Optional','اختیاری')}</small>`;
+  const required = `<small>${t('Required','اجباری')}</small>`;
+  root.innerHTML = `${header(true)}
+  <main class="sr-layout">
+    <div class="sr-primary">
+      <div class="sr-intro"><h1>${t('Tell me about your project','از پروژه‌تان بگویید')}</h1>
+      <p>${t('Share what you have in mind. I’ll reply by email.','بگویید چه چیزی در ذهن دارید. از طریق ایمیل پاسخ می‌دهم.')}</p></div>
+      <form class="sr-form" aria-labelledby="sr-form-title">
+        <h2 class="sr-visually-hidden" id="sr-form-title">${t('Project details','جزئیات پروژه')}</h2>
+        <fieldset><legend>${t('Project goal','هدف پروژه')} ${required}</legend><div class="sr-choices sr-goals">${options.goals.map(option => choice('goal','radio',option)).join('')}</div></fieldset>
+        <fieldset><legend>${t('What should be included?','چه چیزهایی لازم دارید؟')} ${optional}</legend><div class="sr-choices sr-scopes">${options.scope.map(option => choice('scope','checkbox',option)).join('')}</div></fieldset>
+        <label class="sr-field"><span>${t('About your project','دربارهٔ پروژه')} ${required}</span><textarea name="brief" required maxlength="2400" rows="3" placeholder="${t('What should work better? Share an example if you can.','چه چیزی باید بهتر شود؟ اگر می‌توانید، یک مثال بزنید.')}"></textarea></label>
+        <div class="sr-pair">
+          <label class="sr-field"><span>${t('Name','نام')} ${required}</span><input name="name" autocomplete="name" required maxlength="100"></label>
+          <label class="sr-field"><span>${t('Email','ایمیل')} ${required}</span><input name="email" dir="ltr" type="email" autocomplete="email" required maxlength="254"></label>
+        </div>
+        <details class="sr-reference"><summary>${plus}${t('Add a reference link','افزودن لینک مرجع')}</summary>
+          <label class="sr-field"><span>${t('Reference link','لینک مرجع')} ${optional}</span><input name="reference" type="url" dir="ltr" inputmode="url" maxlength="500" placeholder="https://"></label>
+        </details>
+        <div class="sr-actions">
+          <button class="entry-store market-glass-surface" type="submit">${glassActionContent(t(deliveryEndpoint ? 'Send request' : 'Continue to email',deliveryEndpoint ? 'ارسال درخواست' : 'ادامه در برنامهٔ ایمیل'),send)}</button>
+          <p>${deliveryEndpoint ? t('I’ll use your email to reply.','پاسخ را به ایمیل شما می‌فرستم.') : t('Review and send the draft in your email app.','پیش‌نویس را در برنامهٔ ایمیل بازبینی و ارسال کنید.')}</p>
+        </div>
+        <p class="sr-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+    <aside class="sr-aside" aria-labelledby="sr-summary-title">
+      <h2 id="sr-summary-title">${t('Your request','درخواست شما')}</h2>
+      <div class="sr-summary">
+        <div class="sr-art" aria-hidden="true"><img src="/concept-02/work-assets/plan-art/${artwork}.webp" alt=""></div>
+        <div class="sr-summary-body"><div class="sr-summary-head"><div><h3>${label(service)}</h3><p>${planSummary}</p></div>
+          <a href="${backHref}" data-request-return>${t('Change','تغییر')}</a></div>
+          <dl aria-live="polite"><div><dt>${t('Goal','هدف')}</dt><dd data-summary="goal"></dd></div>
+          <div><dt>${t('Scope','محدوده')}</dt><dd data-summary="scope"></dd></div></dl>
+        </div>
+      </div>
+      <section class="sr-next"><h2>${t('What happens next','قدم بعدی چیست؟')}</h2>
+      <ul><li>${check}${t('I’ll review your brief','درخواستتان را بررسی می‌کنم')}</li>
+      <li>${mail}${t('You’ll get a reply with next steps','قدم‌های بعدی را از طریق ایمیل دریافت می‌کنید')}</li></ul></section>
+    </aside>
+  </main>`;
+
+  const form = root.querySelector('form');
+  const status = form.querySelector('.sr-status');
+  const brief = form.elements.brief;
+  const name = form.elements.name;
+  const email = form.elements.email;
+  const reference = form.elements.reference;
+  const firstGoal = form.querySelector('input[name="goal"]');
+  let pending = false;
+  let requestId;
+  let lastPayload;
+
+  function syncSummary() {
+    const fields = new FormData(form);
+    for (const [key, choices] of [['goal', options.goals], ['scope', options.scope]]) {
+      const values = fields.getAll(key);
+      const summary = choices.filter(([id]) => values.includes(id)).map(label).join(t(' · ','، '));
+      root.querySelector(`[data-summary="${key}"]`).textContent = summary || t('Not selected yet','هنوز انتخاب نشده');
+    }
+  }
+
+  function validateText() {
+    [brief, name].forEach(field => field.setCustomValidity(!field.value.trim() && (field.value || regional) ? t('Enter a value.','این فیلد را کامل کنید.') : ''));
+    if (regional) {
+      email.setCustomValidity(email.validity.valueMissing ? t('Enter a value.','این فیلد را کامل کنید.')
+        : email.validity.typeMismatch ? t('Enter a valid email address.','یک نشانی ایمیل معتبر وارد کنید.') : '');
+      firstGoal.setCustomValidity(firstGoal.validity.valueMissing ? t('Choose a project goal.','هدف پروژه را انتخاب کنید.') : '');
+    }
+    const url = reference.value;
+    reference.setCustomValidity(url && (!/^https?:\/\//i.test(url) || (regional && reference.validity.typeMismatch))
+      ? t('Use a link that starts with https:// or http://.','یک لینک معتبر که با https:// یا http:// شروع می‌شود وارد کنید.') : '');
+  }
+
+  form.addEventListener('change', () => {
+    validateText();
+    syncSummary();
+  });
+  form.addEventListener('input', validateText);
+  reference.addEventListener('invalid', () => { reference.closest('details').open = true; });
+  form.querySelector('.sr-reference').addEventListener('toggle', event => {
+    if (event.currentTarget.open && document.activeElement === event.currentTarget.querySelector('summary')) reference.focus();
+  });
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (pending) return;
+    validateText();
+    if (!form.reportValidity()) return;
+    const fields = new FormData(form);
+    const payload = {
+      service: service[0], plan: plan[0], language: fa ? 'fa' : 'en',
+      name: name.value.trim(), email: fields.get('email').trim(), brief: brief.value.trim(),
+      goal: fields.get('goal'), scope: fields.getAll('scope'), reference: reference.value.trim(),
+    };
+
+    if (!deliveryEndpoint) {
+      const selectedScope = options.scope.filter(([id]) => payload.scope.includes(id)).map(label);
+      const scope = regional ? new Intl.ListFormat(regional.code).format(selectedScope) : selectedScope.join(fa ? '، ' : ', ');
+      const goal = options.goals.find(([id]) => id === payload.goal);
+      const body = [
+        `${t('Service','خدمت')}: ${label(service)}`,
+        `${t('Plan','پلن')}: ${label(plan)}`,
+        `${t('Goal','هدف')}: ${goal ? label(goal) : ''}`,
+        `${t('Scope','محدوده')}: ${scope}`,
+        '', payload.brief, '',
+        `${t('Name','نام')}: ${payload.name}`,
+        `${t('Email','ایمیل')}: ${payload.email}`,
+        ...(payload.reference ? [`${t('Reference','مرجع')}: ${payload.reference}`] : []),
+      ].join('\r\n');
+      const subject = fill(t('Service request for {service}','درخواست خدمت {service}'), {service: label(service)});
+      location.href = 'mailto:viyako.designs@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+      status.textContent = t('Send the draft from your email app to complete your request.','برای تکمیل درخواست، پیش‌نویس را از برنامهٔ ایمیل بفرستید.');
+      return;
+    }
+
+    const button = form.querySelector('[type="submit"]');
+    const buttonLabel = button.querySelector('.entry-store-icon + span');
+    const serialized = JSON.stringify(payload);
+    if (serialized !== lastPayload) requestId = crypto.randomUUID();
+    lastPayload = serialized;
+    pending = true;
+    button.disabled = true;
+    form.setAttribute('aria-busy','true');
+    status.textContent = '';
+    buttonLabel.textContent = t('Sending…','در حال ارسال…');
+
+    try {
+      const response = await fetch(deliveryEndpoint, {
+        method: 'POST', headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({...payload, requestId}),
+        signal: AbortSignal.timeout(12000),
+      });
+      if (!response.ok || (await response.json()).accepted !== true) throw new Error('Request not accepted');
+      showConfirmation();
+    } catch {
+      status.textContent = t('We couldn’t confirm delivery. Try again.','ارسال تأیید نشد. دوباره تلاش کنید.');
+    } finally {
+      pending = false;
+      button.disabled = false;
+      form.removeAttribute('aria-busy');
+      buttonLabel.textContent = t('Send request','ارسال درخواست');
+    }
+  });
+
+  syncSummary();
+  if (regional) validateText();
+  activateGlass();
+}
+
+if (service && plan) {
+  renderForm();
+} else {
+  root.innerHTML = `${header(false)}<main class="sr-success"><div class="sr-success-inner">
+    <h1>${t('Choose a service plan','یک پلن خدمات انتخاب کنید')}</h1>
+    <a class="entry-store market-glass-surface" href="${catalogHref}">${glassActionContent(t('Back to services','بازگشت به خدمات'),back)}</a>
+  </div></main>`;
+  activateGlass();
+}

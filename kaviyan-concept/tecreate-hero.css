@@ -49,3 +49,21 @@ body>.concept-library-button{position:absolute;top:16px;right:20px;left:auto!imp
 @media(max-width:599px){.te-copy{top:62px}.te-word{font-size:clamp(100px,29vw,160px);margin-bottom:16px}.te-copy h1{font-size:26px;line-height:1.18}.te-scene[data-scene=portraits] .te-person-right{top:230px;width:125%}}
 @media(max-height:760px) and (max-width:1099px){.te-hero{height:calc(100svh - 86px);min-height:550px}.te-copy{top:45px}.te-word{font-size:clamp(96px,22vw,150px);margin-bottom:12px}.te-copy h1{font-size:26px}.te-scene[data-scene=portraits] .te-person-right{top:200px;width:min(620px,125%)}.te-tray{padding-top:14px;padding-bottom:18px}}
 @media(max-width:599px){.te-copy h1{font-size:24px;max-width:100%;white-space:nowrap}.te-copy h1 br{display:none}}
+
+.te-portfolio-hero .te-copy h1 {
+  font-size:clamp(24px, 2.55vw, 48px);
+  max-width:34ch;
+  white-space:normal;
+}
+.te-portfolio-hero .te-copy h1 br {display:initial}
+.te-portfolio-hero .te-discipline {white-space:nowrap}
+@media(max-width:599px){
+  .te-portfolio-hero .te-copy h1 {
+    font-size:clamp(17px, 4.65vw, 24px);
+    max-width:32ch;
+  }
+  html[lang="fa"] .te-portfolio-hero .te-copy h1 {
+    font-size:clamp(16px, 4.35vw, 21px);
+    line-height:1.42 !important;
+  }
+}

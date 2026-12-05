@@ -43,7 +43,7 @@
   window.ConceptFAQ = { create };
 
   const main = document.getElementById('main');
-  if (!main?.querySelector('#faq')) return;
+  if (window.PortfolioHome || !main?.querySelector('#faq')) return;
 
   fetch('faq-data.json').then(response => response.json()).then(entries => {
     function prepare() {

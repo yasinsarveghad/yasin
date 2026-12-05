@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en-US" dir="ltr" data-market="en-US" data-fixed-locale="en">
+<head>
+<meta charset="utf-8">
+<title>How to build an AI assistant for your business · Yasin Sarveghad</title>
+<meta name="description" content="Choose one task, connect reliable sources and decide when your team should take over. Follow an example that answers support questions and hands tricky requests to a person.">
+<link rel="canonical" href="https://yasin.titanaraino.chatgpt.site/guides/ai-assistants-for-business/">
+<link rel="alternate" hreflang="en-US" href="https://yasin.titanaraino.chatgpt.site/guides/ai-assistants-for-business/">
+<link rel="alternate" hreflang="es-ES" href="https://yasin.titanaraino.chatgpt.site/es-es/guides/ai-assistants-for-business/">
+<link rel="alternate" hreflang="de-DE" href="https://yasin.titanaraino.chatgpt.site/de-de/guides/ai-assistants-for-business/">
+<link rel="alternate" hreflang="zh-CN" href="https://yasin.titanaraino.chatgpt.site/zh-cn/guides/ai-assistants-for-business/">
+<link rel="alternate" hreflang="zh-TW" href="https://yasin.titanaraino.chatgpt.site/zh-tw/guides/ai-assistants-for-business/">
+<link rel="alternate" hreflang="fa-IR" href="https://yasin.titanaraino.chatgpt.site/guides/ai-assistants-for-business/fa/">
+<link rel="alternate" hreflang="ar-AE" href="https://yasin.titanaraino.chatgpt.site/ar-ae/guides/ai-assistants-for-business/">
+<link rel="alternate" hreflang="en" href="https://yasin.titanaraino.chatgpt.site/guides/ai-assistants-for-business/">
+<link rel="alternate" hreflang="fa" href="https://yasin.titanaraino.chatgpt.site/guides/ai-assistants-for-business/fa/">
+<link rel="alternate" hreflang="x-default" href="https://yasin.titanaraino.chatgpt.site/guides/ai-assistants-for-business/">
+<meta property="og:title" content="How to build an AI assistant for your business · Yasin Sarveghad">
+<meta property="og:description" content="Choose one task, connect reliable sources and decide when your team should take over. Follow an example that answers support questions and hands tricky requests to a person.">
+<meta property="og:url" content="https://yasin.titanaraino.chatgpt.site/guides/ai-assistants-for-business/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://yasin.titanaraino.chatgpt.site/concept-02/work-assets/artwork/ai-platform.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","name":"How to build an AI assistant for your business","description":"Choose one task, connect reliable sources and decide when your team should take over. Follow an example that answers support questions and hands tricky requests to a person.","url":"https://yasin.titanaraino.chatgpt.site/guides/ai-assistants-for-business/","inLanguage":"en-US","headline":"How to build an AI assistant for your business","author":{"@type":"Person","name":"Yasin Sarveghad","url":"https://yasin.titanaraino.chatgpt.site/en-us/about/"},"image":"https://yasin.titanaraino.chatgpt.site/concept-02/work-assets/artwork/ai-platform.webp"}</script>
+<script>window.PortfolioRegional={"code":"en-US","language":"en","dir":"ltr","path":"guides/ai-assistants-for-business","route":"services","template":"/guides/ai-assistants-for-business/index.html","stringsAsset":"/locales/shared-locale-copy/823080f9ca36f9278353.js","title":"How to build an AI assistant for your business · Yasin Sarveghad"};</script>
+<script src="/locales/shared-locale-copy/823080f9ca36f9278353.js"></script>
+<script src="/locales/shared-locale-bootstrap.js?v=1"></script>
+
+
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+
+
+
+
+
+
+
+
+
+
+
+
+
+<meta property="og:type" content="article">
+
+
+
+
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/concept-02/favicon/favicon.svg?v=yasin-4">
+<link rel="apple-touch-icon" sizes="180x180" href="/concept-02/favicon/favicon-light-180.png?v=yasin-4">
+
+<script>try { const theme=localStorage.getItem('yasin-portfolio-theme'); document.documentElement.dataset.theme=['light','dark'].includes(theme)?theme:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'; } catch {}</script>
+<link rel="stylesheet" href="/sidefolio/dist/fonts.css">
+<link rel="stylesheet" href="/concept-02/entry-navigation.css?v=19">
+<link rel="stylesheet" href="/concept-02/connect-card.css?v=header-actions">
+<link rel="stylesheet" href="/concept-02/route-wave.css?v=4">
+<link rel="stylesheet" href="/concept-02/site-footer.css?v=text-fade">
+<link rel="stylesheet" href="/guides/website-guide.css?v=5">
+<link rel="stylesheet" href="/guides/layouts/shared.css?v=1">
+<link rel="stylesheet" href="/guides/layouts/systems.css?v=4">
+<link rel="stylesheet" href="/guides/ai-promptdiff.css?v=1">
+<link rel="stylesheet" href="/guides/ai-tinycrew.css?v=2">
+<link rel="stylesheet" href="/guides/website-related-services.css?v=4">
+<link rel="stylesheet" href="/kaviyan-concept/faq.css?v=question-box">
+<link rel="stylesheet" href="/guides/guide-materials.css?v=1">
+<link rel="stylesheet" href="/concept-02/section-tags.css?v=1">
+<link rel="stylesheet" href="/guides/related-guides-expandable.css?v=1">
+<script defer src="/concept-02/route-wave.js?v=4"></script>
+<script defer src="/concept-02/shell-context.js?v=regional-copy-217"></script>
+<script defer src="/kaviyan-concept/portfolio-nav.js?v=regional-entry-218"></script>
+<script type="module" src="/concept-02/site-footer.mjs?v=regional-copy-217"></script>
+<script type="module" src="/concept-02/site-scroll.mjs?v=guide-mobile"></script>
+<script type="module" src="/guides/layouts/shared-ui.mjs?v=2"></script>
+<script type="module" src="/guides/layouts/systems-ui.mjs?v=3"></script>
+<script type="module" src="/guides/ai-tinycrew-ui.mjs?v=regional-copy-217"></script>
+<script type="module" src="/guides/ai-promptdiff-ui.mjs?v=regional-copy-217"></script>
+<script type="module" src="/guides/related-guides-expandable.mjs?v=1"></script>
+
+<script type="module" src="/locales/shared-locale-ui.mjs?v=2"></script>
+</head>
+<body class="guide-page" data-site-scroll-anchors data-guide-service="ai-systems">
+<a class="guide-skip" href="#guide-main">Skip to content</a>
+<main class="guide-wrap" id="guide-main" tabindex="-1">
+  <article aria-labelledby="guide-title" class="guide-bespoke">
+<div class="sys-ai">
+    <header class="guide-hero sys-ai-hero">
+      <div class="sys-ai-copy">
+        <h1 id="guide-title">An AI assistant<br><span>your team can trust.</span></h1>
+        <p class="guide-lead">Choose one task, connect reliable sources and decide when your team should take over. Follow an example that answers support questions and hands tricky requests to a person.</p>
+        <div class="guide-byline"><a href="/en-us/about/"><img src="/sidefolio/dist/assets/yasin-sarveghad.webp" alt="" width="32" height="32">Yasin Sarveghad</a><time datetime="2026-12-02">December 2, 2026</time></div>
+      </div>
+      <section class="promptdiff" data-promptdiff aria-labelledby="promptdiff-title">
+    <div class="promptdiff-heading">
+      <div><span class="ys-section-tag" data-section-icon="message">AI chat demo</span><h2 id="promptdiff-title">Show the conversation before sign-up.</h2></div>
+      <div class="connect-switch promptdiff-switch" data-pd-switch role="tablist" aria-label="Demo mode" hidden>
+        <span class="connect-lens" aria-hidden="true"></span>
+        <button type="button" role="tab" id="pd-tab-chat" aria-controls="pd-chat" aria-selected="true" data-pd-mode="chat">Chat</button>
+        <button type="button" role="tab" id="pd-tab-builder" aria-controls="pd-builder" aria-selected="false" tabindex="-1" data-pd-mode="builder">Builder</button>
+      </div>
+    </div>
+    <div class="promptdiff-panels" data-pd-viewport>
+    <div data-pd-panel="chat" id="pd-chat" class="promptdiff-panel">
+      <div class="promptdiff-well promptdiff-chat" data-pd-thread>
+        <div class="promptdiff-thread-size" aria-hidden="true"><p class="promptdiff-bubble promptdiff-question">Help me write a launch message for our new collection.</p><div class="promptdiff-bubble promptdiff-assistant"><div class="promptdiff-who"><span class="promptdiff-avatar"></span>Studio assistant</div><p>A collection made for the everyday.
+
+Thoughtful materials. Useful details. A little more room for living.
+
+• Designed around real routines
+• Built with carefully chosen materials
+• Ready for the spaces you call home</p></div></div>
+        <div class="promptdiff-thread-flow">
+          <p class="promptdiff-bubble promptdiff-question" data-pd-question>Help me write a launch message for our new collection.</p>
+          <div class="promptdiff-bubble promptdiff-assistant" data-pd-reply>
+            <div class="promptdiff-who"><img class="promptdiff-avatar" src="/guides/assets/ai-crew/kai.webp" width="320" height="310" decoding="async" alt="">Studio assistant</div>
+            <span class="promptdiff-thinking" data-pd-thinking role="img" aria-label="Thinking" hidden><i></i><i></i><i></i></span>
+            <p data-pd-content><span data-pd-answer>A collection made for the everyday.
+
+Thoughtful materials. Useful details. A little more room for living.
+
+• Designed around real routines
+• Built with carefully chosen materials
+• Ready for the spaces you call home</span><i class="promptdiff-caret" data-pd-caret aria-hidden="true" hidden></i></p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div data-pd-panel="builder" id="pd-builder" class="promptdiff-panel promptdiff-builder" hidden>
+      <div class="promptdiff-builder-fields">
+        <p class="promptdiff-label" id="pd-ingredients-label">Add ingredients to the prompt</p>
+        <div class="promptdiff-ingredients" role="group" aria-labelledby="pd-ingredients-label"><button type="button" class="promptdiff-pill guide-lens" aria-pressed="false" data-pd-ingredient="0"><i aria-hidden="true">+</i>Add context</button><button type="button" class="promptdiff-pill guide-lens" aria-pressed="false" data-pd-ingredient="1"><i aria-hidden="true">+</i>Set the tone</button><button type="button" class="promptdiff-pill guide-lens" aria-pressed="false" data-pd-ingredient="2"><i aria-hidden="true">+</i>Define the format</button></div>
+        <div class="promptdiff-well promptdiff-prompt" data-pd-prompt><p>Write a launch message.</p><p data-pd-fragment="0" hidden><mark>Write for a small design studio launching its first collection.</mark></p><p data-pd-fragment="1" hidden><mark>Keep it calm, specific and human.</mark></p><p data-pd-fragment="2" hidden><mark>Use a headline and three short benefit bullets.</mark></p></div>
+      </div>
+      <div class="promptdiff-variation">
+        <div class="promptdiff-who promptdiff-variation-header"><img class="promptdiff-avatar" src="/guides/assets/ai-crew/kai.webp" width="320" height="310" decoding="async" alt=""><strong>Example response</strong><span class="promptdiff-count guide-lens" data-pd-count><bdi>0 / 3</bdi></span></div>
+        <p data-pd-variation>Discover our new collection. Beautiful products for your home.</p>
+      </div>
+    </div>
+    </div>
+    <footer class="promptdiff-footer">
+      <small>Scripted example. This component does not call an AI service.</small>
+      <div class="promptdiff-controls" data-pd-controls hidden>
+        <button type="button" class="promptdiff-icon guide-lens" data-pd-replay aria-label="Replay response"><span aria-hidden="true">↺</span></button>
+        <button type="button" class="promptdiff-icon guide-lens" data-pd-pause data-pause="Pause" data-continue="Continue" aria-label="Pause" aria-pressed="false"><span class="promptdiff-pause-icon"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 2h3v12H3zM10 2h3v12h-3z" fill="currentColor"/></svg></span><span class="promptdiff-resume-icon"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 2v12l10-6z" fill="currentColor"/></svg></span></button>
+        <button type="button" class="promptdiff-next" data-pd-next>Next example<span aria-hidden="true">→</span></button>
+      </div>
+    </footer>
+    <p class="promptdiff-sr" data-pd-live role="status" aria-atomic="true"></p>
+    <template data-pd-example><span>Help me write a launch message for our new collection.</span><p>A collection made for the everyday.
+
+Thoughtful materials. Useful details. A little more room for living.
+
+• Designed around real routines
+• Built with carefully chosen materials
+• Ready for the spaces you call home</p></template><template data-pd-example><span>Make it more concise.</span><p>Made for the way you live.
+Thoughtful objects. Everyday purpose.</p></template>
+    <template data-pd-response="basic">Discover our new collection. Beautiful products for your home.</template><template data-pd-response="detailed">Objects for the way you live.
+• Carefully chosen materials
+• Useful details, every day
+• Made to feel at home</template>
+  </section>
+    </header>
+
+    <div class="guide-overview sys-ai-overview"><p>Start with twenty real questions your team already answers. Mark which ones have a documented answer, which need judgment and which the assistant should hand over. Use the same examples to check whether the first version is ready.</p><nav class="layout-toc" aria-label="On this page"><details open class="guide-toc guide-lens">
+    <summary>On this page<span aria-hidden="true">⌄</span></summary>
+    <ul><li><a href="#crew">Meet the AI roles</a></li><li><a href="#how-it-works">How it works</a></li><li><a href="#decision">Try the decision scenarios</a></li><li><a href="#essentials">Define the safeguards</a></li><li><a href="#example">Follow a support request</a></li><li><a href="#choose">Choose an assistant type</a></li><li><a href="#prepare">Prepare the pilot</a></li></ul>
+  </details></nav></div>
+
+    <section class="guide-section ai-crew" id="crew" aria-labelledby="ai-crew-title">
+    <header class="ai-crew-heading">
+      <h2 id="ai-crew-title">Meet the AI roles.</h2>
+      <p>Follow a sample support request through five roles. One assistant can cover several of them, with a clear limit on what each role can do.</p>
+    </header>
+    <ul class="ai-crew-grid" role="list"><li class="ai-crew-role" data-ai-crew-role="kai">
+        <div class="ai-crew-role-top"><span>Intake</span><span class="ai-crew-state"><i aria-hidden="true"></i>Receives</span></div>
+        <div class="ai-crew-stage">
+          <img src="/guides/assets/ai-crew/kai.webp" width="320" height="310" loading="lazy" decoding="async" alt="">
+          <button type="button" class="ai-crew-mascot" data-ai-crew-greet aria-label="Greet Kai" aria-expanded="false" aria-controls="ai-crew-greeting-kai" hidden></button>
+          <div class="ai-crew-greeting guide-lens" id="ai-crew-greeting-kai" hidden><span>Could you share your order reference?</span></div>
+          <div class="ai-crew-sparks" aria-hidden="true"><i style="--spark-angle:-167deg;--spark-distance:31px;--spark-delay:0ms">✦</i><i style="--spark-angle:-116deg;--spark-distance:41px;--spark-delay:26ms">✦</i><i style="--spark-angle:-65deg;--spark-distance:51px;--spark-delay:52ms">✦</i><i style="--spark-angle:-14deg;--spark-distance:31px;--spark-delay:0ms">✦</i><i style="--spark-angle:37deg;--spark-distance:41px;--spark-delay:26ms">✦</i><i style="--spark-angle:88deg;--spark-distance:51px;--spark-delay:52ms">✦</i><i style="--spark-angle:139deg;--spark-distance:31px;--spark-delay:0ms">✦</i></div>
+        </div>
+        <h3>Kai</h3><p>Collects the customer’s question and asks for the detail needed to begin.</p>
+        <ul class="ai-crew-skills" role="list"><li class="guide-lens">Customer message</li><li class="guide-lens">Order ID</li></ul>
+        <p class="ai-crew-handoff">Passes the request to Nova.</p>
+      </li><li class="ai-crew-role" data-ai-crew-role="nova">
+        <div class="ai-crew-role-top"><span>Research</span><span class="ai-crew-state"><i aria-hidden="true"></i>Read only</span></div>
+        <div class="ai-crew-stage">
+          <img src="/guides/assets/ai-crew/nova.webp" width="320" height="310" loading="lazy" decoding="async" alt="">
+          <button type="button" class="ai-crew-mascot" data-ai-crew-greet aria-label="Greet Nova" aria-expanded="false" aria-controls="ai-crew-greeting-nova" hidden></button>
+          <div class="ai-crew-greeting guide-lens" id="ai-crew-greeting-nova" hidden><span>I found the current returns policy.</span></div>
+          <div class="ai-crew-sparks" aria-hidden="true"><i style="--spark-angle:-167deg;--spark-distance:31px;--spark-delay:0ms">✦</i><i style="--spark-angle:-116deg;--spark-distance:41px;--spark-delay:26ms">✦</i><i style="--spark-angle:-65deg;--spark-distance:51px;--spark-delay:52ms">✦</i><i style="--spark-angle:-14deg;--spark-distance:31px;--spark-delay:0ms">✦</i><i style="--spark-angle:37deg;--spark-distance:41px;--spark-delay:26ms">✦</i><i style="--spark-angle:88deg;--spark-distance:51px;--spark-delay:52ms">✦</i><i style="--spark-angle:139deg;--spark-distance:31px;--spark-delay:0ms">✦</i></div>
+        </div>
+        <h3>Nova</h3><p>Finds the approved policy and the relevant order facts.</p>
+        <ul class="ai-crew-skills" role="list"><li class="guide-lens">Policy</li><li class="guide-lens">Order lookup</li></ul>
+        <p class="ai-crew-handoff">Sends the evidence to Nim.</p>
+      </li><li class="ai-crew-role" data-ai-crew-role="nim">
+        <div class="ai-crew-role-top"><span>Drafting</span><span class="ai-crew-state"><i aria-hidden="true"></i>Draft only</span></div>
+        <div class="ai-crew-stage">
+          <img src="/guides/assets/ai-crew/nim.webp" width="320" height="310" loading="lazy" decoding="async" alt="">
+          <button type="button" class="ai-crew-mascot" data-ai-crew-greet aria-label="Greet Nim" aria-expanded="false" aria-controls="ai-crew-greeting-nim" hidden></button>
+          <div class="ai-crew-greeting guide-lens" id="ai-crew-greeting-nim" hidden><span>The reply is ready for a policy check.</span></div>
+          <div class="ai-crew-sparks" aria-hidden="true"><i style="--spark-angle:-167deg;--spark-distance:31px;--spark-delay:0ms">✦</i><i style="--spark-angle:-116deg;--spark-distance:41px;--spark-delay:26ms">✦</i><i style="--spark-angle:-65deg;--spark-distance:51px;--spark-delay:52ms">✦</i><i style="--spark-angle:-14deg;--spark-distance:31px;--spark-delay:0ms">✦</i><i style="--spark-angle:37deg;--spark-distance:41px;--spark-delay:26ms">✦</i><i style="--spark-angle:88deg;--spark-distance:51px;--spark-delay:52ms">✦</i><i style="--spark-angle:139deg;--spark-distance:31px;--spark-delay:0ms">✦</i></div>
+        </div>
+        <h3>Nim</h3><p>Writes a reply that explains what the policy says and what happens next.</p>
+        <ul class="ai-crew-skills" role="list"><li class="guide-lens">Reply draft</li><li class="guide-lens">Source link</li></ul>
+        <p class="ai-crew-handoff">Sends the draft to Pip.</p>
+      </li><li class="ai-crew-role" data-ai-crew-role="pip">
+        <div class="ai-crew-role-top"><span>Checking</span><span class="ai-crew-state"><i aria-hidden="true"></i>Rules</span></div>
+        <div class="ai-crew-stage">
+          <img src="/guides/assets/ai-crew/pip.webp" width="320" height="310" loading="lazy" decoding="async" alt="">
+          <button type="button" class="ai-crew-mascot" data-ai-crew-greet aria-label="Greet Pip" aria-expanded="false" aria-controls="ai-crew-greeting-pip" hidden></button>
+          <div class="ai-crew-greeting guide-lens" id="ai-crew-greeting-pip" hidden><span>This order is outside the standard window.</span></div>
+          <div class="ai-crew-sparks" aria-hidden="true"><i style="--spark-angle:-167deg;--spark-distance:31px;--spark-delay:0ms">✦</i><i style="--spark-angle:-116deg;--spark-distance:41px;--spark-delay:26ms">✦</i><i style="--spark-angle:-65deg;--spark-distance:51px;--spark-delay:52ms">✦</i><i style="--spark-angle:-14deg;--spark-distance:31px;--spark-delay:0ms">✦</i><i style="--spark-angle:37deg;--spark-distance:41px;--spark-delay:26ms">✦</i><i style="--spark-angle:88deg;--spark-distance:51px;--spark-delay:52ms">✦</i><i style="--spark-angle:139deg;--spark-distance:31px;--spark-delay:0ms">✦</i></div>
+        </div>
+        <h3>Pip</h3><p>Checks dates and eligibility, then flags anything outside the standard process.</p>
+        <ul class="ai-crew-skills" role="list"><li class="guide-lens">Dates</li><li class="guide-lens">Exceptions</li></ul>
+        <p class="ai-crew-handoff">Flags the exception for Ori.</p>
+      </li><li class="ai-crew-role" data-ai-crew-role="ori">
+        <div class="ai-crew-role-top"><span>Handoff</span><span class="ai-crew-state"><i aria-hidden="true"></i>Team review</span></div>
+        <div class="ai-crew-stage">
+          <img src="/guides/assets/ai-crew/ori.webp" width="320" height="310" loading="lazy" decoding="async" alt="">
+          <button type="button" class="ai-crew-mascot" data-ai-crew-greet aria-label="Greet Ori" aria-expanded="false" aria-controls="ai-crew-greeting-ori" hidden></button>
+          <div class="ai-crew-greeting guide-lens" id="ai-crew-greeting-ori" hidden><span>The summary and policy are ready for review.</span></div>
+          <div class="ai-crew-sparks" aria-hidden="true"><i style="--spark-angle:-167deg;--spark-distance:31px;--spark-delay:0ms">✦</i><i style="--spark-angle:-116deg;--spark-distance:41px;--spark-delay:26ms">✦</i><i style="--spark-angle:-65deg;--spark-distance:51px;--spark-delay:52ms">✦</i><i style="--spark-angle:-14deg;--spark-distance:31px;--spark-delay:0ms">✦</i><i style="--spark-angle:37deg;--spark-distance:41px;--spark-delay:26ms">✦</i><i style="--spark-angle:88deg;--spark-distance:51px;--spark-delay:52ms">✦</i><i style="--spark-angle:139deg;--spark-distance:31px;--spark-delay:0ms">✦</i></div>
+        </div>
+        <h3>Ori</h3><p>Gathers the evidence and draft for the teammate who makes the decision.</p>
+        <ul class="ai-crew-skills" role="list"><li class="guide-lens">Review queue</li><li class="guide-lens">Decision record</li></ul>
+        <p class="ai-crew-handoff">Your team decides and replies.</p>
+      </li></ul>
+  </section>
+    <section class="guide-section ai-crew-process" id="how-it-works" aria-labelledby="ai-crew-process-title">
+    <header class="ai-crew-heading"><h2 id="ai-crew-process-title">How it works</h2><p>See a return request go from the customer’s first message to a decision your team can own.</p></header>
+    <ol class="ai-crew-steps" role="list"><li class="ai-crew-step">
+      <span class="ai-crew-step-index">01</span><h3>Start with one request</h3><p>A customer describes the problem. The assistant asks for the missing order reference.</p><div class="ai-crew-well ai-crew-tickets"><div class="guide-lens"><small>Customer message</small><strong><bdi>Can I return this jacket?</bdi></strong></div><div class="guide-lens"><small>Order reference</small><strong><bdi>RET-1042</bdi></strong></div></div>
+    </li><li class="ai-crew-step">
+      <span class="ai-crew-step-index">02</span><h3>Check the facts together</h3><p>The assistant looks up the approved policy, checks the order date, and prepares the evidence.</p><div class="ai-crew-chat" data-ai-crew-chat>
+    <div class="ai-crew-well ai-crew-conversation" data-ai-crew-scene data-speaker="kai">
+      <p class="ai-crew-chat-bubble guide-lens"><strong data-ai-crew-speaker>Kai</strong><span data-ai-crew-line>I have order RET-1042. Which return policy applies?</span></p>
+      <div class="ai-crew-chat-cast" aria-hidden="true"><div data-ai-crew-actor="kai"><img src="/guides/assets/ai-crew/kai.webp" width="320" height="310" loading="lazy" decoding="async" alt=""></div><div data-ai-crew-actor="nova"><img src="/guides/assets/ai-crew/nova.webp" width="320" height="310" loading="lazy" decoding="async" alt=""></div></div>
+    </div>
+    <div class="ai-crew-chat-actions">
+      <button type="button" class="entry-contact entry-contact--standalone ai-crew-play" data-ai-crew-play data-play="Play example" data-pause="Pause example" data-resume="Resume example" data-replay="Replay example" data-next="Next line" hidden><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" aria-hidden="true"><path data-demo-play d="m9 6 10 6-10 6Z"/><path data-demo-pause d="M9 6v12m6-12v12"/></svg></span><span><span data-guide-demo-label>Play example</span></span></button>
+      <details class="ai-crew-transcript"><summary>Read the conversation</summary>
+        <ol><li data-ai-crew-transcript="kai"><strong>Kai</strong><span>I have order RET-1042. Which return policy applies?</span></li><li data-ai-crew-transcript="nova"><strong>Nova</strong><span>The standard window has passed. An exception needs a teammate.</span></li><li data-ai-crew-transcript="kai"><strong>Kai</strong><span>I’ll send the order details and policy to the review queue.</span></li></ol>
+      </details>
+    </div>
+    <p class="ai-crew-live" role="status" data-ai-crew-live></p>
+  </div>
+    </li><li class="ai-crew-step">
+      <span class="ai-crew-step-index">03</span><h3>Leave exceptions to your team</h3><p>The team sees the request, policy and draft in one place before deciding what to send.</p><ul class="ai-crew-well ai-crew-review" role="list"><li><strong>Order date</strong><span class="guide-lens">Checked</span></li><li><strong>Return policy</strong><span class="guide-lens">Attached</span></li><li><strong>Exception</strong><span class="guide-lens ai-crew-review-waiting">Team review</span></li></ul>
+    </li></ol>
+  </section>
+    <section class="guide-section sys-ai-lab" id="decision" aria-labelledby="sys-ai-decision">
+    <header><h2 id="sys-ai-decision">What should the assistant do next?</h2><p>Write a rule for each of these three cases and check the same rule with real examples.</p></header>
+    <div class="sys-ai-lab-board" data-sys-cases>
+      <div class="sys-ai-controls connect-switch" data-sys-case-controls hidden aria-labelledby="sys-ai-decision">
+        <span class="connect-lens" aria-hidden="true"></span>
+        <button type="button" id="sys-case-tab-0" data-sys-case="0" aria-controls="sys-case-0">Policy match</button><button type="button" id="sys-case-tab-1" data-sys-case="1" aria-controls="sys-case-1">Missing detail</button><button type="button" id="sys-case-tab-2" data-sys-case="2" aria-controls="sys-case-2">Needs review</button>
+      </div>
+      <div class="sys-case-stack">
+        <div class="sys-case sys-case--0" id="sys-case-0" data-sys-case-panel>
+          <div class="sys-case-conversation">
+            <h3 class="sys-case-label">Policy match</h3>
+            <div class="sys-message sys-message--customer"><small>Customer</small><p>What’s your return window?</p></div>
+            <div class="sys-message sys-message--assistant"><small>Assistant</small><p>Our returns policy lists the standard window. Eligibility depends on your order date.</p></div>
+          </div>
+          <dl class="sys-case-inspector">
+            <div><dt>What the assistant knows</dt><dd>Current policy answers the question</dd></div>
+            <div><dt>Next action</dt><dd><strong>Send a sourced reply</strong></dd></div>
+            <div><dt>Why</dt><dd>The published returns policy contains the standard window. Link it in the answer and explain that order-specific eligibility depends on the order date.</dd></div>
+          </dl>
+        </div><div class="sys-case sys-case--1" id="sys-case-1" data-sys-case-panel>
+          <div class="sys-case-conversation">
+            <h3 class="sys-case-label">Missing detail</h3>
+            <div class="sys-message sys-message--customer"><small>Customer</small><p>Can I return this jacket?</p></div>
+            <div class="sys-message sys-message--assistant"><small>Assistant</small><p>I can check that for you. What’s your order reference?</p></div>
+          </div>
+          <dl class="sys-case-inspector">
+            <div><dt>What the assistant knows</dt><dd>One necessary detail is missing</dd></div>
+            <div><dt>Next action</dt><dd><strong>Ask for the order reference</strong></dd></div>
+            <div><dt>Why</dt><dd>A policy is available, but eligibility depends on the order. Ask for the missing reference in the same support channel.</dd></div>
+          </dl>
+        </div><div class="sys-case sys-case--2" id="sys-case-2" data-sys-case-panel>
+          <div class="sys-case-conversation">
+            <h3 class="sys-case-label">Needs review</h3>
+            <div class="sys-message sys-message--customer"><small>Customer</small><p>Can I return this item outside the window?</p></div>
+            <div class="sys-message sys-message--assistant"><small>Assistant</small><p>I’ve passed your request to our returns team for review.</p></div>
+          </div>
+          <dl class="sys-case-inspector">
+            <div><dt>What the assistant knows</dt><dd>The case needs a policy exception</dd></div>
+            <div><dt>Next action</dt><dd><strong>Prepare a handoff</strong></dd></div>
+            <div><dt>Why</dt><dd>Attach the order dates and the policy. A teammate decides whether an exception applies and replies to the customer.</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+    <section class="guide-section sys-ai-safeguards" id="essentials" aria-labelledby="sys-ai-safeguards">
+      <header><h2 id="sys-ai-safeguards">Set the rules before the first reply.</h2><p>Keep the task, sources and escalation rules visible to the people who maintain the assistant.</p></header>
+      <div class="sys-ai-safety-grid">
+        <div><p class="guide-card-label">Scope</p><h3>Give the assistant one job.</h3><p>Pick a task with a clear finish, such as answering a delivery question or preparing a draft. Write down what the assistant receives, what it should return and who owns the result.</p></div><div><p class="guide-card-label">Sources</p><h3>Use material your team maintains.</h3><p>Start with a published policy, help article or approved internal document. Name an owner for each source and decide how updates reach the assistant.</p></div><div><p class="guide-card-label">Permissions</p><h3>Separate reading from taking action.</h3><p>Give the assistant access to read only what it needs. Keep actions like issuing a refund or changing an order behind an explicit team approval, with a record of what was approved.</p></div><div><p class="guide-card-label">Evaluation</p><h3>Test on difficult examples, too.</h3><p>Include clear answers, missing information and conflicting documents. Review whether the answer is grounded in the right source and whether the assistant asks for help at the right moment.</p></div>
+      </div>
+    </section>
+
+    <section class="guide-section sys-ai-story" id="example" aria-labelledby="sys-ai-story">
+      <header><h2 id="sys-ai-story">One return request, from chat to review.</h2><p>Notice which information the assistant can check and where the team takes over.</p></header>
+      <div class="sys-monitor guide-lens" data-sys-monitor>
+    <div class="sys-monitor-bar">
+      <div class="sys-monitor-title"><span aria-hidden="true">✦</span><div><strong>Execution monitor</strong><small>Sample run · RET-1042</small></div></div>
+      <button type="button" class="entry-contact entry-contact--standalone sys-monitor-reset" data-sys-monitor-reset hidden>Start over</button>
+    </div>
+    <div class="sys-monitor-workspace">
+      <nav class="sys-monitor-rail" data-sys-monitor-controls aria-label="Run timeline" hidden>
+        <ol><li><button type="button" data-sys-monitor-step="0" aria-controls="sys-ai-monitor-0"><span class="sys-monitor-num" aria-hidden="true">01</span><span>Receive</span></button></li><li><button type="button" data-sys-monitor-step="1" aria-controls="sys-ai-monitor-1"><span class="sys-monitor-num" aria-hidden="true">02</span><span>Check</span></button></li><li><button type="button" data-sys-monitor-step="2" aria-controls="sys-ai-monitor-2"><span class="sys-monitor-num" aria-hidden="true">03</span><span>Escalate</span></button></li><li><button type="button" data-sys-monitor-step="3" aria-controls="sys-ai-monitor-3"><span class="sys-monitor-num" aria-hidden="true">04</span><span>Review</span></button></li></ol>
+      </nav>
+      <div class="sys-monitor-panels">
+        <section class="sys-monitor-panel" id="sys-ai-monitor-0" data-sys-monitor-panel aria-labelledby="sys-ai-monitor-title-0">
+          <div class="sys-monitor-panel-heading"><p class="guide-card-label">Receive</p><span class="sys-monitor-state" data-monitor-level="normal"><span>Question received</span></span></div>
+          <h3 id="sys-ai-monitor-title-0">Read the customer’s question.</h3>
+          <p>A customer asks if a jacket purchased last month can be returned. The assistant identifies that the question concerns the returns policy and checks which details are available.</p>
+          <dl class="sys-monitor-record guide-lens">
+            <div><dt>Evidence checked</dt><dd>Customer message · Jacket return</dd></div>
+            <div><dt>Record at this stage</dt><dd><strong>Incoming support question</strong><span>Can I return this jacket?</span></dd></div>
+          </dl>
+
+        </section><section class="sys-monitor-panel" id="sys-ai-monitor-1" data-sys-monitor-panel aria-labelledby="sys-ai-monitor-title-1">
+          <div class="sys-monitor-panel-heading"><p class="guide-card-label">Check</p><span class="sys-monitor-state" data-monitor-level="normal"><span>Source checked</span></span></div>
+          <h3 id="sys-ai-monitor-title-1">Look up the policy in force.</h3>
+          <p>The assistant checks the approved return policy and finds the standard window. The order detail needed to confirm eligibility is still missing, so it asks for the order reference through the support channel.</p>
+          <dl class="sys-monitor-record guide-lens">
+            <div><dt>Evidence checked</dt><dd>Approved returns policy · Order reference RET-1042</dd></div>
+            <div><dt>Record at this stage</dt><dd><strong>Returns policy found</strong><span>Order reference needed</span></dd></div>
+          </dl>
+
+        </section><section class="sys-monitor-panel" id="sys-ai-monitor-2" data-sys-monitor-panel aria-labelledby="sys-ai-monitor-title-2">
+          <div class="sys-monitor-panel-heading"><p class="guide-card-label">Escalate</p><span class="sys-monitor-state" data-monitor-level="review"><span>Approval required</span><span>Sample review recorded</span></span></div>
+          <h3 id="sys-ai-monitor-title-2">Send the exception to the right person.</h3>
+          <p>The order turns out to be outside the standard window. The assistant prepares a short case summary and links the relevant policy. A teammate decides whether an exception applies.</p>
+          <dl class="sys-monitor-record guide-lens">
+            <div><dt>Evidence checked</dt><dd>Order outside the standard window · Team permission required</dd></div>
+            <div><dt>Record at this stage</dt><dd><strong>Review requested</strong><span>Policy and context attached</span></dd></div>
+          </dl>
+          <div class="sys-monitor-handoff">
+            <div><strong>Waiting for a teammate</strong><p>The assistant prepared the handoff. The final review stays paused until a teammate makes the decision.</p></div>
+            <div><strong>Sample review recorded</strong><p>A teammate finished the sample review. The handoff and decision are recorded.</p></div>
+            <button type="button" class="entry-store market-glass-surface sys-monitor-approve" data-guide-glass data-sys-monitor-approve hidden><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" aria-hidden="true"><path data-demo-play d="m9 6 10 6-10 6Z"/><path data-demo-pause d="M9 6v12m6-12v12"/></svg></span><span><span data-guide-demo-label>Continue as the reviewer</span></span></button>
+          </div>
+        </section><section class="sys-monitor-panel" id="sys-ai-monitor-3" data-sys-monitor-panel aria-labelledby="sys-ai-monitor-title-3">
+          <div class="sys-monitor-panel-heading"><p class="guide-card-label">Review</p><span class="sys-monitor-state" data-monitor-level="normal"><span>Review recorded</span></span></div>
+          <h3 id="sys-ai-monitor-title-3">Capture what helped the team.</h3>
+          <p>The reviewer records whether the summary and policy link were useful. Repeated handoffs on the same question can reveal an unclear policy or an article worth updating.</p>
+          <dl class="sys-monitor-record guide-lens">
+            <div><dt>Evidence checked</dt><dd>Reviewer decision · Summary and policy attached</dd></div>
+            <div><dt>Record at this stage</dt><dd><strong>Case reviewed</strong><span>Decision saved by the team</span></dd></div>
+          </dl>
+
+        </section>
+      </div>
+    </div>
+    <p class="sys-monitor-live" data-sys-monitor-live role="status" data-approved-label="Sample review recorded" data-paused-label="Waiting for a teammate"></p>
+  </div>
+    </section>
+
+    <section class="guide-section sys-ai-models" id="choose" aria-labelledby="sys-ai-models">
+      <header><h2 id="sys-ai-models">How much responsibility should it have?</h2><p>Start with the amount of access the task calls for.</p></header>
+      <details class="guide-lens" name="ai-scope" open>
+        <summary><span>Knowledge assistant</span><strong>Help people find the right answer.</strong></summary>
+        <div class="sys-ai-model-body"><p>A good fit when teammates or customers repeatedly ask questions covered by approved material. Show the source and allow a clear handoff when the answer is missing or uncertain.</p><dl class="sys-scope"><div><dt>First version</dt><dd>One set of sources, cited answers and a handoff route</dd></div><div><dt>Next step</dt><dd>Add more topics after checking how often the first set answers questions correctly.</dd></div></dl></div>
+      </details><details class="guide-lens" name="ai-scope">
+        <summary><span>Drafting copilot</span><strong>Prepare replies for review.</strong></summary>
+        <div class="sys-ai-model-body"><p>Use it when the team already knows how to handle a request but drafts the same kind of response repeatedly. A teammate reviews the source and edits the draft before sending.</p><dl class="sys-scope"><div><dt>First version</dt><dd>One request category, a review queue and editable drafts</dd></div><div><dt>Next step</dt><dd>Use reviewer corrections to improve examples and identify cases that need a separate process.</dd></div></dl></div>
+      </details><details class="guide-lens" name="ai-scope">
+        <summary><span>Task assistant</span><strong>Carry out a defined task with approval.</strong></summary>
+        <div class="sys-ai-model-body"><p>Use this when the steps and tools are known, such as creating a support ticket after a request has been reviewed. Define the allowed action, the required confirmation and the way to recover when a tool fails.</p><dl class="sys-scope"><div><dt>First version</dt><dd>One approved action, confirmation and an activity record</dd></div><div><dt>Next step</dt><dd>Expand tool access only after the team has reviewed failures and the approval flow.</dd></div></dl></div>
+      </details>
+    </section>
+
+    <section id="prepare" class="guide-section sys-preparation" aria-labelledby="sys-prepare">
+    <header><h2 id="sys-prepare">What you need for the first pilot.</h2></header>
+    <ul class="guide-checklist"><li><h3>Real questions</h3><p>Bring a range of examples with personal details removed. Include requests that need judgment as well as straightforward questions.</p></li><li><h3>Approved answers</h3><p>Bring the policies or documents that currently guide replies, plus the names of the people responsible for updating them.</p></li><li><h3>A route for exceptions</h3><p>Choose who reviews an uncertain answer, when they should receive it and what information they need to act.</p></li></ul>
+    <section class="site-question-box" id="questions" aria-labelledby="questions-heading" data-question-box>
+    <header class="site-question-box__intro">
+      <span class="site-question-box__tag" data-site-section-tag data-section-icon="question">Questions and answers</span>
+      <h2 id="questions-heading">Frequently asked questions</h2>
+
+    </header>
+    <div class="site-question-box__panel concept-faq">
+      <details class="concept-faq-item" open>
+        <summary id="questions-question-0"><span class="concept-faq-question">Do I need to train a model on my data?</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+        <div class="concept-faq-body"><div><p>A pilot can often start by retrieving relevant passages from approved documents and providing them to the assistant as context. Evaluate the quality of retrieval and answers before deciding whether model training will help.</p></div></div>
+      </details><details class="concept-faq-item">
+        <summary id="questions-question-1"><span class="concept-faq-question">Can the assistant send messages on its own?</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></summary>
+        <div class="concept-faq-body"><div><p>Define which responses, if any, can be sent automatically. Start with approval for sensitive or consequential replies and keep a way to review past actions and pause automation.</p></div></div>
+      </details>
+    </div>
+  </section>
+  </section>
+    <section class="guide-section guide-related impact-guides" id="related" aria-labelledby="guide-related" data-impact-guides>
+    <h2 id="guide-related">Related guides</h2>
+    <div class="impact-guides-rail">
+      <article class="impact-guide" data-impact-card data-active="true" aria-labelledby="impact-guide-title-automation">
+          <div class="impact-guide-head">
+            <span class="ys-section-tag" data-site-section-tag data-section-icon="book">Workflow automation</span>
+            <span class="impact-guide-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
+          </div>
+          <div class="impact-guide-main">
+            <span class="impact-guide-display" aria-hidden="true">Flow</span>
+            <h3 class="impact-guide-title" id="impact-guide-title-automation">Automate a repeated handoff</h3>
+          </div>
+          <button type="button" class="impact-guide-toggle" aria-label="Show the guide on Workflow automation" aria-expanded="true" aria-controls="impact-guide-detail-automation" data-impact-toggle hidden></button>
+          <div class="impact-guide-detail" id="impact-guide-detail-automation" data-impact-detail>
+            <div class="impact-guide-detail-inner">
+              <p>Run a return through connected tools and see where a teammate makes the approval decision.</p>
+              <a class="entry-store market-glass-surface guide-action" data-guide-glass href="/en-us/guides/workflow-automation-guide/" data-impact-link aria-label="Read the guide on Workflow automation"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>Read the guide</span></a>
+            </div>
+          </div>
+        </article><article class="impact-guide" data-impact-card aria-labelledby="impact-guide-title-software">
+          <div class="impact-guide-head">
+            <span class="ys-section-tag" data-site-section-tag data-section-icon="book">Custom software</span>
+            <span class="impact-guide-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
+          </div>
+          <div class="impact-guide-main">
+            <span class="impact-guide-display" aria-hidden="true">Code</span>
+            <h3 class="impact-guide-title" id="impact-guide-title-software">Decide what to build first</h3>
+          </div>
+          <button type="button" class="impact-guide-toggle" aria-label="Show the guide on Custom software" aria-expanded="false" aria-controls="impact-guide-detail-software" data-impact-toggle hidden></button>
+          <div class="impact-guide-detail" id="impact-guide-detail-software" data-impact-detail>
+            <div class="impact-guide-detail-inner">
+              <p>Follow a laptop repair to decide which stages, roles and exceptions your first version should handle.</p>
+              <a class="entry-store market-glass-surface guide-action" data-guide-glass href="/en-us/guides/custom-software-for-business-workflows/" data-impact-link aria-label="Read the guide on Custom software"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>Read the guide</span></a>
+            </div>
+          </div>
+        </article><article class="impact-guide" data-impact-card aria-labelledby="impact-guide-title-dashboards">
+          <div class="impact-guide-head">
+            <span class="ys-section-tag" data-site-section-tag data-section-icon="book">Dashboards &amp; admin panels</span>
+            <span class="impact-guide-chevron" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M8 5h11v11"/></svg></span>
+          </div>
+          <div class="impact-guide-main">
+            <span class="impact-guide-display" aria-hidden="true">Data</span>
+            <h3 class="impact-guide-title" id="impact-guide-title-dashboards">Show what needs attention</h3>
+          </div>
+          <button type="button" class="impact-guide-toggle" aria-label="Show the guide on Dashboards &amp; admin panels" aria-expanded="false" aria-controls="impact-guide-detail-dashboards" data-impact-toggle hidden></button>
+          <div class="impact-guide-detail" id="impact-guide-detail-dashboards" data-impact-detail>
+            <div class="impact-guide-detail-inner">
+              <p>Follow a delayed job to see how a dashboard can surface the risk and show who should act.</p>
+              <a class="entry-store market-glass-surface guide-action" data-guide-glass href="/en-us/guides/operational-dashboard-design/" data-impact-link aria-label="Read the guide on Dashboards &amp; admin panels"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>Read the guide</span></a>
+            </div>
+          </div>
+        </article>
+    </div>
+  </section>
+    <section class="website-related-services" id="related-products" aria-labelledby="related-products-title">
+
+    <header class="website-services-intro">
+      <p class="website-services-eyebrow" data-site-section-tag data-section-icon="grid">Related templates</p>
+      <h2 id="related-products-title">Templates to introduce<br>your AI assistant.</h2>
+    </header>
+    <ul class="website-services-grid">
+      <li>
+          <a class="website-service-option" href="/en-us/templates/marketlypro/" aria-labelledby="related-product-marketlypro" aria-describedby="related-product-marketlypro-description related-product-marketlypro-pricing">
+            <span class="website-service-thumb"><img class="website-service-image" src="/concept-02/store-assets/marketlypro.webp" alt="" width="800" height="1200" loading="lazy" decoding="async"></span>
+            <div class="website-service-copy">
+              <h3 id="related-product-marketlypro"><bdi>MarketlyPro</bdi></h3>
+              <p id="related-product-marketlypro-description">A one-page Framer layout to show what your assistant does and direct users to a demo.</p>
+            </div>
+            <div class="website-service-footer">
+              <div id="related-product-marketlypro-pricing"><small>Preview price</small><strong><bdi>Free</bdi></strong></div>
+              <span class="website-service-arrow guide-lens" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+            </div>
+          </a>
+        </li><li>
+          <a class="website-service-option" href="/en-us/templates/mindspring/" aria-labelledby="related-product-mindspring" aria-describedby="related-product-mindspring-description related-product-mindspring-pricing">
+            <span class="website-service-thumb"><img class="website-service-image" src="/concept-02/store-assets/mindspring.webp" alt="" width="800" height="1200" loading="lazy" decoding="async"></span>
+            <div class="website-service-copy">
+              <h3 id="related-product-mindspring"><bdi>MindSpring</bdi></h3>
+              <p id="related-product-mindspring-description">A multipage Framer site for explaining an AI product and presenting its use cases.</p>
+            </div>
+            <div class="website-service-footer">
+              <div id="related-product-mindspring-pricing"><small>Preview price</small><strong><bdi>$59</bdi></strong></div>
+              <span class="website-service-arrow guide-lens" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+            </div>
+          </a>
+        </li><li>
+          <a class="website-service-option" href="/en-us/templates/avelio/" aria-labelledby="related-product-avelio" aria-describedby="related-product-avelio-description related-product-avelio-pricing">
+            <span class="website-service-thumb"><img class="website-service-image" src="/concept-02/store-assets/avelio.webp" alt="" width="800" height="1200" loading="lazy" decoding="async"></span>
+            <div class="website-service-copy">
+              <h3 id="related-product-avelio"><bdi>Avelio</bdi></h3>
+              <p id="related-product-avelio-description">A Framer software site for showing example conversations and explaining when to ask for human help.</p>
+            </div>
+            <div class="website-service-footer">
+              <div id="related-product-avelio-pricing"><small>Preview price</small><strong><bdi>$59</bdi></strong></div>
+              <span class="website-service-arrow guide-lens" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
+            </div>
+          </a>
+        </li>
+    </ul>
+  </section><section class="guide-cta layout-cta" id="request" aria-labelledby="guide-cta-title">
+    <div><h2 id="guide-cta-title">Let’s scope your project.</h2><p>Tell me the task, where the answers live and what your team needs to approve. We can define a focused pilot and agree on how to evaluate it.</p></div>
+    <div class="guide-cta-actions"><a class="entry-store market-glass-surface guide-action" data-guide-glass href="/en-us/contact/?service=ai-systems"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>Scope an AI assistant</span></a><a class="entry-contact entry-contact--standalone guide-back" href="/en-us/services/ai-systems/">Service</a></div>
+  </section>
+  </div>
+  </article>
+</main>
+<footer class="ys-footer" data-yasin-footer></footer>
+</body>
+</html>
