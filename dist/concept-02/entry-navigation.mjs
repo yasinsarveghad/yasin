@@ -16,31 +16,31 @@ const destinations = [
 ];
 const pageURL = route => {
   const regional = window.PortfolioRegional;
-  if (regional) return regional.href(route === 'home' ? '' : route === 'store' ? 'templates' : route === 'blog' ? 'journal' : route);
-  const path = route === 'store' ? '/templates/' : route === 'blog' ? '/journal/' : '/concept-02/';
+  const path = route === 'store' ? 'templates' : route === 'blog' ? 'journal' : route;
+  if (regional) return regional.href(route === 'home' ? '' : path);
   const requested = new URLSearchParams(location.search).get('lang');
   const page = document.documentElement;
   const locale = page.dataset.fixedLocale || (requested === 'en' || requested === 'fa' ? requested : page.lang === 'fa' ? 'fa' : '');
   const query = locale === 'fa' || locale === 'en' ? '?lang=' + locale : '';
-  return path + query + (path === '/concept-02/' ? '#/' + route : '');
+  return '/' + path + '/' + query;
 };
 
 const languages = [
   {title: 'English', locale: 'en-US', legacy: 'en', flag: 'en-GB'},
-  {title: 'فارسی', locale: 'fa-IR', legacy: 'fa'},
   {title: 'Español', locale: 'es-ES'},
   {title: 'Deutsch', locale: 'de-DE'},
   {title: '简体中文', locale: 'zh-CN'},
   {title: 'العربية', locale: 'ar-AE'},
+  {title: 'فارسی', locale: 'fa-IR', legacy: 'fa'},
 ];
 const languageLabel = {
-  en: 'Choose language and region',
-  fa: 'انتخاب زبان و منطقه',
-  es: 'Elegir idioma y región',
-  de: 'Sprache und Region auswählen',
-  'zh-cn': '选择语言和地区',
-  'zh-tw': '選擇語言和地區',
-  ar: 'اختيار اللغة والمنطقة',
+  en: 'Change language',
+  fa: 'تغییر زبان',
+  es: 'Cambiar idioma',
+  de: 'Sprache wechseln',
+  'zh-cn': '切换语言',
+  'zh-tw': '切換語言',
+  ar: 'تغيير اللغة',
 };
 const regionLabels = {
   en: ['Regions', 'All languages and regions'],
@@ -70,7 +70,7 @@ function unstoredTheme() {
   return theme;
 }
 
-function mountLanguagePicker(picker, currentRoute, syncMarkets) {
+function mountLanguagePicker(picker, currentRoute, syncMarketMenu) {
   const regional = window.PortfolioRegional;
   const currentMarket = getMarket(regional?.code);
   const trigger = picker.querySelector('button');
@@ -92,7 +92,7 @@ function mountLanguagePicker(picker, currentRoute, syncMarkets) {
     }
     trigger.setAttribute('aria-label', languageLabel[currentMarket?.language ?? locale] ?? languageLabel.en);
     updateLinks(locale);
-    syncMarkets();
+    syncMarketMenu();
   }
   function updateLinks(active) {
     const theme = unstoredTheme();
@@ -185,7 +185,6 @@ export function mountEntryNavigation({dock, dialog, navigate, openMenu, currentR
       </button>
       <div class="language-options" id="entry-language-options" inert>
         ${languageChoices}
-        <a class="language-market-link" href="/markets/">${label('Regions', 'منطقه‌ها')}</a>
       </div>
     </div></div>
     <div class="entry-links">${destinations.map(([route, en, fa]) => link(route, label(en, fa))).join('')}</div>
@@ -197,7 +196,7 @@ export function mountEntryNavigation({dock, dialog, navigate, openMenu, currentR
   </nav>`;
   wireLocaleChoices(header);
 
-  const stylesPath = '/concept-02/entry-navigation.css?v=19';
+  const stylesPath = '/concept-02/entry-navigation.css?v=20';
   let styles = document.head.querySelector(`link[href="${stylesPath}"]`);
   if (!styles) {
     styles = document.createElement('link');
@@ -212,28 +211,25 @@ export function mountEntryNavigation({dock, dialog, navigate, openMenu, currentR
     dockRoot.append(dockStyles);
   }
   const menu = header.querySelector('.entry-menu');
-  const marketLink = header.querySelector('.language-market-link');
   const menuMarketLink = document.createElement('a');
   menuMarketLink.className = 'menu-market-link';
   const menuFooter = dialog.querySelector('.pairing-footer');
   menuFooter?.insertBefore(menuMarketLink, menuFooter.querySelector('.card-done'));
-  function updateMarketLinks() {
+  function updateMarketMenu() {
+    if (!menuFooter) return;
     const locale = regional?.language ?? document.documentElement.lang;
-    const url = legacyMarketPickerURL(location, currentRoute(), locale, unstoredTheme(), regional?.path);
-    marketLink.href = menuMarketLink.href = url;
+    menuMarketLink.href = legacyMarketPickerURL(location, currentRoute(), locale, unstoredTheme(), regional?.path);
     const [caption, name] = regionLabels[locale] ?? regionLabels.en;
-    marketLink.textContent = menuMarketLink.textContent = caption;
-    marketLink.setAttribute('aria-label', name);
+    menuMarketLink.textContent = caption;
     menuMarketLink.setAttribute('aria-label', name);
   }
-  const languagePicker = mountLanguagePicker(header.querySelector('.entry-language'), currentRoute, updateMarketLinks);
+  const languagePicker = mountLanguagePicker(header.querySelector('.entry-language'), currentRoute, updateMarketMenu);
   let marketChoice;
   const getSuggestedMarket = view => {
     if (regional) return Promise.resolve(regional.code);
     marketChoice ??= chooseEntryLocale(view);
     return marketChoice;
   };
-  wireMarketSuggestion(marketLink, {chooseLocale: getSuggestedMarket});
   if (menuFooter) wireMarketSuggestion(menuMarketLink, {chooseLocale: getSuggestedMarket});
   let scrolled = window.scrollY >= 64;
   let frame = 0;

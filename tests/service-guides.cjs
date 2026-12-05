@@ -159,10 +159,10 @@ test('each service has a bilingual guide and a preselected enquiry route', () =>
         if (lang === 'en') layoutShapes.set(service, structuralTags);
         else assert.equal(structuralTags, layoutShapes.get(service), file);
       }
-      assert.ok(source.includes('data-guide-glass href="/concept-02/?service=' + service + '&amp;lang=' + lang + '#/contact"'));
+      assert.ok(source.includes('data-guide-glass href="/contact/?service=' + service + '&amp;lang=' + lang + '"'));
       const serviceUrl = service === 'mobile-apps'
         ? '/services/mobile-apps/' + suffix
-        : '/concept-02/?lang=' + lang + '#/services/' + service;
+        : '/services/' + service + '/?lang=' + lang;
       assert.ok(source.includes('href="' + serviceUrl + '"'));
       assert.ok(sitemap.includes('<loc>' + canonical + '</loc>'));
       assert.ok(!canonicalPaths.has(canonical), canonical);
@@ -174,7 +174,24 @@ test('each service has a bilingual guide and a preselected enquiry route', () =>
   assert.equal(new Set(layoutShapes.values()).size, 8, 'Each redesigned guide needs a distinct page structure.');
 });
 
-test('mobile app service has crawlable pages in both languages', () => {
+function assertMobileServiceLayout(html, lang, selectedPlan = 'professional') {
+  assert.match(html, /class="av-detail-title av-enter"/);
+  assert.ok(html.includes(`<h1>${lang === 'fa' ? 'طراحی و ساخت اپلیکیشن' : 'Mobile app development'}</h1>`));
+  assert.match(html, /class="av-panel av-plans" id="plans"/);
+  assert.match(html, new RegExp(`id="av-plan-tab-${selectedPlan}" aria-selected="true"`));
+  const plans = [...html.matchAll(/data-service-plan-action href="([^"]+)"/g)].map(([, href]) => new URL(href.replaceAll('&amp;', '&'), host));
+  assert.deepEqual(plans.map(url => url.searchParams.get('plan')), ['essential', 'professional', 'custom']);
+  assert.ok(plans.every(url => url.pathname === '/services/request/' && url.searchParams.get('service') === 'mobile-apps'));
+  assert.match(html, /id="service-questions"[^>]+data-question-box/);
+  assert.match(html, /class="av-related"/);
+  assert.match(html, /data-ask-service="mobile-apps"/);
+  assert.match(html, /data-service-request-action/);
+  assert.ok(html.includes(`data-service-guide href="/guides/mobile-app-development-guide/${lang === 'fa' ? 'fa/' : ''}"`));
+  assert.equal((html.match(/data-av-image(?: hidden)?>/g) || []).length, 2);
+  assert.doesNotMatch(html, /glow-hero|data-mobile-editorial|data-exp-device-play|data-glow-bank-view/);
+}
+
+test('mobile app service has crawlable service pages in both languages', () => {
   const base = '/services/mobile-apps/';
   const sitemap = read('sitemap.xml');
   for (const [lang, suffix] of [['en', ''], ['fa', 'fa/']]) {
@@ -188,27 +205,21 @@ test('mobile app service has crawlable pages in both languages', () => {
     assert.ok(source.includes('"@type":"Service"'));
     assert.ok(source.includes('<main id="content"'));
     assert.equal(source.match(/<h1\b/g)?.length, 1);
-    const glow = [...source.matchAll(/<section class="glow-([^"]+)"/g)].map(([,section]) => section);
-    assert.deepEqual(glow, ['hero', 'foundations', 'approaches', 'showcase', 'use-cases', 'delivery']);
-    assert.ok(source.includes('/concept-02/iphone-mockup.css'));
-    assert.equal(source.match(/\biphone-18-frame\b/g)?.length, 4);
-    const bankViews = [...source.split('<dialog', 1)[0].matchAll(/data-glow-bank-view="([^"]+)"/g)].map(([,view]) => view);
-    assert.deepEqual(bankViews, ['overview', 'cashback', 'stocks', 'cryptos']);
-    assert.equal(source.match(/class="glow-bank-preview" data-av-image tabindex="0"/g)?.length, 2);
-    const cardSection = source.match(/<section class="glow-approaches"[\s\S]*?<\/section>/)?.[0];
-    assert.equal(cardSection?.match(/\/concept-02\/assets\/glow\/visa\.svg/g)?.length, 3);
-    assert.ok(source.includes('data-ask-service="mobile-apps"'));
-    assert.ok(source.includes(`href="/guides/mobile-app-development-guide/${suffix}"`));
-    assert.ok(source.includes('data-mobile-editorial'));
-    assert.ok(source.includes('"@type":"Article"'));
-    assert.match(source, /id="app-questions"[^>]+data-question-box/);
-    for (const chapter of ['app-roadmap', 'app-platforms', 'app-resilience', 'app-release', 'app-questions']) {
-      assert.ok(source.includes(`id="${chapter}"`));
-      assert.ok(source.includes(`href="#${chapter}"`));
-    }
-    assert.doesNotMatch(source, /class="av-plan-quote|class="av-related"/);
+    assert.doesNotMatch(source, /"@type":"Article"/);
+    assertMobileServiceLayout(source, lang);
     assert.doesNotMatch(source, /href="#\/services\//);
     assert.ok(sitemap.includes(`<loc>${host + route}</loc><lastmod>2026-12-04</lastmod>`));
     if (fs.existsSync(path.join(root, 'dist', 'index.html'))) assert.equal(read('dist/' + file), source, file);
+  }
+});
+
+test('the mobile app slug uses the service layout and honors a selected plan', () => {
+  for (const lang of ['en', 'fa']) {
+    const markup = vm.runInNewContext(scripts + '\nrenderServicePage("mobile-apps")', {
+      URLSearchParams, window: {},
+      location: {pathname: '/concept-02/', search: '?service=mobile-apps&plan=essential&view=plans'},
+      document: {documentElement: {lang}},
+    });
+    assertMobileServiceLayout(markup, lang, 'essential');
   }
 });

@@ -26,7 +26,7 @@ const sharedScripts = new Set([
   'website-marquee-ui.mjs', 'design-ui.mjs', 'ai-promptdiff-ui.mjs', 'ai-tinycrew-ui.mjs',
   'dashboard-arvio-ui.mjs', 'software-flowlink-ui.mjs', 'experience-ui.mjs', 'work-folders.js',
 ]);
-const updatedHomeScripts = new Set(['design.js', 'home-content.mjs', 'portfolio-nav.js']);
+const routeScripts = new Set(['design.js', 'portfolio-nav.js', 'service-request.mjs', 'services-page.js', 'site-footer.mjs']);
 
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char =>
   ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[char]));
@@ -96,10 +96,10 @@ function sharedHead(original, seoDocument, context) {
 ${tags.join('\n')}
 <script>window.PortfolioRegional=${json(context)};</script>
 ${context.stringsAsset ? `<script src="${escape(context.stringsAsset)}"></script>` : ''}
-<script src="/locales/shared-locale-bootstrap.js?v=1"></script>
+<script src="/locales/shared-locale-bootstrap.js?v=2"></script>
 `;
   return originalHead.replace(/^<head(?:\s[^>]*)?>/i, opening => opening + contextScripts)
-    .replace(/<\/head>$/i, '\n<script type="module" src="/locales/shared-locale-ui.mjs?v=2"></script>\n</head>');
+    .replace(/<\/head>$/i, '\n<script type="module" src="/locales/shared-locale-ui.mjs?v=3"></script>\n</head>');
 }
 
 function regionalRoot(tag, region) {
@@ -146,9 +146,9 @@ function localizeText(raw, strings) {
   return before + escape(strings[normalized]) + after;
 }
 
-function localizeBody(html, strings, region, base, knownPaths) {
+function localizeBody(html, strings, region, path, base, knownPaths) {
   const dates = new Intl.DateTimeFormat(region.code, {dateStyle: 'long', calendar: 'gregory', timeZone: 'UTC'});
-  const regional = {code: region.code, href(route, search, hash) {
+  const regional = {code: region.code, path, href(route, search, hash) {
     const params = new URLSearchParams(search);
     params.delete('lang');
     return routeFor(region, route + (params.size ? '?' + params : '') + hash);
@@ -197,7 +197,8 @@ export async function renderSharedPage({region, path, page, seoDocument, copy, s
     (source, quote, asset) => {
       const script = asset.split('/').at(-1);
       if (!sharedScripts.has(script)) return source;
-      const version = updatedHomeScripts.has(script) ? 'regional-entry-218' : 'regional-copy-217';
+      const version = routeScripts.has(script) ? 'portfolio-routes-219'
+        : script === 'home-content.mjs' ? 'regional-entry-218' : 'regional-copy-217';
       return `src=${quote}${asset}?v=${version}${quote}`;
     }))
     .replace(htmlToken, tag => regionalRoot(tag, region))
@@ -210,7 +211,7 @@ export async function renderSharedPage({region, path, page, seoDocument, copy, s
   if (path && path !== 'guides' && strings) {
     const originalBase = /<base\b[^>]+>/i.exec(original)?.[0];
     const base = new URL((originalBase && attribute(originalBase, 'href')) || '/' + template.file, origin);
-    document = localizeBody(document, strings, region, base, knownPaths);
+    document = localizeBody(document, strings, region, path, base, knownPaths);
     document = localizeOperationsMarkup(document, {region, path, strings});
   }
   if (path === 'guides') document = document.replace(main, () => guideDirectory(region, copy));

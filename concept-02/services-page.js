@@ -248,6 +248,11 @@ const serviceQuestions = {
     [['Can the tool use our current accounts or data?', 'نرم‌افزار می‌تواند از حساب‌ها و داده‌های فعلی استفاده کند؟'], ['Share the systems you rely on and who owns them. We can check what can be connected, reused or imported before setting the scope.', 'سیستم‌هایی را که با آن‌ها کار می‌کنید و مسئول هرکدام را مشخص کنید. پیش از تعیین محدوده می‌توان بررسی کرد کدام اتصال، استفادهٔ مجدد یا انتقال داده ممکن است.']],
     [['How are roles and changes recorded?', 'نقش‌ها و تغییرها چطور ثبت می‌شوند؟'], ['List who can open, approve or change a record. An activity history can show the agreed changes, who made them and when they happened.', 'مشخص کنید چه کسی می‌تواند پرونده را ببیند، تأیید کند یا تغییر دهد. تاریخچه می‌تواند نوع تغییر، فرد مسئول و زمان آن را نشان بدهد.']],
   ],
+  'mobile-apps': [
+    [['Can you turn my existing website into an app?', 'می‌توانید از وب‌سایت فعلی من اپ بسازید؟'], ['We can check which accounts, data and services are reusable. The app’s screens and navigation are then designed around what people need to do on their phones.', 'بررسی می‌کنیم از کدام حساب‌ها، داده‌ها و سرویس‌های فعلی می‌شود دوباره استفاده کرد. سپس صفحه‌ها و ناوبری را بر اساس کارهایی طراحی می‌کنیم که کاربران با گوشی انجام می‌دهند.']],
+    [['Do I need to launch on both iOS and Android?', 'لازم است هم‌زمان در آیفون و اندروید منتشر کنم؟'], ['Start with the devices your customers use and the features they need. The agreed scope can cover one platform or both, including tests on the chosen devices.', 'از گوشی‌هایی که مشتریان‌تان استفاده می‌کنند و قابلیت‌های موردنیازشان شروع کنید. محدودهٔ توافق‌شده می‌تواند یک پلتفرم یا هر دو را همراه با تست روی دستگاه‌های هدف پوشش دهد.']],
+    [['What information helps estimate the effort?', 'برای مشخص شدن حجم کار چه اطلاعاتی لازم است؟'], ['Describe the main task, the devices it should work on, and any accounts or data that can be reused. Let me know who will handle updates after launch.', 'کار اصلی، دستگاه‌های هدف و حساب‌ها یا داده‌های قابل‌استفاده را مشخص کنید. بگویید بعد از انتشار چه کسی مسئول به‌روزرسانی‌ها خواهد بود.']],
+  ],
   motion: [
     [['Can you add motion to the interface we already have?', 'می‌شود به رابط فعلی موشن اضافه کرد؟'], ['Yes. Share the screen or component and explain what the interaction should make clearer. We can review how it fits the existing layout and behavior.', 'بله. صفحه یا کامپوننت را بفرستید و بگویید تعامل باید چه چیزی را روشن‌تر کند. می‌شود هماهنگی آن را با چیدمان و رفتار فعلی بررسی کرد.']],
     [['Will the interaction work on a phone?', 'تعامل روی گوشی هم کار می‌کند؟'], ['Test the important action on touch devices, with a keyboard and with reduced motion. Each version should communicate the same state or result.', 'اقدام مهم را با لمس، کیبورد و حالت کاهش حرکت آزمایش کنید. در هر حالت، وضعیت یا نتیجه باید به یک اندازه روشن باشد.']],
@@ -299,26 +304,27 @@ function renderServicePlans(item,t) {
   const selected = requested < 0 ? 1 : requested;
   const mobile = item[0] === 'mobile-apps';
   const image = (name, eager=false) => `<img src="/concept-02/work-assets/plan-art/${name}.webp" alt="" decoding="async"${eager?'':' loading="lazy"'}>`;
-  return `<section class="av-panel av-plans" aria-labelledby="av-plans-title">
-    <h2 id="av-plans-title">${mobile ? t('Choose a project scope','محدودهٔ پروژه را انتخاب کنید') : t('Pick your Plan','پلن خود را انتخاب کنید')}</h2>
+  return `<section class="av-panel av-plans" id="plans" aria-labelledby="av-plans-title">
+    <h2 id="av-plans-title">${t('Pick your Plan','پلن خود را انتخاب کنید')}</h2>
     <div class="connect-switch" data-service-plan-switch role="tablist" aria-labelledby="av-plans-title"><span class="connect-lens" aria-hidden="true"></span>${servicePlanNames.map(([id,en,fa],i)=>
       `<button type="button" role="tab" id="av-plan-tab-${id}" aria-selected="${i===selected}" tabindex="${i===selected?0:-1}" aria-controls="av-plan-${id}">${t(en,fa)}</button>`).join('')}</div>
     <div class="av-plan-stage">${servicePlanNames.map(([id,en,fa],i)=>{
       const [first,firstFa,second,secondFa]=panels[i];
       const params=new URLSearchParams({service:item[0],plan:id});
-      if (mobile || t(false,true)) params.set('lang',t('en','fa'));
+      const persian = document.documentElement.lang === 'fa';
+      if (mobile || persian) params.set('lang', persian ? 'fa' : 'en');
       const bullets=[t(first,firstFa),t(second,secondFa)];
       const included=[...bullets,t('Final review and handover for the agreed scope','بازبینی نهایی و تحویل محدودهٔ توافق‌شده')];
       return `<div class="av-plan-pane" id="av-plan-${id}" data-tier="${id}" role="tabpanel" tabindex="0" aria-labelledby="av-plan-tab-${id}" ${i===selected?'':'hidden'}>
         <div class="av-plan-hero">
           <div class="av-plan-intro">
             <h3>${t(en,fa)}</h3>
-            ${mobile ? '' : `<div class="av-plan-quote"><span aria-hidden="true">${t('Quote','برآورد')}</span><strong>${t('Quote','برآورد')}</strong><em>${t('/ project','برای پروژه')}</em></div>`}
+            <div class="av-plan-quote"><span aria-hidden="true">${t('Quote','برآورد')}</span><strong>${t('Quote','برآورد')}</strong><em>${t('/ project','برای پروژه')}</em></div>
             <p class="av-plan-description">${t(...descriptions[i])}</p>
             <ul class="av-plan-highlights">${bullets.map(line=>`<li>${serviceCheck}<span>${line}</span></li>`).join('')}</ul>
             <a class="entry-store market-glass-surface" data-service-plan-action href="/services/request/?${params}">${t('Request this plan','درخواست این پلن')}</a>
           </div>
-          <div class="av-plan-art" aria-hidden="true">${image(art[i],i===selected && item[0]!=='mobile-apps')}</div>
+          <div class="av-plan-art" aria-hidden="true">${image(art[i],i===selected)}</div>
         </div>
         <div class="av-plan-included"><h4>${t('What’s included','چه چیزهایی تحویل می‌گیرید؟')}</h4>
           <ul>${included.map(line=>`<li>${serviceCheck}<span>${line}</span></li>`).join('')}</ul></div>
@@ -330,7 +336,7 @@ function mountServiceGlassActions(page) {
   const documentIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h7l4 4v12H7zM14 4v5h4M10 12h5m-5 4h5"/></svg>';
   const guideIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.8C10.7 5.7 9 5.2 7.3 5.2H5.4A1.9 1.9 0 0 0 3.5 7.1v10a1.9 1.9 0 0 0 1.9 1.9h1.9c1.7 0 3.4.5 4.7 1.6 1.3-1.1 3-1.6 4.7-1.6h1.9a1.9 1.9 0 0 0 1.9-1.9v-10a1.9 1.9 0 0 0-1.9-1.9h-1.9c-1.7 0-3.4.5-4.7 1.6Zm0 0v13.8"/></svg>';
   import('/concept-02/glass-action.mjs?v=1').then(({glassActionContent,mountGlassAction})=>{
-    return Promise.all([...page.querySelectorAll('[data-service-plan-action],[data-service-request-action],[data-service-guide],[data-mobile-article-jump].entry-store')].map(async action=>{
+    return Promise.all([...page.querySelectorAll('[data-service-plan-action],[data-service-request-action],[data-service-guide]')].map(async action=>{
       if(!action.isConnected) return;
       const icon=action.hasAttribute('data-service-guide') ? guideIcon : documentIcon;
       action.innerHTML=glassActionContent(action.textContent,icon);
@@ -349,6 +355,12 @@ function mountServicePlans(page) {
   const paneFor=tab=>page.querySelector('#'+tab.getAttribute('aria-controls'));
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
   let current=tabs.find(tab=>tab.getAttribute('aria-selected')==='true');
+  const requested=new URLSearchParams(location.search);
+  const requestedTab=requested.get('service') && tabs.find(tab=>{
+    const {searchParams}=new URL(paneFor(tab).querySelector('[data-service-plan-action]').href);
+    return searchParams.get('service')===requested.get('service') && searchParams.get('plan')===requested.get('plan');
+  });
+  if(requestedTab && requestedTab!==current) activate(requestedTab);
   let resizeMotion;
   let switchLens;
   import('/concept-02/connect-switch.mjs').then(({mountConnectSwitchLens})=>{
@@ -368,12 +380,7 @@ function mountServicePlans(page) {
     if (event.target.closest('[data-service-plan-action]') && event.button === 0 &&
         !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) rememberPlan(current);
   });
-  function select(tab) {
-    if(tab===current) return;
-    rememberPlan(tab);
-    const previousLens=switchLens?.bounds();
-    const before=stage.getBoundingClientRect().height;
-    resizeMotion?.cancel();
+  function activate(tab) {
     current=tab;
     tabs.forEach(button=>{
       const active=button===tab;
@@ -381,8 +388,16 @@ function mountServicePlans(page) {
       button.setAttribute('aria-selected',String(active));
       paneFor(button).hidden=!active;
     });
-    switchLens?.position(previousLens);
     paneFor(tab).querySelector('.av-plan-art img').loading='eager';
+  }
+  function select(tab) {
+    if(tab===current) return;
+    rememberPlan(tab);
+    const previousLens=switchLens?.bounds();
+    const before=stage.getBoundingClientRect().height;
+    resizeMotion?.cancel();
+    activate(tab);
+    switchLens?.position(previousLens);
     if(motion.matches) return;
     const after=stage.getBoundingClientRect().height;
     if(Math.abs(before-after)>1) resizeMotion=stage.animate([{height:before+'px'},{height:after+'px'}],{duration:480,easing:'cubic-bezier(.22,1,.36,1)'});
@@ -411,364 +426,6 @@ function serviceArtwork(item, variant = 'hero') {
   return '/concept-02/work-assets/artwork/' + item[6] + '-' + variant + '.webp';
 }
 
-const glowAsset = (name, width, height, attributes = 'loading="lazy"') =>
-  `<img src="/concept-02/assets/glow/${name}" width="${width}" height="${height}" alt="" decoding="async" ${attributes}>`;
-
-function glowText(source, values = {}, key = source) {
-  const regional = globalThis.window?.PortfolioRegional;
-  const translation = regional?.t?.(key);
-  const text = translation && translation !== key ? translation : source;
-  return escapeServiceText(text.replace(/\{([a-z]+)\}/g, (token, key) => values[key] ?? token));
-}
-
-function renderGlowVisaStack() {
-  return `<div class="glow-card-stack glow-visa-stack" data-reference-reveal="replay" aria-hidden="true" dir="ltr">
-    ${[['black','Glow Black'],['gold','Glow Gold'],['blue','Glow']].map(([color,label]) => `<div class="glow-pass glow-pass--${color}">
-      ${glowAsset('card-texture.webp',404,229,'class="glow-visa-texture" loading="lazy"')}
-      <small>${glowText('One-time card')}</small>
-      <div class="glow-visa-brand"><strong>${label}</strong>${glowAsset('visa.svg',77,25)}</div>
-    </div>`).join('')}
-  </div>`;
-}
-
-function renderGlowBankScreen(view) {
-  const lang = globalThis.window?.PortfolioRegional?.code ?? 'en';
-  const enabledTab = ['Overview','Cashback','Stocks','Cryptos'][view];
-  const asset = glowAsset;
-  const panel = (heading, content) => `<div class="glow-bank-panel"><div class="glow-bank-panel-title">${glowText(heading)}<span>›</span></div>${content}</div>`;
-  const balance = panel('Balance', `<div class="glow-bank-row glow-bank-row--cash">
-    ${asset('bank-cash.svg',40,40)}<div><div><b>${glowText('Cash')}</b><b>$467.20</b></div><small><span>${glowText('Dollar')}</span><span>$370.13</span></small><small><span>${glowText('Euro')}</span><span>€98.07</span></small></div>
-  </div><div class="glow-bank-row glow-bank-row--cash">
-    ${asset('bank-stocks.svg',40,40)}<div><div><b>${glowText('Stocks')}</b><b>$2067.83</b></div><small><span>${glowText('{count} stocks', {count: 3})}</span><span class="glow-bank-gain">3.17%</span></small></div>
-  </div>`);
-  const cards = () => panel('Cards', [
-    ['blue','Main','Debit','2424','$368.13'],['gold','Gold','Virtual','6589','$2.07'],['black','Black','Credit','3476','$120.000'],
-  ].map(([color,name,kind,number,price]) => `<div class="glow-bank-row glow-bank-row--card">
-    ${asset('card-'+color+'.webp',128,80)}<div><b>${glowText(name)}</b><small>${glowText(kind)} - ${number}</small></div><b>${price}</b>
-  </div>`).join(''));
-  const stocks = () => panel('Stocks', [
-    ['stock-apple.svg',20,24,'Apple','AAPL','+6.38','219.62','+2.99%'],['stock-amd.svg',20,20,'AMD','AMD','+10.05','173.34','+6.23%'],['stock-intel.svg',32,12,'Intel','INTC','-0.56','19.84','-2.79%'],
-  ].map(([icon,w,h,name,ticker,change,price,gain],i) => `<div class="glow-bank-row glow-bank-row--equity">
-    <span class="glow-bank-stock-mark" data-stock="${i}">${asset(icon,w,h)}</span><div><b>${name}</b><small>${ticker}</small></div>
-    <div class="glow-bank-quote"><b>${price}</b><small class="${gain.startsWith('-')?'glow-bank-loss':'glow-bank-gain'}">${change} · ${gain}</small></div>
-  </div>`).join(''));
-  const cryptos = () => panel('Cryptos', [
-    ['coin-bitcoin.svg',24,24,'Bitcoin','BTC','$117,153.55','+1.82%'],['coin-ethereum.svg',16,24,'Ethereum','ETH','$3,871.20','+5.52%'],['coin-dogecoin.svg',16,16,'Dogecoin','DOGE','$0.2190','+6.7%'],
-  ].map(([mark,w,h,name,ticker,price,gain],i) => `<div class="glow-bank-row glow-bank-row--equity">
-    <span class="glow-bank-coin-mark" data-coin="${i}">${asset(mark,w,h)}</span><div><b>${name}</b><small>${ticker}</small></div><div class="glow-bank-quote"><b>${price}</b><small class="glow-bank-gain">${gain}</small></div>
-  </div>`).join(''));
-  const cashback = () => panel('Featured', `<div class="glow-bank-offers">${[
-    ['rewards-abstract.webp',600,337,'Listenify','10%'],['rewards-green.webp',363,480,'Lumecosta','3%'],
-    ['rewards-purple.webp',452,600,'Pinpoint','3%'],['rewards-orange.webp',387,480,'Lumecosta','3%'],
-  ].map(([src,w,h,label,reward]) => `<div>${asset(src,w,h)}<b>${label}</b><small>${glowText('{rate} cashback', {rate: reward})}</small></div>`).join('')}</div>`);
-
-  return `<div class="glow-bank-screen" data-glow-bank-view="${enabledTab.toLowerCase()}" lang="${escapeServiceText(lang)}" dir="ltr">
-    <div class="glow-bank-status"><time datetime="09:41">9:41</time><span>▴ ▰ ▰</span></div>
-    <div class="glow-bank-navigation"><span class="glow-bank-avatar">JM</span><strong>${glowText('Welcome, Jeff')}</strong><div>${asset('bank-bell.svg',24,24)}${asset('bank-settings.svg',24,24)}</div></div>
-    <div class="glow-bank-tabs">${['Overview','Cards','Stocks','Cryptos','Cashback'].map(tab => `<span${tab===enabledTab?' data-active':''}>${glowText(tab, {}, 'Bank tab ' + tab)}</span>`).join('')}</div>
-    ${view===0 ? `<div class="glow-bank-account"><small>${glowText('Personal Account')} ⌄</small><strong><sup>$</sup> 467.20</strong></div>` : ''}
-    ${balance}
-    ${view===1 ? cashback() : `${view!==3 ? cards() : ''}${stocks()}${view===3 ? cryptos() : ''}`}
-  </div>`;
-}
-
-function renderGlowBankPhone(view) {
-  return `<div class="glow-phone iphone-18-frame glow-bank-phone" aria-hidden="true">
-    <div class="glow-device-camera iphone-18-island"></div>
-    <div class="glow-device-screen iphone-18-screen">${renderGlowBankScreen(view)}</div>
-  </div>`;
-}
-
-function mobileArticleLink(t, id, label, primary = false) {
-  const direct = /^\/services\/mobile-apps\/(?:fa\/)?$/.test(location.pathname);
-  const base = direct ? '' : '/services/mobile-apps/' + t('', 'fa/');
-  const styles = primary ? 'entry-store market-glass-surface' : 'entry-contact entry-contact--standalone';
-  return `<a class="${styles} glow-article-link" href="${base}#${id}" data-mobile-article-jump="${id}">${label}</a>`;
-}
-
-function renderMobileAppGlow({t, guideHref, kaiAvatar, guide}) {
-  const asset = glowAsset;
-  const cardStack = () => guide ? `<div class="glow-card-stack" data-reference-reveal="replay" aria-hidden="true">${[
-    ['black', guide ? t('Mobile web', 'وب‌اپ موبایل') : t('Native iOS', 'اپ بومی آیفون')],
-    ['gold', guide ? t('Native app', 'اپ بومی') : t('Native Android', 'اپ بومی اندروید')],
-    ['blue', t('Cross-platform', 'اپ چندسکویی')],
-  ].map(([color,label]) => `<div class="glow-pass glow-pass--${color}"><span>${label}</span><b>YS</b></div>`).join('')}</div>` : renderGlowVisaStack();
-  const phoneContent = guide?.d.workflow.map(([, , , title, detail], i) => [
-    guide.e(title), guide.e(detail), [
-      [t('Find a service','انتخاب خدمت'),t('Choose a time','انتخاب زمان'),t('View availability','دیدن زمان‌های آزاد')],
-      [t('Selected appointment','نوبت انتخاب‌شده'),t('Details saved on device','اطلاعات روی گوشی ذخیره شد'),t('Retry when online','تلاش دوباره پس از اتصال')],
-      [t('Availability checked','ظرفیت بررسی شد'),t('Confirmed by server','تأیید سرور'),t('Booking reference','شمارهٔ رزرو')],
-      [t('Time and location','زمان و آدرس'),t('Change appointment','تغییر نوبت'),t('Reminder preferences','تنظیمات یادآوری')],
-    ][i],
-  ]);
-  const phone = index => {
-    if (!guide) return renderGlowBankPhone(index);
-    const [title, description, rows] = phoneContent[index];
-    return `<div class="glow-phone iphone-18-frame" aria-hidden="true">
-      <div class="glow-device-camera iphone-18-island"></div>
-      <div class="glow-device-screen iphone-18-screen">
-        <div class="glow-device-status"><time dir="ltr">9:41</time><span>● ▰</span></div>
-        <div class="glow-device-intro"><span class="glow-device-mark">YS</span><strong>${title}</strong></div>
-        <div class="glow-device-tabs"><b>${t('Explore','جست‌وجو')}</b><span>${t('Bookings','رزروها')}</span><span>${t('Profile','پروفایل')}</span></div>
-        <div class="glow-device-summary"><small>${guide ? t('Appointment','نوبت') : t('Workspace','فضای کار')}</small><strong>${description}</strong></div>
-        ${index === 1 ? `<div class="glow-device-collage">${[
-          ['rewards-abstract.webp',600,337], ['rewards-green.webp',363,480], ['rewards-purple.webp',452,600], ['rewards-orange.webp',387,480],
-        ].map(([src,w,h]) => asset(src,w,h)).join('')}</div>` : ''}
-        <div class="glow-device-rows">${rows.map((row,i) => `<div>${asset(['card-blue.webp','card-gold.webp','card-black.webp'][i],128,80)}<span>${row}</span><b>›</b></div>`).join('')}</div>
-      </div>
-    </div>`;
-  };
-  const foundations = guide ? guide.d.essentials.slice(0,3).map(([, title, body]) => [guide.e(title), guide.e(body)]) : [
-    [t('Start with one job','از یک کار مشخص شروع کنید'),t('Describe the moment a person reaches for their phone and what they should be able to finish in a few taps.','مشخص کنید کاربر در چه موقعیتی سراغ گوشی می‌رود و چه کاری را باید با چند لمس تمام کند.')],
-    [t('Choose a way to build','روش ساخت را انتخاب کنید'),t('Compare a native app, a shared iOS and Android codebase, and a mobile web app against your device needs and release plans.','اپ بومی، کد مشترک آیفون و اندروید و وب‌اپ موبایل را با توجه به نیازهای دستگاه و برنامهٔ انتشار مقایسه کنید.')],
-    [t('Plan for real devices','برای گوشی‌های واقعی برنامه‌ریزی کنید'),t('Test smaller screens, slower connections and permissions. Make it clear what users can still do when the app is offline.','صفحه‌های کوچک، اتصال کند و مجوزها را تست کنید. مشخص کنید کاربر در حالت آفلاین هنوز چه کارهایی می‌تواند انجام دهد.')],
-  ];
-  const approaches = guide ? guide.d.types.map(({label, body}) => [guide.e(label), guide.e(body)]) : [
-    [t('Mobile web app','وب‌اپ موبایل'),t('Start with a link if most people find you through search or visit occasionally. Test browser support for any device feature the task depends on.','اگر بیشتر کاربران از جست‌وجو وارد می‌شوند یا گهگاه به شما سر می‌زنند، از یک لینک شروع کنید. قابلیت‌های ضروری دستگاه را در مرورگرهای هدف بسنجید.')],
-    [t('Cross-platform app','اپ چندسکویی'),t('Use a shared codebase when returning users need an installed app on iOS and Android. Test permissions and navigation on each platform.','وقتی کاربران به اپ نصب‌شده روی آیفون و اندروید نیاز دارند، بخش‌های مناسب کد را مشترک کنید. مجوزها و ناوبری را روی هر پلتفرم جداگانه تست کنید.')],
-    [t('Native app','اپ بومی'),t('Use platform-specific development when the core journey depends on advanced device APIs, performance or interactions unique to iOS or Android.','اگر مسیر اصلی به قابلیت خاص دستگاه، عملکرد بالا یا تعامل ویژهٔ آیفون یا اندروید وابسته است، ساخت بومی را بررسی کنید.')],
-  ];
-  const showcases = guide ? [
-    [t('Prototype','پروتوتایپ'),t('Make the first booking testable.','اولین رزرو را قابل‌آزمایش کنید.'),t('Start with one appointment from time selection to confirmation. Watch where people get stuck and test a different time before adding more screens.','یک نوبت را از انتخاب زمان تا تأیید نمونه‌سازی کنید. ببینید کاربر کجا مکث می‌کند و پیش از اضافه‌کردن صفحه‌های بیشتر، تغییر زمان را هم امتحان کنید.'),[t('User task','کار کاربر'),t('Availability','ظرفیت'),t('Confirmation','تأیید')]],
-    [t('Development','توسعه'),t('Keep the booking through a dropped connection.','با قطع اتصال اطلاعات رزرو را نگه دارید.'),t('Save the chosen time and form details on the device when appropriate. Keep the booking visibly pending until the server rechecks availability and confirms it.','زمان انتخابی و اطلاعات لازم فرم را در صورت نیاز روی گوشی ذخیره کنید. تا سرور دوباره ظرفیت را بررسی و رزرو را تأیید نکرده، وضعیت را در انتظار تأیید نشان بدهید.'),[t('Saved input','ورودی ذخیره‌شده'),t('Pending state','در انتظار تأیید'),t('Server response','پاسخ سرور')]],
-    [t('Testing and release','تست و انتشار'),t('Test the app on the phones people use.','اپ را روی گوشی‌هایی که کاربران دارند تست کنید.'),t('Check your main journey at small screen sizes, through a permission prompt and on a slow connection. Then define who monitors failures and ships updates.','مسیر اصلی را روی صفحهٔ کوچک، هنگام درخواست مجوز و با اینترنت کند امتحان کنید. بعد مشخص کنید چه کسی خطاها را پیگیری می‌کند و نسخه‌های بعدی را منتشر می‌کند.'),[t('Device tests','تست روی دستگاه'),t('Release readiness','آمادگی انتشار'),t('Maintenance','نگهداری')]],
-  ] : [
-    [t('Design','طراحی'),t('Map the first useful journey.','اولین مسیر کاربردی را مشخص کنید.'),t('Start with a real scenario such as reserving a desk. A clickable prototype shows what people need to know, where they hesitate and how they recover if a time fills up.','از سناریویی مثل رزرو میز شروع کنید. پروتوتایپ قابل‌کلیک نشان می‌دهد کاربر چه اطلاعاتی نیاز دارد، کجا مکث می‌کند و اگر زمان پر شود چطور ادامه می‌دهد.'),[t('User flow','مسیر کاربر'),t('Clickable prototype','پروتوتایپ قابل‌کلیک'),t('Screen states','وضعیت‌های رابط')]],
-    [t('Development','توسعه'),t('Connect it to the systems you use.','اپ را به سیستم‌های فعلی وصل کنید.'),t('Decide what the phone can do offline, what needs a server and which accounts or data can be shared with your existing website.','تصمیم بگیرید چه کاری روی گوشی در حالت آفلاین انجام می‌شود، چه کاری به سرور نیاز دارد و کدام حساب‌ها یا داده‌ها با وب‌سایت مشترک هستند.'),[t('Accounts','حساب‌ها'),t('API integration','اتصال API'),t('Offline handling','حالت آفلاین')]],
-    [t('Release','انتشار'),t('Test the app people will install.','نسخه‌ای را تست کنید که کاربر نصب می‌کند.'),t('Run the full flow on representative devices and fix the issues you find. Agree on store requirements, ownership and updates before release.','تمام مسیر را روی دستگاه‌های نماینده تست کنید و ایرادها را رفع کنید. پیش از انتشار، الزامات فروشگاه، مالکیت و به‌روزرسانی‌ها را مشخص کنید.'),[t('Device tests','تست روی دستگاه'),t('Store preparation','آماده‌سازی انتشار'),t('Handover','تحویل')]],
-  ];
-  const editorial = guide ? [
-    ['editorial-style.webp',660,497,t('Retail','فروشگاه')],
-    ['editorial-shop.webp',660,660,t('Orders','سفارش‌ها')],
-    ['rewards-purple.webp',452,600,t('Membership','عضویت')],
-    ['editorial-listen.webp',480,480,t('Media','رسانه')],
-    ['editorial-health.webp',453,600,t('Appointments','نوبت‌گیری')],
-    ['editorial-travel.webp',336,600,t('Travel','سفر')],
-    ['rewards-orange.webp',387,480,t('Local services','خدمات محلی')],
-  ] : [
-    ['editorial-style.webp',660,497,t('Retail','فروشگاه')],
-    ['editorial-shop.webp',660,660,t('Orders','سفارش‌ها')],
-    ['rewards-purple.webp',452,600,t('Membership','عضویت')],
-    ['editorial-vectorgrid.webp',400,86,t('Business tools','ابزارهای کسب‌وکار')],
-    ['editorial-listen.webp',480,480,t('Media','رسانه')],
-    ['editorial-health.webp',453,600,t('Appointments','نوبت‌گیری')],
-    ['editorial-travel.webp',336,600,t('Travel','سفر')],
-  ];
-  const outputs = guide ? [
-    [t('A reviewed first journey','بازبینی مسیر اصلی'),t('Get from the first screen to confirmation in one run. Repeat with a full slot and make sure the app offers another time.','در یک نوبت تست، از اولین صفحه تا تأیید پیش بروید. مسیر را با یک زمان پر تکرار کنید و ببینید آیا اپ زمان دیگری پیشنهاد می‌دهد.')],
-    [t('A plan for weak connections','برنامه‌ای برای اتصال ضعیف'),t('Use a slow or disconnected test device to check what the app stores and what it needs to confirm with the server.','با گوشی تست و اتصال کند یا قطع بررسی کنید اپ چه اطلاعاتی نگه می‌دارد و برای تأیید کدام کار به سرور نیاز دارد.')],
-    [t('An installation test','تست نصب'),t('Install a test build on the devices you intend to support. Check the first launch, text size, permissions and the upgrade from an earlier build.','نسخهٔ آزمایشی را روی گوشی‌های هدف نصب کنید. اولین اجرا، اندازهٔ متن، مجوزها و به‌روزرسانی از نسخهٔ قبلی را بررسی کنید.')],
-    [guide.e(guide.d.essentials[3][1]), guide.e(guide.d.essentials[3][2])],
-  ] : [
-    [t('Test the whole task','مسیر کار را از ابتدا تا انتها تست کنید'), t('Give a tester the goal and watch them go from the first screen to a result. Include empty, loading and error states.','هدف را به آزمونگر بگویید و ببینید از صفحهٔ اول چطور به نتیجه می‌رسد. حالت‌های خالی، بارگذاری و خطا را هم امتحان کنید.')],
-    [t('Confirm the data flow','مسیر داده را بررسی کنید'), t('Identify which system owns each record. Verify that account and record updates are reflected in the app after a refresh or interrupted session.','مشخص کنید مرجع هر رکورد کدام سیستم است. بررسی کنید تغییر حساب یا رکورد پس از به‌روزرسانی یا قطع اتصال چطور در اپ دیده می‌شود.')],
-    [t('Install a test build','نسخهٔ آزمایشی را نصب کنید'), t('Use representative phones to test first use, large text, permissions, slow connections and upgrades from an earlier build.','با گوشی‌های نمایندهٔ مخاطبان، اولین اجرا، متن درشت، مجوزها، اتصال کند و ارتقا از نسخهٔ قبلی را امتحان کنید.')],
-    [t('Prepare for release and updates','برای انتشار و نگهداری آماده شوید'), t('Decide who owns the store account and who reviews failures. Prepare the listing, privacy information and support contact before submission.','مالک حساب فروشگاه و مسئول پیگیری خطاها را مشخص کنید. معرفی اپ، اطلاعات حریم خصوصی و راه پشتیبانی را پیش از ارسال آماده کنید.')],
-  ];
-  const sectionHeader = (id, title, lead) => `<header class="glow-section-header"><h2 id="${id}">${title}</h2><p>${lead}</p></header>`;
-  const phoneDemo = label => `<span class="glow-demo-label">${label}</span>`;
-  const titleId = guide ? 'guide-title' : 'glow-title';
-  const heroTag = guide ? 'header' : 'section';
-  const platforms = `<div class="glow-platforms" aria-label="${guide ? t('App store platforms','فروشگاه‌های اپلیکیشن') : t('Supported development platforms','پلتفرم‌های توسعه')}">
-        <span>${asset('app-store.svg',40,40,'')}<strong>iOS</strong><small>App Store</small></span>
-        <span>${asset('play-store.svg',40,40,'')}<strong>Android</strong><small>Google Play</small></span>
-      </div>`;
-  const showcaseLinks = [
-    [t('Try the booking demo', 'امتحان کردن دموی رزرو'), '#journey'],
-    [t('Compare platforms', 'مقایسهٔ پلتفرم‌ها'), '#platforms'],
-    [t('Prepare for launch', 'آماده‌سازی برای انتشار'), '#launch'],
-  ];
-  const articleLinks = [
-    ['app-roadmap',t('Read the roadmap','خواندن مسیر ساخت')],
-    ['app-resilience',t('Read about weak connections','طراحی برای قطع اتصال')],
-    ['app-release',t('Read the launch checklist','خواندن چک‌لیست انتشار')],
-  ];
-
-  return `<${heroTag} class="glow-hero" aria-labelledby="${titleId}">
-    <div class="glow-hero-copy">
-      ${guide ? '' : platforms + '\n      '}<h1 id="${titleId}">${guide ? guide.e(guide.d.title) : t('How to build a mobile app for iOS and Android','چطور برای آیفون و اندروید اپلیکیشن بسازیم؟')}</h1>
-      <p>${guide ? guide.e(guide.d.lead) : t('Turn one useful task into an app people can install and return to. Learn when a link is enough, how to choose between iOS and Android, and what to test before publishing.','از یک کار مشخص به اپی برسید که کاربر بتواند نصبش کند و دوباره به آن برگردد. ببینید چه زمانی یک لینک کافی است، بین آیفون و اندروید چطور تصمیم بگیرید و پیش از انتشار چه چیزهایی را امتحان کنید.')}</p>${guide ? '\n      ' + platforms : ''}
-      <div class="glow-hero-actions av-detail-actions">${guide ? `
-        ${guide.jump(t('Try the booking demo','امتحان کردن دموی رزرو'),'#journey')}
-        <a class="entry-contact entry-contact--standalone" href="${guide.e(guide.serviceUrl)}">${t('View the app service','دیدن سرویس ساخت اپلیکیشن')}</a>` : `
-        ${mobileArticleLink(t,'app-roadmap',t('Read the roadmap','خواندن مسیر ساخت'),true)}
-        <a class="entry-store market-glass-surface" data-service-guide href="${guideHref}">${t('Read the app guide','خواندن راهنمای ساخت اپ')}</a>
-        <button class="av-pill av-ask-service" type="button" aria-haspopup="dialog" data-ask-service="mobile-apps"><span class="av-ask-avatar" aria-hidden="true">${kaiAvatar}</span><span>${t('Ask Kai','از کای بپرسید')}</span></button>`}
-      </div>${guide ? `\n      ${guide.byline()}` : ''}
-    </div>
-    ${guide ? `<figure class="glow-hero-device">
-      ${phone(0)}<figcaption class="glow-demo-label">${t('Example appointment app','نمونهٔ اپلیکیشن رزرو')}</figcaption>
-    </figure>` : `<figure class="glow-hero-device">
-      ${phone(0)}
-      <button class="glow-hero-preview-hit" type="button" data-service-preview aria-haspopup="dialog" aria-label="${t('Open app preview','باز کردن پیش‌نمایش اپلیکیشن')}">${phoneDemo(t('Glow app preview','پیش‌نمایش اپ Glow'))}</button>
-    </figure>`}
-  </${heroTag}>
-
-  <section class="glow-foundations" aria-labelledby="glow-foundations">
-    ${sectionHeader('glow-foundations',t('What makes an app worth opening?','چه چیزی اپ را به انتخاب کاربر تبدیل می‌کند؟'),t('Start with a job people already want to do on their phones. A focused first version gives you something real to test before you commit to more screens.','با کاری شروع کنید که کاربر از قبل می‌خواهد با گوشی انجام دهد. نسخهٔ اولِ متمرکز به شما کمک می‌کند قبل از اضافه کردن صفحه‌های بیشتر، همان مسیر را امتحان کنید.'))}
-    <div class="glow-foundation-grid">${foundations.map(([title,copy],i) => `<article>
-      <div class="glow-foundation-visual" aria-hidden="true">${i === 0
-        ? `<div class="glow-mini-schedule"><span>${t('Find a space','پیدا کردن فضا')}</span><span>${t('Pick a time','انتخاب زمان')}</span><span>${t('Confirm','تأیید')}</span></div>`
-        : i === 1
-          ? `<div class="glow-mini-platforms"><span>iOS</span><span>Android</span><span>Web</span></div>`
-          : asset('secure.webp',256,252)}</div>
-      <h3>${title}</h3><p>${copy}</p>
-    </article>`).join('')}</div>
-  </section>
-
-  <section class="glow-approaches"${guide ? ' id="platforms"' : ''} aria-labelledby="glow-approaches">
-    <div class="glow-approach-art">${cardStack()}</div>
-    <div class="glow-approach-copy">
-      <h2 id="glow-approaches">${t('Three ways to build a mobile app','سه مسیر برای ساخت اپلیکیشن موبایل')}</h2>
-      <p>${guide ? guide.e(guide.d.decision.lead) : t('The right approach depends on where people use the app and which phone capabilities you need.','مسیر مناسب به موقعیت استفادهٔ کاربر و قابلیت‌هایی بستگی دارد که از گوشی لازم دارید.')}</p>
-      <ul>${approaches.map(([title,copy]) => `<li><span class="glow-lens" aria-hidden="true">✓</span><div><h3>${title}</h3><p>${copy}</p></div></li>`).join('')}</ul>
-    </div>
-  </section>
-
-  <section class="glow-showcase"${guide ? ' id="glow-build-steps"' : ''} aria-label="${guide ? t('Steps to build an app','مراحل ساخت اپلیکیشن') : t('How we build the app','مراحل ساخت اپلیکیشن')}">
-    ${showcases.map(([label,title,copy,tags],i) => `<article class="glow-showcase-card">
-      <div class="glow-showcase-copy"><span ${guide ? 'class="ys-section-tag" data-section-icon="process"' : 'class="glow-lens glow-showcase-label"'}>${label}</span><h2>${title}</h2><p>${copy}</p>
-        <ul>${tags.map(tag => `<li class="glow-lens">${tag}</li>`).join('')}</ul>
-        ${guide ? guide.jump(...showcaseLinks[i]) : mobileArticleLink(t,...articleLinks[i])}</div>
-      <div class="glow-showcase-device"${guide ? '' : ' data-reference-reveal="replay" data-reference-threshold="0"'}>${phone(i+1)}${phoneDemo(guide ? t('Illustrative app screen','نمای نمونهٔ اپلیکیشن') : t('Glow app screen','نمای اپ Glow'))}</div>
-    </article>`).join('')}
-  </section>
-
-  <section class="glow-use-cases" aria-labelledby="glow-use-cases">${guide ? '' : '\n    <div class="glow-use-cases-inner">'}
-    <header><h2 id="glow-use-cases">${t('Where do people need your app?','کاربر کجا به اپ شما نیاز دارد؟')}</h2><p>${t('Think about the moment someone needs to book, order, check progress or return to an account on the go.','به لحظه‌ای فکر کنید که کسی می‌خواهد با گوشی رزرو کند، سفارش بدهد، وضعیت کاری را ببیند یا به حسابش برگردد.')}</p></header>
-    <div class="glow-editorial-grid">${editorial.map(([src,w,h,label]) => `<figure data-reference-reveal="replay">${asset(src,w,h)}<figcaption class="glow-lens">${label}</figcaption></figure>`).join('')}</div>${guide ? '' : '\n    </div>'}
-  </section>
-
-  <section class="glow-delivery"${guide ? ' id="launch"' : ''} aria-labelledby="glow-delivery">
-    ${guide
-      ? sectionHeader('glow-delivery',t('What to check before you publish','پیش از انتشار چه چیزهایی را بررسی کنید؟'),t('Use a build you can install to test the first journey. Set a clear release owner before publishing on the first platform.','مسیر اول را با نسخه‌ای که می‌توانید نصب کنید آزمایش کنید. پیش از انتشار روی پلتفرم اول، مسئول انتشار را مشخص کنید.'))
-      : sectionHeader('glow-delivery',t('How to tell if a mobile app is ready to launch','از کجا بفهمیم اپ آمادهٔ انتشار است؟'),t('Use a build you can install to check the first journey on real phones. Review the data, permissions and responsibilities before submitting it to a store.','مسیر اصلی را با نسخهٔ قابل‌نصب روی گوشی‌ واقعی امتحان کنید. پیش از ارسال به فروشگاه، داده‌ها، مجوزها و مسئولیت‌ها را مرور کنید.'))}
-    <div class="glow-delivery-grid">
-      ${outputs.map(([title,copy],i) => `<article class="glow-output glow-output--${i+1}">
-        <div class="glow-output-copy"><h3>${title}</h3><p>${copy}</p></div>
-        <div class="glow-output-art" aria-hidden="true">${i===0 ? cardStack() : i===1 ? asset('global.webp',600,323) : i===2
-          ? `<div class="glow-preview-receipt glow-lens" data-reference-reveal="replay"><span>✓</span><strong>${t('Build ready for testing','نسخه آمادهٔ تست است')}</strong><small>iOS · Android</small></div>`
-          : `<div class="glow-release-steps">${[t('Test','تست'),t('Prepare','آماده‌سازی'),t('Release','انتشار')].map(step=>`<span class="glow-lens">${glowText(step)} ✓</span>`).join('')}</div>`}</div>
-      </article>`).join('')}
-      <dl class="glow-delivery-metrics">${guide ? guide.d.decision.visual.slice(1).map(([label, detail]) => `<div><dt>${guide.e(label)}</dt><dd>${guide.e(detail)}</dd></div>`).join('') : `
-        <div><dt>${t('Check first','اول بررسی کنید')}</dt><dd>${t('One complete task','یک مسیر کامل')}</dd></div>
-        <div><dt>${t('Test the edge case','حالت حساس را تست کنید')}</dt><dd>${t('Slow or lost connection','اتصال کند یا قطع‌شده')}</dd></div>
-        <div><dt>${t('Set up before launch','قبل از انتشار تعیین کنید')}</dt><dd>${t('An owner for updates','مسئول به‌روزرسانی')}</dd></div>`}
-      </dl>
-    </div>
-  </section>`;
-}
-
-function renderMobileAppEditorial({t, guideHref, contactHref}) {
-  const chapters = t([
-    {
-      id:'app-roadmap', label:'Development roadmap', title:'Define the first useful version',
-      paragraphs:[
-        'Write down the moment someone reaches for their phone, the task they want to finish and the result they should see. For a local service, that could mean checking availability, requesting a time and finding the appointment again later.',
-        'Start with the full path for that task. List the information needed, the systems that already hold it and the person who maintains it. Put extra journeys such as loyalty, billing history or recommendations in a separate list until the core path is easy to complete.',
-      ],
-      steps:[['Sketch the journey','Show where someone enters, makes a decision and sees the outcome.'],['Try the risky step','Make a prototype of the step most likely to fail. Test it with realistic data and a phone someone will actually use.'],['Choose one release to learn from','Decide who will try it, which task they should complete and how their feedback will reach the team.']],
-    },
-    {
-      id:'app-platforms', label:'iOS, Android or web', title:'Choose a platform from the task',
-      paragraphs:[
-        'A link can be the shortest route when people find the service through search or use it infrequently. If they use it often, check whether an installed app would make the repeated task easier to reach or help it work in conditions the website currently cannot handle.',
-        'When a website already holds accounts and customer records, use a shared backend where it fits. Map login, permissions and data ownership before designing a mobile route through those records.',
-      ],
-      steps:[['Mobile web','Run the task in the browsers your customers use. Verify any installation, notifications or offline needs on those browsers.'],['Cross-platform','Use a shared build where it fits and test navigation, permissions and interrupted tasks on both iOS and Android.'],['Native','Prototype the key device capability early. Start on the platform your first users need and plan what maintaining a second platform would involve.']],
-    },
-    {
-      id:'app-resilience', label:'Offline and recovery', title:'Design the moments when things go wrong',
-      paragraphs:[
-        'Consider a person uploading a document from their phone when the network drops. The app can keep the draft and show a retry option. If the server confirms receipt, show the time and a reference. An upload still waiting for confirmation should keep its pending state.',
-        'Keep only the device data needed for the task. Explain permissions when the person needs the feature and make it clear what they can still do if they decline access.',
-      ],
-      steps:[['Before the action','Show which information was saved and what the person can edit.'],['While it is pending','Keep the next step visible and make repeat attempts safe.'],['After confirmation','Show the outcome, record any reference and make the next relevant action easy to find.']],
-    },
-    {
-      id:'app-release', label:'Testing and launch', title:'Run a launch checklist on real phones',
-      paragraphs:[
-        'Install a test build before preparing the store listing. Try the most common task on a small screen, with enlarged text, on a slow connection and after denying a permission. Upgrade from the previous build if you have one and check that the app preserves existing records.',
-        'For store distribution, have the account owner prepare the listing and privacy disclosures. Agree on who reads support requests, learns about crashes and decides when a fix is ready to release.',
-      ],
-      steps:[['Pick your first test devices','Use evidence about your first users to decide which iOS and Android versions to test.'],['Check the handoff','Record how to build the app, who controls release access and how to review issues.'],['Plan the next release','Use feedback from the first task to decide what to improve before adding new journeys.']],
-    },
-  ],[
-    {
-      id:'app-roadmap', label:'مسیر ساخت اپ', title:'اولین نسخهٔ مفید را تعریف کنید',
-      paragraphs:[
-        'موقعیتی را بنویسید که کاربر در آن سراغ گوشی می‌رود. چه کاری باید تمام کند و در پایان چه نتیجه‌ای ببیند؟ برای یک کسب‌وکار محلی، این مسیر می‌تواند دیدن زمان‌های آزاد، درخواست نوبت و پیدا کردن دوبارهٔ نوبت باشد.',
-        'از مسیر کامل همان کار شروع کنید. مشخص کنید چه اطلاعاتی لازم است، اکنون کجا نگهداری می‌شود و چه کسی مسئول آن است. قابلیت‌هایی مثل وفاداری، تاریخچهٔ پرداخت یا پیشنهادها را جداگانه ثبت کنید تا زمانی که انجام کار اصلی برای کاربر راحت شده باشد.',
-      ],
-      steps:[['مسیر را روی کاغذ بیاورید','نشان بدهید کاربر از کجا وارد می‌شود، کجا تصمیم می‌گیرد و نتیجه را کجا می‌بیند.'],['مرحلهٔ پرریسک را امتحان کنید','از مرحله‌ای که احتمال شکستش بیشتر است نمونه بسازید. آن را با دادهٔ واقع‌نما و گوشی‌ مشابه گوشی کاربران تست کنید.'],['هدف نسخهٔ اول را مشخص کنید','معلوم کنید چه کسانی آن را آزمایش می‌کنند، چه کاری را باید تمام کنند و بازخوردشان چطور به تیم می‌رسد.']],
-    },
-    {
-      id:'app-platforms', label:'آیفون، اندروید یا وب', title:'پلتفرم را براساس کار انتخاب کنید',
-      paragraphs:[
-        'وقتی بیشتر افراد از جست‌وجو وارد می‌شوند یا گهگاه به خدمات نیاز دارند، یک لینک می‌تواند کوتاه‌ترین مسیر باشد. اگر مرتب برمی‌گردند، بررسی کنید نصب اپ دسترسی به کار تکراری را ساده‌تر می‌کند یا در شرایطی کمک می‌کند که وب‌سایت فعلی پاسخ‌گو نیست.',
-        'اگر وب‌سایت از قبل حساب‌ها و سوابق مشتریان را دارد، در صورت امکان همان زیرساخت را به کار بگیرید. پیش از طراحی مسیر موبایل، ورود به حساب، دسترسی‌ها و مالکیت داده را مشخص کنید.',
-      ],
-      steps:[['وب‌اپ موبایل','کار را در مرورگرهای پرکاربرد مشتریان امتحان کنید. نیاز به نصب، اعلان یا استفادهٔ آفلاین را در همان مرورگرها بسنجید.'],['اپ چندسکویی','بخش‌های مناسب کد را مشترک کنید. ناوبری، مجوزها و ادامهٔ کار پس از اختلال را روی آیفون و اندروید جداگانه تست کنید.'],['اپ بومی','قابلیت اصلی دستگاه را زود نمونه‌سازی کنید. از پلتفرم موردنیاز کاربران اولیه شروع کنید و نگهداری پلتفرم دوم را هم در نظر بگیرید.']],
-    },
-    {
-      id:'app-resilience', label:'قطعی و ادامهٔ کار', title:'برای وقتی که کار طبق انتظار پیش نمی‌رود طراحی کنید',
-      paragraphs:[
-        'فرض کنید کاربری با گوشی مدرکی می‌فرستد و اینترنت قطع می‌شود. اپ می‌تواند پیش‌نویس را نگه دارد و امکان تلاش دوباره بدهد. وقتی سرور دریافت را تأیید کرد، زمان و شمارهٔ پیگیری را نشان دهید. تا پیش از آن، وضعیت در انتظار باقی بماند.',
-        'فقط اطلاعات لازم برای همان کار را روی دستگاه نگه دارید. وقتی کاربر به قابلیتی نیاز دارد دلیل درخواست مجوز را توضیح بدهید و روشن کنید در صورت رد مجوز چه کارهایی هنوز ممکن است.',
-      ],
-      steps:[['قبل از اقدام','نشان بدهید چه اطلاعاتی ذخیره شده و کدام موارد هنوز قابل ویرایش‌اند.'],['در انتظار نتیجه','قدم بعدی را روشن بگذارید و مطمئن شوید تلاش دوباره درخواست تکراری ایجاد نمی‌کند.'],['بعد از تأیید','نتیجه و شمارهٔ پیگیری را نشان بدهید و اقدام مرتبط بعدی را در دسترس بگذارید.']],
-    },
-    {
-      id:'app-release', label:'آزمایش و انتشار', title:'چک‌لیست انتشار را روی گوشی واقعی اجرا کنید',
-      paragraphs:[
-        'قبل از آماده کردن معرفی فروشگاه، نسخهٔ آزمایشی را نصب کنید. کار اصلی را روی صفحهٔ کوچک، با متن درشت، اینترنت کند و بعد از رد یک مجوز امتحان کنید. اگر نسخهٔ قبلی دارید، ارتقا را هم تست کنید و ببینید اطلاعات قبلی حفظ می‌شود.',
-        'برای عرضه در فروشگاه، مالک حساب معرفی اپ و اطلاعات حریم خصوصی را آماده کند. مشخص کنید چه کسی درخواست‌های پشتیبانی و خطاها را می‌بیند و چه کسی آماده بودن اصلاحات برای انتشار را تأیید می‌کند.',
-      ],
-      steps:[['گوشی‌های تست را انتخاب کنید','برای انتخاب نسخه‌های آیفون و اندروید، به دستگاه‌های کاربران اولیه نگاه کنید.'],['اطلاعات تحویل را ثبت کنید','روش ساخت نسخه، مالک دسترسی انتشار و مسیر گزارش و بررسی مشکل را ثبت کنید.'],['برای نسخهٔ بعد برنامه داشته باشید','با بازخورد کار اصلی تصمیم بگیرید پیش از افزودن مسیرهای دیگر، کدام قسمت را بهتر کنید.']],
-    },
-  ]);
-  const questions = t([
-    ['Can you turn an existing website into an app?','You can often reuse accounts, data and services that already work. Choose a task that benefits from a mobile-specific flow and decide which parts of the website are worth bringing into the app.'],
-    ['Should the first app launch on both iOS and Android?','Start from the devices your early users own. If both platforms matter, test the first complete task on both. If most early users are on one, releasing there first can leave more room to learn and fix issues.'],
-    ['What information helps estimate the effort?','Describe the task, the devices it needs to support, the existing accounts or data to reuse and who will look after updates. Features such as offline recovery or payments are easier to assess when tied to a real example.'],
-  ],[
-    ['می‌شود از روی یک وب‌سایت موجود اپ بسازیم؟','در بسیاری از پروژه‌ها می‌شود از حساب‌ها، داده‌ها و سرویس‌هایی که از قبل کار می‌کنند دوباره استفاده کرد. کاری را انتخاب کنید که مسیر مخصوص موبایل به انجامش کمک می‌کند و ببینید کدام بخش از سایت در اپ هم لازم است.'],
-    ['نسخهٔ اول هم‌زمان برای آیفون و اندروید منتشر شود؟','به دستگاه‌های کاربران اولیه نگاه کنید. اگر هر دو پلتفرم مهم‌اند، مسیر کامل کار اول را روی هر دو تست کنید. اگر بیشتر کاربران از یکی استفاده می‌کنند، شروع از همان پلتفرم برای بررسی بازخورد و رفع ایرادها وقت می‌دهد.'],
-    ['برای مشخص شدن حجم کار چه اطلاعاتی لازم است؟','کار اصلی، گوشی‌های هدف، حساب‌ها یا داده‌های قابل‌استفاده و مسئول نگهداری را مشخص کنید. نیازهایی مثل ادامهٔ کار آفلاین یا پرداخت وقتی با مثال واقعی بیان شوند بهتر قابل ارزیابی‌اند.'],
-  ]);
-  const sections = [...chapters.map(({id,label}) => [id,label]), ['app-questions',t('Common questions','پرسش‌های متداول')]];
-  return `<section class="mobile-service-editorial" aria-labelledby="mobile-article-title" data-mobile-editorial>
-    <header class="mobile-article-intro">
-      <h2 id="mobile-article-title">${t('A practical roadmap for mobile app development','مسیر عملی طراحی و ساخت اپلیکیشن موبایل')}</h2>
-      <p>${t('Use this roadmap to make the first decisions before you build. Start from the user’s task, test the capability that determines your platform, and plan who will look after the app once it is live.','با این راهنما تصمیم‌های اول را پیش از ساخت بگیرید. از کار کاربر شروع کنید، قابلیتی را که تعیین‌کنندهٔ پلتفرم است آزمایش کنید و مسئول نگهداری اپ بعد از انتشار را مشخص کنید.')}</p>
-      <a class="mobile-article-byline" href="/concept-02/?lang=${t('en','fa')}#/about" rel="author"><img src="/sidefolio/dist/assets/yasin-sarveghad.webp" width="32" height="32" alt="" loading="lazy" decoding="async">${t('Yasin Sarveghad','یاسین سروقد')}</a>
-    </header>
-    <div class="mobile-article-columns">
-      <nav class="mobile-article-contents" aria-label="${t('On this page','بخش‌های این صفحه')}">
-        <span>${t('On this page','بخش‌های این صفحه')}</span>
-        <ul>${sections.map(([id,label]) => `<li>${mobileArticleLink(t,id,label)}</li>`).join('')}</ul>
-      </nav>
-      <div class="mobile-article-body">
-        ${chapters.map(({id,title,paragraphs,steps}) => `<section class="mobile-article-chapter" id="${id}" aria-labelledby="${id}-heading">
-          <h3 id="${id}-heading">${title}</h3>
-          ${paragraphs.map(paragraph => `<p>${paragraph}</p>`).join('')}
-          <dl>${steps.map(([label,detail]) => `<div><dt>${label}</dt><dd>${detail}</dd></div>`).join('')}</dl>
-        </section>`).join('')}
-        ${renderQuestionBox({id:'app-questions',heading:t('Common questions about mobile app development','پرسش‌های متداول دربارهٔ ساخت اپلیکیشن موبایل'),label:t('FAQ','پرسش‌ها'),entries:questions,level:3})}
-      </div>
-    </div>
-    <div class="mobile-legacy-plans" data-mobile-legacy-plans></div>
-    <section class="mobile-article-ending" aria-labelledby="mobile-article-next">
-      <div><h3 id="mobile-article-next">${t('Start with one real task','از یک کار واقعی شروع کنید')}</h3>
-        <p>${t('Follow a booking from time selection to server confirmation, or share the task you would like your own users to finish.','مسیر یک نوبت را از انتخاب زمان تا تأیید سرور دنبال کنید، یا توضیح دهید کاربر اپ شما باید چه کاری را تمام کند.')}</p></div>
-      <div class="mobile-article-actions">
-        <a class="entry-contact entry-contact--standalone" href="${guideHref}#journey">${t('Try the booking walkthrough','دموی رزرو را امتحان کنید')}</a>
-        <a class="entry-contact entry-contact--standalone" data-mobile-project-request href="${contactHref}">${t('Discuss an app project','دربارهٔ ساخت اپ صحبت کنیم')}</a>
-      </div>
-    </section>
-  </section>`;
-}
-
 const escapeServiceText = text => String(text).replace(/[&<>"']/g, character =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[character]);
 
@@ -787,7 +444,8 @@ function renderServicePage(slug) {
   const regional = window.PortfolioRegional;
   const direction = regional?.dir ?? (fa ? 'rtl' : 'ltr');
   const item = serviceCatalog.find(entry => entry[0] === slug);
-  const requestedGroup = new URLSearchParams(location.search).get('category');
+  const query = new URLSearchParams(location.search);
+  const requestedGroup = query.get('category');
   if (!item) serviceFilter = serviceGroups.some(([id]) => id === requestedGroup) ? requestedGroup : 'all';
   const name = entry => entry[fa ? 2 : 1];
   const description = entry => entry[fa ? 4 : 3];
@@ -801,12 +459,13 @@ function renderServicePage(slug) {
   const bag = svg('<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 13h18m-11 0v2h4v-2"/>');
   const home = svg('<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1Z"/>');
   const divider = '<svg class="av-crumb-divider" viewBox="0 0 12 12" aria-hidden="true"><path d="m4.5 2.75 3 3.25-3 3.25" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  const catalogHref = category => {
-    const params = new URLSearchParams();
-    if (category !== 'all') params.set('category', category);
-    if (fa || slug === 'mobile-apps') params.set('lang', t('en','fa'));
-    return '/concept-02/' + (params.size ? '?' + params : '') + '#/services';
+  const pageHref = (path, values) => {
+    const params = new URLSearchParams(values);
+    if (regional?.href) return regional.href(path === 'home' ? '' : path, params);
+    if (fa || query.get('lang') === 'en') params.set('lang', fa ? 'fa' : 'en');
+    return `/${path}/${params.size ? '?' + params : ''}`;
   };
+  const catalogHref = category => pageHref('services', category === 'all' ? undefined : {category});
   const layers = svg('<path d="m12 3 9 5-9 5-9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/>');
   const file = svg('<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h4M9 12h6m-6 4h6"/>');
   const check = serviceCheck;
@@ -821,7 +480,7 @@ function renderServicePage(slug) {
     <li>${deliverable}${output(entry)}</li>
   </ul>`;
   const card = (entry, index, compact = false) => {
-    const href = '#/services/' + entry[0];
+    const href = pageHref('services/' + entry[0]);
     const preview = serviceDetails[entry[0]].visual ?? 'hero';
     return `<article class="ys-offer-card${compact ? ' av-card-compact' : ' av-enter'}" ${compact ? '' : `data-service-group="${group(entry)[0]}"`} style="--delay:${Math.min(index, 5) * 45}ms">
       <header class="ys-offer-head"><h2>${name(entry)}</h2><a class="entry-contact entry-contact--standalone ys-offer-action" href="${href}">${t('View service','مشاهدهٔ خدمت')}</a></header>
@@ -853,7 +512,7 @@ function renderServicePage(slug) {
           <p>${t('Need to launch something, bring your tools together or fix what’s already live? Start with the problem you want solved and see what you’ll get from each service.', 'می‌خواهید چیزی راه بیندازید، ابزارهایتان را به هم وصل کنید یا سیستم فعلی را بهتر کنید؟ از مسئله‌ای شروع کنید که باید حل شود و ببینید هر خدمت چه چیزی تحویل می‌دهد.')}</p>
           <div class="av-services-hero-chips">
             <span class="av-hero-pill"><span class="av-hero-lens" aria-hidden="true"></span><span>${t(`${serviceCatalog.length} services`, `${serviceCatalog.length.toLocaleString('fa-IR')} خدمت`)}</span></span>
-            <a class="av-hero-pill" href="#/contact"><span class="av-hero-lens" aria-hidden="true"></span><span>${t('Project consultation', 'مشاورهٔ پروژه')}</span></a>
+            <a class="av-hero-pill" href="${pageHref('contact')}"><span class="av-hero-lens" aria-hidden="true"></span><span>${t('Project consultation', 'مشاورهٔ پروژه')}</span></a>
           </div>
         </div>
       </div>
@@ -877,22 +536,20 @@ function renderServicePage(slug) {
   if (slug === legacyConsultation[0]) return `<article class="av-store av-services" dir="${direction}">
     <section class="av-intro"><h1>${t('Find the right starting point', 'نقطهٔ شروع مناسب را پیدا کنید')}</h1>
       <p>${t('Tell me where the work gets stuck. We can use that to choose a service or define a way to work together.', 'بگویید کار کجا گیر می‌کند تا بتوانیم خدمت مناسب یا روش همکاری را مشخص کنیم.')}</p>
-      <a class="av-pill av-primary" href="#/contact">${t('Discuss your project', 'دربارهٔ پروژه صحبت کنیم')}</a>
-      <a class="av-pill" href="#/services" data-service-filter="all">${t('All services', 'همهٔ خدمات')}</a>
+      <a class="av-pill av-primary" href="${pageHref('contact')}">${t('Discuss your project', 'دربارهٔ پروژه صحبت کنیم')}</a>
+      <a class="av-pill" href="${catalogHref('all')}" data-service-filter="all">${t('All services', 'همهٔ خدمات')}</a>
     </section></article>`;
 
   if (!item) return `<article class="av-store av-services" dir="${direction}">
     <section class="av-intro"><h1>${t('Service unavailable', 'خدمت پیدا نشد')}</h1>
-      <a class="av-pill av-primary" href="#/services">${t('All services', 'همهٔ خدمات')}</a>
+      <a class="av-pill av-primary" href="${catalogHref('all')}">${t('All services', 'همهٔ خدمات')}</a>
     </section></article>`;
 
   const details = serviceDetails[item[0]];
   const deliverables = details.outputs.map(pair => t(...pair));
   const brief = details.brief.map(pair => t(...pair));
   const isMobileApp = item[0] === 'mobile-apps';
-  const contactParams = new URLSearchParams({service: item[0]});
-  if (fa || isMobileApp) contactParams.set('lang', t('en','fa'));
-  const contactHref = '/concept-02/?' + contactParams + '#/contact';
+  const contactHref = pageHref('contact', {service: item[0]});
   const related = [
     ...serviceCatalog.filter(entry => entry !== item && group(entry) === group(item)),
     ...serviceCatalog.filter(entry => group(entry) !== group(item)),
@@ -906,14 +563,14 @@ function renderServicePage(slug) {
     ? cast.character(kai, '/design-system/cloud-companions/assets/').replace('0 0 320 310', '0 22 320 220')
     : '<img src="/design-system/cloud-companions/assets/kai.webp" alt="" width="30" height="30">';
 
-  return `<article class="av-store av-services${isMobileApp ? ' av-mobile-glow av-mobile-glow--reference' : ''}" dir="${direction}">
+  return `<article class="av-store av-services" dir="${direction}">
     <nav class="av-crumbs av-enter" aria-label="${t('Breadcrumb', 'مسیر صفحه')}">
-      <a class="av-crumb-home" href="/concept-02/${isMobileApp ? '?lang=' + t('en','fa') : ''}#/home" aria-label="${t('Home', 'خانه')}">${home}</a>${divider}
+      <a class="av-crumb-home" href="${pageHref('home')}" aria-label="${t('Home', 'خانه')}">${home}</a>${divider}
       <a href="${catalogHref('all')}">${t('Services', 'خدمات')}</a>${divider}
       <a href="${catalogHref(group(item)[0])}">${groupName(item)}</a>${divider}
       <span aria-current="page">${name(item)}</span>
     </nav>
-    ${isMobileApp ? renderMobileAppGlow({t, guideHref, kaiAvatar}) : `<header class="av-detail-title av-enter">
+    <header class="av-detail-title av-enter">
       <h1>${name(item)}</h1>
       <div class="av-detail-actions">
         <a class="entry-store market-glass-surface" data-service-guide href="${guideHref}">${item[0] === 'websites' ? t('2027 website guide', 'راهنمای وب‌سایت ۲۰۲۷') : t('Read the guide', 'خواندن راهنما')}</a>
@@ -922,8 +579,8 @@ function renderServicePage(slug) {
           <span>${t('Ask Kai', 'از کای بپرسید')}</span>
         </button>
       </div>
-    </header>`}
-    ${isMobileApp ? renderMobileAppEditorial({t, guideHref, contactHref}) : `<div class="av-detail">
+    </header>
+    <div class="av-detail">
       <aside class="av-panel av-summary av-enter" aria-label="${t('Service overview', 'معرفی خدمت')}">
         <h2>${t('How this helps', 'این خدمت چطور کمک می‌کند؟')}</h2>
         <p>${description(item)}</p>
@@ -965,7 +622,7 @@ function renderServicePage(slug) {
       <div class="av-related-window">
         <div class="av-related-track" dir="ltr" style="--related-total:${related.length}">${related.map((entry, index) => card(entry, index, true)).join('')}</div>
       </div>
-    </section>`}
+    </section>
     <dialog class="av-dialog" aria-labelledby="av-service-preview-title">
       <div class="av-dialog-bar"><h2 id="av-service-preview-title">${name(item)}</h2>
         <form method="dialog"><button autofocus class="av-pill" aria-label="${t('Close preview', 'بستن پیش‌نمایش')}">${svg('<path d="m6 6 12 12M18 6 6 18"/>')}</button></form>
@@ -974,10 +631,7 @@ function renderServicePage(slug) {
         <button type="button" class="av-pill" data-av-slide="0" aria-pressed="true">${t('Overview', 'نمای اصلی')}</button>
         <button type="button" class="av-pill" data-av-slide="1" aria-pressed="false">${t('Detail', 'نمای جزئیات')}</button>
       </div>
-      <div class="av-dialog-image">${isMobileApp
-        ? `<figure class="glow-bank-preview" data-av-image tabindex="0" aria-label="${t('Glow banking app overview','نمای کلی اپ بانکی Glow')}">${renderGlowBankScreen(0)}</figure>
-          <figure class="glow-bank-preview" data-av-image tabindex="0" hidden aria-label="${t('Glow banking app cashback screen','نمای پاداش خرید اپ بانکی Glow')}">${renderGlowBankScreen(1)}</figure>`
-        : `<div data-av-image>${image(item, visual, false)}</div><div data-av-image hidden>${image(item, secondaryVisual, false)}</div>`}</div>
+      <div class="av-dialog-image"><div data-av-image>${image(item, visual, false)}</div><div data-av-image hidden>${image(item, secondaryVisual, false)}</div></div>
     </dialog>
   </article>`;
 }
@@ -1055,21 +709,6 @@ function mountServicePage(root) {
   if (!page) return;
   const regional = window.PortfolioRegional;
   const persian = regional ? regional.language === 'fa' : page.dir === 'rtl';
-  const editorial = page.querySelector('[data-mobile-editorial]');
-  if (editorial) {
-    const params = new URLSearchParams(location.search);
-    if (params.get('service') === 'mobile-apps' && params.get('view') === 'plans') {
-      const target = editorial.querySelector('[data-mobile-legacy-plans]');
-      const item = serviceCatalog.find(entry => entry[0] === 'mobile-apps');
-      const t = (en, fa) => persian ? fa : en;
-      if (!target.firstElementChild) target.innerHTML = renderServicePlans(item,t);
-    }
-  }
-  if (page.classList.contains('av-mobile-glow')) {
-    import('/concept-02/reference-motion.mjs?v=2').then(({mountReferenceMotion}) => {
-      if (page.isConnected) clearServiceLenses.push(mountReferenceMotion(page));
-    }).catch(() => {});
-  }
   const cards = [...page.querySelectorAll('[data-service-group]')];
   const count = page.querySelector('[data-service-count]');
   const filters = [...page.querySelectorAll('button[data-service-filter]')];
@@ -1138,18 +777,6 @@ function mountServicePage(root) {
   });
   const dialog = page.querySelector('.av-dialog');
   page.addEventListener('click', event => {
-    const jump = event.target.closest('[data-mobile-article-jump]');
-    if (jump && location.pathname === '/concept-02/' && event.button === 0 &&
-        !event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-      const target = document.getElementById(jump.dataset.mobileArticleJump);
-      if (editorial?.contains(target)) {
-        event.preventDefault();
-        const heading = target.querySelector('h3');
-        heading.tabIndex = -1;
-        heading.focus({preventScroll:true});
-        target.scrollIntoView({block:'start',behavior:reduceMotion.matches ? 'instant' : 'smooth'});
-      }
-    }
     const filter = event.target.closest('[data-service-filter]');
     if (filter && count && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
       serviceFilter = filter.dataset.serviceFilter;

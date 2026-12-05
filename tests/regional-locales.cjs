@@ -238,14 +238,15 @@ test('twenty market folders cover the approved locale and regional content matri
 });
 
 test('the directory keeps all six direct language choices in the compact picker', () => {
-  const languageCodes = new Set(['en', 'es', 'de', 'zh', 'fa', 'ar']);
+  const languageCodes = ['en', 'es', 'de', 'zh', 'ar', 'fa'];
   for (const [route] of marketDirectories) {
     const html = readPage(route);
     const picker = html.slice(html.indexOf('id="regional-language-options"'), html.indexOf('class="regional-primary"'));
     const choices = [...picker.matchAll(/<a\b[^>]*\bdata-quick-language\b[^>]*>/g)]
       .map(([markup]) => tags(markup, 'a')[0]);
     assert.equal(choices.length, 6, route);
-    assert.deepEqual(new Set(choices.map(choice => choice['data-locale-choice'].split('-')[0])), languageCodes, route);
+    assert.deepEqual(choices.map(choice => choice['data-locale-choice'].split('-')[0]), languageCodes, route);
+    assert.doesNotMatch(picker, /data-region-directory-link/, route);
     for (const choice of choices) {
       const locale = choice['data-locale-choice'];
       assert.equal(choice.href, folderFor(locale), route);

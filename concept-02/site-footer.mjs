@@ -102,10 +102,9 @@ function renderFooter() {
   const locale = page.dataset.fixedLocale || (requested === 'en' || requested === 'fa' ? requested : persian ? 'fa' : '');
   const query = locale ? '?lang=' + locale : '';
   const portfolio = route => {
-    if (regional) return regional.href(route === 'home' ? '' : route === 'store' ? 'templates' : route === 'blog' ? 'journal' : route);
-    if (route === 'store') return '/templates/' + query;
-    if (route === 'blog') return '/journal/' + query;
-    return '/concept-02/' + query + '#/' + route;
+    const path = route === 'home' ? '' : route === 'store' ? 'templates' : route === 'blog' ? 'journal' : route;
+    if (regional) return regional.href(path);
+    return (path ? '/' + path + '/' : '/') + query;
   };
   const label = (en, fa) => persian ? fa : en;
   footer.lang = regional?.code ?? label('en', 'fa');

@@ -44,7 +44,7 @@ const allRegions = {
   ar: 'جميع المناطق',
 };
 
-const marketGroups = new Map();
+const marketGroups = new Map(['en', 'es', 'de', 'zh', 'ar', 'fa'].map(language => [language, []]));
 for (const market of markets) {
   const language = market.language.split('-')[0];
   if (!marketGroups.has(language)) marketGroups.set(language, []);
@@ -89,12 +89,11 @@ function header(region, copy, current, path, isDirectory) {
         <div class="regional-language" data-market-picker>
           <span class="regional-language-lens" aria-hidden="true"></span>
           <a class="regional-language-trigger" href="${escape(marketDirectory)}" data-market-trigger data-region-directory-link
-            aria-label="${escape(ui.marketSelect)}" aria-expanded="false" aria-controls="regional-language-options">
+            aria-label="${escape(ui.language)}" aria-expanded="false" aria-controls="regional-language-options">
             ${localeFlag(region.code)}<bdi class="regional-language-code" aria-hidden="true">${escape(shortLanguage(region.code))}</bdi><span class="regional-language-caret" aria-hidden="true"></span>
           </a>
           <div class="regional-language-options" id="regional-language-options" inert>
             ${quickLanguages(region, path, ui.language, true)}
-            ${plain(allRegions[region.language], marketDirectory, ' class="regional-all-regions-link" data-region-directory-link')}
           </div>
         </div>
       </div>
@@ -427,7 +426,7 @@ ${alternatives}
 <meta property="og:locale" content="${escape(region.code.replace('-', '_'))}">
 <meta property="og:image" content="${escape(origin + cover)}">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="/locales/regional.css?v=4">
+<link rel="stylesheet" href="/locales/regional.css?v=5">
 <link rel="stylesheet" href="/locales/approved-dock.css?v=1">
 ${path === 'services' ? regionalServiceIndexHead : ''}
 ${!path && !isDirectory ? '<link rel="stylesheet" href="/locales/approved-home.css?v=1"><script type="module" src="/locales/approved-home-ui.mjs?v=1"></script>' : ''}

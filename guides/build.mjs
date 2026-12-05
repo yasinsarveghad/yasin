@@ -24,7 +24,7 @@ const storeWindow = {};
 runInNewContext(storeCode, {window:storeWindow, location:{pathname:'/templates/'}});
 const products = storeWindow.PortfolioStore.catalog;
 const servicesCode = await readFile(new URL('concept-02/services-page.js', root), 'utf8');
-const {renderMobileAppGlow, renderQuestionBox} = runInNewContext(servicesCode + '\n({renderMobileAppGlow, renderQuestionBox})');
+const renderQuestionBox = runInNewContext(servicesCode + '\nrenderQuestionBox');
 const guidePath = (service, lang) => '/guides/' + guides[service].slug + '/' + (lang === 'fa' ? 'fa/' : '');
 
 const designs = {
@@ -42,7 +42,7 @@ const designs = {
   software: {render:software, family:'operations', style:'software-flowlink', extraRuntime:'software-flowlink-ui', referenceRevision:3, cover:'ys-hero', related:['dashboards','mobile-apps','automation']},
   'mobile-apps': {
     render:mobileApps, family:'experience', runtime:'experience-ui', style:'mobile-guide-glow', cover:'ai-hero',
-    related:['interface-design','software','motion'], motion:true,
+    related:['interface-design','software','motion'], motion:true, referenceRevision:3,
     extraStyles:['/concept-02/avanza-store.css?v=2', '/concept-02/mobile-glow.css?v=4', '/concept-02/iphone-mockup.css?v=1'],
   },
   motion: {
@@ -98,15 +98,15 @@ function page(lang, service) {
   const locale = '?lang=' + lang;
   const serviceUrl = service === 'mobile-apps'
     ? '/services/mobile-apps/' + t('', 'fa/')
-    : '/concept-02/' + locale + '#/services/' + service;
-  const requestUrl = '/concept-02/?' + new URLSearchParams({service,lang}) + '#/contact';
+    : '/services/' + service + '/' + locale;
+  const requestUrl = '/contact/?' + new URLSearchParams({service,lang});
   const bylineName = t('Yasin Sarveghad','یاسین سروقد');
   const metaTitle = d.title + ' · ' + bylineName;
   const cover = origin + artwork + design.cover + '.webp';
   const schema = {
     '@context':'https://schema.org', '@type':'Article', headline:d.title, description:d.lead,
     image:cover, mainEntityOfPage:pageUrl, inLanguage:lang, dateModified:modified,
-    author:{'@type':'Person',name:bylineName,url:origin+'/concept-02/#/about'},
+    author:{'@type':'Person',name:bylineName,url:origin+t('/en-us/about/', '/fa-ir/about/')},
   };
   const stylesheets = design.family
     ? ['layouts/shared.css?v=1', `layouts/${design.family}.css?v=4`]
@@ -142,8 +142,8 @@ function page(lang, service) {
     <div><h2 id="guide-cta-title">${e(d.ctaHeading || t('Let’s scope your project.','محدودهٔ پروژه را مشخص کنیم.'))}</h2><p>${e(d.ctaLead)}</p></div>
     <div class="guide-cta-actions">${action(d.cta,requestUrl)}<a class="entry-contact entry-contact--standalone guide-back" href="${serviceUrl}">${t('View the service','دیدن جزئیات سرویس')}</a></div>
   </section>`;
-  const byline = () => `<div class="guide-byline"><a href="/concept-02/${locale}#/about"><img src="/sidefolio/dist/assets/yasin-sarveghad.webp" alt="" width="32" height="32">${e(bylineName)}</a><time datetime="${modified}">${e(reviewDate)}</time></div>`;
-  const ctx = {d, lang, fa, t, e, catalog, serviceName, serviceUrl, requestUrl, action, jump, demoButtonContent, image, toc, faq, related, relatedProducts, cta, byline, renderMobileAppGlow};
+  const byline = () => `<div class="guide-byline"><a href="/about/${locale}"><img src="/sidefolio/dist/assets/yasin-sarveghad.webp" alt="" width="32" height="32">${e(bylineName)}</a><time datetime="${modified}">${e(reviewDate)}</time></div>`;
+  const ctx = {d, lang, fa, t, e, catalog, serviceName, serviceUrl, requestUrl, action, jump, demoButtonContent, image, toc, faq, related, relatedProducts, cta, byline};
   return `<!doctype html>
 <html lang="${lang}" dir="${t('ltr','rtl')}" data-fixed-locale="${lang}">
 <head>
@@ -164,7 +164,7 @@ ${alternateTags(editorialAlternates('guides/' + guides[service].slug, guidePath(
 <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<','\\u003c')}</script>
 <script>try { const theme=localStorage.getItem('yasin-portfolio-theme'); document.documentElement.dataset.theme=['light','dark'].includes(theme)?theme:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'; } catch {}</script>
 <link rel="stylesheet" href="/sidefolio/dist/fonts.css">
-<link rel="stylesheet" href="/concept-02/entry-navigation.css?v=19">
+<link rel="stylesheet" href="/concept-02/entry-navigation.css?v=20">
 <link rel="stylesheet" href="/concept-02/connect-card.css?v=header-actions">
 <link rel="stylesheet" href="/concept-02/route-wave.css?v=4">
 <link rel="stylesheet" href="/concept-02/site-footer.css?v=text-fade">
@@ -176,8 +176,8 @@ ${alternateTags(editorialAlternates('guides/' + guides[service].slug, guidePath(
 <link rel="stylesheet" href="/guides/related-guides-expandable.css?v=1">
 <script defer src="/concept-02/route-wave.js?v=4"></script>
 <script defer src="/concept-02/shell-context.js?v=guide-locale"></script>
-<script defer src="/kaviyan-concept/portfolio-nav.js?v=regional-copy-217"></script>
-<script type="module" src="/concept-02/site-footer.mjs?v=guide-links"></script>
+<script defer src="/kaviyan-concept/portfolio-nav.js?v=portfolio-routes-219"></script>
+<script type="module" src="/concept-02/site-footer.mjs?v=portfolio-routes-219"></script>
 <script type="module" src="/concept-02/site-scroll.mjs?v=guide-mobile"></script>
 ${scripts}
 </head>

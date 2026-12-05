@@ -1,6 +1,32 @@
 .guide-page[data-guide-service='mobile-apps'] {
   overflow-x: clip;
 }
+.exp-app--glow {
+  --glow-device-bg: #f5f7fb;
+  --glow-device-card: #fff;
+  --glow-device-ink: #171d2a;
+  --glow-device-muted: #495467;
+  --glow-device-accent: #1f4a8b;
+  --glow-device-tint: #e0edff;
+  --glow-device-home: #151927;
+  --glow-booking-positive: #1a5939;
+  --glow-booking-positive-bg: #e3f3e8;
+  --glow-booking-warning: #654516;
+  --glow-booking-warning-bg: #faedce;
+}
+html[data-theme='dark'] .exp-app--glow {
+  --glow-device-bg: #1b2030;
+  --glow-device-card: #292f41;
+  --glow-device-ink: #f5f7ff;
+  --glow-device-muted: #c1ccdf;
+  --glow-device-accent: #c2d9ff;
+  --glow-device-tint: #293d5c;
+  --glow-device-home: #f5f7ff;
+  --glow-booking-positive: #b4e8c9;
+  --glow-booking-positive-bg: #233c35;
+  --glow-booking-warning: #f8d99a;
+  --glow-booking-warning-bg: #433521;
+}
 .exp-app--glow .av-store.av-mobile-glow {
   --av-page: var(--guide-paper);
   --av-panel: color-mix(in srgb, var(--guide-paper) 35%, var(--guide-bg));
@@ -28,21 +54,143 @@ html[data-theme='dark'] .exp-app--glow .av-store.av-mobile-glow {
   gap: 6px 12px;
   min-inline-size: 0;
 }
+
+/* The guide shows complete teaching examples. Size the stage around the case. */
+.exp-app--glow :is(.glow-hero-device, .glow-showcase-device) {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  align-self: stretch;
+  block-size: auto;
+  min-block-size: 0;
+  gap: 12px;
+  padding: clamp(16px, 2.5vw, 32px) 16px 16px;
+  overflow: visible;
+}
+.exp-app--glow .glow-hero-device {
+  --glow-guide-phone: clamp(235px, 25vw, 292px);
+}
+.exp-app--glow .glow-showcase-device {
+  --glow-guide-phone: clamp(224px, 22vw, 252px);
+}
+.exp-app--glow :is(.glow-hero-device, .glow-showcase-device) .glow-phone.iphone-18-frame {
+  position: relative;
+  inset: auto;
+  inline-size: min(100%, var(--glow-guide-phone));
+  translate: none;
+  rotate: none;
+  color: var(--glow-device-ink);
+}
+.exp-app--glow .glow-hero-device .glow-phone { --glow-rise: 10px; }
+.exp-app--glow .glow-demo-label {
+  position: static;
+  color: var(--av-muted);
+  background: var(--av-page);
+  border-radius: 999px;
+  text-align: center;
+}
+.exp-app--glow .iphone-18-frame > .iphone-18-screen {
+  color: var(--glow-device-ink);
+  background: var(--glow-device-bg);
+}
+.exp-app--glow .iphone-18-screen::after { background: var(--glow-device-home); }
+.exp-app--glow .glow-phone > .glow-device-screen {
+  gap: 4cqi;
+  padding: 5.2cqi 5cqi 7cqi;
+  font-size: 4.7cqi;
+  line-height: 1.25;
+}
+.exp-app--glow .glow-device-status { padding-inline: 5cqi; }
+.exp-app--glow .glow-device-intro {
+  gap: 3cqi;
+  padding-block-start: 2cqi;
+}
+.exp-app--glow .glow-device-mark {
+  flex-basis: 11cqi;
+  block-size: 11cqi;
+  background: var(--glow-device-ink);
+  color: var(--glow-device-bg);
+}
+.exp-app--glow .glow-device-tabs {
+  gap: 1.5cqi 3cqi;
+  padding: 2.6cqi 3cqi;
+  color: var(--glow-device-muted);
+  background: var(--glow-device-card);
+}
+.exp-app--glow .glow-device-tabs b { color: var(--glow-device-accent); }
+.exp-app--glow .glow-device-summary {
+  min-block-size: 0;
+  gap: 1.4cqi;
+  padding: 5cqi;
+  border-radius: 6cqi;
+  color: var(--glow-device-accent);
+  background: var(--glow-device-tint);
+}
+.exp-app--glow .glow-device-summary strong { font-size: 1.25em; }
+.exp-app--glow :is(.glow-device-collage, .glow-device-rows) { gap: 2.3cqi; }
+.exp-app--glow .glow-device-collage img { block-size: 17cqi; }
+.exp-app--glow .glow-device-rows > div {
+  gap: 2.4cqi;
+  padding: 2.6cqi 2.4cqi;
+  background: var(--glow-device-card);
+}
+.exp-app--glow .glow-device-rows img {
+  inline-size: 10cqi;
+  block-size: auto;
+}
+
 .exp-app--glow .glow-foundation-grid > article {
   border: 0;
   box-shadow: var(--guide-card-shadow);
 }
-.exp-app--glow .glow-showcase-card .guide-action {
-  --entry-ink: var(--glow-card-ink);
-  --entry-store: var(--glow-showcase-bg);
+.exp-app--glow .glow-showcase-card {
+  --glow-card-ink: var(--av-ink);
+  --glow-card-copy: var(--av-muted);
+  --glow-showcase-bg: var(--av-page);
+  box-shadow: var(--guide-card-shadow);
 }
-.exp-app--glow .glow-showcase-card:first-child .guide-action:focus-visible { outline-color: #fff; }
+.exp-app--glow .glow-showcase-card:first-child {
+  background: linear-gradient(var(--guide-wash), var(--guide-wash)), var(--product-card-gradient);
+}
+.exp-app--glow .glow-showcase-card:first-child .glow-showcase-copy .glow-lens {
+  color: var(--av-ink);
+}
+.exp-app--glow .glow-showcase-card:nth-child(3) {
+  --glow-showcase-bg: var(--glow-surface);
+}
 .exp-app-guide-reading {
   max-inline-size: 1080px;
   margin-inline: auto;
 }
 .exp-app-guide-reading > .layout-toc {
   margin-block: 0;
+}
+.exp-app--glow .exp-device-stage {
+  background: linear-gradient(var(--guide-wash), var(--guide-wash)), var(--product-card-gradient);
+}
+.exp-app--glow .exp-phone-mockup .exp-phone-scene {
+  background: var(--glow-device-bg);
+}
+.exp-app--glow .exp-phone-status { color: var(--glow-device-accent); }
+.exp-app--glow .exp-phone-status > span { background: var(--glow-device-tint); }
+.exp-app--glow :is(.exp-phone-copy, .exp-phone-record span) { color: var(--glow-device-muted); }
+.exp-app--glow :is(.exp-phone-times > span, .exp-phone-record) { background: var(--glow-device-card); }
+.exp-app--glow .exp-phone-record strong { color: var(--glow-device-accent); }
+.exp-app--glow .exp-phone-times strong {
+  color: var(--glow-device-bg);
+  background: var(--glow-device-ink);
+}
+.exp-app--glow .exp-phone-network {
+  color: var(--glow-booking-positive);
+  background: var(--glow-booking-positive-bg);
+}
+.exp-app--glow .exp-phone-network[data-exp-connection='offline'] {
+  color: var(--glow-booking-warning);
+  background: var(--glow-booking-warning-bg);
+}
+.exp-app--glow .exp-phone-network[data-exp-connection='reconnect'] {
+  color: var(--glow-device-accent);
+  background: var(--glow-device-tint);
 }
 .exp-mobile-decision {
   margin-block-start: clamp(12px, 2.4vw, 36px);
@@ -56,6 +204,11 @@ html[data-theme='dark'] .exp-app--glow .av-store.av-mobile-glow {
 @media (max-width: 809px) {
   .exp-app--glow .av-store.av-mobile-glow { inline-size: min(100%, 590px); }
   .exp-app--glow .glow-hero-copy .guide-byline { justify-content: center; }
+  .exp-app--glow .glow-hero-device { --glow-guide-phone: min(70vw, 252px); }
+  .exp-app--glow .glow-showcase-device { --glow-guide-phone: min(68vw, 244px); }
+}
+@media (max-width: 760px) {
+  .exp-app--glow .exp-device-stage { gap: 10px; padding: 18px 12px 14px; }
 }
 @media (max-width: 470px) {
   .exp-mobile-decision .exp-advice > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }

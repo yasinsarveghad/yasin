@@ -1,43 +1,22 @@
 import {localePaths} from './locale-paths.mjs?v=3';
 import {copyAttributes} from './shared-copy-targets.mjs?v=1';
+import {routeFor} from './markets.mjs?v=2';
+import {isLegacyOrderPreview, portfolioLocation} from './portfolio-routes.mjs?v=1';
 
 const context = globalThis.window?.PortfolioRegional;
-const homeSections = {
-  home: '', contact: 'contact', services: 'services', pricing: 'services',
-  about: 'about', projects: 'work', gallery: 'work', blog: 'journal',
-};
-
-function destination(url) {
-  const path = url.pathname.replace(/^\/+|\/+$/g, '').replace(/\/index\.html$/i, '');
-  const [section, slug, extra] = path.split('/');
-  if (!section || section === 'index.html' || section === 'concept-02' || section === 'kaviyan-concept') {
-    if (section && slug && slug !== 'index.html') {
-      if (section === 'kaviyan-concept' && Object.hasOwn(homeSections, slug)) return [homeSections[slug], ''];
-      return;
-    }
-    const hash = url.hash;
-    if (hash && !hash.startsWith('#/')) return ['', hash];
-    const route = hash.slice(2);
-    if (route === 'home' || route === '') return ['', ''];
-    if (route === 'blog') return ['journal', ''];
-    if (/^store(?:\/[a-z0-9-]+)?$/.test(route)) return [route.replace(/^store/, 'templates'), ''];
-    return [route, ''];
-  }
-  if (section === 'guides' && slug && extra === 'fa') return ['guides/' + slug, url.hash];
-  if (section === 'services' && slug === 'mobile-apps' && extra === 'fa') return ['services/mobile-apps', url.hash];
-  if (['templates', 'guides', 'work', 'journal', 'services'].includes(section)) return [path, url.hash];
-}
 
 export function localizeApprovedHref(href, base, regional = context, knownPaths = localePaths) {
-  if (!regional || !href || (href.startsWith('#') && !href.startsWith('#/')) || href.startsWith('?')) return href;
+  if (!regional || !href || (href.startsWith('#') && !href.startsWith('#/'))) return href;
   let url;
-  try {url = new URL(href.startsWith('#/') ? '/concept-02/' + href : href, base);} catch {return href;}
+  try {url = new URL(href.startsWith('#/') ? '/' + href : href, base);} catch {return href;}
   if (url.origin !== new URL(base).origin) return href;
-  const prefix = '/' + regional.code.toLowerCase() + '/';
-  const known = url.pathname.startsWith(prefix)
-    ? [url.pathname.slice(prefix.length).replace(/\/$/, ''), url.hash] : destination(url);
-  if (!known || !knownPaths.has(known[0])) return href;
-  return regional.href(known[0], url.searchParams, known[1]);
+  if (href.startsWith('?')) return knownPaths.has(regional.path) ? regional.href(regional.path, url.searchParams, url.hash) : href;
+  const target = portfolioLocation(url, knownPaths);
+  if (!target || isLegacyOrderPreview(url, target)) return href;
+  if (target.market && target.market.code !== regional.code) {
+    return routeFor(target.market, target.path + url.search + target.anchor);
+  }
+  return regional.href(target.path, url.searchParams, target.anchor);
 }
 
 const excluded = 'script,style,textarea,code,pre,svg,math,[contenteditable="true"],[translate="no"]';

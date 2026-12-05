@@ -1,4 +1,5 @@
 import {motionJaneBHero, motionJaneBStudies, motionJaneBPrinciples} from './motion-janeb.mjs';
+import {renderMobileAppGlow} from './mobile-glow.mjs';
 
 function prepare(ctx, heading) {
   return `<section class="exp-block exp-prepare" id="prepare" aria-labelledby="prepare-heading">
@@ -36,7 +37,7 @@ function phoneScreen(ctx, step, index) {
 }
 
 export function mobileApps(ctx) {
-  const {d, t, e, lang, toc, faq, related, cta, renderMobileAppGlow} = ctx;
+  const {d, t, e, lang, toc, faq, related, cta} = ctx;
   const chapterNames = [
     ['journey',t('Booking walkthrough','مسیر رزرو نوبت')],
     ['platforms',t('Choose a platform','انتخاب پلتفرم')],

@@ -13,12 +13,15 @@
   }
 
   regional.href = (route = '', search, hash) => {
-    const [pathAndSearch, routeHash] = String(route).split('#', 2);
-    const [pathname, routeSearch] = pathAndSearch.split('?', 2);
+    const [, pathname, routeSearch, routeHash] = /^([^?#]*)(\?[^#]*)?(#[\s\S]*)?$/.exec(String(route));
     const path = pathname.replace(/^\/+|\/+$/g, '');
     const safe = /^[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(path) ? path + '/' : '';
     const parameters = new URLSearchParams(routeSearch);
-    if (search) for (const [key, value] of new URLSearchParams(search)) parameters.set(key, value);
+    if (search) {
+      const additional = new URLSearchParams(search);
+      for (const key of new Set(additional.keys())) parameters.delete(key);
+      for (const [key, value] of additional) parameters.append(key, value);
+    }
     parameters.delete('lang');
     if (!parameters.has('theme') && (requestedTheme === 'dark' || requestedTheme === 'light')) {
       parameters.set('theme', root.dataset.theme || requestedTheme);

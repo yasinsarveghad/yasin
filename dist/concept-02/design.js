@@ -71,7 +71,7 @@ function revealShell() {
   }
 }
 buildDock();
-import('/concept-02/entry-navigation.mjs?v=29').then(({mountEntryNavigation}) => {
+import('/concept-02/entry-navigation.mjs?v=30').then(({mountEntryNavigation}) => {
   updateEntryRoute = mountEntryNavigation({
     dock,
     dialog: document.getElementById('more-panel'),

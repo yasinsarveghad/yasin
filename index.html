@@ -33,7 +33,7 @@
     }
     const fallback = () => finish('/concept-02/' + location.search + (location.hash || '#/home'));
     const timer = setTimeout(fallback, 2500);
-    import('/locales/locale-entry.mjs?v=3')
+    import('/locales/locale-entry.mjs?v=4')
       .then(({entryDestination}) => entryDestination(window))
       .then(finish, fallback);
   })();

@@ -72,7 +72,7 @@ function section(title, copy, content, action = '') {
 const grid = entries => `<div class="journal-grid">${entries.map(post => card(post)).join('')}</div>`;
 const journalAction = (href,label,path) => `<a class="entry-store market-glass-surface journal-action" href="${href}">${glassActionContent(label,`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`)}</a>`;
 const explore = journalAction(archive,'Explore all posts','M4 6h16M4 12h16M4 18h11');
-const about = journalAction('/concept-02/#/about','Meet Yasin','M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z');
+const about = journalAction('/about/?lang=en','Meet Yasin','M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z');
 const topicLinks = `<nav class="journal-topics" aria-label="Journal topics"><a href="${archive}">All posts</a>${topics.map(topic => `<a href="${categoryPath(topic)}">${topic}</a>`).join('')}</nav>`;
 
 function page(path, title, summary, content, post) {
@@ -81,7 +81,7 @@ function page(path, title, summary, content, post) {
   const schema = post ? {
     '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.title,
     description: post.summary, image, url, mainEntityOfPage: url, inLanguage: 'en',
-    author: {'@type': 'Person', name: author, url: origin + '/concept-02/#/about'},
+    author: {'@type': 'Person', name: author, url: origin + '/en-us/about/'},
   } : {'@context': 'https://schema.org', '@type': 'CollectionPage', name: title, description: summary, url, inLanguage: 'en'};
   mkdirSync('.' + path, {recursive: true});
   writeFileSync('.' + path + 'index.html', `<!doctype html>
@@ -108,9 +108,9 @@ ${(path===journal||post)?'<link rel="stylesheet" href="/concept-02/glass-action.
 <link rel="stylesheet" href="/concept-02/site-footer.css?v=text-fade">
 <script defer src="/concept-02/route-wave.js?v=4"></script>
 <script defer src="/concept-02/shell-context.js"></script>
-<script defer src="/kaviyan-concept/portfolio-nav.js?v=regional-copy-217"></script>
+<script defer src="/kaviyan-concept/portfolio-nav.js?v=portfolio-routes-219"></script>
 <script type="module" src="/journal/journal.mjs?v=regional-copy-217"></script>
-<script type="module" src="/concept-02/site-footer.mjs?v=social-pointer"></script>
+<script type="module" src="/concept-02/site-footer.mjs?v=portfolio-routes-219"></script>
 </head>
 <body class="journal-page${path===journal?' journal-home':''}">
 <a class="journal-skip" href="#journal-main">Skip to content</a>

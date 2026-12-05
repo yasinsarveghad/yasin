@@ -1,7 +1,7 @@
 import {detectMarket, detectedCountry} from './locale-detection.mjs?v=1';
 import {preferredLocale, rememberSessionLocale, sessionLocale} from './locale-preference.mjs?v=1';
-import {localePaths} from './locale-paths.mjs?v=3';
 import {directoryLanguages, getMarket, routeFor} from './markets.mjs?v=2';
+import {isLegacyOrderPreview, isPortfolioEntry, portfolioLocation} from './portfolio-routes.mjs?v=1';
 
 const deadline = 750;
 
@@ -60,32 +60,26 @@ function explicitLocale(url) {
   return getMarket(requested)?.code;
 }
 
-function isEntry(url) {
-  return url.pathname === '/' || url.pathname === '/index.html';
-}
-
-function entryPath(url, locale) {
+function entryPath(url, destination, locale) {
   const params = new URLSearchParams(url.search);
-  let path = '';
-  let anchor = url.hash;
-  if (anchor.startsWith('#/')) {
-    const [route, section] = anchor.slice(2).split('#', 2);
-    path = route.replace(/\/$/, '')
-      .replace(/^home$/, '')
-      .replace(/^store(?=\/|$)/, 'templates')
-      .replace(/^blog(?=\/|$)/, 'journal');
-    if (!localePaths.has(path)) return '/concept-02/' + url.search + url.hash;
-    anchor = section ? '#' + section : '';
-  }
+  const {path, anchor} = destination;
   if (explicitLocale(url)) params.delete('lang');
   return routeFor(locale, path + (params.size ? '?' + params : '') + anchor);
 }
 
+function legacyFallback(url) {
+  return /^\/(?:index(?:\.html)?)?$/.test(url.pathname) ? '/concept-02/' + url.search + url.hash : undefined;
+}
+
 export async function entryDestination(view) {
   const initial = new URL(view.location.href);
-  if (!isEntry(initial)) return;
-  const locale = explicitLocale(initial) ?? await chooseEntryLocale(view);
+  if (!isPortfolioEntry(initial)) return;
+  const destination = portfolioLocation(initial);
+  if (!destination || isLegacyOrderPreview(initial, destination)) return legacyFallback(initial);
+  const locale = destination.market?.code ?? explicitLocale(initial) ?? await chooseEntryLocale(view);
   const current = new URL(view.location.href);
-  if (!isEntry(current)) return;
-  return entryPath(current, explicitLocale(current) ?? preferredLocale(view) ?? locale);
+  if (!isPortfolioEntry(current)) return;
+  const target = portfolioLocation(current);
+  if (!target || isLegacyOrderPreview(current, target)) return legacyFallback(current);
+  return entryPath(current, target, target.market?.code ?? explicitLocale(current) ?? preferredLocale(view) ?? locale);
 }

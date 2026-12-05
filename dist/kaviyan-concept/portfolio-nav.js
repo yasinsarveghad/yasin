@@ -218,7 +218,7 @@ function layoutDock(){
 }
 let updateEntryRoute;
 buildDock();
-import('/concept-02/entry-navigation.mjs?v=29').then(({mountEntryNavigation}) => {
+import('/concept-02/entry-navigation.mjs?v=30').then(({mountEntryNavigation}) => {
   updateEntryRoute = mountEntryNavigation({
     dock,
     dialog: document.getElementById('more-panel'),
@@ -261,12 +261,12 @@ function navigate(route){
  const locale=page.dataset.fixedLocale||(requested==='fa'||requested==='en'?requested:page.lang==='fa'?'fa':null);
  const query=locale==='fa'||locale==='en'?'?lang='+locale:'';
  if(route==='blog'){if(location.pathname!=='/journal/')location.assign('/journal/'+query);else{document.querySelectorAll('dialog[open]').forEach(d=>dismissDialog(d));window.scrollTo({top:0,behavior:reduce.matches?'instant':'smooth'});}return;}
- if(route==='home'&&section!=='home'){window.showPortfolioWave?.();location.assign('/concept-02/'+query+'#/home');return;}
+ if(route==='home'&&section!=='home'){window.showPortfolioWave?.();location.assign('/home/'+query);return;}
  if(route==='home'){
   if(expanded)setExpanded(false);
   document.querySelectorAll('dialog[open]').forEach(d=>dismissDialog(d));
   window.scrollTo({top:0,behavior:reduce.matches?'instant':'smooth'});
- }else {window.showPortfolioWave?.();window.location.href=route==='store'?'/templates/'+query:'/concept-02/'+query+'#/'+route;}
+ }else {window.showPortfolioWave?.();location.assign('/'+regionalPathFor(route)+'/'+query);}
 }
 function openDialog(id){
   document.querySelectorAll('dialog[open]').forEach(d=>d.close());

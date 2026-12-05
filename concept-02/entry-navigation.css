@@ -67,7 +67,7 @@ body.dark .entry-navigation {
 .entry-navigation .entry-language {
   --entry-language-viewport: 100vh;
   --entry-language-option: 44px;
-  --entry-language-extension: min(calc(7 * var(--entry-language-option) + 5px), max(49px, calc(var(--entry-language-viewport) - 78px)));
+  --entry-language-extension: min(calc(6 * var(--entry-language-option) + 5px), max(49px, calc(var(--entry-language-viewport) - 78px)));
   --entry-language-open-ease: cubic-bezier(.2, .85, .27, 1.05);
   --entry-language-close-ease: cubic-bezier(.4, 0, .24, 1);
   position: relative;
@@ -193,10 +193,6 @@ body.dark .entry-navigation {
 }
 .entry-navigation .language-options a[aria-current="true"] {
   background: color-mix(in srgb, currentColor 9%, transparent);
-}
-.entry-navigation .language-options .language-market-link {
-  font-size: 11px;
-  font-weight: 650;
 }
 .pairing-footer .menu-market-link {
   display: inline-grid;

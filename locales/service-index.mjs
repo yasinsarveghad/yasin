@@ -172,12 +172,12 @@ export function renderRegionalServiceIndex(region, copy) {
     `class="av-store av-services av-services-catalog" data-regional-service-index data-count-format="${localEscape(countFormat)}"`);
 }
 
-export const regionalServiceIndexHead = `<link rel="stylesheet" href="/concept-02/entry-navigation.css?v=19">
+export const regionalServiceIndexHead = `<link rel="stylesheet" href="/concept-02/entry-navigation.css?v=20">
 <link rel="stylesheet" href="/concept-02/avanza-store.css?v=2">
 <link rel="stylesheet" href="/concept-02/services-page.css?v=reference-motion">
 <link rel="stylesheet" href="/concept-02/offer-card.css?v=service-card-minimal">
 <link rel="stylesheet" href="/concept-02/next-steps.css?v=arrow-motion">
 <link rel="stylesheet" href="/locales/service-index.css?v=1">
 <script defer src="/concept-02/service-catalog.js?v=offerings-2"></script>
-<script defer src="/concept-02/services-page.js?v=mobile-editorial"></script>
+<script defer src="/concept-02/services-page.js?v=portfolio-routes-219"></script>
 <script type="module" src="/locales/service-index-ui.mjs?v=1"></script>`;

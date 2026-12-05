@@ -201,17 +201,17 @@ export function sharedServiceCopy({region, copy, path = ''}) {
     set(summary, service.summary);
     if (servicePath !== id) continue;
     const details = catalogue.details[id];
+    const mobile = id === 'mobile-apps' ? mobileServiceDetails[language] : undefined;
     const sections = service.guide.sections;
-    set(details.intro[0], service.intro ?? sections[0]?.[1]?.[0] ?? service.summary);
-    details.outputs.forEach(([en], index) => set(en, service.outcomes[index]));
-    details.brief.forEach(([en], index) => set(en, service.brief?.[index] ?? sections[index]?.[1]?.[0] ?? service.summary));
+    set(details.intro[0], mobile?.intro ?? service.intro ?? sections[0]?.[1]?.[0] ?? service.summary);
+    details.outputs.forEach(([en], index) => set(en, mobile?.outputs[index] ?? service.outcomes[index]));
+    details.brief.forEach(([en], index) => set(en, mobile?.brief[index] ?? service.brief?.[index] ?? sections[index]?.[1]?.[0] ?? service.summary));
     if (localizedControls) translationsForService({id, language, set, service});
   }
   set('Read the guide', copy.ui.readGuide);
   set('Discuss your project', copy.home.cta);
   for (const [phrase, translation] of missingServiceCopy(language, route)) set(phrase, translation);
   if (language === 'fa') return result;
-  if (localizedControls && servicePath === 'mobile-apps') addMobileCopy({language, copy, set});
   if (region.code === 'de-CH') for (const [phrase, translation] of result) result.set(phrase, translation.replaceAll('ß', 'ss').replaceAll('ẞ', 'SS'));
   return result;
 }
@@ -338,6 +338,59 @@ const extraAnswers = {
   ],
 };
 
+const mobileServiceDetails = {
+  es: {
+    intro: '¿Qué debería poder hacer alguien desde su teléfono en unos pocos toques? A partir de esa tarea diseñamos las pantallas, la navegación y las integraciones. Podemos partir de tu sitio o de tu sistema actual.',
+    outputs: ['Pantallas y navegación móvil diseñadas para las tareas principales', 'Una versión instalable para la plataforma acordada con las integraciones necesarias', 'Pruebas en dispositivos y preparación para el lanzamiento si se incluyen en el alcance'],
+    brief: ['Las tareas principales en el móvil y la plataforma de lanzamiento', 'Tu sitio web, producto, API o referencias de diseño, si ya existen', 'Tus clientes pueden usar las funciones principales desde su teléfono con controles y navegación cómodos en una pantalla pequeña.'],
+    questions: [
+      ['¿Puedes convertir mi sitio web actual en una aplicación?', 'Revisamos qué cuentas, datos y servicios se pueden reutilizar. Luego diseñamos las pantallas y la navegación según las tareas que se hacen desde el móvil.'],
+      ['¿Tengo que publicar en iOS y en Android a la vez?', 'Empieza por los dispositivos y funciones que necesitan tus clientes. El alcance puede incluir una plataforma o las dos, con pruebas en los dispositivos elegidos.'],
+      ['¿Qué información ayuda a estimar el trabajo?', 'Describe la tarea principal, los dispositivos compatibles y las cuentas o datos reutilizables. Indica quién se hará cargo de las actualizaciones después del lanzamiento.'],
+    ],
+  },
+  de: {
+    intro: 'Was sollen Nutzer auf dem Smartphone mit wenigen Eingaben erledigen können? Ausgehend davon gestalten wir Ansichten, Navigation und Anbindungen. Eine bestehende Website oder ein vorhandenes Backend kann die Grundlage sein.',
+    outputs: ['Mobile Ansichten und Navigation für die wichtigsten Aufgaben', 'Eine installierbare Version für die vereinbarte Plattform mit den benötigten Anbindungen', 'Tests auf Geräten und Vorbereitung der Veröffentlichung, soweit vereinbart'],
+    brief: ['Die wichtigsten mobilen Aufgaben und die gewünschte Plattform für den Start', 'Eine bestehende Website, ein Produkt, eine API oder Designreferenzen, sofern vorhanden', 'Ihre Kundschaft kann die Kernfunktionen auf dem Smartphone nutzen. Bedienelemente und Navigation sind auf kleine Bildschirme abgestimmt.'],
+    questions: [
+      ['Können Sie aus meiner bestehenden Website eine App entwickeln?', 'Wir prüfen, welche Konten, Daten und Dienste sich übernehmen lassen. Danach gestalten wir die Ansichten und Navigation für die Aufgaben, die Nutzer auf dem Smartphone erledigen.'],
+      ['Muss ich für iOS und Android gleichzeitig veröffentlichen?', 'Entscheidend sind die Geräte Ihrer Kundschaft und die benötigten Funktionen. Der vereinbarte Umfang kann eine oder beide Plattformen und Tests auf den ausgewählten Geräten umfassen.'],
+      ['Welche Angaben helfen bei der Aufwandsschätzung?', 'Beschreiben Sie die Hauptaufgabe, die Zielgeräte und vorhandene Konten oder Daten, die sich nutzen lassen. Teilen Sie mir mit, wer nach der Veröffentlichung für Updates zuständig ist.'],
+    ],
+  },
+  ar: {
+    intro: 'ما المهمة التي ينبغي أن ينجزها المستخدم ببضع لمسات على هاتفه؟ ننطلق منها لتصميم الشاشات والتنقّل والتكاملات، ويمكننا الاستفادة من موقعك أو نظامك الخلفي الحالي.',
+    outputs: ['شاشات وتنقّل على الهاتف مصمّمان للمهام الرئيسية', 'نسخة قابلة للتثبيت على المنصة المتفق عليها مع التكاملات اللازمة', 'اختبار على الأجهزة وتجهيز للإطلاق وفق نطاق العمل المتفق عليه'],
+    brief: ['المهام الرئيسية للمستخدمين على الهاتف والمنصة التي تريد الإطلاق عليها', 'أي موقع أو منتج أو واجهة برمجية أو مرجع للتصميم لديك', 'يستطيع عملاؤك استخدام الوظائف الأساسية على هواتفهم من خلال أدوات تنقّل وتحكّم مناسبة للشاشة الصغيرة.'],
+    questions: [
+      ['هل يمكنك تحويل موقعي الحالي إلى تطبيق؟', 'نراجع الحسابات والبيانات والخدمات التي يمكن إعادة استخدامها، ثم نصمّم الشاشات والتنقّل وفق المهام التي يحتاج المستخدمون إلى إنجازها على هواتفهم.'],
+      ['هل يلزم إطلاق التطبيق على iOS وAndroid في الوقت نفسه؟', 'ابدأ بالأجهزة التي يستخدمها عملاؤك والميزات التي يحتاجونها. يمكن أن يشمل النطاق المتفق عليه منصة واحدة أو المنصتين، مع الاختبار على الأجهزة المحددة.'],
+      ['ما المعلومات التي تساعد في تقدير الجهد؟', 'صِف المهمة الأساسية والأجهزة التي ينبغي دعمها وأي حسابات أو بيانات يمكن إعادة استخدامها. وأخبرني من سيتولى التحديثات بعد الإطلاق.'],
+    ],
+  },
+  'zh-cn': {
+    intro: '用户希望在手机上通过几次点击完成什么？我们从这项任务出发，设计界面、导航和系统对接。现有网站或后端也可以作为起点。',
+    outputs: ['围绕核心任务设计的移动界面和导航', '可在约定平台安装的版本，并包含所需的系统对接', '按约定范围进行真机测试和发布准备'],
+    brief: ['用户在手机上需要完成的核心任务，以及计划发布的平台', '已有的网站、产品、API 或设计参考', '客户可以用手机完成核心任务，操作和导航都适合小屏幕。'],
+    questions: [
+      ['可以把我现有的网站做成应用吗？', '我们会评估哪些账户、数据和服务可以复用，再为用户在手机上需要完成的任务设计界面和导航。'],
+      ['需要同时在 iOS 和 Android 上发布吗？', '先了解客户使用的设备和需要的功能。项目可以按约定覆盖一个或两个平台，并在选定的设备上测试。'],
+      ['提供哪些信息有助于估算工作量？', '请说明主要任务、需要支持的设备，以及可以复用的账户或数据。也请告诉我发布后由谁负责更新。'],
+    ],
+  },
+  'zh-tw': {
+    intro: '使用者希望在手機上點幾下就完成什麼？我們從這項任務出發，設計畫面、導覽及系統串接。現有網站或後端也可以作為起點。',
+    outputs: ['依核心任務設計的行動介面與導覽', '可在約定平台安裝的版本，包含所需的系統串接', '依約定範圍提供實機測試與上架準備'],
+    brief: ['使用者在手機上需要完成的核心任務，以及預計上架的平台', '現有的網站、產品、API 或設計參考', '客戶能在手機上完成核心任務，操作與導覽皆適合小螢幕。'],
+    questions: [
+      ['可以把我現有的網站做成 App 嗎？', '我們先確認哪些帳號、資料和服務可以沿用，再針對使用者在手機上需要完成的任務設計畫面與導覽。'],
+      ['需要同時在 iOS 和 Android 上架嗎？', '先了解客戶使用的裝置和需要的功能。專案範圍可約定支援單一或兩個平台，並於選定的裝置上測試。'],
+      ['提供哪些資訊有助於估算工作量？', '請說明主要任務、需要支援的裝置，以及可沿用的帳號或資料。也請告訴我上架後由誰負責更新。'],
+    ],
+  },
+};
+
 function translationsForService({id, language, set, service}) {
   const index = catalogue.catalog.findIndex(([key]) => key === id);
   const plans = planCopy[language][index];
@@ -345,230 +398,12 @@ function translationsForService({id, language, set, service}) {
     set(first, plans[tier * 2]);
     set(second, plans[tier * 2 + 1]);
   });
+  const questions = id === 'mobile-apps' ? mobileServiceDetails[language].questions : service.guide.faq;
   catalogue.questions[id]?.forEach(([[question], [answer]], position) => {
-    const entry = position < 2 ? service.guide.faq[position] : [extraQuestions[language][index], extraAnswers[language][index]];
+    const entry = questions[position] ?? [extraQuestions[language][index], extraAnswers[language][index]];
     if (entry) {
       set(question, entry[0]);
       set(answer, entry[1]);
     }
   });
-}
-
-const mobileLabels = [
-  'Start with one job', 'Choose a way to build', 'Plan for real devices', 'Mobile web app', 'Cross-platform app', 'Native app',
-  'Design', 'Map the first useful journey.', 'User flow', 'Clickable prototype', 'Screen states',
-  'Development', 'Connect it to the systems you use.', 'Accounts', 'API integration', 'Offline handling',
-  'Release', 'Test the app people will install.', 'Device tests', 'Store preparation', 'Handover',
-  'Retail', 'Orders', 'Membership', 'Business tools', 'Media', 'Appointments', 'Travel',
-  'Test the whole task', 'Confirm the data flow', 'Install a test build', 'Prepare for release and updates',
-  'Supported development platforms', 'Try the booking demo', 'Compare platforms', 'Prepare for launch',
-  'Read the roadmap', 'Read about weak connections', 'Read the launch checklist', 'Read the app guide',
-  'Open app preview', 'Glow app preview', 'What makes an app worth opening?', 'Find a space', 'Pick a time', 'Confirm',
-  'Three ways to build a mobile app', 'How we build the app', 'Glow app screen', 'Where do people need your app?',
-  'How to tell if a mobile app is ready to launch', 'Build ready for testing', 'Test', 'Prepare',
-  'Check first', 'One complete task', 'Test the edge case', 'Slow or lost connection', 'Set up before launch', 'An owner for updates',
-  'Development roadmap', 'Define the first useful version', 'Sketch the journey', 'Try the risky step', 'Choose one release to learn from',
-  'iOS, Android or web', 'Choose a platform from the task', 'Mobile web', 'Cross-platform', 'Native',
-  'Offline and recovery', 'Design the moments when things go wrong', 'Before the action', 'While it is pending', 'After confirmation',
-  'Testing and launch', 'Run a launch checklist on real phones', 'Pick your first test devices', 'Check the handoff', 'Plan the next release',
-  'Common questions', 'A practical roadmap for mobile app development', 'On this page', 'Common questions about mobile app development',
-  'Start with one real task', 'Try the booking walkthrough', 'Discuss an app project', 'Glow banking app overview', 'Glow banking app cashback screen',
-];
-
-const mobileCopy = {
-  es: [
-    'Empieza con una sola tarea', 'Elige cómo desarrollar la app', 'Diseña para dispositivos reales', 'Aplicación web móvil', 'Aplicación multiplataforma', 'Aplicación nativa',
-    'Diseño', 'Traza el primer recorrido útil.', 'Recorrido del usuario', 'Prototipo navegable', 'Estados de pantalla',
-    'Desarrollo', 'Conéctala a los sistemas que ya usas.', 'Cuentas', 'Integración mediante API', 'Uso sin conexión',
-    'Publicación', 'Prueba la app que el público instalará.', 'Pruebas en dispositivos', 'Preparación de la tienda', 'Entrega',
-    'Comercio', 'Pedidos', 'Membresías', 'Herramientas de negocio', 'Contenido multimedia', 'Citas', 'Viajes',
-    'Prueba toda la tarea', 'Verifica el flujo de datos', 'Instala una versión de prueba', 'Prepara la publicación y las actualizaciones',
-    'Plataformas de desarrollo compatibles', 'Probar la reserva de ejemplo', 'Comparar plataformas', 'Preparar la publicación',
-    'Leer la hoja de ruta', 'Leer sobre conexiones inestables', 'Leer la lista de publicación', 'Leer la guía de aplicaciones',
-    'Abrir vista previa de la app', 'Vista previa de Glow', '¿Qué hace que merezca la pena abrir una app?', 'Buscar un espacio', 'Elegir una hora', 'Confirmar',
-    'Tres formas de desarrollar una aplicación móvil', 'Cómo desarrollamos la app', 'Pantalla de la app Glow', '¿Cuándo necesitan tus clientes la app?',
-    'Cómo saber si una aplicación móvil está lista para publicarse', 'Versión lista para probar', 'Probar', 'Preparar',
-    'Qué revisar primero', 'Una tarea completa', 'Probar una situación límite', 'Conexión lenta o interrumpida', 'Preparar antes de publicar', 'Una persona responsable de las actualizaciones',
-    'Hoja de ruta de desarrollo', 'Define la primera versión útil', 'Esboza el recorrido', 'Prueba el paso con más riesgo', 'Elige una versión inicial para aprender',
-    'iOS, Android o web', 'Elige plataforma según la tarea', 'Web móvil', 'Multiplataforma', 'Nativa',
-    'Uso sin conexión y recuperación', 'Diseña para cuando algo falle', 'Antes de la acción', 'Mientras está pendiente', 'Después de la confirmación',
-    'Pruebas y publicación', 'Revisa la lista de publicación en teléfonos reales', 'Elige los primeros dispositivos de prueba', 'Comprueba la entrega', 'Planea la siguiente versión',
-    'Preguntas comunes', 'Una hoja de ruta para desarrollar una aplicación móvil', 'En esta página', 'Preguntas frecuentes sobre aplicaciones móviles',
-    'Empieza por una tarea real', 'Probar el recorrido de reserva', 'Hablar de un proyecto de app', 'Vista general de la app bancaria Glow', 'Pantalla de recompensas de Glow',
-  ],
-  de: [
-    'Mit einer Aufgabe beginnen', 'Entwicklungsweg wählen', 'Für echte Geräte planen', 'Mobile Webanwendung', 'Plattformübergreifende App', 'Native App',
-    'Design', 'Den ersten wichtigen Ablauf abbilden.', 'Benutzerablauf', 'Klickbarer Prototyp', 'Bildschirmzustände',
-    'Entwicklung', 'An die vorhandenen Systeme anbinden.', 'Konten', 'API-Anbindung', 'Offline-Nutzung',
-    'Veröffentlichung', 'Die Version testen, die später installiert wird.', 'Gerätetests', 'App-Store vorbereiten', 'Übergabe',
-    'Einzelhandel', 'Bestellungen', 'Mitgliedschaft', 'Geschäftswerkzeuge', 'Medien', 'Termine', 'Reisen',
-    'Die ganze Aufgabe testen', 'Den Datenfluss prüfen', 'Eine Testversion installieren', 'Veröffentlichung und Updates vorbereiten',
-    'Unterstützte Plattformen', 'Buchungsdemo ausprobieren', 'Plattformen vergleichen', 'Veröffentlichung vorbereiten',
-    'Entwicklungsplan lesen', 'Schwache Verbindungen berücksichtigen', 'Checkliste zur Veröffentlichung lesen', 'App-Leitfaden lesen',
-    'App-Vorschau öffnen', 'Glow-Vorschau', 'Wann lohnt es sich, eine App zu öffnen?', 'Platz finden', 'Zeit wählen', 'Bestätigen',
-    'Drei Wege zur mobilen App', 'So entwickeln wir die App', 'Ansicht der Glow-App', 'Wann brauchen Ihre Kunden die App?',
-    'Wann ist eine App bereit für die Veröffentlichung?', 'Version bereit zum Test', 'Testen', 'Vorbereiten',
-    'Zuerst prüfen', 'Eine vollständige Aufgabe', 'Einen Sonderfall testen', 'Schwache oder fehlende Verbindung', 'Vor dem Start einrichten', 'Verantwortung für Updates',
-    'Entwicklungsplan', 'Die erste nützliche Version bestimmen', 'Den Ablauf skizzieren', 'Den kritischen Schritt testen', 'Eine erste Version zum Lernen wählen',
-    'iOS, Android oder Web', 'Plattform anhand der Aufgabe wählen', 'Mobiles Web', 'Plattformübergreifend', 'Nativ',
-    'Offline-Nutzung und Wiederherstellung', 'Für Fehlerfälle gestalten', 'Vor der Aktion', 'Während der Bearbeitung', 'Nach der Bestätigung',
-    'Tests und Veröffentlichung', 'Die Checkliste auf echten Geräten durchgehen', 'Erste Testgeräte wählen', 'Die Übergabe prüfen', 'Die nächste Version planen',
-    'Häufige Fragen', 'Ein praktischer Entwicklungsplan für mobile Apps', 'Auf dieser Seite', 'Häufige Fragen zur App-Entwicklung',
-    'Mit einer Aufgabe aus dem Alltag beginnen', 'Buchungsablauf testen', 'Ein App-Projekt besprechen', 'Übersicht der Glow-Banking-App', 'Cashback-Ansicht der Glow-App',
-  ],
-  ar: [
-    'ابدأ بمهمة واحدة', 'اختر طريقة البناء', 'خطّط للأجهزة الفعلية', 'تطبيق ويب للهاتف', 'تطبيق متعدد المنصات', 'تطبيق أصلي',
-    'التصميم', 'حدّد أول مسار مفيد.', 'مسار المستخدم', 'نموذج قابل للنقر', 'حالات الشاشة',
-    'التطوير', 'اربطه بالأنظمة التي تستخدمها.', 'الحسابات', 'ربط واجهات API', 'العمل دون اتصال',
-    'الإطلاق', 'اختبر النسخة التي سيثبّتها المستخدم.', 'اختبار الأجهزة', 'تجهيز صفحة المتجر', 'التسليم',
-    'البيع بالتجزئة', 'الطلبات', 'العضويات', 'أدوات الأعمال', 'الوسائط', 'المواعيد', 'السفر',
-    'اختبر المهمة كاملة', 'تحقّق من انتقال البيانات', 'ثبّت نسخة تجريبية', 'استعد للنشر والتحديثات',
-    'منصات التطوير المدعومة', 'جرّب نموذج الحجز', 'قارن المنصات', 'استعد للإطلاق',
-    'اقرأ خارطة الطريق', 'اقرأ عن الاتصال الضعيف', 'اقرأ قائمة التحقق قبل النشر', 'اقرأ دليل التطبيقات',
-    'افتح معاينة التطبيق', 'معاينة Glow', 'ما الذي يستحق أن يفتح المستخدم التطبيق لأجله؟', 'اعثر على مساحة', 'اختر وقتاً', 'أكّد',
-    'ثلاث طرق لبناء تطبيق للهاتف', 'كيف نبني التطبيق', 'شاشة تطبيق Glow', 'متى يحتاج الناس إلى تطبيقك؟',
-    'كيف تعرف أن التطبيق جاهز للإطلاق؟', 'النسخة جاهزة للاختبار', 'اختبر', 'جهّز',
-    'تحقّق أولاً', 'مهمة كاملة واحدة', 'اختبر حالة استثنائية', 'اتصال بطيء أو منقطع', 'حدّد قبل الإطلاق', 'مسؤول عن التحديثات',
-    'خارطة التطوير', 'حدّد أول نسخة عملية', 'ارسم مسار الاستخدام', 'جرّب الخطوة الأكثر عرضة للمشكلات', 'اختر نسخة أولى للتعلّم',
-    'iOS أو Android أو الويب', 'اختر المنصة وفق المهمة', 'ويب للهاتف', 'متعدد المنصات', 'أصلي',
-    'العمل دون اتصال والاستعادة', 'صمّم للحالات التي لا تسير كما هو متوقع', 'قبل الإجراء', 'أثناء الانتظار', 'بعد التأكيد',
-    'الاختبار والإطلاق', 'راجع قائمة الإطلاق على هواتف فعلية', 'اختر أجهزة الاختبار الأولى', 'تحقّق من التسليم', 'خطّط للنسخة التالية',
-    'أسئلة شائعة', 'خارطة طريق عملية لتطوير تطبيقات الهاتف', 'في هذه الصفحة', 'أسئلة شائعة حول تطوير تطبيقات الهاتف',
-    'ابدأ بمهمة واقعية واحدة', 'جرّب مسار الحجز', 'ناقش مشروع تطبيق', 'نظرة عامة على تطبيق Glow المصرفي', 'شاشة المكافآت في تطبيق Glow',
-  ],
-  'zh-cn': [
-    '先选一项任务', '选择开发方式', '针对真实设备规划', '移动网页应用', '跨平台应用', '原生应用',
-    '设计', '梳理第一条完整路径。', '用户流程', '可点击原型', '页面状态',
-    '开发', '接入你现有的系统。', '账户', 'API 集成', '离线处理',
-    '发布', '测试用户真正会安装的版本。', '设备测试', '应用商店准备', '项目交接',
-    '零售', '订单', '会员', '业务工具', '媒体', '预约', '出行',
-    '测试整项任务', '检查数据流向', '安装测试版本', '准备发布与更新',
-    '支持的开发平台', '试用预约演示', '比较平台', '准备上线',
-    '阅读开发路线图', '了解弱网设计', '阅读发布检查表', '阅读应用开发指南',
-    '打开应用预览', 'Glow 应用预览', '用户为什么会打开这个应用？', '查找空间', '选择时间', '确认',
-    '三种移动应用开发方式', '我们如何开发应用', 'Glow 应用界面', '用户什么时候需要你的应用？',
-    '如何判断应用是否可以发布', '版本已准备好测试', '测试', '准备',
-    '先检查', '一项完整任务', '测试边界情况', '网速慢或断网', '上线前落实', '明确更新负责人',
-    '开发路线图', '确定首个可用版本', '画出操作路径', '先试风险最高的一步', '选择一个用于试验的发布版本',
-    'iOS、Android 或网页', '根据任务选择平台', '移动网页', '跨平台', '原生',
-    '离线与恢复', '为出错时的场景做设计', '操作前', '等待结果时', '确认后',
-    '测试和发布', '在真实手机上执行发布检查', '选择首批测试设备', '确认交接内容', '规划下一版本',
-    '常见问题', '移动应用开发实用路线图', '本页内容', '移动应用开发常见问题',
-    '从一项真实任务开始', '试用预约操作流程', '交流应用开发项目', 'Glow 银行应用总览', 'Glow 银行应用返现页面',
-  ],
-  'zh-tw': [
-    '先選一項任務', '選擇開發方式', '針對實際裝置規劃', '行動網頁應用程式', '跨平台應用程式', '原生應用程式',
-    '設計', '整理第一條完整路徑。', '使用者流程', '可點選的原型', '畫面狀態',
-    '開發', '串接既有系統。', '帳號', 'API 整合', '離線處理',
-    '發布', '測試使用者真正會安裝的版本。', '裝置測試', '商店上架準備', '專案移交',
-    '零售', '訂單', '會員', '商務工具', '影音', '預約', '旅遊',
-    '測試整項任務', '檢查資料流向', '安裝測試版本', '準備發布與更新',
-    '支援的開發平台', '試用預約示範', '比較平台', '準備上線',
-    '閱讀開發路線圖', '了解連線不穩時的設計', '閱讀發布檢查清單', '閱讀應用程式開發指南',
-    '開啟應用程式預覽', 'Glow 應用程式預覽', '使用者為什麼會開啟這個應用程式？', '尋找空間', '選擇時間', '確認',
-    '三種行動應用程式開發方式', '我們如何開發應用程式', 'Glow 應用程式畫面', '使用者什麼時候需要你的應用程式？',
-    '如何判斷應用程式是否可以發布', '版本已準備好測試', '測試', '準備',
-    '優先檢查', '一項完整任務', '測試例外情況', '連線緩慢或中斷', '上線前就緒', '明確指定更新負責人',
-    '開發路線圖', '確定首個可用版本', '畫出操作路徑', '先試風險最高的一步', '選擇一個可以驗證想法的版本',
-    'iOS、Android 或網頁', '依照任務選擇平台', '行動網頁', '跨平台', '原生',
-    '離線與復原', '為出錯時的情況做設計', '操作前', '等待結果時', '確認後',
-    '測試與發布', '在實際手機執行發布檢查', '選擇首批測試裝置', '確認移交內容', '規劃下一個版本',
-    '常見問題', '行動應用程式開發實用路線圖', '本頁內容', '行動應用程式開發常見問題',
-    '從一項實際任務開始', '試用預約操作流程', '討論應用程式開發專案', 'Glow 銀行應用程式總覽', 'Glow 銀行應用程式現金回饋畫面',
-  ],
-};
-
-const mobileExpansion = {
-  es: [
-    'Decide cuándo se accede a la información, quién puede ajustarla y qué queda disponible si se pierde la conexión.',
-    'Empieza por la tarea que más se repite y prueba el recorrido con los dispositivos que usan tus primeros clientes.',
-    'Un prototipo de reserva permite seguir todo el recorrido, desde elegir un horario hasta recibir la confirmación.',
-    'Prueba las condiciones que pueden interrumpir el recorrido, como una red inestable o un permiso rechazado.',
-    'Documenta quién puede publicar y actualizar la app y quién recibe los avisos de error.',
-    'Usa los comentarios sobre la primera tarea para elegir qué mejorar antes de añadir nuevos recorridos.',
-    'Piensa en quien necesita reservar, pedir algo, consultar su avance o entrar a su cuenta desde el teléfono.',
-    'Esta hoja de ruta te ayuda a elegir el recorrido, la plataforma y quién se hará cargo de la app después del lanzamiento.',
-  ],
-  de: [
-    'Klären Sie, wann Informationen verfügbar sind, wer sie ändern darf und was bei einem Verbindungsabbruch nutzbar bleibt.',
-    'Beginnen Sie mit einer häufigen Aufgabe und testen Sie den Ablauf auf den Geräten Ihrer ersten Kunden.',
-    'Ein Buchungsprototyp zeigt den ganzen Ablauf von der Wahl eines Termins bis zur Bestätigung.',
-    'Testen Sie Unterbrechungen, etwa durch eine schwache Verbindung oder fehlende Berechtigung.',
-    'Halten Sie fest, wer veröffentlichen und aktualisieren darf und wer Meldungen zu Fehlern erhält.',
-    'Nutzen Sie Rückmeldungen zur ersten Aufgabe, um Verbesserungen vor neuen Abläufen zu priorisieren.',
-    'Denken Sie an jemanden, der unterwegs buchen, bestellen, einen Zwischenstand prüfen oder sich wieder anmelden möchte.',
-    'Mit diesem Plan wählen Sie den ersten Ablauf und die Plattform und bestimmen, wer die App nach dem Start betreut.',
-  ],
-  ar: [
-    'حدّد متى تتاح البيانات ومن يمكنه تغييرها وما الذي يظل قابلاً للاستخدام إذا انقطع الاتصال.',
-    'ابدأ بمهمة متكررة واختبر تنفيذها على الأجهزة التي يستخدمها أوائل عملائك.',
-    'يتيح نموذج الحجز مراجعة المسار كاملاً من اختيار الموعد حتى تأكيده.',
-    'جرّب ظروفاً قد توقف المهمة، مثل اتصال ضعيف أو رفض إذن من أذونات الهاتف.',
-    'وثّق من يملك حق النشر والتحديث ومن يتلقّى تقارير الأعطال.',
-    'استفد من الملاحظات حول المهمة الأولى لاختيار التحسينات قبل إضافة مسارات جديدة.',
-    'فكّر في شخص يريد الحجز أو طلب منتج أو متابعة حالة أو فتح حسابه أثناء التنقل.',
-    'تساعدك هذه الخطة على اختيار المسار الأول والمنصة وتحديد المسؤول عن التطبيق بعد نشره.',
-  ],
-  'zh-cn': [
-    '确定谁能读取或修改数据，以及断网时用户仍能完成哪些操作。',
-    '从用户经常做的一项任务开始，并用早期客户实际使用的设备测试完整过程。',
-    '用预约原型演练整个流程，从选中时段到收到服务器确认。',
-    '测试可能中断操作的情形，例如网络不稳定或用户拒绝手机权限。',
-    '明确谁有权发布与更新应用，以及由谁接收故障报告。',
-    '先收集用户对首项任务的反馈，再决定需要先修正什么，然后考虑添加新流程。',
-    '想想用户何时会用手机预约、下单、查看进度或重新登录账户。',
-    '根据这份路线图确定第一个流程、适用平台和发布后的应用维护负责人。',
-  ],
-  'zh-tw': [
-    '確定誰能讀取或變更資料，以及斷線時使用者仍能完成哪些操作。',
-    '從使用者經常做的一項任務開始，並用早期客戶實際使用的裝置測試完整過程。',
-    '用預約原型演練整個流程，從選擇時段到收到伺服器確認。',
-    '測試可能中斷操作的狀況，例如連線不穩或使用者拒絕手機權限。',
-    '明確指定誰能發布或更新應用程式，以及由誰接收故障報告。',
-    '先收集使用者對首項任務的回饋，再決定要優先修正什麼，之後才考慮新增流程。',
-    '想想使用者何時會用手機預約、下單、查看進度或重新登入帳號。',
-    '用這份路線圖確定第一個流程、適用平台與上架後的維護負責人。',
-  ],
-};
-
-function addMobileCopy({language, copy, set}) {
-  const labels = mobileCopy[language];
-  if (labels.length !== mobileLabels.length) throw new Error('Mobile control copy alignment changed: ' + language);
-  mobileLabels.forEach((key, index) => set(key, labels[index]));
-  const service = copy.services['mobile-apps'];
-  const {title, description, sections, faq} = service.guide;
-  const [start, platforms, interruptions, launch] = sections.map(([, paragraphs]) => paragraphs);
-  const [data, devices, booking, edge, handoff, next, moment, roadmap] = mobileExpansion[language];
-  const mobilePairs = [
-    ['How to build a mobile app for iOS and Android', title],
-    ['Turn one useful task into an app people can install and return to.', description],
-    ['Describe the moment a person reaches', start[0]], ['Compare a native app', platforms[0]],
-    ['Test smaller screens', interruptions[0]], ['Start with a link if', start[0]],
-    ['Use a shared codebase', platforms[0]], ['Use platform-specific development', platforms[1]],
-    ['Start with a real scenario', booking], ['Decide what the phone can do offline', data],
-    ['Run the full flow on', launch[0]], ['Give a tester the goal', devices],
-    ['Identify which system owns each record', data], ['Use representative phones', launch[0]],
-    ['Decide who owns the store account', handoff], ['Start with a job people already want', devices],
-    ['The right approach depends', platforms[0]], ['Think about the moment someone', moment],
-    ['Use a build you can install', launch[0]], ['Write down the moment someone', start[0]],
-    ['Start with the full path', start[1]], ['Show where someone enters', booking],
-    ['Make a prototype of the step', edge], ['Decide who will try it', devices],
-    ['A link can be the shortest route', start[0]], ['When a website already holds accounts', platforms[1]],
-    ['Run the task in the browsers', start[1]], ['Use a shared build where it fits', platforms[0]],
-    ['Prototype the key device capability', platforms[1]], ['Consider a person uploading', interruptions[0]],
-    ['Keep only the device data', interruptions[1]], ['Show which information was saved', interruptions[0]],
-    ['Keep the next step visible', edge], ['Show the outcome, record any reference', data],
-    ['Install a test build before', launch[0]], ['For store distribution', handoff], ['Use evidence about your first users', devices],
-    ['Record how to build the app', handoff], ['Use feedback from the first task', next],
-    ['Can you turn an existing website into an app?', faq[0][0]], ['You can often reuse accounts', faq[0][1]],
-    ['Should the first app launch on both iOS and Android?', faq[1][0]], ['Start from the devices your early users own', faq[1][1]],
-    ['What information helps estimate the effort?', extraQuestions[language][5]], ['Describe the task, the devices', extraAnswers[language][5]],
-    ['Use this roadmap to make the first decisions', roadmap], ['Follow a booking from time selection', booking],
-  ];
-  const phrases = [...captureByService.get('mobile-apps')];
-  for (const [prefix, value] of mobilePairs) {
-    const phrase = phrases.find(key => key.startsWith(prefix));
-    if (!phrase) throw new Error('Approved mobile service phrase changed: ' + prefix);
-    set(phrase, value);
-  }
 }

@@ -71,11 +71,12 @@ test('a deliberate language choice overrides region detection on future entries'
   assert.equal(requests.length, 0);
 });
 
-test('the compatibility entry always boots the approved application without a geographic redirect', () => {
+test('the compatibility entry resolves clean URLs and retains the approved application fallback', () => {
   const html = readFileSync(join(__dirname, '../concept-02/index.html'), 'utf8');
+  assert.match(html, /locale-entry\.mjs\?v=4/);
+  assert.match(html, /entryDestination\(window\)/);
   assert.match(html, /fetch\('\/concept-02\/' \+ source\)/);
   assert.match(html, /document\.write\(html\)/);
-  assert.doesNotMatch(html, /redirectUnqualifiedEntry|locale-entry\.mjs|cdn-cgi\/trace/);
 });
 
 test('the bare entry detects and applies all twenty regional homes', async () => {
@@ -117,7 +118,11 @@ test('root links keep the selected locale, route, search values and anchor', asy
 test('a deep link or a history visit cannot be redirected by the stored locale', async () => {
   const [{entryDestination}, {rememberLocale}, {markets}] = await Promise.all([entry, preferences, registry]);
   const paths = [
-    '/concept-02/?lang=fa#/services/mobile-apps',
+    '/concept-02/?order-preview=1#/store',
+    '/concept-02/?order-preview=1#/store/aspectly-pro',
+    '/concept-02/#/retired',
+    '/services/mobile-apps/',
+    '/services/mobile-apps/fa/',
     '/guides/workflow-automation-guide/fa/#related',
     '/services/request/?service=software&plan=professional',
     ...markets.map(({code}) => `/${code.toLowerCase()}/work/workflow-automation/?utm_medium=share#project-views`),
@@ -131,11 +136,37 @@ test('a deep link or a history visit cannot be redirected by the stored locale',
   }
 });
 
+test('aliases and old hash service URLs preserve market, plans, tracking and guide section', async () => {
+  const [{entryDestination}, {rememberLocale}, {markets}] = await Promise.all([entry, preferences, registry]);
+  const paths = [
+    ['/work/?utm_source=card#gallery', '/es-mx/work/?utm_source=card#gallery'],
+    ['/about/?lang=fa', '/fa-ir/about/'],
+    ['/contact?intent=collaboration', '/es-mx/contact/?intent=collaboration'],
+    ['/services/?theme=dark&category=product', '/es-mx/services/?theme=dark&category=product'],
+    ['/services/dashboards/?service=dashboards&plan=professional&view=plans#plans',
+      '/es-mx/services/dashboards/?service=dashboards&plan=professional&view=plans#plans'],
+    ['/concept-02/?lang=fa&service=mobile-apps&plan=essential&view=plans#/services/mobile-apps#plans',
+      '/fa-ir/services/mobile-apps/?service=mobile-apps&plan=essential&view=plans#plans'],
+    ['/concept-02/?lang=en#/services/mobile-apps#app-resilience', '/en-us/guides/mobile-app-development-guide/#booking-preview'],
+    ['/concept-02/?lang=fa#services/mobile-apps', '/fa-ir/services/mobile-apps/'],
+    ['/blog/', '/es-mx/journal/'],
+    ['/store/?category=service#market-catalog', '/es-mx/templates/?category=service#market-catalog'],
+    ...markets.map(({code}) => [`/${code}/portfolio/?lang=fa&utm_term=a&utm_term=b#gallery`,
+      `/${code.toLowerCase()}/work/?utm_term=a&utm_term=b#gallery`]),
+  ];
+  for (const [path, expected] of paths) {
+    const {view, requests} = windowFor({path});
+    rememberLocale(view, 'es-MX');
+    assert.equal(await entryDestination(view), expected, path);
+    assert.equal(requests.length, 0, path);
+  }
+});
+
 test('the entry bootstrap uses one history replacement and tolerates module delays', async () => {
   const {entryDestination} = await entry;
   const html = readFileSync(join(__dirname, '../index.html'), 'utf8');
   const boot = html.match(/<script>([\s\S]*?)<\/script>/)[1]
-    .replace("import('/locales/locale-entry.mjs?v=3')", 'loadEntry()');
+    .replace("import('/locales/locale-entry.mjs?v=4')", 'loadEntry()');
   assert.match(html, /html\[data-entry-pending\] body \{visibility:hidden\}/);
   assert.match(html, /<a href="\/en-us\/">/);
   function bootstrap(path, loadEntry) {

@@ -23,6 +23,7 @@ import {sharedStoreCopy} from './shared-store-copy.mjs';
 import {guideOperationsCopy} from './content/guide-copy-operations.mjs';
 import {guideProductCopy} from './content/guide-copy-products.mjs';
 import {guideDesignCopy} from './content/guide-copy-design.mjs';
+import {routeAliasDocuments} from './route-aliases.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = join(root, 'dist');
@@ -93,13 +94,14 @@ for (const {pack, ...job} of pageJobs) {
   const stringsAsset = pack?.references > 1 ? '/locales/shared-locale-copy/' + pack.name : undefined;
   documents.set(routeFor(job.region, job.path), await renderSharedPage({...job, stringsAsset, knownPaths}));
 }
+for (const [path, document] of routeAliasDocuments(origin, knownPaths)) documents.set(path, document);
 
 for (const [language, code] of Object.entries(directoryLanguages)) {
   documents.set(directoryPath(language), directory(getMarket(code), languagePacks[language], origin, paths));
 }
 const publicAssets = [
   'regional.css', 'regional.mjs', 'project-brief.mjs', 'markets.mjs',
-  'locale-preference.mjs', 'locale-entry.mjs', 'locale-detection.mjs', 'market-suggestion.mjs',
+  'locale-preference.mjs', 'locale-entry.mjs', 'locale-detection.mjs', 'market-suggestion.mjs', 'portfolio-routes.mjs',
   'approved-routes.mjs', 'approved-dock.css', 'approved-dock-client.mjs',
   'approved-home.css', 'approved-home-ui.mjs', 'service-index.css', 'service-index-ui.mjs',
   'locale-flags.mjs', 'flags/LICENSE.txt', ...marketFlagFiles.map(name => 'flags/' + name),

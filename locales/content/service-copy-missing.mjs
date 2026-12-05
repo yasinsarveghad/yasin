@@ -163,59 +163,12 @@ const choices = {
   },
 };
 
-const demoLabels = [
-  'One-time card', 'Welcome, Jeff', 'Cards', 'Stocks', 'Cryptos', 'Cashback',
-  'Personal Account', 'Balance', 'Cash', 'Dollar', 'Euro', '{count} stocks',
-  'Main', 'Gold', 'Black', 'Debit', 'Virtual', 'Credit', 'Featured', '{rate} cashback',
-  'Test', 'Prepare', 'Release', 'Bank tab Overview', 'Bank tab Cards', 'Bank tab Stocks', 'Bank tab Cryptos', 'Bank tab Cashback',
-];
-
-const demoText = {
-  fa: [
-    'کارت یک‌بارمصرف', 'جف، خوش آمدید', 'کارت‌ها', 'سهام', 'رمزارزها', 'بازگشت وجه',
-    'حساب شخصی', 'موجودی', 'وجه نقد', 'دلار', 'یورو', '{count} سهم',
-    'اصلی', 'طلایی', 'مشکی', 'برداشت', 'مجازی', 'اعتباری', 'پیشنهادهای ویژه', '{rate} بازگشت وجه',
-    'تست', 'آماده‌سازی', 'انتشار', 'خانه', 'کارت‌ها', 'سهام', 'رمزارز', 'بازگشت',
-  ],
-  es: [
-    'Tarjeta de un solo uso', 'Hola, Jeff', 'Tarjetas', 'Acciones', 'Criptomonedas', 'Reembolsos',
-    'Cuenta personal', 'Saldo', 'Efectivo', 'Dólar', 'Euro', '{count} acciones',
-    'Principal', 'Oro', 'Negra', 'Débito', 'Virtual', 'Crédito', 'Destacados', '{rate} de reembolso',
-    'Probar', 'Preparar', 'Publicar', 'Inicio', 'Tarjetas', 'Bolsa', 'Cripto', 'Reembolso',
-  ],
-  de: [
-    'Einmalkarte', 'Hallo, Jeff', 'Karten', 'Aktien', 'Kryptowährungen', 'Cashback',
-    'Privatkonto', 'Guthaben', 'Bargeld', 'Dollar', 'Euro', '{count} Aktien',
-    'Hauptkarte', 'Gold', 'Schwarz', 'Debit', 'Virtuell', 'Kredit', 'Ausgewählt', '{rate} Cashback',
-    'Testen', 'Vorbereiten', 'Veröffentlichen', 'Start', 'Karten', 'Aktien', 'Krypto', 'Bonus',
-  ],
-  ar: [
-    'بطاقة للاستخدام مرة واحدة', 'مرحباً، جيف', 'البطاقات', 'الأسهم', 'العملات الرقمية', 'استرداد نقدي',
-    'الحساب الشخصي', 'الرصيد', 'نقد', 'دولار', 'يورو', '{count} أسهم',
-    'الرئيسية', 'ذهبية', 'سوداء', 'خصم', 'افتراضية', 'ائتمان', 'عروض مميزة', 'استرداد نقدي {rate}',
-    'اختبار', 'إعداد', 'نشر', 'ملخص', 'بطاقات', 'أسهم', 'كريبتو', 'استرداد',
-  ],
-  'zh-cn': [
-    '一次性卡片', '你好，Jeff', '卡片', '股票', '加密货币', '返现',
-    '个人账户', '余额', '现金', '美元', '欧元', '{count} 只股票',
-    '主卡', '金卡', '黑卡', '借记', '虚拟卡', '信用卡', '精选', '返现 {rate}',
-    '测试', '准备', '发布', '总览', '卡片', '股票', '加密', '返现',
-  ],
-  'zh-tw': [
-    '一次性卡片', '你好，Jeff', '卡片', '股票', '加密貨幣', '現金回饋',
-    '個人帳戶', '餘額', '現金', '美元', '歐元', '{count} 檔股票',
-    '主卡', '金卡', '黑卡', '簽帳金融卡', '虛擬卡', '信用卡', '精選', '現金回饋 {rate}',
-    '測試', '準備', '發布', '總覽', '卡片', '股票', '加密', '回饋',
-  ],
-};
-
 function rows(english, translations) {
   if (english.length !== translations.length) throw new Error('The service copy and its translation need matching labels.');
   return english.map((phrase, index) => [phrase, translations[index]]);
 }
 
 export function missingServiceCopy(language, path) {
-  if (path === 'services/mobile-apps' && demoText[language]) return rows(demoLabels, demoText[language]);
   if (path !== 'services/request' || !requestText[language]) return [];
   const labels = rows(requestLabels, requestText[language]);
   for (const [id, {goals, scope}] of Object.entries(requestOptions)) {

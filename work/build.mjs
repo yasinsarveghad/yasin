@@ -4,7 +4,6 @@ import {details} from './project-details.mjs';
 
 import {alternateTags, editorialAlternates, origin} from '../locales/seo.mjs';
 const assets = '/concept-02/work-assets/artwork/';
-const collection = '/concept-02/#/work';
 const escape = value => String(value).replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 }[char]));
@@ -45,7 +44,7 @@ function projectPage(project, related, lang) {
   const artwork = (key, view, attrs = '') => `<img src="${assets}${key}-${view}.webp" alt="" width="640" height="${view === 'tool' ? 640 : 800}" ${attrs}>`;
   return `<a class="wk-skip" href="#work-main">${t('Skip to project','رفتن به محتوای پروژه')}</a>
 <main id="work-main" class="wk-main" dir="${t('ltr','rtl')}" lang="${lang}" tabindex="-1">
-  <div class="wk-container wk-topline"><a class="wk-back entry-contact entry-contact--standalone" href="${collection}">${back}${t('All work','همهٔ نمونه‌کارها')}</a></div>
+  <div class="wk-container wk-topline"><a class="wk-back entry-contact entry-contact--standalone" href="/work/?lang=${lang}">${back}${t('All work','همهٔ نمونه‌کارها')}</a></div>
   <section class="wk-hero wk-container" aria-labelledby="wk-title">
     <div class="wk-cover" aria-hidden="true">${artwork(project.id,'hero','fetchpriority="high" decoding="async"')}</div>
     <div class="wk-intro">
@@ -132,9 +131,9 @@ ${alternateTags(editorialAlternates('work/' + project.slug, url(project.slug)))}
 ${projectPage(project,related,'en')}
 <template id="wk-persian">${projectPage(project,related,'fa')}</template>
 <footer class="ys-footer" data-yasin-footer></footer>
-<script defer src="/kaviyan-concept/portfolio-nav.js?v=regional-copy-217"></script>
+<script defer src="/kaviyan-concept/portfolio-nav.js?v=portfolio-routes-219"></script>
 <script type="module" src="/work/project.mjs?v=regional-copy-217"></script>
-<script type="module" src="/concept-02/site-footer.mjs?v=social-pointer"></script>
+<script type="module" src="/concept-02/site-footer.mjs?v=portfolio-routes-219"></script>
 </body>
 </html>
 `;

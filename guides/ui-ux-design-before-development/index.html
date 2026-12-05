@@ -24,10 +24,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" sizes="any" href="/concept-02/favicon/favicon.svg?v=yasin-4">
 <link rel="apple-touch-icon" sizes="180x180" href="/concept-02/favicon/favicon-light-180.png?v=yasin-4">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"UI/UX design before development: What should you test in a prototype?","description":"A practical guide to deciding what to prototype, what to test with users and what a developer needs from design.","image":"https://yasin.titanaraino.chatgpt.site/concept-02/work-assets/artwork/web-platform.webp","mainEntityOfPage":"https://yasin.titanaraino.chatgpt.site/guides/ui-ux-design-before-development/","inLanguage":"en","dateModified":"2026-12-02","author":{"@type":"Person","name":"Yasin Sarveghad","url":"https://yasin.titanaraino.chatgpt.site/concept-02/#/about"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"UI/UX design before development: What should you test in a prototype?","description":"A practical guide to deciding what to prototype, what to test with users and what a developer needs from design.","image":"https://yasin.titanaraino.chatgpt.site/concept-02/work-assets/artwork/web-platform.webp","mainEntityOfPage":"https://yasin.titanaraino.chatgpt.site/guides/ui-ux-design-before-development/","inLanguage":"en","dateModified":"2026-12-02","author":{"@type":"Person","name":"Yasin Sarveghad","url":"https://yasin.titanaraino.chatgpt.site/en-us/about/"}}</script>
 <script>try { const theme=localStorage.getItem('yasin-portfolio-theme'); document.documentElement.dataset.theme=['light','dark'].includes(theme)?theme:matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'; } catch {}</script>
 <link rel="stylesheet" href="/sidefolio/dist/fonts.css">
-<link rel="stylesheet" href="/concept-02/entry-navigation.css?v=19">
+<link rel="stylesheet" href="/concept-02/entry-navigation.css?v=20">
 <link rel="stylesheet" href="/concept-02/connect-card.css?v=header-actions">
 <link rel="stylesheet" href="/concept-02/route-wave.css?v=4">
 <link rel="stylesheet" href="/concept-02/site-footer.css?v=text-fade">
@@ -42,8 +42,8 @@
 <link rel="stylesheet" href="/guides/related-guides-expandable.css?v=1">
 <script defer src="/concept-02/route-wave.js?v=4"></script>
 <script defer src="/concept-02/shell-context.js?v=guide-locale"></script>
-<script defer src="/kaviyan-concept/portfolio-nav.js?v=regional-copy-217"></script>
-<script type="module" src="/concept-02/site-footer.mjs?v=guide-links"></script>
+<script defer src="/kaviyan-concept/portfolio-nav.js?v=portfolio-routes-219"></script>
+<script type="module" src="/concept-02/site-footer.mjs?v=portfolio-routes-219"></script>
 <script type="module" src="/concept-02/site-scroll.mjs?v=guide-mobile"></script>
 <script type="module" src="/guides/layouts/shared-ui.mjs?v=2"></script>
 <script type="module" src="/guides/layouts/design-ui.mjs?v=3"></script>
@@ -58,13 +58,13 @@
     <div class="gd-ux-intro gd-specline-intro">
       <h1 id="guide-title">A clearer path <span>before you build.</span></h1>
       <p>A practical guide to deciding what to prototype, what to test with users and what a developer needs from design.</p>
-      <div class="gd-specline-author guide-lens"><div class="guide-byline"><a href="/concept-02/?lang=en#/about"><img src="/sidefolio/dist/assets/yasin-sarveghad.webp" alt="" width="32" height="32">Yasin Sarveghad</a><time datetime="2026-12-02">December 2, 2026</time></div></div>
+      <div class="gd-specline-author guide-lens"><div class="guide-byline"><a href="/about/?lang=en"><img src="/sidefolio/dist/assets/yasin-sarveghad.webp" alt="" width="32" height="32">Yasin Sarveghad</a><time datetime="2026-12-02">December 2, 2026</time></div></div>
       <div class="gd-specline-actions">
         <div class="gd-specline-portfolio-link">
           <span class="gd-specline-miniatures" aria-hidden="true"><img src="/guides/assets/specline/app-icons.webp" width="768" height="768" alt="" decoding="async" loading="lazy"><img src="/guides/assets/specline/sleep-onboarding.webp" width="768" height="576" alt="" decoding="async" loading="lazy"><img src="/guides/assets/specline/notifications.webp" width="768" height="768" alt="" decoding="async" loading="lazy"></span>
           <a class="entry-store market-glass-surface guide-action" data-guide-glass href="#playground"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>Open the playground</span></a>
         </div>
-        <a class="entry-contact entry-contact--standalone" href="/concept-02/?lang=en#/services/interface-design">View UI/UX service</a>
+        <a class="entry-contact entry-contact--standalone" href="/services/interface-design/?lang=en">View UI/UX service</a>
       </div>
       <dl class="gd-specline-facts">
         <div><dt>Booking steps</dt><dd>4</dd></div><div><dt>Usability checks</dt><dd>3</dd></div><div><dt>Design scopes</dt><dd>3</dd></div>
@@ -349,7 +349,7 @@
     </ul>
   </section><section class="guide-cta layout-cta" id="request" aria-labelledby="guide-cta-title">
     <div><h2 id="guide-cta-title">Let’s scope your project.</h2><p>Show me the journey people need to complete and where it gets harder than it should. We can define a focused design and testing scope.</p></div>
-    <div class="guide-cta-actions"><a class="entry-store market-glass-surface guide-action" data-guide-glass href="/concept-02/?service=interface-design&amp;lang=en#/contact"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>Discuss a UI/UX project</span></a><a class="entry-contact entry-contact--standalone guide-back" href="/concept-02/?lang=en#/services/interface-design">View the service</a></div>
+    <div class="guide-cta-actions"><a class="entry-store market-glass-surface guide-action" data-guide-glass href="/contact/?service=interface-design&amp;lang=en"><span class="entry-starfield" aria-hidden="true"><i style="--x:5%;--y:10%;--size:5px;--delay:-0ms"></i><i style="--x:24%;--y:41%;--size:3px;--delay:-137ms"></i><i style="--x:43%;--y:72%;--size:4px;--delay:-274ms"></i><i style="--x:62%;--y:24%;--size:2px;--delay:-411ms"></i><i style="--x:81%;--y:55%;--size:3px;--delay:-548ms"></i><i style="--x:9%;--y:86%;--size:5px;--delay:-685ms"></i><i style="--x:28%;--y:38%;--size:2px;--delay:-822ms"></i><i style="--x:47%;--y:69%;--size:3px;--delay:-959ms"></i><i style="--x:66%;--y:21%;--size:4px;--delay:-1096ms"></i><i style="--x:85%;--y:52%;--size:2px;--delay:-1233ms"></i><i style="--x:13%;--y:83%;--size:5px;--delay:-1370ms"></i><i style="--x:32%;--y:35%;--size:4px;--delay:-1507ms"></i><i style="--x:51%;--y:66%;--size:2px;--delay:-1644ms"></i><i style="--x:70%;--y:18%;--size:3px;--delay:-1781ms"></i><i style="--x:89%;--y:49%;--size:4px;--delay:-1918ms"></i><i style="--x:17%;--y:80%;--size:5px;--delay:-2055ms"></i></span><span class="entry-store-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span><span>Discuss a UI/UX project</span></a><a class="entry-contact entry-contact--standalone guide-back" href="/services/interface-design/?lang=en">View the service</a></div>
   </section>
   </article>
 </main>

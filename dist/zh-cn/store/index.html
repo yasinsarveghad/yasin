@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://yasin.titanaraino.chatgpt.site/zh-cn/templates/">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/concept-02/favicon/favicon.svg?v=yasin-4">
+<title>Yasin Sarveghad</title>
+<style>html{color-scheme:light dark;background:#f5f5f7}@media(prefers-color-scheme:dark){html{background:#1c1c1e}}html[data-entry-pending] body{visibility:hidden}</style>
+<script>
+  (() => {
+    document.documentElement.dataset.entryPending = '';
+    let redirected = false;
+    const fallback = () => "/zh-cn/templates/" + location.search + location.hash;
+    const finish = destination => {
+      if (redirected) return;
+      redirected = true;
+      clearTimeout(timer);
+      location.replace(destination || fallback());
+    };
+    const timer = setTimeout(() => finish(), 2500);
+    import("/locales/locale-entry.mjs?v=4")
+      .then(({entryDestination}) => entryDestination(window))
+      .then(finish, () => finish());
+  })();
+</script>
+</head>
+<body><a href="/zh-cn/templates/">Continue to Yasin’s portfolio</a></body>
+</html>
