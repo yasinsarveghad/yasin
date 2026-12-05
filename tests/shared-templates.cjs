@@ -7,7 +7,10 @@ const markets = import('../locales/markets.mjs');
 
 const origin = 'https://yasin.titanaraino.chatgpt.site';
 const page = {title: 'Projekt & Team', description: 'Entwickeln Sie eine passende Lösung.'};
-const retiredHomeCopy = /\bNorthfold\b|\bMaison Vire\b|Lena Hartmann|The next chapter of video is yours|Five AI agents that cut, grade|Try Kaviyan free|Which video editing software does Kaviyan|>12M\+<|>40k<|>60fps</i;
+const retiredHomeCopy = /\bNorthfold\b|\bMaison Vire\b|Lena Hartmann|The next chapter of video is yours|Five AI agents that cut, grade|Try Kaviyan free|Which video editing software does Kaviyan|>\s*Kaviyan\s*<|>12M\+<|>40k<|>60fps</i;
+
+const retiredHomeSections = /<section\b[^>]*(?:data-framer-name="(?:Logos|Numbers|Create Modes|Platform)"|id="(?:team|testimonials|pricing)")/i;
+const retiredHomeHydration = /\(h\.section,\{className:[^,]+,"data-framer-name":\x60(?:Logos|Numbers|Create Modes|Platform|Team|Testimonials|Pricing)\x60/;
 
 async function render(code, path, options = {}) {
   const [{renderSharedPage}, {getMarket}] = await Promise.all([paths, markets]);
@@ -39,6 +42,9 @@ test('localized Home uses the exact approved Framer shell and early locale metad
   assert.ok(html.indexOf('/locales/shared-locale-bootstrap.js') < html.indexOf('window.PortfolioHome=true'));
   assert.equal((html.match(/<title>/g) ?? []).length, 1);
   assert.equal((html.match(/rel="canonical"/g) ?? []).length, 1);
+  assert.match(html, /<section id="tecreate-hero"[\s\S]*?<h1>Other text<\/h1>[\s\S]*?<\/section>\s*<div id="main"/);
+  assert.doesNotMatch(html, /welcome-signature\.(?:js|css)/);
+  assert.doesNotMatch(html, retiredHomeSections);
   assert.ok(html.includes(`rel="canonical" href="${href}"`));
   assert.doesNotMatch(html, /<script src="\/locales\/regional\.mjs"/);
 });
@@ -50,14 +56,23 @@ test('public Home has no original template claims before JavaScript runs', async
   for (const path of files) {
     const page = readFileSync(join(output, path), 'utf8');
     assert.doesNotMatch(page, retiredHomeCopy, path);
+    assert.doesNotMatch(page, retiredHomeSections, path);
     assert.match(page, /data-framer-hydrate-v2/, path);
     assert.match(page, /data-framer-bundle="main"/, path);
     assert.match(page, /src="runtime\/portfolio-home\.mjs/, path);
     assert.match(page, /home-content\.mjs/, path);
+    assert.match(page, /<section id="tecreate-hero"[\s\S]*?<\/section>\s*<div id="main"/, path);
   }
   for (const suffix of ['', '-page', '-journal-card', '-profile-card']) {
     const path = `kaviyan-concept/runtime/portfolio-home${suffix}.mjs`;
     assert.doesNotMatch(readFileSync(join(output, path), 'utf8'), retiredHomeCopy, path);
+  }
+});
+
+test('Home hydration omits the same seven retired sections as the initial document', () => {
+  const runtime = 'kaviyan-concept/runtime/portfolio-home-page.mjs';
+  for (const base of [join(__dirname, '..'), join(__dirname, '../dist')]) {
+    assert.doesNotMatch(readFileSync(join(base, runtime), 'utf8'), retiredHomeHydration, runtime);
   }
 });
 
@@ -69,6 +84,7 @@ test('services, work, about, and contact use the same approved dynamic shell', a
     assert.match(html, /<noscript><section class="av-intro"><h1>Projekt &amp; Team<\/h1>/);
     assert.match(html, /services-page\.js/);
     assert.match(html, /shell-context\.js/);
+    assert.doesNotMatch(html, /Concept details|Concept information|Search the concept|Titana repository/);
     assert.equal(context.route, path);
     assert.equal(context.template, '/concept-02/portfolio-shell.html');
     assert.equal(context.dir, 'rtl');
@@ -140,7 +156,7 @@ test('market directory shares the approved navigation, footer and metadata in ev
     const region = getMarket(code);
     const {default: copy} = await import('../locales/content/' + language + '.mjs');
     const html = await directory(region, copy, origin, localePaths, {'Skip to content': 'Translated skip link'});
-    assert.match(html, /\/kaviyan-concept\/portfolio-nav\.js\?v=mobile-locale-221/, language);
+    assert.match(html, /\/kaviyan-concept\/portfolio-nav\.js\?v=mobile-ready-222/, language);
     assert.match(html, /data-yasin-footer/, language);
     assert.doesNotMatch(html, /class="regional-header"|\/locales\/approved-dock/, language);
     assert.match(html, /Translated skip link/, language);

@@ -82,6 +82,7 @@ html[lang="fa"] .service-request { font-family: Vazirmatn, system-ui, sans-serif
   line-height: 1.09;
   letter-spacing: -.032em;
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 [dir="rtl"] .service-request h1 { letter-spacing: normal; line-height: 1.35; }
 .sr-intro p { margin-block: .5rem 1.5rem; font-size: clamp(1.05rem, 1.8vw, 1.4rem); color: var(--sr-muted); }
@@ -292,10 +293,11 @@ html[lang="fa"] .service-request { font-family: Vazirmatn, system-ui, sans-serif
   .sr-next { margin-block-start: 0; }
 }
 @media (max-width: 34rem) {
+  .service-request h1 { font-size: clamp(1.75rem, 5.6vw, 2.1rem); }
   .sr-aside { grid-template-columns: minmax(0,1fr); }
   .sr-pair, .sr-actions { grid-template-columns: minmax(0,1fr); }
   .sr-actions .entry-store { justify-self: start; }
-  .sr-goals { grid-template-columns: repeat(auto-fit,minmax(min(100%,7.7rem),1fr)); }
+  .sr-goals, .sr-scopes { grid-template-columns: repeat(auto-fit,minmax(min(100%,9.5rem),1fr)); }
   .sr-header-label { font-size: .8rem; }
   .sr-back.entry-contact { font-size: .875rem; padding-inline: .6rem; white-space: normal; }
 }

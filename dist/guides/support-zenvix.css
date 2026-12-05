@@ -274,6 +274,10 @@ html[dir='rtl'] .zenvix-pillars-head h2 { font-size: clamp(1.8rem, 4.1vw, 3.7rem
 @keyframes zenvix-chart-draw { from { opacity: .01; translate: 0 106px; } }
 @keyframes zenvix-ticker { to { translate: var(--zenvix-ticker-direction, -50%); } }
 
+@media (max-width: 809px) {
+  .zenvix-hero :is(.zenvix-hero-copy, .zenvix-title-line) { animation: none; }
+}
+
 @media (forced-colors: active) {
   .zenvix-hero::before, .zenvix-orbit { display: none; }
   .zenvix-trace, .zenvix-readout, .zenvix-pillar, .zenvix-preview-panel { border: 1px solid CanvasText; }

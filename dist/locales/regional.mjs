@@ -1,6 +1,6 @@
-import {getMarket, routeFor} from './markets.mjs?v=1';
+import {getMarket, routeFor} from './markets.mjs?v=2';
 import {mountOrderPreview, mountProjectBrief} from './project-brief.mjs?v=1';
-import {wireLocaleChoices} from './locale-preference.mjs?v=1';
+import {wireLocaleChoices} from './locale-preference.mjs?v=2';
 import {marketDirectoryContext} from '../concept-02/legacy-market-route.mjs?v=6';
 
 const root = document.documentElement;

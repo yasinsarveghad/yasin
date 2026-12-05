@@ -1,10 +1,11 @@
 (()=>{'use strict';
+if (!window.PortfolioHome) {
 const cloud=(id,index=0)=>{const c=CloudCompanions.cast.find(c=>c.id===id);return `<span class="cloud-character" data-name="${id}" style="--cloud-color:${c.color};--phase:${-index*.29}s"><span class="ground-shadow"></span>${CloudCompanions.character(c)}</span>`};
-const trigger=document.createElement('button');trigger.className='concept-library-button';trigger.innerHTML='<i></i> Concept · 12 companions';trigger.setAttribute('aria-haspopup','dialog');document.body.append(trigger);
-const dialog=document.createElement('dialog');dialog.className='concept-library';dialog.setAttribute('aria-labelledby','library-title');dialog.innerHTML=`<header><div><small>CHARACTER DESIGN SYSTEM / 02</small><h2 id="library-title">Our cloud companions.</h2><p>All twelve original characters, with their own colour, personality and motion. Five are cast as the agents in this concept.</p></div><button class="library-close" aria-label="Close character library">×</button></header><div class="library-grid">${CloudCompanions.cast.map((c,i)=>`<div class="library-item">${cloud(c.id,i)}<strong>${c.id.toUpperCase()}</strong><p>${c.act}</p></div>`).join('')}</div><p>Independent reference study. Names, sample projects, pricing and testimonials belong to the Kaviyan template and are demonstration content.</p>`;document.body.append(dialog);
+const trigger=document.createElement('button');trigger.className='concept-library-button';trigger.innerHTML='<i></i> Meet the companions';trigger.setAttribute('aria-haspopup','dialog');document.body.append(trigger);
+const dialog=document.createElement('dialog');dialog.className='concept-library';dialog.setAttribute('aria-labelledby','library-title');dialog.innerHTML=`<header><div><small>CHARACTER DESIGN SYSTEM</small><h2 id="library-title">Our cloud companions.</h2><p>Explore the characters, their colors and their motion.</p></div><button class="library-close" aria-label="Close character library">×</button></header><div class="library-grid">${CloudCompanions.cast.map((c,i)=>`<div class="library-item">${cloud(c.id,i)}<strong>${c.id.toUpperCase()}</strong><p>${c.act}</p></div>`).join('')}</div><p>Character design and motion study.</p>`;document.body.append(dialog);
 trigger.onclick=()=>{dialog.showModal();document.body.style.overflow='hidden'};dialog.querySelector('.library-close').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{document.body.style.overflow='';trigger.focus()});dialog.addEventListener('click',e=>{const r=dialog.getBoundingClientRect();if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.close()});
+}
 let timer;function toast(message){document.querySelector('.concept-toast')?.remove();const t=document.createElement('div');t.className='concept-toast';t.setAttribute('role','status');t.textContent=message;document.body.append(t);clearTimeout(timer);timer=setTimeout(()=>t.remove(),4200)}
-const routes={product:'product',services:'services',projects:'projects',gallery:'gallery',pricing:'pricing',blog:'stories',stories:'stories',about:'team',contact:'contact',faq:'faq'};
 // The retained template also navigates on pointer release, before a click event.
 const previewLink='#main a[href]:not([data-home-action]),#main [data-nested-link]';
 let pressedAction;
@@ -29,7 +30,7 @@ window.addEventListener('pointerup', event=>{
   if(event.target.closest(previewLink+',a[data-home-destination]')) event.stopImmediatePropagation();
 },true);
 window.addEventListener('pointercancel',()=>{pressedAction=undefined},true);
-window.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.target.closest('.connect-card')&&e.target.closest('#main a[href]:not([data-home-action]),#main [data-nested-link]')){e.preventDefault();e.stopImmediatePropagation();toast('Homepage concept — destination pages are not connected.')}},true);
+window.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.target.closest('.connect-card')&&e.target.closest('#main a[href]:not([data-home-action]),#main [data-nested-link]')){e.preventDefault();e.stopImmediatePropagation();toast('This link is currently unavailable.')}},true);
 function openHomeDestination(event, link){
   event.preventDefault();
   event.stopImmediatePropagation();
@@ -52,8 +53,8 @@ window.addEventListener('click', event=>{
   }
   openHomeDestination(event, link);
 },true);
-window.addEventListener('click',e=>{const a=e.target.closest('#main a[href]:not([data-home-action]),#main [data-nested-link]');if(!a||a.closest('.connect-card')||!a.getAttribute('href'))return;e.preventDefault();e.stopImmediatePropagation();toast('Homepage concept — destination pages and external links are not connected.');},true);
-window.addEventListener('submit',e=>{if(e.target.id==='portfolio-navigation'||e.target.closest('.connect-card'))return;e.preventDefault();e.stopImmediatePropagation();toast('Concept preview — your message stays on this device and has not been sent.');},true);
+window.addEventListener('click',e=>{const a=e.target.closest('#main a[href]:not([data-home-action]),#main [data-nested-link]');if(!a||a.closest('.connect-card')||!a.getAttribute('href'))return;e.preventDefault();e.stopImmediatePropagation();toast('This link is currently unavailable.');},true);
+window.addEventListener('submit',e=>{if(e.target.id==='portfolio-navigation'||e.target.closest('.connect-card'))return;e.preventDefault();e.stopImmediatePropagation();toast('Open the Contact page to send a message.');},true);
 const visible=new IntersectionObserver(entries=>{for(const e of entries)e.target.classList.toggle('is-resting',!e.isIntersecting)},{rootMargin:'160px'});
 new MutationObserver(()=>document.querySelectorAll('.cloud-character:not([data-observed])').forEach(el=>{el.dataset.observed='';visible.observe(el)})).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('paused',document.hidden));

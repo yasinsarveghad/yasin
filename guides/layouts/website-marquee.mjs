@@ -3,7 +3,7 @@ const assetBase = '/guides/assets/lucas';
 
 export function websiteMarquee({ e, t }) {
   const strip = photographs
-    .map(name => `<img src="${assetBase}/${name}.webp" width="300" height="350" alt="" decoding="async" draggable="false">`)
+    .map(name => `<img src="${assetBase}/${name}.webp" width="300" height="350" alt="" fetchpriority="low" decoding="async" draggable="false">`)
     .join('');
   const pause = e(t('Pause photo strip', 'توقف حرکت نوار عکس‌ها'));
   const resume = e(t('Resume photo strip', 'ادامهٔ حرکت نوار عکس‌ها'));

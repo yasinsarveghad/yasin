@@ -70,18 +70,22 @@ function revealShell() {
     main.querySelector('.av-plans')?.scrollIntoView({behavior: 'instant'});
   }
 }
+function showEntryFallback() {
+  document.body.dataset.entryFallback = '';
+}
 buildDock();
-import('/concept-02/entry-navigation.mjs?v=31').then(({mountEntryNavigation}) => {
+import('/concept-02/entry-navigation.mjs?v=32').then(({mountEntryNavigation}) => {
   updateEntryRoute = mountEntryNavigation({
     dock,
     dialog: document.getElementById('more-panel'),
     navigate,
     openMenu: () => openDialog('more-panel'),
     currentRoute: () => section,
-    onReady: revealShell,
+    onReady: () => delete document.body.dataset.entryFallback,
+    onStyleError: showEntryFallback,
   });
 }).catch(error => {
-  revealShell();
+  showEntryFallback();
   console.error('Unable to load site navigation', error);
 });
 new ResizeObserver(layoutDock).observe(dock);
@@ -261,11 +265,10 @@ document.addEventListener('click',e=>{
   if(b.hasAttribute('data-close')){playSymbol(b);dismissDialog(b.closest('dialog'))}
   if(b.hasAttribute('data-collapse')){setExpanded(false);const more=dock.querySelector('[data-route=more]');more.focus();playSymbol(more)}
   if(b.hasAttribute('data-search')){playSymbol(b);openSearch()}
-  if(b.hasAttribute('data-details'))openDialog('details-panel');
   if(b.hasAttribute('data-theme'))switchTheme(b);
 });
 document.querySelector('.skip-link').addEventListener('click',e=>{e.preventDefault();main.focus()});
-icons();render();
+icons();render();revealShell();
 
 const card=document.querySelector('#more-panel');
 let cardY=0,cardV=0,cardTarget=0,cardFrame=0,cardLast=0,cardClosing=false,drag=null;

@@ -7,6 +7,7 @@ function mountWebsiteMotion(marquee) {
   const relatedCards = [...document.querySelectorAll('.website-service-option')];
   const pauseButton = marquee.querySelector('[data-marquee-pause]');
   const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+  const compact = matchMedia('(max-width: 809px)');
   const running = new Map();
   const heroSpring = 'linear(0, .047 2%, .141 4%, .37 10%, .664 20%, .822 30%, .906 40%, .95 50%, .973 60%, .986 70%, .993 80%, .996 90%, 1)';
   const sectionSpring = 'linear(0, .04 2%, .132 4%, .356 10%, .647 20%, .808 30%, .895 40%, .943 50%, .969 60%, .983 70%, .991 80%, .995 90%, 1)';
@@ -51,7 +52,7 @@ function mountWebsiteMotion(marquee) {
   });
   updateVisibility();
 
-  if (!location.hash && window.scrollY === 0) {
+  if (!compact.matches && !location.hash && window.scrollY === 0) {
     const hero = marquee.closest('.guide-hero');
     reveal(hero?.querySelector('h1'), {distance: 10, delay: 150, hero: true});
     reveal(hero?.querySelector('.guide-lead'), {delay: 100, hero: true});

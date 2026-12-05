@@ -364,6 +364,10 @@ html[dir='rtl'] .gd-specline-gallery-heading h2 { font-size: clamp(2rem, 4.65vw,
   .gd-specline-shots figure:hover { scale: 1.03; z-index: 1; }
 }
 
+@media (max-width: 809px) {
+  .gd-specline-intro { animation: none; }
+}
+
 @keyframes specline-rise {
   from { opacity: var(--specline-reveal-opacity, .35); transform: translateY(var(--specline-reveal-offset)); }
   to { opacity: 1; transform: none; }

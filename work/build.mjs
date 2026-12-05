@@ -49,7 +49,7 @@ function projectPage(project, related, lang) {
     <div class="wk-cover" aria-hidden="true">${artwork(project.id,'hero','fetchpriority="high" decoding="async"')}</div>
     <div class="wk-intro">
       <div class="wk-pills">${[copy.kind,copy.focus].map(tag => `<span class="wk-pill">${lens}<span>${escape(tag)}</span></span>`).join('')}</div>
-      <h1 id="wk-title"${project.id === 'ys' ? ' dir="ltr"' : ''}>${escape(copy.title)}</h1>
+      <h1 id="wk-title">${escape(copy.title)}</h1>
       <p class="wk-lead">${escape(copy.intro)}</p>
     </div>
   </section>
@@ -123,7 +123,7 @@ ${alternateTags(editorialAlternates('work/' + project.slug, url(project.slug)))}
 <link rel="stylesheet" href="/sidefolio/dist/fonts.css">
 <link rel="stylesheet" href="/concept-02/glass-action.css?v=1">
 <link rel="stylesheet" href="/concept-02/site-footer.css?v=text-fade">
-<link rel="stylesheet" href="/work/project.css?v=8">
+<link rel="stylesheet" href="/work/project.css?v=mobile-ready-222">
 <script type="module" src="/concept-02/site-scroll.mjs?v=mobile-locale-221"></script>
 </head>
 <body class="wk-page wk-${project.id}">
@@ -131,7 +131,7 @@ ${alternateTags(editorialAlternates('work/' + project.slug, url(project.slug)))}
 ${projectPage(project,related,'en')}
 <template id="wk-persian">${projectPage(project,related,'fa')}</template>
 <footer class="ys-footer" data-yasin-footer></footer>
-<script defer src="/kaviyan-concept/portfolio-nav.js?v=mobile-locale-221"></script>
+<script defer src="/kaviyan-concept/portfolio-nav.js?v=mobile-ready-222"></script>
 <script type="module" src="/work/project.mjs?v=regional-copy-217"></script>
 <script type="module" src="/concept-02/site-footer.mjs?v=portfolio-routes-219"></script>
 </body>

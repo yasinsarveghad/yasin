@@ -1,4 +1,4 @@
-import {getMarket} from './markets.mjs?v=1';
+import {getMarket} from './markets.mjs?v=2';
 
 const preferredKey = 'yasin-preferred-market';
 const sessionKey = 'yasin-session-market';

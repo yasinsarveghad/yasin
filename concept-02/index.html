@@ -8,16 +8,18 @@
   <link rel="canonical" href="https://yasin.titanaraino.chatgpt.site/">
   <link rel="icon" type="image/svg+xml" sizes="any" href="/concept-02/favicon/favicon.svg?v=yasin-4">
   <link rel="apple-touch-icon" sizes="180x180" href="/concept-02/favicon/favicon-light-180.png?v=yasin-4">
+  <link rel="modulepreload" href="/locales/locale-entry.mjs?v=6">
   <script>
     try {
-      document.documentElement.dataset.theme = localStorage.getItem('yasin-portfolio-theme') ||
+      const requested = new URLSearchParams(location.search).get('theme');
+      document.documentElement.dataset.theme = (['light', 'dark'].includes(requested) ? requested : localStorage.getItem('yasin-portfolio-theme')) ||
         (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     } catch {}
     (async () => {
       let timeout;
       try {
         const destination = await Promise.race([
-          import('/locales/locale-entry.mjs?v=5').then(({entryDestination}) => entryDestination(window)),
+          import('/locales/locale-entry.mjs?v=6').then(({entryDestination}) => entryDestination(window)),
           new Promise(resolve => {timeout = setTimeout(resolve, 2000);}),
         ]);
         if (destination) {
@@ -41,11 +43,19 @@
         location.replace('/templates/' + (product[1] ? product[1] + '/' : '') + location.search);
         return;
       }
-      const source = route === 'home' ? 'home.html?v=portfolio-routes-219' : 'portfolio-shell.html?v=portfolio-routes-219';
+      const source = route === 'home' ? 'home' : 'portfolio-shell';
+      const marker = route === 'home' ? 'data-framer-hydrate-v2' : 'data-dock';
       try {
-        const response = await fetch('/concept-02/' + source);
-        if (!response.ok) throw new Error('Page unavailable');
-        const html = await response.text();
+        const sourcePath = '/concept-02/' + source;
+        const revision = '?v=entry-ready';
+        let response = await fetch(sourcePath + revision);
+        let html = response.ok ? await response.text() : '';
+        if (!html.includes(marker)) {
+          response = await fetch(sourcePath + '.html' + revision);
+          if (!response.ok) throw new Error('Page unavailable');
+          html = await response.text();
+          if (!html.includes(marker)) throw new Error('Page unavailable');
+        }
         document.open();
         document.write(html);
         document.close();

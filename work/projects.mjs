@@ -3,19 +3,19 @@ export const projects = [
   {
     id: 'ys', slug: 'ys-ai-syndicate',
     en: {
-      title: 'YS AI Syndicate', intro: 'An operating concept for AI, connected tools and the people running the business.',
-      kind: 'Founder initiative', role: 'Founder · Systems strategy', focus: 'AI infrastructure',
+      title: 'AI operations workspace', intro: 'A workspace for coordinating AI tools, people and approvals.',
+      kind: 'Independent project', role: 'Systems strategy and design', focus: 'AI infrastructure',
       brief: 'How could a business coordinate its AI tools and workflows from a single operating view?',
       story: [
         'A growing set of automations needs a shared way to see what is happening, assign responsibility and follow up on exceptions.',
-        'The concept brings activity, approvals and system health into a command center. Routine work stays visible, and decisions that need a person get a clear handoff.',
+        'The design brings activity, approvals and system health into a command center. Routine work stays visible, and decisions that need a person get a clear handoff.',
         'This is my independent initiative. The artwork illustrates the direction and gives the next round of prototyping a concrete starting point.',
       ],
-      views: ['Command center', 'Platform concept', 'Infrastructure study'],
+      views: ['Command center', 'Platform design', 'Infrastructure study'],
     },
     fa: {
-      title: 'YS AI Syndicate', intro: 'طرحی برای هماهنگ‌کردن هوش مصنوعی، ابزارهای متصل و آدم‌هایی که کسب‌وکار را اداره می‌کنند.',
-      kind: 'ابتکار شخصی', role: 'بنیان‌گذار و طراح سیستم', focus: 'زیرساخت هوش مصنوعی',
+      title: 'محیط مدیریت عملیات هوش مصنوعی', intro: 'فضایی برای هماهنگی ابزارهای هوش مصنوعی، اعضای تیم و تأییدها.',
+      kind: 'پروژهٔ مستقل', role: 'استراتژی و طراحی سیستم', focus: 'زیرساخت هوش مصنوعی',
       brief: 'یک کسب‌وکار چطور می‌تواند ابزارهای هوش مصنوعی و گردش‌کارهایش را از یک نمای مشترک هماهنگ کند؟',
       story: [
         'با بیشتر شدن اتوماسیون‌ها، تیم به راهی مشترک برای دیدن وضعیت، تعیین مسئول و پیگیری موارد استثنا نیاز دارد.',
@@ -36,7 +36,7 @@ export const projects = [
         'I map the trigger, checks and destination, then separate fixed rules from decisions that need context or review. An exception has an owner and a clear next step.',
         'The visuals illustrate how a workflow can be mapped and communicated. They are studies of the approach, with each implementation scoped around the team’s tools and approvals.',
       ],
-      views: ['Workflow concept', 'Flow builder study', 'Connected steps'],
+      views: ['Workflow design overview', 'Flow builder study', 'Connected steps'],
     },
     fa: {
       title: 'اتوماسیون گردش‌کار', intro: 'کارهای تکراری را به ابزارها و آدم‌هایی وصل کنیم که فرایند را پیش می‌برند.',
@@ -59,9 +59,9 @@ export const projects = [
       story: [
         'The audience and task come first: a customer looking for an answer, an operator reviewing a case or a teammate preparing a draft.',
         'I define the knowledge sources, the tools the assistant can use and the moments that need human approval. Example conversations help make the boundaries concrete.',
-        'The images show an assistant interface and conceptual studies. The project scope determines what the assistant can do and how that behavior should be tested.',
+        'The images show an assistant interface and design studies. The project scope determines what the assistant can do and how that behavior should be tested.',
       ],
-      views: ['Assistant concept', 'Conversation study', 'System illustration'],
+      views: ['Assistant interface', 'Conversation study', 'System illustration'],
     },
     fa: {
       title: 'سیستم‌ها و دستیارهای هوش مصنوعی', intro: 'دستیار را حول کاری طراحی کنیم که واقعاً باید انجام بدهد.',
@@ -70,9 +70,9 @@ export const projects = [
       story: [
         'از کاربر و نیازش شروع می‌کنم. ممکن است مشتری دنبال پاسخ باشد، اپراتور پرونده‌ای را بررسی کند یا همکار بخواهد پیش‌نویسی آماده کند.',
         'منابع دانش، ابزارهای مجاز و مرحله‌هایی را که به تأیید انسان نیاز دارند مشخص می‌کنم. گفتگوهای نمونه کمک می‌کنند این مرزها روشن شوند.',
-        'تصاویر یک رابط دستیار و مطالعات مفهومی آن را نشان می‌دهند. محدودهٔ پروژه تعیین می‌کند دستیار چه کاری مجاز است انجام دهد و رفتارش چطور آزمایش شود.',
+        'تصاویر رابط دستیار و مطالعات طراحی آن را نشان می‌دهند. محدودهٔ پروژه تعیین می‌کند دستیار چه کاری مجاز است انجام دهد و رفتارش چطور آزمایش شود.',
       ],
-      views: ['طرح دستیار', 'مطالعهٔ گفتگو', 'تصویر مفهومی سیستم'],
+      views: ['رابط دستیار', 'مطالعهٔ گفتگو', 'نمایی از سیستم'],
     },
   },
   {
@@ -86,7 +86,7 @@ export const projects = [
         'I shape the content hierarchy, build reusable interface patterns and refine high-value interactions across widths and input methods.',
         'The imagery collects layout and interface studies. It shows how content, typography and interaction can work together across devices.',
       ],
-      views: ['Responsive web concept', 'Interface study', 'Device composition'],
+      views: ['Responsive website design', 'Interface study', 'Device composition'],
     },
     fa: {
       title: 'وب‌سایت‌ها و رابط‌ها', intro: 'از اولین نگاه تا قدم بعدی، مسیر روشنی برای بازدیدکننده بسازیم.',
@@ -111,7 +111,7 @@ export const projects = [
         'I map the current process, name the constraints and prioritize opportunities. The first scope has a realistic outcome and an owner who can review it.',
         'These views represent the planning artifacts: a process map, a shared planning workspace and a way to think about the layers of the system.',
       ],
-      views: ['System map concept', 'Planning workspace', 'Architecture illustration'],
+      views: ['System map', 'Planning workspace', 'Architecture illustration'],
     },
     fa: {
       title: 'استراتژی سیستم‌های کسب‌وکار', intro: 'پیش از تصمیم دربارهٔ ساخت، مسئلهٔ کسب‌وکار را تعریف کنیم.',
@@ -122,7 +122,7 @@ export const projects = [
         'فرایند فعلی و محدودیت‌ها را مشخص می‌کنم و فرصت‌ها را اولویت می‌دهم. محدودهٔ اول یک نتیجهٔ عملی و یک مسئول برای بازبینی دارد.',
         'این نماها ابزارهای برنامه‌ریزی را نشان می‌دهند: نقشهٔ فرایند، فضای کار مشترک و لایه‌های معماری سیستم.',
       ],
-      views: ['طرح نقشهٔ سیستم', 'فضای برنامه‌ریزی', 'تصویر معماری'],
+      views: ['نقشهٔ سیستم', 'فضای برنامه‌ریزی', 'تصویر معماری'],
     },
   },
   {

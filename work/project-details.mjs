@@ -1,7 +1,7 @@
 // Format, methods, output and three highlights, in English and Persian.
 export const details = {
   ys: [
-    ['Platform concept','طرح پلتفرم'],
+    ['Platform study','مطالعهٔ طراحی پلتفرم'],
     ['Activity views · Approval queues · Workflow maps','نمای فعالیت‌ها، صف تأیید و نقشهٔ گردش‌کار'],
     ['An operating view that brings activity, approvals and system health together.','یک نمای عملیاتی که فعالیت‌ها، تأییدها و سلامت سیستم را کنار هم می‌آورد.'],
     ['Activity','فعالیت‌ها','See work across connected tools.','کارها را در ابزارهای متصل ببینید.'],

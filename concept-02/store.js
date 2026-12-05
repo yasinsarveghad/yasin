@@ -75,11 +75,12 @@ const spotlightPicks = [
   { id: 'mindspring', label: ['Trend', 'ترند'], icon: '<path d="m3 17 6-6 4 4 7-8m-6 0h6v6"/>' },
 ].map(pick => ({ ...pick, product: catalog.find(product => product.id === pick.id) }));
 const spotlightWallpapers = [
-  ['light-wide', 'dark-wide'],
-  ['violet-wide', 'mint-wide'],
-  ['crimson-wide', 'frost-wide'],
-  ['neon-wide', 'rose-wide'],
-].map(pair => pair.map(name => root + 'store-assets/catalog-banner-' + name + '.webp'));
+  ['light', 'dark'],
+  ['violet', 'mint'],
+  ['crimson', 'frost'],
+  ['neon', 'rose'],
+];
+const wallpaperUrl = (name, compact = false) => root + 'store-assets/catalog-banner-' + name + (compact ? '-mobile.webp' : '-wide.webp');
 const price=p=>p.price?formatPrice(p.price):t('Free','رایگان');
 const licenseAmount = (product, license) => product.price + (license === 'studio' ? 40 : 0);
 const arrow='<span aria-hidden="true">↗</span>';
@@ -142,7 +143,7 @@ function collections() {
       const images = standalone ? catalog.flatMap((item,i) => item.category === name ? [i] : []) : [];
       const sequence = images.length === 3 ? [images[0], images[1], images[2], images[1]] : images;
       const rowFor = (row,offset) => standalone ? row.map((_,i) => sequence[(i+offset)%sequence.length]) : row;
-      return `<article class="collection-feature ys-reveal">
+      return `<article class="collection-feature ys-reveal"${!standalone || second.length ? ' data-market-reel' : ''}>
       <div class="collection-copy">
         <h2>${topic ? t(...topic.heading) : t(`Explore ${name} Templates`, `قالب‌های ${name} را ببینید`)}</h2>
         <p>${topic ? t(...topic.description) : t(`Browse the ${name} collection and find a starting point for your next website.`, `مجموعهٔ ${name} را مرور کنید و برای وب‌سایت بعدی خود قالبی پیدا کنید.`)}</p>
@@ -160,7 +161,7 @@ function collections() {
   </section>`;
 }
 const faqItems=()=>[
-[t('What is in this collection?','این مجموعه چیست؟'),t('This is a preview catalog inspired by the Marketly reference. Products, prices and license choices demonstrate the store experience; they are not yet a live offer.','این کاتالوگ نمونه برای نمایش تجربه فروشگاه، با الهام از مرجع Marketly است. محصولات، قیمت‌ها و مجوزها فعلاً نمونه هستند و پیشنهاد فروش فعال نیستند.')],
+[t('What is in this collection?','این مجموعه چیست؟'),t('Explore the templates and compare their preview prices and license options. Checkout saves a draft on this device.','قالب‌ها، قیمت‌های نمایش‌داده‌شده و گزینه‌های مجوز را مقایسه کنید. در مرحلهٔ تسویه می‌توانید پیش‌نویس سفارش را روی همین دستگاه ذخیره کنید.')],
 [t('What is included with a template?','همراه هر قالب چه چیزی دریافت می‌کنم؟'),t('Each product page shows its preview, platform, layouts and sample license options. Final downloadable files will be connected when the store is ready to sell.','در صفحه هر محصول پیش‌نمایش، پلتفرم، چیدمان و مجوزهای نمونه را می‌بینید. فایل قابل دانلود هنگام فعال‌شدن فروشگاه متصل می‌شود.')],
 [t('Can I use it for a client project?','برای پروژه مشتری هم می‌توانم استفاده کنم؟'),t('Choose a personal or studio license in the order preview. The final usage terms must be confirmed before a real purchase.','در پیش‌نمایش سفارش، مجوز شخصی یا استودیو را انتخاب کنید. شرایط استفاده نهایی باید قبل از خرید واقعی تأیید شود.')],
 [t('Can I customize the design?','می‌توانم طراحی را تغییر بدهم؟'),t('The collection is organized around editable layouts, typography and reusable components. Check the platform on each product before choosing.','این مجموعه بر پایه چیدمان قابل ویرایش، تایپوگرافی و کامپوننت‌های قابل استفاده مجدد است. قبل از انتخاب، پلتفرم هر محصول را بررسی کنید.')],
@@ -203,7 +204,7 @@ function spotlightMarkup() {
 }
 function spotlightWallpaper(index) {
   const [light, dark] = spotlightWallpapers[index];
-  return `<span ${index === 0 ? 'data-current' : ''} style="--spotlight-light-image:url('${light}');--spotlight-dark-image:url('${dark}')"></span>`;
+  return `<span ${index === 0 ? 'data-current' : ''} style="--spotlight-light-image:url('${wallpaperUrl(light)}');--spotlight-dark-image:url('${wallpaperUrl(dark)}');--spotlight-mobile-light-image:url('${wallpaperUrl(light, true)}');--spotlight-mobile-dark-image:url('${wallpaperUrl(dark, true)}')"></span>`;
 }
 function mountSpotlightOptics(link, options) {
   const glass = link.querySelector('.market-spotlight-glass');
@@ -275,6 +276,7 @@ function startSpotlight(link) {
   const viewport = link.querySelector('.market-spotlight-window');
   const wallpapers = link.parentElement.querySelector('.market-hero-art').children;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const compact = matchMedia('(max-width: 599px)');
   const events = new AbortController();
   const options = {signal: events.signal};
   const connection = navigator.connection;
@@ -318,10 +320,11 @@ function startSpotlight(link) {
     const currentSequence = ++sequence;
     const next = (index + 1) % spotlightPicks.length;
     const dark = document.documentElement.dataset.theme === 'dark' || document.body.classList.contains('dark');
-    const loaded = await loadWallpaper(spotlightWallpapers[next][Number(dark)]);
+    const mobile = compact.matches;
+    const loaded = await loadWallpaper(wallpaperUrl(spotlightWallpapers[next][Number(dark)], mobile));
     if (currentSequence !== sequence || events.signal.aborted) return;
     const currentTheme = document.documentElement.dataset.theme === 'dark' || document.body.classList.contains('dark');
-    if (!loaded || currentTheme !== dark || limitedMotion() || !visible || document.hidden) { restart(); return; }
+    if (!loaded || currentTheme !== dark || compact.matches !== mobile || limitedMotion() || !visible || document.hidden) { restart(); return; }
     settle();
     const previous = wallpapers[index];
     const samplePrevious = sampledWallpapers?.[index];
@@ -719,7 +722,17 @@ function productMarkup(id) {
     ${standalone ? '' : footer()}
   </div>`;
 }
-function observe(){observer?.disconnect();observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('is-visible');observer.unobserve(e.target)}}),{threshold:.04});host.querySelectorAll('.ys-reveal:not(.is-visible)').forEach(el=>observer.observe(el));}
+function observe() {
+  observer?.disconnect();
+  observer = new IntersectionObserver(entries => {
+    for (const {target, isIntersecting} of entries) {
+      if (target.hasAttribute('data-market-reel')) target.toggleAttribute('data-market-reel-playing', isIntersecting);
+      else if (isIntersecting) observer.unobserve(target);
+      if (isIntersecting) target.classList.add('is-visible');
+    }
+  }, {threshold:.04});
+  host.querySelectorAll('.ys-reveal:not(.is-visible), [data-market-reel]').forEach(element => observer.observe(element));
+}
 function results(resetLimit = true) {
   if (resetLimit) catalogLimit = catalogPageSize;
   const grid = host?.querySelector('#market-grid');

@@ -55,10 +55,10 @@ for (const lang of ['en', 'fa']) {
   <link rel="stylesheet" href="/concept-02/design.css?v=mobile-locale-221">
   <link rel="stylesheet" href="/concept-02/entry-navigation.css?v=21">
   <link rel="stylesheet" href="/concept-02/route-wave.css?v=4">
-  <link rel="stylesheet" href="/concept-02/avanza-store.css?v=2">
+  <link rel="stylesheet" href="/concept-02/avanza-store.css?v=mobile-ready-222">
   <link rel="stylesheet" href="/kaviyan-concept/faq.css?v=question-box">
-  <link rel="stylesheet" href="/concept-02/services-page.css?v=reference-motion">
-  <link rel="stylesheet" href="/concept-02/connect-card.css?v=header-actions">
+  <link rel="stylesheet" href="/concept-02/services-page.css?v=mobile-ready-222">
+  <link rel="stylesheet" href="/concept-02/connect-card.css?v=mobile-ready-222">
   <link rel="stylesheet" href="/concept-02/offer-card.css?v=service-card-minimal">
   <link rel="stylesheet" href="/concept-02/site-footer.css?v=text-fade">
   <link rel="stylesheet" href="/concept-02/section-tags.css?v=1">
@@ -66,12 +66,12 @@ for (const lang of ['en', 'fa']) {
   <script defer src="/concept-02/shell-context.js?v=guide-locale"></script>
   <script defer src="/concept-02/route-wave.js?v=4"></script>
   <script defer src="/kaviyan-concept/faq.js?v=2"></script>
-  <script defer src="/kaviyan-concept/portfolio-nav.js?v=mobile-locale-221"></script>
+  <script defer src="/kaviyan-concept/portfolio-nav.js?v=mobile-ready-222"></script>
   <script defer src="/concept-02/service-catalog.js?v=offerings-2"></script>
   <script defer src="/concept-02/service-guide-routes.js?v=1"></script>
-  <script defer src="/concept-02/services-page.js?v=portfolio-routes-219"></script>
+  <script defer src="/concept-02/services-page.js?v=mobile-ready-222"></script>
   <script defer src="/design-system/cloud-companions/characters.js"></script>
-  <script defer src="/concept-02/companion.js?v=mobile-locale-221"></script>
+  <script defer src="/concept-02/companion.js?v=mobile-ready-222"></script>
   <script type="module" src="/concept-02/site-footer.mjs?v=portfolio-routes-219"></script>
   <script type="module" src="/concept-02/site-scroll.mjs?v=mobile-locale-221"></script>
   <script>

@@ -330,7 +330,10 @@ html[dir='rtl'] .arvio-feature--reverse .arvio-visual-frame > div { transform: p
   }
 }
 @keyframes arvio-hero-in {
-  from { opacity: .02; translate: var(--arvio-entry-x, 150px) 0; }
+  from {
+    opacity: var(--arvio-entry-opacity, .02);
+    translate: var(--arvio-entry-x, 150px) var(--arvio-entry-y, 0px);
+  }
 }
 @keyframes arvio-hero-copy { from { opacity: .65; transform: translateY(32px); } }
 @keyframes arvio-signals-slide { to { transform: translateX(var(--arvio-track-offset,-50%)); } }
@@ -350,15 +353,20 @@ html[dir='rtl'] .arvio-feature--reverse .arvio-visual-frame > div { transform: p
   .arvio-hero { grid-template-columns: minmax(0,1fr); gap: 18px; }
   .arvio-hero-copy { inline-size: min(100%, 550px); }
   .arvio-hero-media { inline-size: min(100%, 640px); margin-inline: auto; }
-  .arvio-hero-frame { --arvio-entry-x: 46px; --arvio-perspective: perspective(1500px) rotateX(4deg); }
-  html[dir='rtl'] .arvio-hero-frame { --arvio-entry-x: -46px; }
+  html[dir] .arvio-hero-frame {
+    --arvio-entry-x: 0px;
+    --arvio-entry-y: 8px;
+    --arvio-entry-opacity: .8;
+    --arvio-perspective: perspective(1500px) rotateX(4deg);
+  }
+  .arvio-hero-frame { animation-duration: 360ms; animation-delay: 0ms; }
 }
 @media (max-width: 650px) {
   .arvio-hero { padding-block: clamp(38px,12vw,80px) 25px; }
   .arvio-hero h1 { font-size: clamp(2.36rem,12.5cqi,4.4rem); }
   html[dir='rtl'] .arvio-hero h1 { font-size: clamp(1.95rem,11.1cqi,3.9rem); }
   .arvio-hero-media { padding: 9px 4px 17px; }
-  .arvio-hero-frame { --arvio-perspective: none; }
+  html[dir] .arvio-hero-frame { --arvio-perspective: none; }
   .arvio-guide .arvio-heading { display: grid; align-items: start; gap: 8px; }
   .arvio-guide :is(.arvio-heading h2,.arvio-heading>p) { max-inline-size: none; }
   .arvio-guide .arvio-heading p { margin: 0; }

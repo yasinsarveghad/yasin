@@ -4,7 +4,7 @@ import {whenHomeReady} from './home-ready.mjs?v=1';
 const artwork = '/concept-02/work-assets/artwork/';
 const portfolio = route => '/' + route + '/';
 const projects = [
-  ['ys-ai-syndicate', 'ys', 'AI operations workspace', 'طرحی برای هماهنگی ابزارهای هوش مصنوعی و تیم‌ها در یک محیط.', 'An operating concept for AI, connected tools and the people running the business.', 'محیط مدیریت عملیات هوش مصنوعی'],
+  ['ys-ai-syndicate', 'ys', 'AI operations workspace', 'فضایی برای هماهنگی ابزارهای هوش مصنوعی، اعضای تیم و تأییدها.', 'A workspace for coordinating AI tools, people and approvals.', 'محیط مدیریت عملیات هوش مصنوعی'],
   ['workflow-automation', 'automation', 'Workflow automation', 'اتصال کارهای تکراری به ابزارها و افراد مسئول.', 'Connect repetitive tasks to the tools and people that keep work moving.', 'اتوماسیون گردش‌کار'],
   ['ai-systems-and-assistants', 'ai', 'AI systems & assistants', 'طراحی دستیار متناسب با کاری که باید انجام بدهد.', 'Design the assistant around the work it needs to do.', 'سیستم‌ها و دستیارهای هوش مصنوعی'],
   ['websites-and-interfaces', 'web', 'Websites & interfaces', 'مسیر روشن از اولین برخورد تا اقدام بعدی.', 'Give visitors a clear path from first impression to the next useful step.', 'وب‌سایت و رابط کاربری'],

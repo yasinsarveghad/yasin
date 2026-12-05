@@ -10,18 +10,13 @@ html[lang=fa] :is(p,h1,h2,h3,h4,h5)[dir=auto]{direction:rtl}
 html[lang=fa] [data-localized] span{white-space:normal!important}
 html[lang=fa] p[data-localized]{line-height:1.8!important}
 html[lang=fa] :is(h1,h2,h3)[data-localized]{line-height:1.45!important}
-html[lang=fa] .te-copy{direction:rtl;width:58%}
-html[lang=fa] .te-word{line-height:1.2;font-size:clamp(96px,9vw,180px)}
-html[lang=fa] .te-copy h1{font-size:clamp(26px,2.5vw,46px);line-height:1.6!important;white-space:normal;text-wrap:balance}
-html[lang=fa] .te-stage,html[lang=fa] .te-tray,html[lang=fa] [data-framer-name=Fan],html[lang=fa] #timeline{direction:ltr}
-html[lang=fa] #hero-track h1{font-size:clamp(44px,7vw,110px)!important}
+html[lang=fa] html[lang=fa] [data-framer-name=Fan],html[lang=fa] #timeline{direction:ltr}
 html[lang=fa] #hero-track [data-framer-name="Line 2"]{direction:rtl}
 html[lang=fa] [data-framer-component-type=RichTextContainer]{min-width:0}
 html[lang=fa] input[type=email],html[lang=fa] input[type=url],html[lang=fa] input[type=tel],html[lang=fa] pre,html[lang=fa] code{direction:ltr;text-align:left;unicode-bidi:isolate}
 html[lang=fa] textarea,html[lang=fa] input[type=text]{text-align:start}
 html[lang=fa] .concept-library,html[lang=fa] .concept-toast{direction:rtl;text-align:right}
-@media(max-width:1099px){html[lang=fa] .te-copy{width:90%}html[lang=fa] .te-word{font-size:120px}html[lang=fa] .te-copy h1{font-size:27px}}
-@media(max-width:599px){.language-toggle{top:14px;left:14px;width:144px;height:40px;padding:4px;gap:2px}.language-toggle button{width:66px;height:30px;gap:5px;font-size:11px}.language-toggle svg{width:24px;height:18px}.language-selection{left:4px;top:4px;width:66px;height:30px}.language-toggle[data-language=fa] .language-selection{transform:translateX(68px)}body>.concept-library-button{max-width:calc(100% - 180px);font-size:8px!important;padding:9px 10px!important}html[lang=fa] .te-copy{width:calc(100% - 32px)}html[lang=fa] .te-word{font-size:100px;margin-bottom:10px}html[lang=fa] .te-copy h1{font-size:22px;line-height:1.6!important}html[lang=fa] .te-scene[data-scene=portraits] .te-person-right{top:250px}}
+@media(max-width:599px){.language-toggle{top:14px;left:14px;width:144px;height:40px;padding:4px;gap:2px}.language-toggle button{width:66px;height:30px;gap:5px;font-size:11px}.language-toggle svg{width:24px;height:18px}.language-selection{left:4px;top:4px;width:66px;height:30px}.language-toggle[data-language=fa] .language-selection{transform:translateX(68px)}body>.concept-library-button{max-width:calc(100% - 180px);font-size:8px!important;padding:9px 10px!important}html[lang=fa] .te-scene[data-scene=portraits] .te-person-right{top:250px}}
 @media(prefers-reduced-motion:reduce){.language-toggle button,.language-selection{transition:none}}
 /* Pre-rendered third-party regions retain their source text until hydration. */
 html[lang=fa] #main [data-fa-overlay]{font-size:0!important;line-height:0!important;color:transparent!important}

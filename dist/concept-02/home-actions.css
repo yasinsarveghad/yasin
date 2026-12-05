@@ -58,3 +58,39 @@ html[lang="fa"] #main .home-action { font-family: Vazirmatn, Tahoma, sans-serif;
 #main #contact [data-framer-name="Team"] img {
   display: none !important;
 }
+
+@media (max-width: 809px) {
+  #main :is(h1, h2).framer-text,
+  #main [data-framer-name="Heading"] > p.framer-text {
+    max-inline-size: 100%;
+    min-inline-size: 0;
+    font-size: clamp(29px, 8.6vw, 46px) !important;
+    line-height: 1.12 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+  #main:dir(rtl) :is(h1, h2).framer-text,
+  #main:dir(rtl) [data-framer-name="Heading"] > p.framer-text {
+    line-height: 1.38 !important;
+    letter-spacing: normal !important;
+  }
+  #main #hero-track { block-size: 260svh; }
+  #main #hero-stage { block-size: 100svh; min-block-size: min(440px, 116svh); }
+  #main #hero-intro { padding-block-start: clamp(30px, 10svh, 70px); }
+  #main #hero-intro [data-framer-name="Headline"] { inline-size: 100%; min-inline-size: 0; }
+  #main #hero-intro [data-framer-name^="Line "] { max-inline-size: 100%; min-inline-size: 0; flex-wrap: wrap; }
+  #main #hero-intro [data-framer-name^="Line "] .framer-text {
+    font-size: clamp(28px, 9.2vw, 52px) !important;
+    line-height: 1.13 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+  #main:dir(rtl) #hero-intro [data-framer-name^="Line "] .framer-text { line-height: 1.36 !important; }
+  #main #hero-intro :is(h2, [data-framer-name="Body"] p) span {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+  }
+  #main #hero-intro [data-framer-name="Body"] p span { white-space: normal !important; }
+}

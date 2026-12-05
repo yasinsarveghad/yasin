@@ -255,6 +255,8 @@ body.store-active .page-frame{width:min(1280px,calc(100% - 240px))}body.store-ac
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: normal;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 .market-hero p {
   color: var(--market-hero-description);
@@ -428,5 +430,15 @@ body.store-active .page-frame{width:min(1280px,calc(100% - 240px))}body.store-ac
   .market-hero { padding-block: 80px; }
   .ys-market .market-hero h1 { font-size: clamp(32px, 7.5vw, 40px); }
 }
+@media (max-width: 599px) {
+  .market-hero-art > :is([data-current], [data-incoming]) {
+    background-image: var(--spotlight-mobile-light-image, var(--spotlight-light-image));
+  }
+  :is(html[data-theme=dark], body.dark) .market-hero-art > :is([data-current], [data-incoming]) {
+    background-image: var(--spotlight-mobile-dark-image, var(--spotlight-dark-image));
+  }
+}
+.collection-feature .collection-reel { animation-play-state: paused; }
+body:not(.market-store-page) .collection-feature[data-market-reel-playing] .collection-reel { animation-play-state: running; }
 
 .market-catalog-action[hidden] { display: none; }

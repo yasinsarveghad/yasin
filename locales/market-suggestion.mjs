@@ -1,5 +1,5 @@
-import {chooseEntryLocale} from './locale-entry.mjs?v=5';
-import {preferredLocale} from './locale-preference.mjs?v=1';
+import {chooseEntryLocale} from './locale-entry.mjs?v=6';
+import {preferredLocale} from './locale-preference.mjs?v=2';
 import {directoryLanguages, directoryPath, getMarket} from './markets.mjs?v=2';
 
 const directories = new Set(Object.keys(directoryLanguages).map(directoryPath));

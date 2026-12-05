@@ -69,7 +69,7 @@ function mountMotion(guide) {
     if (!canAnimate() || (!isHero && narrow.matches) || !target.animate || target.matches(':focus-within')) return;
     const cursor = target.hasAttribute('data-flowlink-hero-mark');
     if (cursor && narrow.matches) return;
-    const distance = isHero ? (narrow.matches ? 20 : 160) : 95;
+    const distance = isHero ? 160 : 95;
     const inline = target.hasAttribute('data-flowlink-reveal-inline');
     const direction = document.documentElement.dir === 'rtl' ? -1 : 1;
     // The presence chips drift via CSS translate, independently of this entrance scale.
@@ -112,7 +112,7 @@ function mountMotion(guide) {
     }
   });
   for (const element of guide.querySelectorAll('[data-flowlink-reveal]')) entrance.observe(element);
-  if (!location.hash && window.scrollY === 0) {
+  if (!narrow.matches && !location.hash && window.scrollY === 0) {
     guide.querySelectorAll('[data-flowlink-enter]').forEach(element => reveal(element,true));
   }
 

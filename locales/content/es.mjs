@@ -91,10 +91,10 @@ export default {
     title: 'Proyectos y estudios de diseño',
     lead: 'Explora cómo se plantean sistemas de IA, interfaces, integraciones y herramientas pensadas para el trabajo diario.',
     entries: {
-      'ys-ai-syndicate': ['Espacio de operaciones con IA', 'Un concepto operativo para coordinar herramientas de IA, flujos y decisiones de equipo.', [
-        'El concepto parte de una pregunta: ¿cómo se puede saber qué está ocurriendo cuando las automatizaciones y los asistentes se reparten entre varias herramientas?',
+      'ys-ai-syndicate': ['Espacio de operaciones con IA', 'Un espacio de trabajo para coordinar herramientas de IA, personas y aprobaciones.', [
+        'El estudio parte de una pregunta: ¿cómo se puede saber qué está ocurriendo cuando las automatizaciones y los asistentes se reparten entre varias herramientas?',
         'La propuesta reúne actividad, aprobaciones y salud del sistema en una vista operativa. Hace visibles las tareas de rutina y asigna un punto de revisión a las que requieren criterio.',
-        'Las imágenes muestran la dirección del concepto y sirven de base para una siguiente ronda de prototipos.',
+        'Las imágenes muestran la dirección del diseño y sirven de base para la siguiente ronda de prototipos.',
       ]],
       'workflow-automation': ['Automatización de flujos de trabajo', 'Conecta tareas repetitivas con las herramientas y las personas que hacen avanzar el trabajo.', [
         'El punto de partida es una solicitud real. Su recorrido muestra dónde se copian datos, en qué momento se atasca el trabajo y quién decide el siguiente paso.',
@@ -104,7 +104,7 @@ export default {
       'ai-systems-and-assistants': ['Sistemas y asistentes de IA', 'Un estudio de diseño sobre asistentes con una tarea, unas fuentes y unos límites claros.', [
         'Una pregunta de un cliente, la revisión de un caso o la preparación de un borrador requieren experiencias distintas. La tarea y la persona que la realiza orientan el diseño.',
         'Las conversaciones de ejemplo ayudan a decidir qué fuentes usar, qué herramientas puede utilizar el asistente y cuándo debe intervenir una persona.',
-        'Las imágenes recogen un concepto de interfaz y estudios del sistema. El alcance del proyecto define las capacidades concretas y cómo se comprueban.',
+        'Las imágenes muestran una interfaz y estudios del sistema. El alcance del proyecto define las capacidades concretas y cómo se comprueban.',
       ]],
       'websites-and-interfaces': ['Sitios web e interfaces', 'Una ruta clara desde la primera visita hasta la siguiente acción útil.', [
         'El estudio parte de la pregunta del visitante y la acción que le resultará útil después. Ambas decisiones definen la estructura antes del diseño visual.',

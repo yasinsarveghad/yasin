@@ -1,4 +1,4 @@
-import {getMarket, markets} from './markets.mjs?v=1';
+import {getMarket, markets} from './markets.mjs?v=2';
 
 // These two artwork variants match the original language switcher.
 const originalFlags = {

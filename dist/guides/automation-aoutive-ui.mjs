@@ -73,6 +73,7 @@ function mountMotion(root) {
   if (!('IntersectionObserver' in window)) return;
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const compact = matchMedia('(max-width: 809px)');
   const connection = navigator.connection;
   const control = root.querySelector('[data-aoutive-motion]');
   const regions = Array.from(root.querySelectorAll('[data-aoutive-motion-region]'), element => ({
@@ -133,7 +134,8 @@ function mountMotion(root) {
       return;
     }
 
-    if (region.visible && !document.hidden && (playing || art?.dataset.aoutiveSvg.endsWith('/stack.svg')) && !(connection?.saveData && consent !== true)) {
+    const ready = !compact.matches || region.elapsed >= region.start;
+    if (ready && region.visible && !document.hidden && (playing || art?.dataset.aoutiveSvg.endsWith('/stack.svg')) && !(connection?.saveData && consent !== true)) {
       loadSvg(art);
     }
     if (!playing) {
@@ -198,7 +200,7 @@ function mountMotion(root) {
   reduced.addEventListener?.('change', updateMotion);
   connection?.addEventListener?.('change', updateMotion);
   updateMotion();
-  mountEntrances(root, reduced, enabled);
+  mountEntrances(root, reduced, enabled, compact);
 }
 
 async function loadSvg(art) {
@@ -223,7 +225,7 @@ async function loadSvg(art) {
   }
 }
 
-function mountEntrances(root, reduced, enabled) {
+function mountEntrances(root, reduced, enabled, compact) {
   const active = new Map();
   const springs = new Map();
 
@@ -291,7 +293,7 @@ function mountEntrances(root, reduced, enabled) {
     return words;
   }
 
-  if (enabled() && !document.hidden && !location.hash && typeof root.animate === 'function') {
+  if (!compact.matches && enabled() && !document.hidden && !location.hash && typeof root.animate === 'function') {
     root.querySelectorAll('[data-aoutive-words]').forEach(element => {
       const [delay, stagger] = element.dataset.aoutiveWords.split(',').map(Number);
       splitWords(element).forEach((word, index) => enter(word, 10, delay + index * stagger, 400, 10));

@@ -1,4 +1,4 @@
-import {getMarket, markets} from './markets.mjs?v=1';
+import {getMarket, markets} from './markets.mjs?v=2';
 
 // IANA zones and browser aliases in the markets the site serves. Using only
 // named zones avoids assigning one country to all places with the same offset.

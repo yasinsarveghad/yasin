@@ -1,5 +1,5 @@
 import {marketDirectoryContext} from '../concept-02/legacy-market-route.mjs?v=7';
-import {wireLocaleChoices} from './locale-preference.mjs?v=1';
+import {wireLocaleChoices} from './locale-preference.mjs?v=2';
 import {getMarket, routeFor} from './markets.mjs?v=2';
 
 const suggestionLabels = {en: 'Suggested', fa: 'پیشنهادشده', es: 'Sugerido', de: 'Vorgeschlagen',

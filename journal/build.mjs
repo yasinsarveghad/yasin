@@ -108,7 +108,7 @@ ${(path===journal||post)?'<link rel="stylesheet" href="/concept-02/glass-action.
 <link rel="stylesheet" href="/concept-02/site-footer.css?v=text-fade">
 <script defer src="/concept-02/route-wave.js?v=4"></script>
 <script defer src="/concept-02/shell-context.js"></script>
-<script defer src="/kaviyan-concept/portfolio-nav.js?v=mobile-locale-221"></script>
+<script defer src="/kaviyan-concept/portfolio-nav.js?v=mobile-ready-222"></script>
 <script type="module" src="/journal/journal.mjs?v=regional-copy-217"></script>
 <script type="module" src="/concept-02/site-footer.mjs?v=portfolio-routes-219"></script>
 </head>

@@ -1,9 +1,9 @@
-import {detectMarket, detectedCountry} from './locale-detection.mjs?v=1';
-import {preferredLocale, rememberSessionLocale, sessionLocale} from './locale-preference.mjs?v=1';
+import {detectMarket, detectedCountry} from './locale-detection.mjs?v=2';
+import {preferredLocale, rememberSessionLocale, sessionLocale} from './locale-preference.mjs?v=2';
 import {directoryLanguages, getMarket, routeFor} from './markets.mjs?v=2';
 import {isLegacyOrderPreview, isPortfolioEntry, portfolioLocation} from './portfolio-routes.mjs?v=2';
 
-const deadline = 750;
+const deadline = 500;
 
 export async function firstPartyCountry(view, limit = deadline) {
   const operation = new AbortController();

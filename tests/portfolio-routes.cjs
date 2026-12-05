@@ -14,11 +14,11 @@ test('clean alias output leaves existing service, guide, journal and product det
   const docs = routeAliasDocuments(origin, localePaths);
   const byPath = new Map(docs);
   assert.equal(byPath.size, docs.length);
-  for (const name of ['/about/', '/contact/', '/work/', '/guides/', '/services/', '/services/software/', '/fa-ir/store/',
+  for (const name of ['/about/', '/contact/', '/work/', '/guides/', '/services/', '/services/software/',
     '/concept-01/', '/kaviyan-concept/', '/work-folder-concept/', '/sidefolio/dist/']) {
     assert.ok(byPath.has(name), name);
     assert.match(byPath.get(name), /noindex,follow/);
-    assert.match(byPath.get(name), /locale-entry\.mjs\?v=5/);
+    assert.match(byPath.get(name), /locale-entry\.mjs\?v=6/);
   }
   assert.ok(byPath.get('/fa-ir/store/').includes('rel="canonical" href="' + origin + '/fa-ir/templates/"'));
   for (const name of ['/services/mobile-apps/', '/services/request/', '/journal/', '/templates/', '/templates/aspectly-pro/',
@@ -26,6 +26,20 @@ test('clean alias output leaves existing service, guide, journal and product det
     '/concept-01/components.html', '/sidefolio/dist/fonts.css', '/kaviyan-concept/portfolio-nav.js']) {
     assert.equal(byPath.has(name), false, name);
   }
+});
+
+test('an explicitly prefixed alias switches directly without locale requests and preserves query and hash', async () => {
+  const [{routeAliasDocuments}, {localePaths}] = await Promise.all([aliases, paths]);
+  const html = new Map(routeAliasDocuments('https://yasin.example', localePaths)).get('/fa-ir/store/');
+  assert.doesNotMatch(html, /locale-entry\.mjs/);
+  const query = '?lang=en&theme=dark&tag=a&tag=b';
+  const redirects = [];
+  const root = {dataset: {}};
+  const location = {search: query, hash: '#catalog', replace: url => redirects.push(url)};
+  const boot = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  runInNewContext(boot, {document: {documentElement: root}, location, URLSearchParams});
+  assert.deepEqual(redirects, ['/fa-ir/templates/?theme=dark&tag=a&tag=b#catalog']);
+  assert.equal(root.dataset.theme, 'dark');
 });
 
 test('localized links use the clean route and retain intended locale, repeated search keys and sections', async () => {

@@ -73,9 +73,10 @@ test('a deliberate language choice overrides region detection on future entries'
 
 test('the compatibility entry resolves clean URLs and retains the approved application fallback', () => {
   const html = readFileSync(join(__dirname, '../concept-02/index.html'), 'utf8');
-  assert.match(html, /locale-entry\.mjs\?v=5/);
+  assert.match(html, /locale-entry\.mjs\?v=6/);
   assert.match(html, /entryDestination\(window\)/);
-  assert.match(html, /fetch\('\/concept-02\/' \+ source\)/);
+  assert.match(html, /fetch\(sourcePath \+ revision\)/);
+  assert.match(html, /fetch\(sourcePath \+ '\.html' \+ revision\)/);
   assert.match(html, /document\.write\(html\)/);
 });
 
@@ -170,16 +171,20 @@ test('the entry bootstrap uses one history replacement and tolerates module dela
   const {entryDestination} = await entry;
   const html = readFileSync(join(__dirname, '../index.html'), 'utf8');
   const boot = html.match(/<script>([\s\S]*?)<\/script>/)[1]
-    .replace("import('/locales/locale-entry.mjs?v=5')", 'loadEntry()');
+    .replace("import('/locales/locale-entry.mjs?v=6')", 'loadEntry()');
+  const alternates = [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)]
+    .map(([, hreflang, href]) => ({hreflang, href}));
   assert.match(html, /html\[data-entry-pending\] body \{visibility:hidden\}/);
   assert.match(html, /<a href="\/en-us\/">/);
-  function bootstrap(path, loadEntry) {
+  function bootstrap(path, loadEntry, preferred) {
     const {view, redirects} = windowFor({path});
     const root = {dataset: {}};
     let expire;
     view.localStorage.setItem('yasin-portfolio-theme', 'dark');
+    if (preferred) view.localStorage.setItem('yasin-preferred-market', preferred);
     runInNewContext(boot, {
-      document: {documentElement: root}, window: view, location: view.location, localStorage: view.localStorage,
+      document: {documentElement: root, querySelectorAll: () => alternates}, window: view, location: view.location,
+      localStorage: view.localStorage, sessionStorage: view.sessionStorage, URL, URLSearchParams,
       loadEntry, setTimeout(callback) { expire = callback; return 1; }, clearTimeout() {},
     });
     return {redirects, root, timeout: () => expire()};
@@ -197,7 +202,16 @@ test('the entry bootstrap uses one history replacement and tolerates module dela
   slow.timeout();
   lateAnswer({entryDestination});
   await new Promise(setImmediate);
-  assert.deepEqual(slow.redirects, ['/concept-02/?theme=dark#faq']);
+  assert.deepEqual(slow.redirects, ['/en-us/?theme=dark#faq']);
+
+  const saved = bootstrap('/?theme=light#faq', () => new Promise(() => {}), 'de-CH');
+  saved.timeout();
+  assert.equal(saved.root.dataset.theme, 'light');
+  assert.deepEqual(saved.redirects, ['/de-ch/?theme=light#faq']);
+
+  const legacy = bootstrap('/?lang=fa#/services/software#plans', () => new Promise(() => {}));
+  legacy.timeout();
+  assert.deepEqual(legacy.redirects, ['/concept-02/?lang=fa#/services/software#plans']);
 });
 
 test('failed or slow edge lookup gracefully falls back to device timezone', async () => {

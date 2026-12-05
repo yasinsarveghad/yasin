@@ -115,7 +115,7 @@
   }
   function photo(i) {
     return `<button type="button" class="ap-photo" data-gallery="${product.id}" data-frame="${i}" aria-haspopup="dialog" aria-label="${esc(frames[i].label)}">
-      <img src="${frames[i].src}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></button>`;
+      <img src="${frames[i].src}" width="800" height="1200" alt="" decoding="async" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></button>`;
   }
   function markup(item, images, content) {
     product = item;
@@ -725,9 +725,11 @@
       <strong><bdi>${state.path==='brand'?t('Pending','در انتظار'):amount()}</bdi></strong>
       <button type="submit" class="ap-primary" data-next="${nextAction}">${action}</button></footer><p role="status" class="ap-status" tabindex="-1"></p></form>`;
     const actionCard=checkoutBody.querySelector('.ap-action-lens');
-    import('/concept-02/clear-glass.mjs?v=4').then(({mountClearGlass})=>{
-      if(actionCard.isConnected) releaseActionGlass=mountClearGlass(actionCard);
-    }).catch(()=>{});
+    if (!matchMedia('(pointer: coarse)').matches) {
+      import('/concept-02/clear-glass.mjs?v=4').then(({mountClearGlass})=>{
+        if(actionCard.isConnected) releaseActionGlass=mountClearGlass(actionCard);
+      }).catch(()=>{});
+    }
     mountPickers();
     mountBrandSwitch();
     paintPreview();

@@ -31,7 +31,7 @@ const serviceDetails = {
       'با یک کار واقعی مثل ثبت‌نام یا پیدا کردن پلن مناسب شروع می‌کنیم. آن را به طرحی قابل‌کلیک تبدیل می‌کنیم تا ایده‌ها را مقایسه کنید، مکث کاربر را ببینید و پیش از توسعه تصمیم بگیرید.',
     ],
     outputs: [
-      ['An original concept, user journeys and key screens in Figma', 'کانسپت اختصاصی، مسیرهای کاربر و صفحه‌های کلیدی در فیگما'],
+      ['A custom design, user journeys and key screens in Figma', 'طرح اختصاصی، مسیرهای کاربر و صفحه‌های کلیدی در فیگما'],
       ['A clickable prototype for reviewing the experience before development', 'پروتوتایپ قابل‌کلیک برای بررسی تجربه پیش از توسعه'],
       ['A custom UI kit with typography, colors, components and their states', 'UI Kit اختصاصی با تایپوگرافی، رنگ‌ها، اجزا و حالت‌هایشان'],
     ],
@@ -169,7 +169,7 @@ const servicePlanExtras = {
     ['A site with agreed themes, locales or integrations', 'سایت با تم‌ها، زبان‌ها یا اتصال‌های توافق‌شده', 'Migration and launch planning where needed', 'برنامهٔ مهاجرت و انتشار در صورت نیاز'],
   ],
   'interface-design': [
-    ['One priority journey and its key screens', 'یک مسیر اصلی و صفحه‌های کلیدی آن', 'A clickable concept to review', 'کانسپت قابل‌کلیک برای بازبینی'],
+    ['One priority journey and its key screens', 'یک مسیر اصلی و صفحه‌های کلیدی آن', 'A clickable design to review', 'طرح قابل‌کلیک برای بازبینی'],
     ['A complete flow with interaction states', 'یک مسیر کامل با حالت‌های تعاملی', 'A prototype and UI kit for the agreed screens', 'پروتوتایپ و UI Kit صفحه‌های توافق‌شده'],
     ['An interface across multiple journeys and roles', 'رابطی برای چند مسیر و نقش کاربری', 'Reusable patterns and developer handover', 'الگوهای قابل‌استفادهٔ مجدد و تحویل به توسعه‌دهنده'],
   ],

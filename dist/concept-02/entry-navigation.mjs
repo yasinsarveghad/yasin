@@ -1,11 +1,11 @@
 import {mountClearGlass} from './clear-glass.mjs?v=3';
 import {glassActionContent, mountGlassAction} from './glass-action.mjs?v=1';
 import {legacyMarketPickerURL, regionalSwitchPath} from './legacy-market-route.mjs?v=6';
-import {getMarket, routeFor} from '../locales/markets.mjs?v=1';
-import {wireLocaleChoices} from '../locales/locale-preference.mjs?v=1';
-import {chooseEntryLocale} from '../locales/locale-entry.mjs?v=5';
-import {wireMarketSuggestion} from '../locales/market-suggestion.mjs?v=3';
-import {localeFlag, shortLanguage} from '../locales/locale-flags.mjs?v=1';
+import {getMarket, routeFor} from '../locales/markets.mjs?v=2';
+import {wireLocaleChoices} from '../locales/locale-preference.mjs?v=2';
+import {chooseEntryLocale} from '../locales/locale-entry.mjs?v=6';
+import {wireMarketSuggestion} from '../locales/market-suggestion.mjs?v=4';
+import {localeFlag, shortLanguage} from '../locales/locale-flags.mjs?v=2';
 
 const destinations = [
   ['work', 'Work', 'نمونه‌کارها'],
@@ -168,7 +168,7 @@ function mountLanguagePicker(picker, currentRoute, syncMarketMenu) {
   return {close: () => setOpen(false), sync};
 }
 
-export function mountEntryNavigation({dock, dialog, navigate, openMenu, currentRoute, onReady}) {
+export function mountEntryNavigation({dock, dialog, navigate, openMenu, currentRoute, onReady, onStyleError}) {
   const regional = window.PortfolioRegional;
   const persian = (regional?.language ?? document.documentElement.lang) === 'fa';
   const label = (english, farsi) => persian ? farsi : english;
@@ -201,7 +201,7 @@ export function mountEntryNavigation({dock, dialog, navigate, openMenu, currentR
   wireLocaleChoices(header);
 
   const stylesPath = '/concept-02/entry-navigation.css?v=21';
-  let styles = document.head.querySelector(`link[href="${stylesPath}"]`);
+  let styles = document.head.querySelector(`link[rel="stylesheet"][href="${stylesPath}"]`);
   if (!styles) {
     styles = document.createElement('link');
     styles.rel = 'stylesheet';
@@ -239,7 +239,7 @@ export function mountEntryNavigation({dock, dialog, navigate, openMenu, currentR
   let frame = 0;
   function syncScroll() {
     frame = 0;
-    scrolled = window.scrollY >= (scrolled ? 28 : 64);
+    scrolled = !dock.hasAttribute('data-awaiting-styles') && window.scrollY >= (scrolled ? 28 : 64);
     header.dataset.scrolled = String(scrolled);
     dock.dataset.entryHidden = String(!scrolled);
     if (scrolled && !header.inert) languagePicker.close();
@@ -289,11 +289,19 @@ export function mountEntryNavigation({dock, dialog, navigate, openMenu, currentR
       if (!frame) frame = requestAnimationFrame(syncScroll);
     }, {passive: true});
     window.addEventListener('pageshow', syncScroll);
+    dock.addEventListener('portfolio-dock-ready', syncScroll, {once: true});
   };
   if (styles.sheet) reveal();
   else {
-    styles.addEventListener('load', reveal, {once: true});
-    if (onReady) styles.addEventListener('error', onReady, {once: true});
+    const timer = onStyleError ? setTimeout(onStyleError, 1000) : undefined;
+    styles.addEventListener('load', () => {
+      clearTimeout(timer);
+      reveal();
+    }, {once: true});
+    if (onStyleError) styles.addEventListener('error', () => {
+      clearTimeout(timer);
+      onStyleError();
+    }, {once: true});
   }
   return updateRoute;
 }

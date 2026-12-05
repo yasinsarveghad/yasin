@@ -105,15 +105,15 @@ const journal = {
 };
 
 const work = {
-  title: 'Ausgewählte Projekte und Konzepte',
+  title: 'Ausgewählte Projekte und Studien',
   lead: 'Einblicke in Webdesign, KI-Systeme und Automatisierung. Jedes Beispiel beginnt mit einer konkreten Frage aus dem Arbeitsalltag.',
   entries: {
     'ys-ai-syndicate': [
       'KI-Arbeitsbereich für den Betrieb',
-      'Ein Konzept, das KI, vernetzte Werkzeuge und Zuständigkeiten in einer Arbeitsumgebung zusammenführt.',
+      'Ein Arbeitsbereich für KI-Werkzeuge, Teamaufgaben und Freigaben.',
       [
         'Die Oberfläche bündelt Informationen, die in mehreren Systemen verteilt sind. So lässt sich nachvollziehen, wo ein Vorgang steht und welche Entscheidung noch aussteht.',
-        'Das Konzept zeigt auch, wie KI-Ergebnisse zusammen mit ihren Quellen angezeigt und an eine Person zur Prüfung übergeben werden können.',
+        'Der Entwurf zeigt auch, wie KI-Ergebnisse zusammen mit ihren Quellen angezeigt und zur Prüfung weitergegeben werden können.',
       ],
     ],
     'workflow-automation': [
@@ -121,12 +121,12 @@ const work = {
       'Ein Entwurf dafür, wie wiederkehrende Aufgaben zwischen Werkzeugen und zuständigen Personen weitergegeben werden.',
       [
         'Am Beispiel eines neuen Eingangs wird sichtbar, welche Daten vor der Weiterleitung benötigt werden und welches System den Status festhält.',
-        'Wiederholte Ereignisse und unvollständige Eingaben sind Teil des Konzepts. Die zuständige Person kann erkennen, welcher Schritt bereits erledigt ist und welcher erneut ausgeführt werden muss.',
+        'Der Ablauf berücksichtigt wiederholte Ereignisse und unvollständige Eingaben. Die zuständige Person kann erkennen, welcher Schritt bereits erledigt ist und welcher erneut ausgeführt werden muss.',
       ],
     ],
     'ai-systems-and-assistants': [
       'KI-Systeme und Assistenz',
-      'Ein Konzept für einen Assistenten, dessen Aufgaben, Quellen und Übergaben an Mitarbeitende klar definiert sind.',
+      'Ein Entwurf für einen Assistenten mit klaren Aufgaben, Quellen und Übergaben an Mitarbeitende.',
       [
         'Der Assistent wird aus Sicht der konkreten Aufgabe entworfen. Ein Beispiel zeigt, welche Angaben für die Antwort fehlen können und wie eine Rückfrage gestellt wird.',
         'Anhand von Quellen und Zuständigkeiten bleiben Antworten nachvollziehbar. Für Fälle, die menschliches Urteil brauchen, gibt es einen klaren Übergabepunkt.',
@@ -142,7 +142,7 @@ const work = {
     ],
     'business-systems-strategy': [
       'Strategie für betriebliche Systeme',
-      'Ein Konzept, das bei den Entscheidungen im Arbeitsalltag ansetzt.',
+      'Eine Planungsstudie, die bei den Entscheidungen im Arbeitsalltag ansetzt.',
       [
         'Eine Übersicht hilft, den heutigen Ablauf mit konkreten Beispielen zu beschreiben und die wichtigsten Engpässe zu erkennen.',
         'Aus diesen Beobachtungen entsteht eine priorisierte erste Version. Sie lässt sich an realen Fällen prüfen, bevor zusätzliche Werkzeuge oder Funktionen eingeplant werden.',

@@ -195,7 +195,7 @@ Talk to sales¦Hablar sobre un proyecto¦Ein Projekt besprechen¦ناقش مشر
 Project delivered.¦Proyecto entregado.¦Projekt übergeben.¦اكتمل تسليم المشروع.¦项目已交付¦專案已交付¦پروژه تحویل شد
 Week 6 · Handover complete¦Entrega completada¦Übergabe abgeschlossen¦اكتمل التسليم¦交付完成¦交付完成¦تحویل انجام شد
 Send a quick note or share the details of your project.¦Envía un mensaje breve o comparte los detalles de tu proyecto.¦Schreiben Sie eine kurze Nachricht oder teilen Sie die Eckdaten Ihres Projekts.¦أرسل رسالة قصيرة أو شارك تفاصيل مشروعك.¦发条简短消息，或分享项目详情。¦傳一則簡短訊息，或分享專案細節。¦پیام کوتاهی بفرستید یا جزئیات پروژه‌تان را بگویید.
-More ways to reach Kaviyan Studio¦Más formas de contactar con Yasin¦Weitere Kontaktmöglichkeiten für Yasin¦طرق أخرى للتواصل مع ياسين¦联系 Yasin 的其他方式¦聯絡 Yasin 的其他方式¦راه‌های دیگر ارتباط با یاسین
+More ways to reach Yasin¦Más formas de contactar con Yasin¦Weitere Kontaktmöglichkeiten für Yasin¦طرق أخرى للتواصل مع ياسين¦联系 Yasin 的其他方式¦聯絡 Yasin 的其他方式¦راه‌های دیگر ارتباط با یاسین
 All 5 agents are online and ready to edit.¦Cinco ejemplos de cómo puede ayudarte la IA.¦Fünf Beispiele für den Einsatz von KI.¦خمسة أمثلة على استخدام الذكاء الاصطناعي.¦五个 AI 应用示例¦五個 AI 應用範例¦پنج نمونه از کاربرد هوش مصنوعی
 Hover The Agents to See Who They Are.¦Conoce los cinco asistentes de ejemplo.¦Lernen Sie fünf Beispielassistenten kennen.¦تعرّف إلى خمسة نماذج للمساعدين.¦认识五个示例助手¦認識五個範例助理¦با پنج دستیار نمونه آشنا شوید.
 Cut, the editing agent¦Asistente de recepción de solicitudes¦Assistent zur Anfrageerfassung¦مساعد استقبال الطلبات¦请求接收助手¦需求接收助理¦دستیار دریافت درخواست

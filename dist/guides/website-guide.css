@@ -82,6 +82,17 @@ html[data-theme='dark'] .guide-page:is([data-guide-service='mobile-apps'], [data
 html[dir='rtl'] :is(.guide-page, .guide-wrap .connect-switch button) {
   font-family: Vazirmatn, Tahoma, sans-serif;
 }
+/* Match the space taken by the sticky header after it mounts. */
+.guide-page:not(.entry-navigation-ready, [data-guide-service='software'])::before {
+  content: '';
+  display: block;
+  block-size: calc(72px + env(safe-area-inset-top, 0px));
+}
+@media (max-width: 719px) {
+  .guide-page:not(.entry-navigation-ready, [data-guide-service='software'])::before {
+    block-size: calc(64px + env(safe-area-inset-top, 0px));
+  }
+}
 .guide-wrap *, .guide-wrap *::before, .guide-wrap *::after { box-sizing: border-box; }
 .guide-wrap {
   width: min(100% - clamp(32px, 8vw, 136px), 1180px);
@@ -590,6 +601,7 @@ html[dir='rtl'] .guide-overview > p { line-height: 1.65; }
 }
 
 @media (max-width: 700px) {
+  .guide-wrap #guide-title { hyphens: auto; overflow-wrap: anywhere; }
   .guide-overview, .guide-type, .guide-checklist, .guide-decision-board { grid-template-columns: minmax(0,1fr); }
   .guide-bento { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .guide-bento-card, .guide-bento-card:is([data-card='0'],[data-card='3']) { grid-column: auto; }
@@ -597,6 +609,7 @@ html[dir='rtl'] .guide-overview > p { line-height: 1.65; }
 }
 
 @media (max-width: 480px) {
+  .guide-hero h1 { font-size: clamp(2rem, 10vw, 2.75rem); }
   .guide-bento { grid-template-columns: 1fr; }
   .guide-wrap .connect-switch button { padding-inline: 8px; font-size: .8rem; }
   .guide-form-preview { font-size: .78rem; }

@@ -8,6 +8,7 @@
 <link rel="canonical" href="https://yasin.titanaraino.chatgpt.site/">
 <link rel="icon" type="image/svg+xml" sizes="any" href="/concept-02/favicon/favicon.svg?v=yasin-4">
 <link rel="apple-touch-icon" sizes="180x180" href="/concept-02/favicon/favicon-light-180.png?v=yasin-4">
+<link rel="modulepreload" href="/locales/locale-entry.mjs?v=6">
 <style>
   html {color-scheme:light dark;background:#f5f5f7}
   @media (prefers-color-scheme:dark) {html:not([data-theme=light]) {background:#1c1c1e}}
@@ -20,7 +21,8 @@
     const root = document.documentElement;
     root.dataset.entryPending = '';
     try {
-      const theme = localStorage.getItem('yasin-portfolio-theme');
+      const requested = new URLSearchParams(location.search).get('theme');
+      const theme = ['light', 'dark'].includes(requested) ? requested : localStorage.getItem('yasin-portfolio-theme');
       if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
     } catch {}
     let settled = false;
@@ -31,9 +33,35 @@
       if (destination) location.replace(destination);
       else delete root.dataset.entryPending;
     }
-    const fallback = () => finish('/concept-02/' + location.search + (location.hash || '#/home'));
+    const fallback = () => {
+      const {hash, search} = location;
+      if (hash.startsWith('#/') && hash !== '#/home') {
+        finish('/concept-02/' + search + hash);
+        return;
+      }
+      const query = new URLSearchParams(search);
+      const shorthand = {'zh': 'zh-cn', 'zh-hans': 'zh-cn', 'zh-hant': 'zh-tw'};
+      const alternates = [...document.querySelectorAll('link[rel=alternate][hreflang]')];
+      const alternate = value => {
+        const code = String(value ?? '').trim().toLowerCase();
+        const locale = shorthand[code] || code;
+        if (!/^[a-z]{2}(?:-[a-z]{2})?$/.test(locale)) return;
+        return alternates.find(link => link.hreflang.toLowerCase() === locale)
+          ?? alternates.find(link => !locale.includes('-') && link.hreflang.toLowerCase().startsWith(locale + '-'));
+      };
+      const explicit = alternate(query.get('lang'));
+      let selected = explicit;
+      try {
+        selected ??= alternate(localStorage.getItem('yasin-preferred-market'))
+          ?? alternate(sessionStorage.getItem('yasin-preferred-market'))
+          ?? alternate(sessionStorage.getItem('yasin-session-market'));
+      } catch {}
+      if (explicit) query.delete('lang');
+      const path = selected ? new URL(selected.href).pathname : '/en-us/';
+      finish(path + (query.size ? '?' + query : '') + (hash === '#/home' ? '' : hash));
+    };
     const timer = setTimeout(fallback, 2500);
-    import('/locales/locale-entry.mjs?v=5')
+    import('/locales/locale-entry.mjs?v=6')
       .then(({entryDestination}) => entryDestination(window))
       .then(finish, fallback);
   })();

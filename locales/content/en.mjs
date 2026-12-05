@@ -72,12 +72,8 @@ export function getExistingCopy(lang) {
       },
     }];
   });
-  const entries = projects.map(({slug, [lang]: project}) => {
-    const title = slug === 'ys-ai-syndicate'
-      ? (persian ? 'محیط مدیریت عملیات هوش مصنوعی' : 'AI operations workspace')
-      : project.title;
-    return [slug, [title, project.intro, [project.brief, ...project.story]]];
-  });
+  const entries = projects.map(({slug, [lang]: project}) =>
+    [slug, [project.title, project.intro, [project.brief, ...project.story]]]);
   return {services: Object.fromEntries(items), workEntries: Object.fromEntries(entries)};
 }
 
