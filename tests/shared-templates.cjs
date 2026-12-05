@@ -107,7 +107,7 @@ test('regional standalone variants keep their original scripts, designs and rout
     assert.ok(html.includes(resource), path);
     assert.equal(context.template, '/' + path + suffix, path);
     assert.equal(context.route, route, path);
-    assert.ok(html.includes('/locales/shared-locale-ui.mjs?v=4'), path);
+    assert.ok(html.includes('/locales/shared-locale-ui.mjs?v=5'), path);
     if (path.startsWith('templates') || path === 'services/request') assert.match(html, /<noscript><section class="av-intro"><h1>/);
     else assert.doesNotMatch(html, /<noscript><section class="av-intro"><h1>/);
   }

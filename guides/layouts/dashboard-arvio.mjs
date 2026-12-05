@@ -16,10 +16,12 @@ const icons = [
 const icon = paths => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 const check = icon('<path d="m5 12 4 4L19 6"/>');
 
-function art(name, alt, e) {
+function art(name, alt, e, deferred = false) {
   const [width,height] = artwork[name];
+  const src = `/guides/assets/arvio/${name}.webp`;
   const priority = name === 'hero' ? 'fetchpriority="high"' : 'loading="lazy"';
-  return `<img src="/guides/assets/arvio/${name}.webp" width="${width}" height="${height}" alt="${e(alt)}" decoding="async" ${priority}>`;
+  const image = attribute => `<img ${attribute}="${src}" width="${width}" height="${height}" alt="${e(alt)}" decoding="async" ${priority}>`;
+  return deferred ? image('data-arvio-image') + '<noscript>' + image('src') + '</noscript>' : image('src');
 }
 
 function sectionTag(label, e, iconName = 'grid') {
@@ -49,7 +51,7 @@ function interfaceSelector(ctx, titles) {
       </div>`).join('')}
     </div>
     <div class="arvio-interface-visuals">
-      ${images.map((image,i) => `<figure id="arvio-panel-${i}" class="arvio-interface-panel" data-arvio-panel="${i}">${art(image,alts[i],e)}<figcaption class="arvio-lens-caption guide-lens">${e(titles[i])}</figcaption></figure>`).join('')}
+      ${images.map((image,i) => `<figure id="arvio-panel-${i}" class="arvio-interface-panel" data-arvio-panel="${i}">${art(image,alts[i],e,i !== 0)}<figcaption class="arvio-lens-caption guide-lens">${e(titles[i])}</figcaption></figure>`).join('')}
     </div>
   </fieldset>`;
 }

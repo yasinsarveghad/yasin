@@ -168,6 +168,9 @@ html[data-theme="dark"] .journal-badge img { filter: invert(1); }
   @view-transition { navigation: none; }
   .journal-main *, .journal-main *::before, .journal-main *::after { transition: none !important; }
 }
+@media (max-width: 809px) {
+  .journal-main [data-enter] { animation: none; }
+}
 .journal-topics a[aria-current="page"] { color: var(--journal-bg); background: var(--journal-ink); border-color: var(--journal-ink); }
 
 .journal-home .journal-section .journal-card,

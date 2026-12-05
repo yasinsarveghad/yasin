@@ -120,6 +120,14 @@ Timeline¦Plazos¦Zeitrahmen¦الجدول الزمني¦时间安排¦時程¦�
 Start a project¦Iniciar un proyecto¦Projekt starten¦ابدأ مشروعاً¦启动项目¦啟動專案¦شروع پروژه
 Ask Kai¦Pregunta a Kai¦Kai fragen¦اسأل كاي¦问问 Kai¦問問 Kai¦از کای بپرسید
 Ask Kai…¦Pregunta a Kai…¦Fragen Sie Kai …¦اسأل كاي…¦问问 Kai…¦問問 Kai…¦از کای بپرسید…
+Looking for a template? Start with your platform.¦¿Buscas una plantilla? Empieza por tu plataforma.¦Sie suchen eine Vorlage? Beginnen Sie mit Ihrer Plattform.¦تبحث عن قالب؟ ابدأ بالمنصة التي تستخدمها.¦在找模板？先选你使用的平台。¦在找範本？先選你使用的平台。¦دنبال قالب می‌گردید؟ از پلتفرمتان شروع کنید.
+Open a preview to see what the template includes.¦Abre una vista previa para ver qué incluye la plantilla.¦Öffnen Sie die Vorschau, um den Umfang der Vorlage zu sehen.¦افتح المعاينة لتعرف ما يتضمّنه القالب.¦打开预览，查看模板包含哪些内容。¦開啟預覽，查看範本包含哪些內容。¦پیش‌نمایش را باز کنید تا ببینید قالب چه بخش‌هایی دارد.
+No matches? Clear one filter and try again.¦¿Sin resultados? Quita un filtro y vuelve a probar.¦Keine Treffer? Entfernen Sie einen Filter und versuchen Sie es erneut.¦لم تجد نتائج؟ أزِل أحد عوامل التصفية وحاول مجددًا.¦没有匹配项？取消一个筛选条件再试试。¦沒有符合的結果？取消一個篩選條件再試試。¦نتیجه‌ای نیست؟ یکی از فیلترها را بردارید و دوباره امتحان کنید.
+Check which license fits the projects you have in mind.¦Comprueba qué licencia encaja con tus proyectos.¦Prüfen Sie, welche Lizenz zu Ihren Projekten passt.¦تحقّق من الترخيص المناسب لمشاريعك.¦看看哪种授权适合你的项目。¦看看哪種授權適合你的專案。¦ببینید کدام مجوز برای پروژه‌هایتان مناسب‌تر است.
+Personal covers one project. Studio covers multiple.¦Personal cubre un proyecto. Studio cubre varios.¦Personal gilt für ein Projekt. Studio gilt für mehrere.¦الترخيص الشخصي لمشروع واحد، وترخيص Studio لعدة مشاريع.¦个人授权适用于一个项目，Studio 授权适用于多个。¦個人授權適用於一個專案，Studio 授權適用於多個。¦مجوز شخصی برای یک پروژه است و استودیو برای چند پروژه.
+Browse each service to see what you’ll get.¦Explora cada servicio para ver qué recibirás.¦Sehen Sie sich die Leistungen und ihre Ergebnisse an.¦تصفّح كل خدمة لتعرف ما ستحصل عليه.¦查看每项服务，了解你会获得什么。¦查看每項服務，了解你會獲得什麼。¦هر خدمت را باز کنید تا ببینید چه چیزی تحویل می‌گیرید.
+Have a project in mind? Start by checking the deliverables.¦¿Tienes un proyecto en mente? Empieza por revisar los entregables.¦Sie haben ein Projekt vor Augen? Prüfen Sie zuerst den Leistungsumfang.¦هل لديك مشروع في ذهنك؟ ابدأ بمراجعة المخرجات.¦已经有项目构想？先看看交付内容。¦已經有專案構想？先看看交付內容。¦پروژه‌ای در ذهن دارید؟ اول خروجی‌های خدمت را بررسی کنید.
+Check what’s included before requesting this plan.¦Revisa qué incluye antes de solicitar este plan.¦Prüfen Sie den Umfang, bevor Sie dieses Paket anfragen.¦راجع ما تتضمّنه هذه الخطة قبل طلبها.¦申请这个方案前，先看看包含哪些内容。¦申請這個方案前，先看看包含哪些內容。¦پیش از درخواست، ببینید این پلن چه چیزهایی را پوشش می‌دهد.
 Kai¦Kai¦Kai¦كاي¦Kai¦Kai¦کای
 Open Yasin’s companion¦Abrir el asistente de Yasin¦Yasins Begleiter öffnen¦افتح مساعد ياسين¦打开 Yasin 的助手¦開啟 Yasin 的助理¦باز کردن همراه یاسین
 Close chat¦Cerrar chat¦Chat schließen¦إغلاق المحادثة¦关闭对话¦關閉對話¦بستن گفت‌وگو

@@ -298,12 +298,12 @@ function renderServicePlans(item,t) {
     ['Cover the main things you need to use day to day.','نیازهای اصلی کار روزمره را پوشش دهید.'],
     ['Shape the work around your team, tools and constraints.','محدوده را متناسب با تیم، ابزارها و شرایط‌تان تعریف کنید.'],
   ];
-  const art = ['fold','ribbon','arc'];
+  const art = [['fold',1200,1200],['ribbon',512,1024],['arc',736,1472]];
   const context = new URLSearchParams(location.search);
   const requested = context.get('service') === item[0] ? servicePlanNames.findIndex(([id]) => id === context.get('plan')) : -1;
   const selected = requested < 0 ? 1 : requested;
   const mobile = item[0] === 'mobile-apps';
-  const image = (name, eager=false) => `<img src="/concept-02/work-assets/plan-art/${name}.webp" alt="" decoding="async"${eager?'':' loading="lazy"'}>`;
+  const image = ([name,width,height]) => `<img src="/concept-02/work-assets/plan-art/${name}.webp" width="${width}" height="${height}" alt="" decoding="async" loading="lazy">`;
   return `<section class="av-panel av-plans" id="plans" aria-labelledby="av-plans-title">
     <h2 id="av-plans-title">${t('Pick your Plan','پلن خود را انتخاب کنید')}</h2>
     <div class="connect-switch" data-service-plan-switch role="tablist" aria-labelledby="av-plans-title"><span class="connect-lens" aria-hidden="true"></span>${servicePlanNames.map(([id,en,fa],i)=>
@@ -324,7 +324,7 @@ function renderServicePlans(item,t) {
             <ul class="av-plan-highlights">${bullets.map(line=>`<li>${serviceCheck}<span>${line}</span></li>`).join('')}</ul>
             <a class="entry-store market-glass-surface" data-service-plan-action href="/services/request/?${params}">${t('Request this plan','درخواست این پلن')}</a>
           </div>
-          <div class="av-plan-art" aria-hidden="true">${image(art[i],i===selected)}</div>
+          <div class="av-plan-art" aria-hidden="true">${image(art[i])}</div>
         </div>
         <div class="av-plan-included"><h4>${t('What’s included','چه چیزهایی تحویل می‌گیرید؟')}</h4>
           <ul>${included.map(line=>`<li>${serviceCheck}<span>${line}</span></li>`).join('')}</ul></div>
@@ -471,7 +471,7 @@ function renderServicePage(slug) {
   const check = serviceCheck;
   const tag = svg('<path d="M3 5a2 2 0 0 1 2-2h6l10 10-8 8L3 11Z"/><circle cx="7.5" cy="7.5" r="1"/>');
   const deliverable = svg('<path d="m4 7 8-4 8 4v10l-8 4-8-4Z"/><path d="m4 7 8 4 8-4m-8 4v10m-4-6 2 1"/>');
-  const image = (entry, variant, eager) => `<img src="${serviceArtwork(entry, variant)}" width="640" height="800" alt="" decoding="async"${eager ? ' fetchpriority="high"' : ' loading="lazy"'}>`;
+  const image = (entry, variant, eager) => `<img src="${serviceArtwork(entry, variant)}" width="640" height="${variant === 'tool' ? 640 : 800}" alt="" decoding="async"${eager ? ' fetchpriority="high"' : ' loading="lazy"'}>`;
   const badge = (text, icon = '') => `<span class="av-badge">${icon}${text}</span>`;
   const topics = entry => `<div class="av-tags av-service-topics">${badge(groupName(entry), bag)}${badge(`<bdi>${entry[5]}</bdi>`, tag)}</div>`;
   const output = entry => t(...serviceHighlights[entry[0]]);
@@ -489,7 +489,7 @@ function renderServicePage(slug) {
         <a class="ys-offer-art ys-offer-stack" href="${href}" aria-label="${t('Preview', 'پیش‌نمایش')} ${name(entry)}">
           <span class="ys-offer-shot ys-offer-shot--left" aria-hidden="true"><span class="ys-offer-rear-lens"></span></span>
           <span class="ys-offer-shot ys-offer-shot--right" aria-hidden="true"><span class="ys-offer-rear-lens"></span></span>
-          <span class="ys-offer-shot ys-offer-shot--front">${image(entry, preview, !compact && index < 3)}</span>
+          <span class="ys-offer-shot ys-offer-shot--front">${image(entry, preview)}</span>
         </a>
       </div>
       <dl class="ys-offer-facts">
@@ -642,7 +642,7 @@ function mountRelatedServices(page, reduceMotion) {
 
   const viewport = carousel.querySelector('.av-related-window');
   const track = carousel.querySelector('.av-related-track');
-  let animation, inView = false, lastMove = performance.now();
+  let animation, timer, inView = false, lastMove = performance.now();
 
   function syncVisibleCards() {
     const visible = Number(getComputedStyle(track).getPropertyValue('--related-visible'));
@@ -651,6 +651,7 @@ function mountRelatedServices(page, reduceMotion) {
 
   function slide(step) {
     if (animation) return;
+    clearTimeout(timer);
     const first = track.firstElementChild;
     const last = track.lastElementChild;
     const distance = track.children[1].offsetLeft - first.offsetLeft;
@@ -661,6 +662,7 @@ function mountRelatedServices(page, reduceMotion) {
       if (step > 0) track.append(first);
       animation = undefined;
       syncVisibleCards();
+      schedule();
     }
 
     if (reduceMotion.matches) {
@@ -679,9 +681,23 @@ function mountRelatedServices(page, reduceMotion) {
     button.addEventListener('click', () => slide(Number(button.dataset.relatedStep)));
   });
 
+  function canPlay() {
+    return page.isConnected && inView && !document.hidden && !reduceMotion.matches &&
+      !carousel.matches(':hover, :focus-within') && !animation;
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    if (!canPlay()) return;
+    timer = setTimeout(() => { if (canPlay()) slide(1); }, Math.max(0, 5600 - (performance.now() - lastMove)));
+  }
+
   const observer = new IntersectionObserver(([entry]) => {
-    inView = entry.isIntersecting;
+    const visible = entry.isIntersecting && entry.intersectionRatio >= .25;
+    if (visible === inView) return;
+    inView = visible;
     lastMove = performance.now();
+    schedule();
   }, {threshold: .25});
   observer.observe(viewport);
 
@@ -689,16 +705,25 @@ function mountRelatedServices(page, reduceMotion) {
   resize.observe(viewport);
   syncVisibleCards();
 
-  const timer = setInterval(() => {
-    if (!page.isConnected) {
-      clearInterval(timer);
-      observer.disconnect();
-      resize.disconnect();
-      return;
-    }
-    if (!inView || document.hidden || reduceMotion.matches || carousel.matches(':hover, :focus-within')) return;
-    if (performance.now() - lastMove >= 5600) slide(1);
-  }, 600);
+  const controller = new AbortController();
+  const {signal} = controller;
+  carousel.addEventListener('pointerenter', schedule, {signal});
+  carousel.addEventListener('pointerleave', schedule, {signal});
+  carousel.addEventListener('focusin', schedule, {signal});
+  carousel.addEventListener('focusout', () => queueMicrotask(schedule), {signal});
+  document.addEventListener('visibilitychange', schedule, {signal});
+  reduceMotion.addEventListener('change', schedule, {signal});
+
+  const lifecycle = new MutationObserver(() => {
+    if (page.isConnected) return;
+    clearTimeout(timer);
+    animation?.cancel();
+    observer.disconnect();
+    resize.disconnect();
+    lifecycle.disconnect();
+    controller.abort();
+  });
+  lifecycle.observe(page.parentElement, {childList:true});
 }
 
 function mountServicePage(root) {

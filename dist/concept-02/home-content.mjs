@@ -281,8 +281,14 @@ function setCopy() {
 
 function sync() {
   queued = false;
-  for (const anchor of main.querySelectorAll('a[href]')) {
+  for (const anchor of main.querySelectorAll('a[href], a[data-original-home-href]')) {
     const href = anchor.dataset.originalHomeHref ?? anchor.getAttribute('href').replace(/^(?:\.\.?\/)+/, './');
+    if (/^\.\/(legal\/|about#careers)/.test(href)) {
+      anchor.dataset.originalHomeHref = href;
+      anchor.setAttribute('data-home-hidden', '');
+      anchor.removeAttribute('href');
+      continue;
+    }
     const slug = href.replace(/\/$/, '').split('/').at(-1);
     const projectIndex = href.startsWith('./projects/') ? projectKeys.indexOf(slug) : -1;
     const serviceIndex = href.startsWith('./services/') ? serviceKeys.indexOf(slug) : -1;
@@ -302,7 +308,6 @@ function sync() {
         anchor.dataset.originalHomeHref = href;
         destination(anchor, knownDestinations[href]);
       }
-      else if (/^\.\/(legal\/|about#careers)/.test(href)) anchor.setAttribute('data-home-hidden', '');
       else if (/^(https?:\/\/|mailto:)/.test(href)) anchor.dataset.homeAction = 'external';
     }
   }

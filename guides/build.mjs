@@ -38,8 +38,8 @@ const designs = {
     extraStyles:['/guides/ai-promptdiff.css?v=2'], extraModules:['/guides/ai-promptdiff-ui.mjs?v=1'],
     cover:'ai-platform', related:['automation','software','dashboards'], referenceRevision:3,
   },
-  dashboards: {render:dashboards, family:'design', runtime:'design-ui', style:'dashboard-arvio', extraRuntime:'dashboard-arvio-ui', referenceRevision:5, cover:'ys-platform', related:['automation','software','ai-systems']},
-  software: {render:software, family:'operations', style:'software-flowlink', extraRuntime:'software-flowlink-ui', referenceRevision:5, cover:'ys-hero', related:['dashboards','mobile-apps','automation']},
+  dashboards: {render:dashboards, family:'design', runtime:'design-ui', style:'dashboard-arvio', extraRuntime:'dashboard-arvio-ui', referenceRevision:6, cover:'ys-platform', related:['automation','software','ai-systems']},
+  software: {render:software, family:'operations', style:'software-flowlink', extraRuntime:'software-flowlink-ui', referenceRevision:6, cover:'ys-hero', related:['dashboards','mobile-apps','automation']},
   'mobile-apps': {
     render:mobileApps, family:'experience', runtime:'experience-ui', style:'mobile-guide-glow', cover:'ai-hero',
     related:['interface-design','software','motion'], motion:true, referenceRevision:5,

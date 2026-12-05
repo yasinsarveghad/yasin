@@ -48,7 +48,7 @@ const topics = posts.map(post => post.category);
 const description = 'Field notes on AI systems, automation and digital design by Yasin Sarveghad.';
 
 function cover(post, eager = false) {
-  return `<div class="journal-cover"><img src="${imageFor(post)}" alt="${post.alt}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div>`;
+  return `<div class="journal-cover"><img src="${imageFor(post)}" width="640" height="800" alt="${post.alt}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div>`;
 }
 
 function byline(post, article = false) {
@@ -103,7 +103,7 @@ ${alternateTags(editorialAlternates(path.slice(1, -1), path))}
 <link rel="icon" type="image/svg+xml" sizes="any" href="/concept-02/favicon/favicon.svg?v=yasin-4"><link rel="apple-touch-icon" sizes="180x180" href="/concept-02/favicon/favicon-light-180.png?v=yasin-4">
 <script>try{const saved=localStorage.getItem('yasin-portfolio-theme');document.documentElement.dataset.theme=saved|| (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const lang=new URL(location.href).searchParams.get('lang');if(lang==='fa'||lang==='en')localStorage.setItem('yasin-portfolio-language',lang);document.documentElement.lang=localStorage.getItem('yasin-portfolio-language')==='fa'?'fa':'en'}catch{}</script>
 <link rel="stylesheet" href="/sidefolio/dist/fonts.css">
-<link rel="stylesheet" href="/journal/journal.css?v=regional-copy-217">
+<link rel="stylesheet" href="/journal/journal.css?v=compact-first-paint">
 ${(path===journal||post)?'<link rel="stylesheet" href="/concept-02/glass-action.css?v=1">\n':''}<link rel="stylesheet" href="/concept-02/route-wave.css?v=4">
 <link rel="stylesheet" href="/concept-02/site-footer.css?v=text-fade">
 <script defer src="/concept-02/route-wave.js?v=4"></script>

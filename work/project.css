@@ -34,6 +34,16 @@
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
 }
+.wk-page:not(.entry-navigation-ready)::before {
+  content: '';
+  display: block;
+  block-size: calc(72px + env(safe-area-inset-top, 0px));
+}
+@media (max-width: 719px) {
+  .wk-page:not(.entry-navigation-ready)::before {
+    block-size: calc(64px + env(safe-area-inset-top, 0px));
+  }
+}
 .wk-page.wk-automation { --wk-tint:#edf1e9; }
 .wk-page.wk-ai { --wk-tint:#eeebfa; }
 .wk-page.wk-web { --wk-tint:#f4ece7; }

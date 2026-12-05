@@ -39,15 +39,16 @@ export function mountSharedLocale(doc = document, regional = context) {
   }
 
   function text(node) {
-    const parent = node.parentElement;
-    if (!allowed(parent)) return;
     const original = node.nodeValue;
     if (!original || translated.get(node) === original) return;
     const phrase = original.trim();
     if (!phrase) return;
     let value = regional.t(phrase);
-    const price = phrase.match(dollarPrice);
-    if (value === phrase && price && parent.closest(priceFields)) {
+    const price = value === phrase && phrase.match(dollarPrice);
+    if (value === phrase && !price) return;
+    const parent = node.parentElement;
+    if (!allowed(parent)) return;
+    if (price && parent.closest(priceFields)) {
       value = regional.price(Number(price[1].replace(/,/g, '')));
     }
     if (value === phrase) return;
@@ -92,8 +93,17 @@ export function mountSharedLocale(doc = document, regional = context) {
     }
   };
 
+  function collectChanges(records) {
+    for (const record of records) {
+      if (record.type === 'childList') {
+        for (const node of record.addedNodes) changed.add(node);
+      } else if (record.target !== html) changed.add(record.target);
+    }
+  }
+
   function flush() {
     scheduled = false;
+    collectChanges(observer.takeRecords());
     observer.disconnect();
     if (regional.dir && html.dir !== regional.dir) html.dir = regional.dir;
     if (language && html.lang !== language) html.lang = language;
@@ -103,7 +113,10 @@ export function mountSharedLocale(doc = document, regional = context) {
       changed.add(dock);
     }
     for (const node of changed) {
-      if (node.isConnected) scan(node);
+      if (!node.isConnected) continue;
+      let ancestor = node.parentNode;
+      while (ancestor && !changed.has(ancestor)) ancestor = ancestor.parentNode;
+      if (!ancestor) scan(node);
     }
     changed.clear();
     if (regional.title && doc.title !== regional.title) doc.title = regional.title;
@@ -111,11 +124,7 @@ export function mountSharedLocale(doc = document, regional = context) {
   }
 
   const observer = new view.MutationObserver(records => {
-    for (const record of records) {
-      if (record.type === 'childList') {
-        for (const node of record.addedNodes) changed.add(node);
-      } else if (record.target !== html) changed.add(record.target);
-    }
+    collectChanges(records);
     if (!scheduled) {
       scheduled = true;
       queueMicrotask(flush);
@@ -137,10 +146,7 @@ export function mountSharedLocale(doc = document, regional = context) {
     target.scrollIntoView();
     if (link.classList.contains('skip-link') || link.id === 'skip-to-content') target.focus({preventScroll: true});
   });
-  view.addEventListener('load', () => {
-    changed.add(doc.body);
-    flush();
-  }, {once: true});
+  view.addEventListener('load', flush, {once: true});
 }
 
 if (context?.route === 'home') {

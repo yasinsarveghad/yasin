@@ -10,6 +10,10 @@ function mountViews(controls, stage, selector, key) {
       if (!active && panel.contains(document.activeElement)) selected.focus({preventScroll: true});
       panel.setAttribute('aria-hidden', String(!active));
       panel.toggleAttribute('inert', !active);
+      if (active) {
+        const deferredImage = panel.querySelector('img[data-arvio-image]:not([src])');
+        if (deferredImage) deferredImage.src = deferredImage.dataset.arvioImage;
+      }
     }
     for (const option of options) option.closest('.arvio-option')?.toggleAttribute('data-arvio-selected', option.checked);
   }

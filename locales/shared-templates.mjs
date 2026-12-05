@@ -27,7 +27,11 @@ const sharedScripts = new Set([
   'site-footer.mjs', 'store.js', 'home-actions.mjs', 'home-audience.mjs', 'home-content.mjs',
   'home-studio.mjs', 'tecreate-hero.js', 'journal.mjs', 'project.mjs', 'website-guide.mjs',
   'design-ui.mjs', 'ai-promptdiff-ui.mjs', 'ai-tinycrew-ui.mjs',
-  'dashboard-arvio-ui.mjs', 'experience-ui.mjs', 'work-folders.js',
+  'experience-ui.mjs', 'work-folders.js',
+]);
+const currentScripts = new Set([
+  'companion.js', 'design.js', 'connect-card.mjs', 'services-page.js', 'aspectly-checkout.js', 'store.js', 'service-request.mjs',
+  'home-actions.mjs',
 ]);
 const routeScripts = new Set(['design.js', 'portfolio-nav.js', 'service-request.mjs', 'services-page.js', 'site-footer.mjs']);
 const releaseScripts = new Set([
@@ -112,7 +116,7 @@ ${context.stringsAsset ? `<script src="${escape(context.stringsAsset)}"></script
 <script src="/locales/shared-locale-bootstrap.js?v=2"></script>
 `;
   return originalHead.replace(/^<head(?:\s[^>]*)?>/i, opening => opening + contextScripts)
-    .replace(/<\/head>$/i, directoryAssets + '\n<script type="module" src="/locales/shared-locale-ui.mjs?v=4"></script>\n</head>');
+    .replace(/<\/head>$/i, directoryAssets + '\n<script type="module" src="/locales/shared-locale-ui.mjs?v=5"></script>\n</head>');
 }
 
 function regionalRoot(tag, region) {
@@ -157,6 +161,18 @@ function localizeText(raw, strings) {
   if (!normalized || !Object.hasOwn(strings, normalized) || typeof strings[normalized] !== 'string') return raw;
   const [, before, after] = /^(\s*)[\s\S]*?(\s*)$/.exec(raw);
   return before + escape(strings[normalized]) + after;
+}
+
+function localizeHomeLinks(content, region) {
+  // Home's template links carry their original key for the Framer handoff.
+  return content.replace(/<a\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi, tag => {
+    if (!/\sdata-original-home-href=/.test(tag)) return tag;
+    return tag.replace(/\shref="([^"]+)"/, (_, href) => {
+      const {pathname, hash} = new URL(href, origin);
+      const path = pathname === '/home/' || pathname === '/concept-02/home.html' ? '' : pathname;
+      return ` href="${escape(routeFor(region, path + hash))}"`;
+    });
+  });
 }
 
 function localizeMarkup(content, strings, region, path, base, knownPaths) {
@@ -222,7 +238,7 @@ export async function renderSharedPage({region, path, page, seoDocument, copy, s
     (source, quote, asset) => {
       const script = asset.split('/').at(-1);
       if (!sharedScripts.has(script) && !releaseScripts.has(script) && !responsiveScripts.has(script)) return source;
-      const version = responsiveScripts.has(script) ? 'mobile-ready-222'
+      const version = currentScripts.has(script) ? 'site-polish-223' : responsiveScripts.has(script) ? 'mobile-ready-222'
         : releaseScripts.has(script) ? 'mobile-locale-221' : routeScripts.has(script) ? 'portfolio-routes-219' : 'regional-copy-217';
       return `src=${quote}${asset}?v=${version}${quote}`;
     }))
@@ -242,7 +258,7 @@ export async function renderSharedPage({region, path, page, seoDocument, copy, s
       document = localizeOperationsMarkup(document, {region, path, strings});
     } else {
       // The hero lives outside the React root, so its first paint can be localized before hydration.
-      document = document.replace(homeHero, markup => localize(markup));
+      document = localizeHomeLinks(document, region).replace(homeHero, markup => localize(markup));
     }
   }
   if (path === 'guides') document = document.replace(main, () => guideDirectory(region, copy));

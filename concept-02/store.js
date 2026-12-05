@@ -65,6 +65,7 @@ const searchKey = value => value.normalize('NFKD').replace(/[\p{M}\u0640\u200c\u
 const raw=[['aspectly-pro','Aspectly Pro',19,'Framer','E-Commerce'],['shoply-pro','Shoply Pro',19,'Webflow','E-Commerce'],['coachly','Coachly',19,'Framer','Service'],['mindspring','MindSpring',59,'Framer','SaaS'],['eldaro','Eldaro',59,'Figma','Service'],['storlypro-premium','StorlyPro Premium',59,'Framer','E-Commerce'],['avelio-premium','Avelio Premium',19,'Webflow','Service'],['avelio','Avelio',59,'Framer','SaaS'],['yogast','Yogast',59,'Framer','Service'],['coachlypro','CoachlyPro',59,'Figma','Service'],['storlypro','Storlypro',19,'Webflow','E-Commerce'],['marketlypro','MarketlyPro',0,'Framer','SaaS']];
 const catalog=raw.map(([id,name,price,platform,category],i)=>({id,name,price,platform,category,type:i===11?'Single page':'Multipage',image:root+'store-assets/'+id+'.webp'}));
 let host,observer,query='',platform='',category='',type='',faq='General';
+let searchIndex = [];
 const catalogPageSize = 6;
 let catalogLimit = catalogPageSize;
 let stopSpotlight, loadMoreTimer;
@@ -733,6 +734,13 @@ function observe() {
   }, {threshold:.04});
   host.querySelectorAll('.ys-reveal:not(.is-visible), [data-market-reel]').forEach(element => observer.observe(element));
 }
+function catalogSearchIndex() {
+  return catalog.map(({name, category, platform, type}) => {
+    const descriptions = categoryDescriptions[category];
+    return searchKey([name, category, platform, type, ...descriptions,
+      filterLabel(category), filterLabel(type), t(...descriptions)].join(' '));
+  });
+}
 function results(resetLimit = true) {
   if (resetLimit) catalogLimit = catalogPageSize;
   const grid = host?.querySelector('#market-grid');
@@ -751,10 +759,9 @@ function results(resetLimit = true) {
   let firstNewCard;
   grid.querySelectorAll('.market-card').forEach((card, index) => {
     const item = catalog[index];
-    const searchable = `${item.name} ${item.category} ${item.platform} ${item.type} ${categoryDescriptions[item.category].join(' ')} ${filterLabel(item.category)} ${filterLabel(item.type)} ${t(...categoryDescriptions[item.category])}`;
     const matches = (!platform || item.platform === platform)
       && (!category || (category === 'Free' ? item.price === 0 : item.category === category))
-      && (!type || item.type === type) && searchKey(searchable).includes(term);
+      && (!type || item.type === type) && searchIndex[index].includes(term);
     if (matches) count++;
     const visible = matches && count <= catalogLimit;
     if (visible && card.hidden && !firstNewCard) firstNewCard = card;
@@ -893,6 +900,7 @@ let clearStoreLenses = [];
 let stopProjectCategories;
 let faqLens;
 function mount(el,id,initialCategory=''){unmount();host=el;if(initialCategory)category=initialCategory;host.innerHTML=id?productMarkup(id):catalogMarkup();
+  searchIndex = id ? [] : catalogSearchIndex();
   if (standalone) {
     if (!id) stopProjectCategories = mountProjectCategories(el);
     const controls = [...el.querySelectorAll('.market-card-glass, .market-glass-surface')];

@@ -197,6 +197,7 @@ function navigate(route,{fromHistory=false}={}){
     document.querySelectorAll('dialog[open]').forEach(d=>d.id==='more-panel'?dismissDialog(d):d.close());
     moreOpen=false;
     render();
+    window.dispatchEvent(new Event('portfolio-route-change'));
     window.scrollTo({top:0,behavior:'instant'});
     if(keyboard)main.focus({preventScroll:true});
   };

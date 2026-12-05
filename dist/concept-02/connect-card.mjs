@@ -50,6 +50,8 @@ const submitButton = (label, icon) => `<button class="entry-store market-glass-s
 const button = (label, action, value = '') => `<button class="entry-contact entry-contact--standalone connect-secondary" type="button" data-${action}="${value}">${label}</button>`;
 
 function mount(card) {
+  const events = new AbortController();
+  const {signal} = events;
   const drafts = {quick:{}, project:{}};
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const query = new URLSearchParams(location.search);
@@ -236,7 +238,7 @@ function mount(card) {
     const tab = event.key === 'Home' ? tabs[0] : event.key === 'End' ? tabs[1] : tabs.find(item => item !== event.target);
     switchMode(tab.dataset.mode);
     tab.focus();
-  });
+  }, {signal});
   card.addEventListener('input', event => {
     const input = event.target;
     if (!input.form || !panel.contains(input)) return;
@@ -249,7 +251,7 @@ function mount(card) {
     });
     const direct = panel.querySelector('[data-direct]');
     if (direct) direct.href = draft().url;
-  });
+  }, {signal});
   card.addEventListener('click', async event => {
     const direct = event.target.closest('[data-direct]');
     if (direct) {
@@ -289,7 +291,7 @@ function mount(card) {
         status.textContent = t('Could not copy. Open the email draft to continue.','کپی نشد. برای ادامه پیش‌نویس را در برنامهٔ ایمیل باز کنید.');
       }
     }
-  });
+  }, {signal});
   card.addEventListener('submit', event => {
     event.preventDefault();
     if (!validate(event.target)) return;
@@ -301,7 +303,7 @@ function mount(card) {
       ready = true;
     }
     render({focus:true});
-  });
+  }, {signal});
   const localeObserver = new MutationObserver(() => {
     const next = document.documentElement.lang === 'fa';
     if (fa === next) return;
@@ -313,26 +315,52 @@ function mount(card) {
     render({initial:true});
   });
   localeObserver.observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
-  const lifecycle = new MutationObserver(() => {
-    if (card.isConnected) return;
-    lifecycle.disconnect();
+  localizeHeader();
+  render({initial:true});
+  return () => {
+    revision++;
+    events.abort();
     localeObserver.disconnect();
     switchLens.destroy();
     glassCleanup?.();
-  });
-  lifecycle.observe(main, {childList:true, subtree:true});
-  localizeHeader();
-  render({initial:true});
+    motion?.cancel();
+    heightMotion?.cancel();
+    outgoing?.remove();
+  };
 }
 
 const main = document.querySelector('main, #main');
-function mountCurrent() {
-  main?.querySelectorAll('[data-connect-card]:empty').forEach(mount);
+const placeholder = '[data-connect-card]:empty';
+const mounted = new Map();
+
+function mountPlaceholder(card) {
+  if (!card.matches(placeholder) || !main.contains(card)) return;
+  mounted.get(card)?.();
+  mounted.set(card, mount(card));
 }
+
+function updateCards(records) {
+  if (records.some(record => record.removedNodes.length)) {
+    for (const [card, dispose] of mounted) {
+      if (card.isConnected) continue;
+      dispose();
+      mounted.delete(card);
+    }
+  }
+  for (const {target, addedNodes} of records) {
+    if (target.matches?.(placeholder)) mountPlaceholder(target);
+    for (const node of addedNodes) {
+      if (node.nodeType !== Node.ELEMENT_NODE || !node.isConnected) continue;
+      mountPlaceholder(node);
+      node.querySelectorAll(placeholder).forEach(mountPlaceholder);
+    }
+  }
+}
+
 function start() {
   if (!main) return;
-  new MutationObserver(mountCurrent).observe(main,{childList:true,subtree:true});
-  mountCurrent();
+  new MutationObserver(updateCards).observe(main,{childList:true,subtree:true});
+  main.querySelectorAll(placeholder).forEach(mountPlaceholder);
 }
 if (window.PortfolioHome && !performance.getEntriesByName('framer-hydration-effects-end').length) {
   const hydration = new PerformanceObserver(entries => {

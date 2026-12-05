@@ -179,5 +179,5 @@ export const regionalServiceIndexHead = `<link rel="stylesheet" href="/concept-0
 <link rel="stylesheet" href="/concept-02/next-steps.css?v=arrow-motion">
 <link rel="stylesheet" href="/locales/service-index.css?v=1">
 <script defer src="/concept-02/service-catalog.js?v=offerings-2"></script>
-<script defer src="/concept-02/services-page.js?v=mobile-ready-222"></script>
+<script defer src="/concept-02/services-page.js?v=site-polish-223"></script>
 <script type="module" src="/locales/service-index-ui.mjs?v=1"></script>`;

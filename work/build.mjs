@@ -123,7 +123,7 @@ ${alternateTags(editorialAlternates('work/' + project.slug, url(project.slug)))}
 <link rel="stylesheet" href="/sidefolio/dist/fonts.css">
 <link rel="stylesheet" href="/concept-02/glass-action.css?v=1">
 <link rel="stylesheet" href="/concept-02/site-footer.css?v=text-fade">
-<link rel="stylesheet" href="/work/project.css?v=mobile-ready-222">
+<link rel="stylesheet" href="/work/project.css?v=stable-header">
 <script type="module" src="/concept-02/site-scroll.mjs?v=mobile-locale-221"></script>
 </head>
 <body class="wk-page wk-${project.id}">

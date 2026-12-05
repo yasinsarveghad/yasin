@@ -12,7 +12,8 @@ function mountMotion(guide) {
   const narrow = matchMedia('(max-width: 809px)');
   const connection = navigator.connection;
   const running = new Map();
-  const inView = new Set();
+  const visibilityRatio = new Map();
+  const clipInView = clip => (visibilityRatio.get(clip) ?? 0) >= (narrow.matches ? .6 : .04);
   const agent = navigator.userAgent;
   const safariVideo = /AppleWebKit/.test(agent) && !/Chrom(?:e|ium)\//.test(agent);
   const clips = [...guide.querySelectorAll('[data-flowlink-video]')]
@@ -50,7 +51,7 @@ function mountMotion(guide) {
     control.textContent = window.PortfolioRegional?.t?.(label) ?? label;
 
     for (const clip of clips) {
-      if (!playing || !inView.has(clip)) {
+      if (!playing || !clipInView(clip)) {
         clip.pause();
         if (reduced.matches) clip.removeAttribute('data-flowlink-ready');
         continue;
@@ -85,18 +86,17 @@ function mountMotion(guide) {
   }
 
   const visibility = new IntersectionObserver(entries => {
-    for (const {target, isIntersecting} of entries) {
+    for (const {target, isIntersecting, intersectionRatio} of entries) {
       if (target === ticker) ticker.toggleAttribute('data-flowlink-visible', isIntersecting);
       else if (target === hero) hero.toggleAttribute('data-flowlink-hero-within', isIntersecting);
-      else if (isIntersecting) inView.add(target);
-      else inView.delete(target);
+      else visibilityRatio.set(target, isIntersecting ? intersectionRatio : 0);
     }
     updateMotion();
-  }, {threshold: .04});
+  }, {threshold: [0, .04, .6]});
 
   for (const clip of clips) {
     clip.addEventListener('playing', () => {
-      if (canAnimate() && inView.has(clip)) clip.setAttribute('data-flowlink-ready', '');
+      if (canAnimate() && clipInView(clip)) clip.setAttribute('data-flowlink-ready', '');
     });
     clip.addEventListener('error', () => clip.removeAttribute('data-flowlink-ready'));
     visibility.observe(clip);
@@ -127,6 +127,7 @@ function mountMotion(guide) {
     updateMotion();
   });
   reduced.addEventListener('change', updateMotion);
+  narrow.addEventListener('change', updateMotion);
   guide.addEventListener('focusin', ({target}) => {
     for (const [region, animation] of running) {
       if (region.contains(target)) animation.cancel();

@@ -28,7 +28,7 @@ const replacements = new Map();
 let scheduled = false;
 
 function actionFor(legacy) {
-  const currentHref = legacy.dataset.homeDestination ?? legacy.getAttribute('href');
+  const currentHref = legacy.dataset.homeDestination ?? legacy.dataset.originalHomeHref ?? legacy.getAttribute('href');
   if (legacy.dataset.homeAction === 'note') {
     return currentHref === '/journal/' || currentHref === journal
       ? ['Explore the journal', 'مشاهدهٔ مجله', currentHref, 'journal']

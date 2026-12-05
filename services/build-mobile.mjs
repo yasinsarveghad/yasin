@@ -69,9 +69,9 @@ for (const lang of ['en', 'fa']) {
   <script defer src="/kaviyan-concept/portfolio-nav.js?v=mobile-ready-222"></script>
   <script defer src="/concept-02/service-catalog.js?v=offerings-2"></script>
   <script defer src="/concept-02/service-guide-routes.js?v=1"></script>
-  <script defer src="/concept-02/services-page.js?v=mobile-ready-222"></script>
+  <script defer src="/concept-02/services-page.js?v=site-polish-223"></script>
   <script defer src="/design-system/cloud-companions/characters.js"></script>
-  <script defer src="/concept-02/companion.js?v=mobile-ready-222"></script>
+  <script defer src="/concept-02/companion.js?v=site-polish-223"></script>
   <script type="module" src="/concept-02/site-footer.mjs?v=portfolio-routes-219"></script>
   <script type="module" src="/concept-02/site-scroll.mjs?v=mobile-locale-221"></script>
   <script>

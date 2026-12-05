@@ -147,7 +147,9 @@ function renderForm() {
     for (const [key, choices] of [['goal', options.goals], ['scope', options.scope]]) {
       const values = fields.getAll(key);
       const summary = choices.filter(([id]) => values.includes(id)).map(label).join(t(' · ','، '));
-      root.querySelector(`[data-summary="${key}"]`).textContent = summary || t('Not selected yet','هنوز انتخاب نشده');
+      const output = root.querySelector(`[data-summary="${key}"]`);
+      const text = summary || t('Not selected yet','هنوز انتخاب نشده');
+      if (output.textContent !== text) output.textContent = text;
     }
   }
 
@@ -173,9 +175,9 @@ function renderForm() {
     }
   }
 
-  form.addEventListener('change', () => {
+  form.addEventListener('change', event => {
     onEdit();
-    syncSummary();
+    if (event.target.name === 'goal' || event.target.name === 'scope') syncSummary();
   });
   form.addEventListener('input', onEdit);
   draft?.querySelector('[data-copy-draft]').addEventListener('click', async () => {

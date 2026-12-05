@@ -316,8 +316,13 @@
   const numberFormat = () => new Intl.NumberFormat(displayLocale());
   const countryCodes = 'AW AF AO AI AX AL AD AE AR AM AS AQ TF AG AU AT AZ BI BE BJ BQ BF BD BG BH BS BA BL BY BZ BM BO BR BB BN BT BV BW CF CA CC CH CL CN CI CM CD CG CK CO KM CV CR CU CW CX KY CY CZ DE DJ DM DK DO DZ EC EG ER EH ES EE ET FI FJ FK FR FO FM GA GB GE GG GH GI GN GP GM GW GQ GR GD GL GT GF GU GY HK HM HN HR HT HU ID IM IN IO IE IR IQ IS IL IT JM JE JO JP KZ KE KG KH KI KN KR KW LA LB LR LY LC LI LK LS LT LU LV MO MF MA MC MD MG MV MX MH MK ML MT MM ME MN MP MZ MR MS MQ MU MW MY YT NA NC NE NF NG NI NU NL NO NP NR NZ OM PK PA PN PE PH PW PG PL PR KP PT PY PS PF QA RE RO RU RW SA SD SN SG GS SH SJ SB SL SV SM SO PM RS SS ST SR SK SI SE SZ SX SC SY TC TD TG TH TJ TK TM TL TO TT TN TR TV TW TZ UG UA UM UY US UZ VA VC VE VG VI VN VU WF WS YE ZA ZM ZW'.split(' ');
   const localeOptions = items => items.map(([key,en,fa])=>[key,t(en,fa)]);
-  function brandSelect(key, label, placeholder, items) {
-    const selected=items.find(([id])=>id===state[key])?.[1];
+  const regionNames = () => new Intl.DisplayNames(displayLocale(), {type:'region'});
+  const pickerOptions = (key, items) => items.map(([id,name]) =>
+    `<button type="button" class="ap-picker-option" data-option="${id}" aria-pressed="${state[key]===id}"><span>${esc(name)}</span><span class="ap-picker-check" aria-hidden="true">✓</span></button>`).join('');
+  function brandSelect(key, label, placeholder, items = []) {
+    const country = key === 'brandCountry';
+    const selected = country && countryCodes.includes(state[key])
+      ? regionNames().of(state[key]) : items.find(([id])=>id===state[key])?.[1];
     const search=t('Search countries','جست‌وجوی کشورها');
     return `<div class="ap-field ap-picker" data-picker="${key}">
       <span class="ap-field-title" id="${key}-label">${label}${requirement(false)}</span>
@@ -325,9 +330,9 @@
         <span id="${key}-value">${esc(selected||placeholder)}</span><span aria-hidden="true" class="ap-picker-chevron"></span>
       </button>
       <div class="ap-picker-menu" id="${key}-options" popover role="group" aria-labelledby="${key}-label">
-        ${key==='brandCountry'?`<div class="ap-picker-search"><input type="search" aria-label="${search}" placeholder="${search}" autocomplete="off"></div>`:''}
+        ${country?`<div class="ap-picker-search"><input type="search" aria-label="${search}" placeholder="${search}" autocomplete="off"></div>`:''}
         <div class="ap-picker-list">
-          ${[[ '',placeholder],...items].map(([id,name])=>`<button type="button" class="ap-picker-option" data-option="${id}" aria-pressed="${state[key]===id}"><span>${esc(name)}</span><span class="ap-picker-check" aria-hidden="true">✓</span></button>`).join('')}
+          ${pickerOptions(key, [['',placeholder],...items])}
           <p class="ap-picker-empty" role="status" hidden>${t('No countries found','کشوری پیدا نشد')}</p>
         </div>
       </div>
@@ -339,7 +344,8 @@
       const menu=picker.querySelector('.ap-picker-menu');
       const list=menu.querySelector('.ap-picker-list');
       const search=menu.querySelector('input');
-      const options=Array.from(menu.querySelectorAll('.ap-picker-option'));
+      const empty=menu.querySelector('.ap-picker-empty');
+      let options=Array.from(menu.querySelectorAll('.ap-picker-option'));
       const position=()=>{
         const rect=trigger.getBoundingClientRect();
         const below=innerHeight-rect.bottom-16;
@@ -359,12 +365,21 @@
         options.forEach(option=>{
           option.hidden=Boolean(query)&&(!option.dataset.option||!option.textContent.toLocaleLowerCase().includes(query));
         });
-        menu.querySelector('.ap-picker-empty').hidden=options.some(option=>!option.hidden);
+        empty.hidden=options.some(option=>!option.hidden);
         list.scrollTop=0;
       };
       menu.addEventListener('beforetoggle',event=>{
         if(event.newState==='open') {
-          if(search) search.value='';
+          if(search) {
+            if(options.length===1) {
+              const names=regionNames();
+              const compare=new Intl.Collator(displayLocale()).compare;
+              const countries=countryCodes.map(code=>[code,names.of(code)]).sort((a,b)=>compare(a[1],b[1]));
+              empty.insertAdjacentHTML('beforebegin', pickerOptions(picker.dataset.picker, countries));
+              options=Array.from(menu.querySelectorAll('.ap-picker-option'));
+            }
+            search.value='';
+          }
           filter();
           position();
         }
@@ -413,10 +428,6 @@
     if(menu && !(event.target instanceof Node && menu.contains(event.target))) menu.hidePopover();
   }
   function brandSetup() {
-    const locale=displayLocale();
-    const regionNames=new Intl.DisplayNames([locale],{type:'region'});
-    const countries=countryCodes.map(code=>[code,regionNames.of(code)])
-      .sort((a,b)=>a[1].localeCompare(b[1],locale));
     return `<div class="ap-brand-form">
       <section class="ap-card ap-brand-section" aria-labelledby="ap-brand-identity">
         <h2 id="ap-brand-identity">${t('Brand identity','هویت برند')}</h2>
@@ -424,7 +435,7 @@
           ${field('brandName',t('Brand name','نام برند'),'text','autocomplete="organization" required maxlength="80"')}
           ${field('brandUrl',t('Website or reference URL','آدرس وب‌سایت یا نمونه'),'url','autocomplete="url" maxlength="500" placeholder="https://"')}
           ${brandSelect('brandCategory',t('Business category','دستهٔ کسب‌وکار'),t('Select a category','انتخاب دسته'),localeOptions(brandCategories))}
-          ${brandSelect('brandCountry',t('Country','کشور'),t('Select a country','انتخاب کشور'),countries)}
+          ${brandSelect('brandCountry',t('Country','کشور'),t('Select a country','انتخاب کشور'))}
           ${brandSelect('brandSize',t('Team size','اندازهٔ تیم'),t('Select team size','انتخاب تعداد افراد'),localeOptions(teamSizes))}
         </div>
         <div class="ap-drop">

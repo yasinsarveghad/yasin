@@ -13,8 +13,8 @@
 .launcher-avatar {inset:-15px -7px -4px;filter:none;overflow:visible;border-radius:0}
 .launcher-avatar>svg {width:100%;height:100%;left:0;top:0}
 .launcher-caption {background:#171719;color:#fff;border-color:#ffffff20;white-space:normal;width:max-content;max-width:min(235px,calc(100vw - 100px));padding:11px 16px;border-radius:17px 17px 5px 17px}
-.companion-shell:has(.chat-launcher:hover) .launcher-caption {opacity:0;transform:translateX(10px)}
-:host([data-invite]:not([data-open])) .launcher-caption {opacity:1;transform:none}
+:host([data-invite]:not([data-open])) .launcher-caption,
+.companion-shell:has(.chat-launcher:focus-visible) .launcher-caption {opacity:1;transform:none}
 @media(hover:hover) and (pointer:fine){
   .chat-launcher:hover {transform:none;box-shadow:none}
   .chat-launcher:hover .launcher-avatar {transform:none}
@@ -39,7 +39,7 @@
 .chat-launcher:active .launcher-avatar{transform:scale(.94)}
 .chat-launcher:focus-visible .launcher-gradient{opacity:1}
 :host([data-open]) .chat-launcher{visibility:hidden;pointer-events:none}
-.launcher-caption{right:65px;top:11px;border-radius:16px;padding:8px 12px;font-size:12px}
+.launcher-caption{right:65px;top:11px;border-radius:16px;padding:8px 12px;font-size:13px;line-height:1.4;overflow-wrap:anywhere;text-align:start}
 .chat-scrim{display:none}
 .chat-panel{
   width:min(380px,calc(100vw - 40px));height:min(532px,calc(100dvh - 112px));
@@ -102,7 +102,7 @@
   :host{right:max(12px,env(safe-area-inset-right));bottom:calc(80px + env(safe-area-inset-bottom))}
   :host([data-open]){z-index:2147483000}
   .chat-launcher,.chat-launcher:hover{width:52px;height:52px}
-  .launcher-caption{display:none}
+  .launcher-caption{inset:auto 0 calc(100% + 9px) auto;max-width:min(235px,calc(100vw - 32px));transform:translateY(6px)}
   .chat-scrim{
     display:block;position:fixed;inset:0;background:#17192355;
     opacity:0;visibility:hidden;pointer-events:none;transition:opacity .28s ease,visibility .28s;
@@ -120,4 +120,4 @@
   .chat-footer{padding-bottom:max(10px,env(safe-area-inset-bottom))}
   .chat-composer textarea{font-size:16px}
 }
-@media(prefers-reduced-motion:reduce){.chat-launcher:hover .launcher-avatar,.chat-panel{transform:none}}
+@media(prefers-reduced-motion:reduce){.chat-launcher:hover .launcher-avatar,.chat-panel{transform:none}.launcher-caption{transition:none}}

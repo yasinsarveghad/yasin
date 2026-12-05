@@ -220,6 +220,7 @@ html[dir='rtl'] .arvio-feature--reverse .arvio-visual-frame > div { transform: p
 .arvio-interface-panel { position: relative; overflow: clip; padding: 7px; border-radius: clamp(13px,2vw,20px); background: #e4e9f5; box-shadow: 0 16px 34px -18px #1623458a; }
 .arvio-interface-panel + .arvio-interface-panel { margin-block-start: 14px; }
 .arvio-interface-panel img { inline-size: 100%; border-radius: 11px; }
+.arvio-interface-panel img[data-arvio-image]:not([src]) { display: none; }
 .arvio-lens-caption { position: absolute; inset-inline-start: 14px; inset-block-end: 14px; padding: 5px 11px; border-radius: 999px; color: var(--guide-ink); font-size: .73rem; font-weight: 650; }
 @supports selector(:has(input:checked)) {
   [data-arvio-tabs]:not([data-arvio-ready]) .arvio-option:not(:has(input:checked)) .arvio-option-note { display: none; }
