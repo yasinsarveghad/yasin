@@ -64,6 +64,13 @@ function mount(card) {
   const collaboration = isContact && query.get('intent') === 'collaboration';
   const requestedProduct = isContact ? query.get('product') : null;
   const product = requestedProduct && requestedProduct.length <= 96 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(requestedProduct) ? requestedProduct : null;
+  let growth;
+  const growthReady = product && import('./store-growth.mjs?v=1').then(module => { growth = module; }).catch(() => {});
+  const trackProductStart = event => {
+    if (growthReady && event.isTrusted && mode === 'project') {
+      void growthReady.then(() => growth?.recordProductGrowth('start', product));
+    }
+  };
   const tier = selectedService && servicePlanNames.find(([id]) => id === query.get('plan'));
   let fa = document.documentElement.lang === 'fa';
   const t = (en, per) => regional?.t(en, per) ?? (fa ? per : en);
@@ -118,7 +125,7 @@ function mount(card) {
       const state = {key, container, failed: false, hidden: true};
       slot.replaceChildren(container);
       slot.hidden = true;
-      state.promise = (intake ?? import('./intake.mjs?v=3')).then(module => module.mountOrderQuestions(container, {...item, language: language()}))
+      state.promise = (intake ?? import('./intake.mjs?v=4')).then(module => module.mountOrderQuestions(container, {...item, language: language()}))
         .then(configuration => {
           state.hidden = !container.childNodes.length;
           if (container.parentNode) container.parentNode.hidden = state.hidden;
@@ -304,6 +311,7 @@ function mount(card) {
   card.addEventListener('input', event => {
     const input = event.target;
     if (!input.form || !panel.contains(input) || !fields().some(([key]) => key === input.name)) return;
+    trackProductStart(event);
     save(input.form);
     if (input.name === 'service' && questions) {
       const next = order();
@@ -361,6 +369,7 @@ function mount(card) {
     event.preventDefault();
     const form = event.target;
     if (pending || !panel.contains(form) || !validate(form)) return;
+    trackProductStart(event);
     save(form);
     if (mode === 'project' && step < 3) {
       step = editing ? 3 : step+1;
@@ -379,7 +388,7 @@ function mount(card) {
     controls.forEach(control => { control.disabled = true; });
     submitLabel.textContent = intakeText('sending');
     status.textContent = '';
-    const intake = import('./intake.mjs?v=3');
+    const intake = import('./intake.mjs?v=4');
     const configuredQuestions = connectQuestions(intake);
     try {
       const {submitIntake} = await intake;
@@ -407,6 +416,7 @@ function mount(card) {
         }
         if (tier && item.kind === 'service') details.plan = tier[0];
         if (collaboration) details.intent = 'collaboration';
+        if (item.kind === 'product') Object.assign(details, growth?.productGrowthDetails(item.slug));
         if (item.kind === 'message' && data.service === chooseService[0]) {
           if (collaboration) details.goal = 'choose-service';
           else details.intent = 'choose-service';

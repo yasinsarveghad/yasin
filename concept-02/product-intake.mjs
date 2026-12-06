@@ -1,4 +1,4 @@
-import {IntakeError, mountOrderQuestions, submitIntake} from './intake.mjs?v=3';
+import {IntakeError, mountOrderQuestions, submitIntake} from './intake.mjs?v=4';
 import {intakeFormText} from './intake-form-copy.mjs?v=2';
 
 const paused = {
@@ -47,6 +47,11 @@ export function mountProductIntake(container, context, submission) {
   const questions = form.querySelector('[data-product-questions]');
   const receipt = container.querySelector('.ap-intake-receipt');
   let config, revision = 0;
+  let growth;
+  const growthReady = import('/concept-02/store-growth.mjs?v=1').then(module => { growth = module; }).catch(() => {});
+  const trackStart = event => {
+    if (event.isTrusted) void growthReady.then(() => growth?.recordProductGrowth('start', slug));
+  };
 
   function receive(result, focus = false) {
     receipt.querySelector('[data-product-reference]').textContent = result.reference;
@@ -82,10 +87,15 @@ export function mountProductIntake(container, context, submission) {
     }).finally(syncSubmit);
   }
 
-  form.addEventListener('input', event => event.target.setCustomValidity?.(''));
+  form.addEventListener('input', event => {
+    event.target.setCustomValidity?.('');
+    trackStart(event);
+  });
+  form.addEventListener('change', trackStart);
   form.addEventListener('submit', event => {
     event.preventDefault();
     if (submission.pending || submission.receipt || !config?.enabled || !form.reportValidity()) return;
+    trackStart(event);
     const {requestName, requestEmail, requestMessage} = form.elements;
     for (const input of [requestName, requestMessage]) {
       if (input.value.trim()) continue;
@@ -99,7 +109,8 @@ export function mountProductIntake(container, context, submission) {
     status.textContent = '';
     try {
       const additional = config.collect();
-      const pending = submitIntake({kind:'product', slug, name, email, message, locale, details:details(), ...additional})
+      const pending = submitIntake({kind:'product', slug, name, email, message, locale,
+        details:{...details(), ...growth?.productGrowthDetails(slug)}, ...additional})
         .then(result => { submission.receipt = result; return result; })
         .finally(() => { submission.pending = undefined; });
       submission.pending = pending;

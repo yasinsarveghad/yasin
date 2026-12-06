@@ -159,7 +159,8 @@ let host,observer,query='',platform='',category='',type='',faq='General',request
 let searchIndex = [];
 const catalogPageSize = 6;
 let catalogLimit = catalogPageSize;
-let stopSpotlight, loadMoreTimer;
+let stopSpotlight, loadMoreTimer, settledSearchTimer, growth;
+const storeGrowth = () => growth ??= import('/concept-02/store-growth.mjs?v=1').catch(() => null);
 const spotlightPicks = [
   { id: 'shoply-pro', label: ['Featured', 'منتخب'], icon: '<path d="m3 4 8 .1L21 14l-7 7L4 11z"/><circle cx="8" cy="8" r="1"/>' },
   { id: 'aspectly-pro', label: ['For storefronts', 'ویژهٔ فروشگاه'], icon: '<path d="M4 9h16l-2-5H6zM5 9v11h14V9m-10 11v-6h6v6"/>' },
@@ -793,7 +794,7 @@ function inquiryMarkup(item) {
         ${item.platform ? `<p>${esc(filterLabel(item.platform))}</p>` : ''}
         <p><bdi>${esc(price(item))}</bdi></p>
         ${item.planNotes ? `<p class="market-published-copy">${esc(item.planNotes)}</p>` : ''}
-        <a class="ap-primary ap-start" href="${esc(inquiry)}">${t('Discuss your project','دربارهٔ پروژه صحبت کنیم')}</a>
+        <a class="ap-primary ap-start" href="${esc(inquiry)}" data-product-enquiry="${item.id}">${t('Discuss your project','دربارهٔ پروژه صحبت کنیم')}</a>
       </section></aside>
     </div>
   </article>`;
@@ -996,7 +997,16 @@ function renderFaqPanel() {
     panel.innerHTML = faqRows(entries);
   }
 }
-function handleClick(e){const b=e.target.closest('button');if(!b)return;
+function handleClick(e){
+const enquiry=e.target.closest('[data-product-enquiry]');
+if (enquiry && e.isTrusted) {
+  const slug=enquiry.dataset.productEnquiry;
+  void storeGrowth().then(tracking => {
+    tracking?.recordProductGrowth('view',slug);
+    tracking?.recordProductGrowth('start',slug);
+  });
+}
+const b=e.target.closest('button');if(!b)return;
 if (b.hasAttribute('data-filter-option')) {
   const filter = b.closest('[data-glass-filter]');
   updateFilter(filter.dataset.glassFilter, b.dataset.filterOption);
@@ -1088,10 +1098,25 @@ function moveGallery(step) {
 let clearStoreLenses = [];
 let stopProjectCategories;
 let faqLens;
+function recordVisibleProduct(slug) {
+  const mountedHost = host;
+  const record = () => {
+    void Promise.all([storeGrowth(), window.YasinCMS?.ready]).then(([tracking]) => {
+      if (host === mountedHost && host?.isConnected && activeItem === slug && displayedProduct(slug)) {
+        tracking?.recordProductGrowth('view', slug);
+      }
+    });
+  };
+  if (document.hidden) document.addEventListener('visibilitychange', record, {once:true});
+  else record();
+}
 function renderPublishedDetail() {
   const item = displayedProduct(activeItem);
   host.innerHTML = inquiryMarkup(item?.inquiry ? item : undefined);
-  if (item?.inquiry) productMetadata(item);
+  if (item?.inquiry) {
+    productMetadata(item);
+    recordVisibleProduct(item.id);
+  }
 }
 function refreshCatalogFilters() {
   const categories = categoryChoices(), types = typeChoices();
@@ -1146,7 +1171,10 @@ function refreshPublished() {
     if (!item || !previousItem) {
       if (item !== previousItem) {
         host.innerHTML = productMarkup(activeItem);
-        if (item && standalone) window.AspectlyCheckout?.mountFAQ(host, stockContent(item));
+        if (item) {
+          if (standalone) window.AspectlyCheckout?.mountFAQ(host, stockContent(item));
+          recordVisibleProduct(item.id);
+        }
       }
     } else if (standalone && item !== previousItem) {
       window.AspectlyCheckout?.updateProduct(item, productFrames(item), stockContent(item));
@@ -1199,9 +1227,13 @@ function mount(el,id,initialCategory='',inquiry=false){
     requestedCategory = '';
   }
   if (inquiry) renderPublishedDetail();
-  else host.innerHTML=id?productMarkup(id):catalogMarkup();
+  else {
+    host.innerHTML=id?productMarkup(id):catalogMarkup();
+    if (id && displayedProduct(id)) recordVisibleProduct(id);
+    if (!id) void storeGrowth().then(tracking => tracking?.rememberStoreArrival());
+  }
   searchIndex = id || inquiry ? [] : catalogSearchIndex();
-  categoryIntake ??= import('/concept-02/intake.mjs?v=3').then(({ready, configuration}) => {
+  categoryIntake ??= import('/concept-02/intake.mjs?v=4').then(({ready, configuration}) => {
     intakeConfiguration = configuration;
     return ready;
   }).then(refreshPublished).catch(() => {});
@@ -1246,7 +1278,20 @@ function mount(el,id,initialCategory='',inquiry=false){
     }
   }
   host.addEventListener('click',handleClick);host.addEventListener('input',handleInput);host.addEventListener('compositionend',handleInput);host.addEventListener('change',handleChange);host.addEventListener('keydown',handleKey);if(!id&&!inquiry){stopSpotlight=startSpotlight(host.querySelector('.market-spotlight'),publishedSpotlight());host.querySelectorAll('[data-market-filter]').forEach(x=>x.value=({platform,category,type})[x.dataset.marketFilter]);results()}observe();}
-function handleInput(e){if(e.target.matches('[data-market-search]')&&!e.isComposing){query=e.target.value;results()}}
+function handleInput(e) {
+  if (!e.target.matches('[data-market-search]') || e.isComposing) return;
+  query = e.target.value;
+  results();
+  clearTimeout(settledSearchTimer);
+  const term = query.trim();
+  if (!e.isTrusted || term.length < 3 || !/\p{L}/u.test(term)) return;
+  const mountedHost = host;
+  settledSearchTimer = setTimeout(async () => {
+    const [tracking] = await Promise.all([storeGrowth(), window.YasinCMS?.ready, categoryIntake]);
+    if (host === mountedHost && host?.isConnected && query.trim() === term
+      && host.querySelector('.market-empty:not([hidden])')) tracking?.recordZeroSearch(term);
+  }, 900);
+}
 function updateFilter(key, value) {
   if (key === 'platform') platform = value;
   if (key === 'category') {
@@ -1268,7 +1313,7 @@ function handleKey(e){
     return;
   }
   if(!e.target.matches('[data-faq-tab]')||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const tabs=[...host.querySelectorAll('[data-faq-tab]')],i=tabs.indexOf(e.target);const delta=(e.key==='ArrowRight'?1:-1)*(getComputedStyle(e.target.parentElement).direction==='rtl'?-1:1);const n=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+delta+tabs.length)%tabs.length;tabs[n].click();tabs[n].focus()}
-function unmount(){stopProjectCategories?.();stopProjectCategories=undefined;clearTimeout(loadMoreTimer);clearStoreLenses.forEach(cleanup => cleanup?.());clearStoreLenses = [];faqLens?.destroy();faqLens = undefined;document.removeEventListener('click', closeGlassFilters);stopSpotlight?.();stopSpotlight=null;observer?.disconnect();if(host){host.removeEventListener('click',handleClick);host.removeEventListener('input',handleInput);host.removeEventListener('compositionend',handleInput);host.removeEventListener('change',handleChange);host.removeEventListener('keydown',handleKey)}host=undefined;if(modal?.open)modal.close();}
+function unmount(){stopProjectCategories?.();stopProjectCategories=undefined;clearTimeout(loadMoreTimer);clearTimeout(settledSearchTimer);clearStoreLenses.forEach(cleanup => cleanup?.());clearStoreLenses = [];faqLens?.destroy();faqLens = undefined;document.removeEventListener('click', closeGlassFilters);stopSpotlight?.();stopSpotlight=null;observer?.disconnect();if(host){host.removeEventListener('click',handleClick);host.removeEventListener('input',handleInput);host.removeEventListener('compositionend',handleInput);host.removeEventListener('change',handleChange);host.removeEventListener('keydown',handleKey)}host=undefined;if(modal?.open)modal.close();}
 window.addEventListener?.('yasin-cms-ready', refreshPublished);
 window.addEventListener?.('yasin-intake-config-change', refreshPublished);
 window.PortfolioStore=Object.freeze({mount,unmount,catalog,productFrames,product:displayedProduct,refreshPublished});

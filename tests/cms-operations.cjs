@@ -12,7 +12,7 @@ const key = 'fixture-key-for-server-side-authorization';
 async function fixture(t) {
   const {operationsRoute} = await runtime;
   const sqlite = new DatabaseSync(':memory:');
-  for (const migration of ['0000_published.sql', '0002_operations.sql']) {
+  for (const migration of ['0000_published.sql', '0002_operations.sql', '0003_growth.sql']) {
     sqlite.exec(readFileSync(join(__dirname, '../cms-worker/drizzle/' + migration), 'utf8'));
   }
   t.after(() => sqlite.close());
@@ -69,6 +69,38 @@ test('public intake returns only a reference and replays one durable intent atom
   assert.equal(detail.activity.length,1);
   assert.equal(detail.activity[0].event,'created');
   assert.equal(sqlite.prepare('SELECT count(*) AS total FROM cms_operations').get().total,1);
+});
+
+test('only an admin records received money separately from quotes and keeps visitor attribution immutable', async t => {
+  const {post, request} = await fixture(t);
+  const intent = randomUUID();
+  const paymentReceived = {amount:25.48,currency:'EUR',date:'2026-01-15'};
+  const payload = {...product,paymentReceived,outcomeReason:'budget',
+    details:{...product.details,growthSource:'guide',growthDevice:'mobile'}};
+  const response = await post(payload,intent);
+  assert.equal(response.status,201);
+  const {id} = await response.json();
+  assert.equal((await post({...payload,details:{...payload.details,growthSource:'social'}},intent)).status,200);
+  const path = '/cms/operations/' + id;
+  const read = async () => (await (await request(path,{admin:true})).json()).item;
+  const change = body => request(path,{method:'PATCH',admin:true,body});
+  const newOrder = await read();
+  assert.equal(newOrder.paymentReceived,null);
+  assert.equal(newOrder.outcomeReason,'');
+  assert.equal(newOrder.details.growthSource,'guide');
+  assert.equal(newOrder.details.growthDevice,'mobile');
+  assert.equal((await change({revision:1,paymentReceived:{...paymentReceived,date:'2999-01-01'}})).status,400);
+  assert.equal((await change({revision:1,outcomeReason:'invented'})).status,400);
+  const updated = await change({revision:1,quote:{amount:100,currency:'USD'},paymentReceived,paymentStatus:'partial',
+    outcomeReason:'budget',details:{license:'studio',growthSource:'social'}});
+  assert.equal(updated.status,200);
+  assert.deepEqual((await read()).paymentReceived,paymentReceived);
+  assert.deepEqual((await read()).quote,{amount:100,currency:'USD'});
+  assert.equal((await read()).outcomeReason,'budget');
+  assert.equal((await read()).details.growthSource,'guide');
+  assert.equal((await change({revision:2,paymentReceived:null,outcomeReason:''})).status,200);
+  assert.equal((await read()).paymentReceived,null);
+  assert.equal((await read()).outcomeReason,'');
 });
 
 test('published configuration filters internal slugs and validates current structured answers', async t => {

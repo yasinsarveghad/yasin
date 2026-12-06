@@ -28,6 +28,14 @@
   const savedKey = 'yasin-aspectly-draft' + draftSuffix;
   let product, frames, stage='product', checkoutBody, releaseActionGlass, releaseProductIntake;
   const productSubmission = {};
+  let growth;
+  function startProductOrder(slug, detail = false) {
+    growth ??= import('/concept-02/store-growth.mjs?v=1').catch(() => null);
+    void growth.then(tracking => {
+      if (detail) tracking?.recordProductGrowth('view', slug);
+      tracking?.recordProductGrowth('start', slug);
+    });
+  }
   function readDraft(storageType, key) {
     try {
       const storage = storageType === 'session' ? sessionStorage : localStorage;
@@ -844,7 +852,7 @@
       ${next === 'payment' ? '<div class="ap-flow ap-product-request-region" data-ap-product-request></div>' : ''}`;
     const requestContainer = checkoutBody.querySelector('[data-ap-product-request]');
     if (requestContainer) {
-      import('/concept-02/product-intake.mjs?v=3').then(({mountProductIntake}) => {
+      import('/concept-02/product-intake.mjs?v=4').then(({mountProductIntake}) => {
         if (!requestContainer.isConnected) return;
         const locale = regional?.code ?? (document.documentElement.lang === 'fa' ? 'fa-IR' : 'en-US');
         releaseProductIntake = mountProductIntake(requestContainer, {
@@ -970,6 +978,9 @@
   });
   document.addEventListener('input',event=>{
     const field=event.target;
+    if (event.isTrusted && field.closest('.ap-checkout form.ap-flow') && field.name && field.name !== 'paymentMethod') {
+      startProductOrder(product.id);
+    }
     if(field.matches('[data-color-hex],[data-color-spectrum],[data-color-channel],[data-color-number]')) {
       const dialog=field.closest('dialog');
       if(field.matches('[data-color-number]')) {
@@ -1035,6 +1046,7 @@
     const start=event.target.closest('[data-ap-start]');
     if(start) {
       const root=start.closest('.ap-product');
+      if (event.isTrusted) startProductOrder(product.id, true);
       const selected=root.querySelector('[name=path]:checked')?.value;
       if(selected==='brand'||selected==='self') {state.path=selected;state.setupChoice=true;}
       const selectedLicense=root.querySelector('[name=license]:checked')?.value;
@@ -1130,6 +1142,7 @@
       case 'kai': window.YasinCompanion?.open(target); break;
       case 'order-request': {
         const section = checkoutBody.querySelector('[data-ap-product-request]');
+        if (event.isTrusted && section?.querySelector('form')) startProductOrder(product.id);
         section?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
         section?.querySelector('h2')?.focus({preventScroll:true});
         break;

@@ -201,6 +201,10 @@ export function submitIntake(payload) {
   const body = JSON.stringify(stable(input));
   if (!submissions.has(body)) {
     const {configurationRevision, categoryId, ...intent} = input;
+    if (intent.details) {
+      const {growthSource,growthDevice,...requestDetails} = intent.details;
+      intent.details = requestDetails;
+    }
     submissions.set(body, sendIntake(body, JSON.stringify(stable(intent)), payload.locale).finally(() => submissions.delete(body)));
   }
   return submissions.get(body);

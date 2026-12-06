@@ -69,6 +69,9 @@ const detailLimits = {
   layout:5, density:8, showProducts:8, headline:70, cta:24, brandNotes:1200,
   storeName:40, themeColor:7, themeFont:20,
 };
+export const growthSources = new Set(['google','search','guide','social','campaign','direct','referral','site']);
+export const growthDevices = new Set(['mobile','tablet','desktop']);
+export const growthOutcomeReasons = new Set(['','budget','timing','scope','unresponsive','chose-other','other']);
 const bodyLimit = 160 * 1024;
 const settingsBodyLimit = 768 * 1024;
 const rateWindowMs = 10 * 60 * 1000;
@@ -233,6 +236,13 @@ async function publicCatalog(db) {
     }
   }
   return {...visible, productData};
+}
+
+export async function isAvailableProduct(db, id) {
+  const record = await db.prepare(
+    "SELECT json_extract(data, '$.enabled') AS enabled FROM cms_published WHERE kind = 'products' AND slug = ? AND data IS NOT NULL",
+  ).bind(id).first();
+  return record ? record.enabled !== 0 : stockProducts.has(id);
 }
 
 function productCategory(settings, available, id) {
@@ -413,11 +423,11 @@ function addProductContext(intake, available, category) {
   }
 }
 
-function date(value) {
-  const day = text(value, 10, 'due date');
+function date(value, field = 'due date') {
+  const day = text(value, 10, field);
   if (!day) return null;
   const parsed = new Date(day + 'T00:00:00.000Z');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== day) invalid('due date');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== day) invalid(field);
   return day;
 }
 
@@ -430,7 +440,19 @@ function quote(value) {
   return {amount:Math.round(amount * 100) / 100, currency};
 }
 
-function workflow(input, current = {}) {
+function received(value) {
+  if (value == null) return null;
+  const field = 'payment received';
+  const input = object(value, field);
+  const amount = input.amount;
+  const currency = text(input.currency, 3, 'payment currency', {required:true}).toUpperCase();
+  const paidDate = date(input.date, 'payment date');
+  if (typeof amount !== 'number' || !Number.isFinite(amount) || amount < 0 || amount > 10000000 ||
+    !/^[A-Z]{3}$/.test(currency) || !paidDate || paidDate > new Date().toISOString().slice(0, 10)) invalid(field);
+  return {amount:Math.round(amount * 100) / 100, currency, date:paidDate};
+}
+
+function workflow(input, current = {}, kind) {
   const own = name => Object.hasOwn(input, name);
   const result = {
     status: own('status') ? input.status : current.status ?? 'new',
@@ -438,9 +460,12 @@ function workflow(input, current = {}) {
     quote: own('quote') ? quote(input.quote) : current.quote ?? null,
     dueDate: own('dueDate') ? date(input.dueDate) : current.dueDate ?? null,
     paymentStatus: own('paymentStatus') ? input.paymentStatus : current.paymentStatus ?? 'not-applicable',
+    paymentReceived:kind === 'message' ? null : own('paymentReceived') ? received(input.paymentReceived) : current.paymentReceived ?? null,
+    outcomeReason:kind === 'message' ? '' : own('outcomeReason') ? input.outcomeReason : current.outcomeReason ?? '',
   };
   if (!statuses.has(result.status)) invalid('status');
   if (!payments.has(result.paymentStatus)) invalid('payment status');
+  if (!growthOutcomeReasons.has(result.outcomeReason)) invalid('order outcome');
   return result;
 }
 
@@ -451,6 +476,7 @@ function toItem(row) {
     details:JSON.parse(row.details), answers:JSON.parse(row.answers),
     status:row.status, notes:row.notes, quote:JSON.parse(row.quote), dueDate:row.due_date,
     paymentStatus:row.payment_status, createdAt:row.created_at, updatedAt:row.updated_at, revision:row.revision,
+    paymentReceived:JSON.parse(row.payment_received ?? 'null'), outcomeReason:row.outcome_reason ?? '',
   };
 }
 
@@ -501,12 +527,12 @@ async function addItem(db, intake, tracking, key, fingerprint, settingsRevision 
     id, reference, key, fingerprint, intake.kind, intake.slug, intake.name, intake.email, intake.message,
     intake.locale, intake.sourcePath, JSON.stringify(intake.details), JSON.stringify(intake.answers),
     tracking.status, tracking.notes, tracking.quote ? JSON.stringify(tracking.quote) : null, tracking.dueDate,
-    tracking.paymentStatus, now, now,
+    tracking.paymentStatus, now, now, tracking.paymentReceived ? JSON.stringify(tracking.paymentReceived) : null, tracking.outcomeReason,
   ];
   const inserted = await db.prepare(
     'INSERT INTO cms_operations (id, reference, idempotency_key, fingerprint, kind, slug, name, email, message, locale, ' +
-    'source_path, details, answers, status, notes, quote, due_date, payment_status, created_at, updated_at) ' +
-    'SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? ' +
+    'source_path, details, answers, status, notes, quote, due_date, payment_status, created_at, updated_at, payment_received, outcome_reason) ' +
+    'SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? ' +
     'WHERE ? IS NULL OR ? = COALESCE((SELECT revision FROM cms_operations_settings WHERE id = 1), 0) ' +
     'ON CONFLICT (idempotency_key) DO NOTHING',
   ).bind(...values, settingsRevision, settingsRevision).run();
@@ -543,7 +569,11 @@ async function recordIntake(request, env, url) {
       throw new OperationsError('The product category changed. Review the form and try again.', 409, 'configuration_changed');
     }
     intake.answers = answersFor(intake.answers, snapshot.settings, intake, true, category?.id);
-    if (intake.kind === 'product') addProductContext(intake, available, category);
+    if (intake.kind === 'product') {
+      addProductContext(intake, available, category);
+      if (growthSources.has(input.details?.growthSource)) intake.details.growthSource = input.details.growthSource;
+      if (growthDevices.has(input.details?.growthDevice)) intake.details.growthDevice = input.details.growthDevice;
+    }
     revision = snapshot.revision;
   } else if (intake.answers.length) {
     invalid('additional answers');
@@ -565,9 +595,11 @@ async function recordIntake(request, env, url) {
 async function manualCreate(request, db) {
   const input = await readJson(request);
   const intake = cleanIntake(input);
-  const tracking = workflow(input);
+  const tracking = workflow(input, {}, intake.kind);
   const key = idempotencyKey(request, 'admin', false);
-  const fingerprint = key ? await addrFingerprint({intake, tracking}) : null;
+  const {paymentReceived, outcomeReason, ...existingTracking} = tracking;
+  const intentTracking = {...existingTracking, ...(paymentReceived && {paymentReceived}), ...(outcomeReason && {outcomeReason})};
+  const fingerprint = key ? await addrFingerprint({intake, tracking:intentTracking}) : null;
   const prior = await replay(db, key, fingerprint);
   if (prior) return json({item:toItem(prior)});
   if (intake.answers.length) {
@@ -644,19 +676,20 @@ async function singleItem(request, db, id) {
   const revision = validRevision(input.revision);
   const conflict = () => new OperationsError('This request changed. Reload it and try again.', 409, 'revision_conflict');
   if (revision !== item.revision) throw conflict();
-  const updated = workflow(input, item);
+  const updated = workflow(input, item, item.kind);
   const name = Object.hasOwn(input, 'name') ? text(input.name, 120, 'name', {required:true}) : item.name;
   const address = Object.hasOwn(input, 'email') ? email(input.email) : item.email;
   const message = Object.hasOwn(input, 'message') ? text(input.message, 6000, 'message', {required:true, multiline:true}) : item.message;
   const details = Object.hasOwn(input, 'details') ? cleanDetails(input.details) : item.details;
-  for (const key of ['productCategory','priceAtRequest']) {
+  for (const key of ['productCategory','priceAtRequest','growthSource','growthDevice']) {
     if (Object.hasOwn(item.details,key)) details[key] = item.details[key];
   }
   const result = await db.prepare(
     'UPDATE cms_operations SET name = ?, email = ?, message = ?, details = ?, status = ?, notes = ?, quote = ?, ' +
-    'due_date = ?, payment_status = ?, updated_at = ?, revision = revision + 1 WHERE id = ? AND revision = ?',
+    'due_date = ?, payment_status = ?, payment_received = ?, outcome_reason = ?, updated_at = ?, revision = revision + 1 WHERE id = ? AND revision = ?',
   ).bind(name, address, message, JSON.stringify(details), updated.status, updated.notes,
     updated.quote ? JSON.stringify(updated.quote) : null, updated.dueDate, updated.paymentStatus,
+    updated.paymentReceived ? JSON.stringify(updated.paymentReceived) : null, updated.outcomeReason,
     new Date().toISOString(), id, revision).run();
   if (!result.meta.changes) throw conflict();
   return json({item:toItem(await findItem(db, id))});

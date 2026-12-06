@@ -34,9 +34,10 @@ test('order requests share an in-flight send, reuse a key after failure, and sta
   await assert.rejects(first, error=>error.status===503);
   assert.equal(requests.length,1);
   nextStatus = 201;
-  assert.deepEqual(await submitIntake({...payload,configurationRevision:4}),{id:'fixture',reference:'REQ-TEST'});
+  assert.deepEqual(await submitIntake({...payload,configurationRevision:4,details:{...payload.details,growthSource:'guide',growthDevice:'mobile'}}),{id:'fixture',reference:'REQ-TEST'});
   assert.equal(requests[1].key,requests[0].key);
   assert.equal(JSON.parse(requests[1].body).configurationRevision,4);
+  assert.equal(JSON.parse(requests[1].body).details.growthSource,'guide');
   await submitIntake(payload);
   assert.notEqual(requests[2].key,requests[1].key);
 });

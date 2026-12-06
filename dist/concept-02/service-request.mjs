@@ -149,7 +149,7 @@ function renderForm() {
   const draftEmail = draft?.querySelector('[data-draft-email]');
   const draftText = draft?.querySelector('[data-draft-text]');
   const questionSlot = form.querySelector('[data-service-order-questions]');
-  const intake = import('./intake.mjs?v=3');
+  const intake = import('./intake.mjs?v=4');
   let questionMount;
   let pending = false;
 

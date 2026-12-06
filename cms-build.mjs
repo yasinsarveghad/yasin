@@ -18,6 +18,7 @@ await Promise.all([
   cp('cms-worker/index.mjs', join(server, 'index.js')),
   cp('cms-worker/editorial.mjs', join(server, 'editorial.mjs')),
   cp('cms-worker/operations.mjs', join(server, 'operations.mjs')),
+  cp('cms-worker/growth.mjs', join(server, 'growth.mjs')),
   cp('cms-worker/drizzle', join(server, 'drizzle'), {recursive:true}),
 ]);
 const entries = (await readdir('cms-worker/drizzle')).filter(name => /^\d{4}_.+\.sql$/.test(name)).sort();

@@ -1,4 +1,5 @@
 import {editorialResponse} from './editorial.mjs';
+import {growthRoute} from './growth.mjs';
 import {operationsRoute} from './operations.mjs';
 
 const editorialKinds = new Set(['articles', 'work', 'guides']);
@@ -279,6 +280,9 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const {pathname} = url;
+    if (pathname === '/cms/growth' || pathname === '/cms/operations/growth') {
+      return growthRoute(request, env, url, {authorized});
+    }
     if (pathname === '/cms/intake' || pathname.startsWith('/cms/intake/') || pathname === '/cms/operations' || pathname.startsWith('/cms/operations/')) {
       try {
         return await operationsRoute(request, env, url, {authorized}) ?? json({error:'Not found.'},404);
