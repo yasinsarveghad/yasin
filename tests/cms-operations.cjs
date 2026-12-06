@@ -76,6 +76,8 @@ test('published configuration filters internal slugs and validates current struc
   const original = await settings();
   assert.equal(original.revision,0);
   assert.equal(original.settings.categories.length,4);
+  assert.equal(original.settings.forms['product-category:e-commerce'].questions[0].type,'textarea');
+  assert.ok(original.settings.forms['product-category:saas'].questions[0].labelFa);
   const forms = {
     ...original.settings.forms,
     product:{enabled:true,questions:[{
@@ -86,6 +88,8 @@ test('published configuration filters internal slugs and validates current struc
       id:'private-draft-question',label:'Draft-only question',labelFa:'پرسش خصوصی',type:'text',required:true,options:[],
     }]},
   };
+  delete forms['product-category:e-commerce'];
+  delete forms['product-category:service'];
   sqlite.prepare("INSERT INTO cms_published (kind,slug,data,revision) VALUES ('products',?, ?, 1)")
     .run('shoply-pro', JSON.stringify({enabled:false}));
   const updated = {...original.settings,categories:[...original.settings.categories,{id:'paused',label:'Paused',labelFa:'متوقف',active:false}],
@@ -190,6 +194,7 @@ test('published product categories personalize questions and keep the checkout d
   initial.categories.push({id:'landing',label:'Landing pages',labelFa:'صفحات فرود',active:true});
   initial.assignments['aspectly-pro'] = {categoryId:'service',type:'Kit'};
   initial.forms.product.questions = [{id:'general',label:'General request',type:'text',required:true}];
+  delete initial.forms['product-category:service'];
   initial.forms['product-category:landing'] = {enabled:true,questions:[
     {id:'brief',label:'Project brief',labelFa:'شرح پروژه',type:'textarea',required:true},
     {id:'ready',label:'Ready to launch?',type:'checkbox',required:true},

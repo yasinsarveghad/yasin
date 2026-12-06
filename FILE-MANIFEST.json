@@ -1047,11 +1047,11 @@
   "tests/cms-search.cjs": "95f0dcc2e2c2b7eae1e50a48db6dd0378237fc97cb2d6160ca50ec48c38a4941",
   "tests/editorial-cms.cjs": "5c6e72f2a21cb56896c359e700698357b91f05a15858f5ad3fd8aba095dff027",
   "cms-worker/drizzle/0002_operations.sql": "9f40c6f972b4455fdf0c9b4565574ad1794d0b8ad248a5aa2ce2130b7c4dbb91",
-  "cms-worker/operations.mjs": "a348e04b66eed02ce249a5af82ecf4faaff36e30590488a24083a3b4684ee6a5",
+  "cms-worker/operations.mjs": "35b16c755492d28ba701864c9534cb9736725ee3631f627e3d5372a0386317ac",
   "concept-02/intake-form-copy.mjs": "a3e617a98de4d8fd8009b2cfd11e010ff3388f65764626e46a4d8a1c3f0c2af7",
   "concept-02/intake.css": "940fd04905f5d7ea99c7e34c180e2979202ea30934b4651034859df1d8947130",
   "concept-02/intake.mjs": "26f49561d370c506015ecf17375bba82f93ac0e192c4cd2127ae2e7daf6252c0",
   "concept-02/product-intake.mjs": "a611b242866c48a6d3c1432ef89cbe0abb9f23e5ec0e27915e3ebf66526a6813",
-  "tests/cms-operations.cjs": "e3c61bdcce1aaae739e5d0da80361b2ee21759bcac1b74af3cb123d6ff766507",
+  "tests/cms-operations.cjs": "8243304ff55c656ec6884e035df892ac504946d2830fbc61b2ed0ce3feb576a5",
   "tests/intake.cjs": "c6b5fb03d418fcdad7d771409145867b08b1bdbdb3485d39eae9ba474723482b"
 }

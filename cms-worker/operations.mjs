@@ -5,6 +5,39 @@ const questionTypes = new Set(['text', 'textarea', 'select', 'checkbox']);
 const translationKeys = ['labelAr', 'labelEs', 'labelDe', 'labelZh', 'labelZhTw'];
 const slugPattern = /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/;
 const uuidPattern = /^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
+const baseForms = {product:{enabled:true, questions:[]}, service:{enabled:true, questions:[]}};
+const categoryPrompts = {
+  'e-commerce': ['What will you sell, and what do shoppers need to choose before they buy?',
+    'چه محصولاتی می‌فروشید و مشتری قبل از خرید باید چه چیزهایی انتخاب کند؟',
+    'ما المنتجات التي ستبيعها، وما الخيارات التي يحتاج المتسوّق إلى تحديدها قبل الشراء؟',
+    '¿Qué venderás y qué opciones tendrá que elegir el cliente antes de comprar?',
+    'Was möchtest du verkaufen, und was müssen Kundinnen und Kunden vor dem Kauf auswählen?',
+    '你打算销售什么？顾客购买前需要选择哪些选项？', '你打算銷售什麼？顧客購買前需要選擇哪些選項？'],
+  service: ['What service should the site feature, and how should customers contact or book with you?',
+    'سایت روی کدام خدمت تمرکز کند و مشتری چطور با شما تماس بگیرد یا نوبت بگیرد؟',
+    'ما الخدمة التي تريد إبرازها، وكيف يمكن للعملاء التواصل معك أو الحجز؟',
+    '¿Qué servicio debe destacar la web y cómo podrán los clientes contactarte o reservar?',
+    'Welche Leistung soll die Website hervorheben, und wie sollen Kundinnen und Kunden Kontakt aufnehmen oder buchen?',
+    '网站应重点展示哪项服务？客户应如何联系或预约？', '網站應重點展示哪項服務？客戶應如何聯絡或預約？'],
+  saas: ['What should visitors do after seeing your software for the first time?',
+    'بازدیدکننده بعد از اولین آشنایی با نرم‌افزار شما بهتر است چه کاری انجام دهد؟',
+    'ما الخطوة التي تريد من الزائر اتخاذها بعد التعرف على برنامجك لأول مرة؟',
+    '¿Qué deberían hacer los visitantes tras conocer tu software por primera vez?',
+    'Was sollen Besucherinnen und Besucher tun, nachdem sie deine Software zum ersten Mal gesehen haben?',
+    '访客第一次了解你的软件后，你希望他们做什么？', '訪客第一次了解你的軟體後，你希望他們做什麼？'],
+  free: ['What would you like to try with this template?',
+    'با این قالب می‌خواهید چه چیزی را امتحان کنید؟',
+    'ما الذي ترغب في تجربته باستخدام هذا القالب؟',
+    '¿Qué te gustaría probar con esta plantilla?',
+    'Was möchtest du mit dieser Vorlage ausprobieren?',
+    '你想用这个模板尝试什么？', '你想用這個範本嘗試什麼？'],
+};
+const categoryForms = Object.fromEntries(Object.entries(categoryPrompts).map(([category,labels]) => [
+  'product-category:' + category, {enabled:true, questions:[{
+    id:category + '-context', type:'textarea', required:false, options:[],
+    ...Object.fromEntries(['label','labelFa',...translationKeys].map((key,index) => [key,labels[index]])),
+  }]},
+]));
 const defaultSettings = {
   categories: [
     {id:'e-commerce', label:'E-Commerce', labelFa:'فروشگاهی', labelAr:'التجارة الإلكترونية', labelEs:'Comercio electrónico', labelDe:'E-Commerce', labelZh:'电子商务', labelZhTw:'電子商務', active:true},
@@ -13,7 +46,7 @@ const defaultSettings = {
     {id:'free', label:'Free', labelFa:'رایگان', labelAr:'مجاني', labelEs:'Gratis', labelDe:'Kostenlos', labelZh:'免费', labelZhTw:'免費', active:true},
   ],
   assignments:{},
-  forms:{product:{enabled:true, questions:[]}, service:{enabled:true, questions:[]}},
+  forms:{...baseForms,...categoryForms},
 };
 const stockProducts = new Map([
   ['aspectly-pro',['e-commerce',19]], ['shoply-pro',['e-commerce',19]],
@@ -159,7 +192,7 @@ function cleanSettings(value) {
 
   const forms = Object.entries(object(input.forms ?? {}, 'forms'));
   if (forms.length > 100) invalid('forms');
-  const byForm = {...defaultSettings.forms, ...Object.fromEntries(forms.map(([id, form]) => {
+  const byForm = {...baseForms, ...Object.fromEntries(forms.map(([id, form]) => {
     const [kind, source, ...suffix] = id.split(':');
     const itemScope = ['product', 'service'].includes(kind) && (source === undefined || slugPattern.test(source));
     const categoryScope = kind === 'product-category' && categoryIDs.has(source);
