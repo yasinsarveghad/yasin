@@ -10,7 +10,7 @@ const regionalPathFor=route=>route==='home'?'':route==='blog'?'journal':route.re
 const compact=matchMedia('(max-width:1099px)'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const routeFromHash=()=>{const r=location.hash.replace(/^#\/?/,'');return (r.startsWith('store/')||/^services\/[a-z0-9-]+$/.test(r)||['home','work','store','about','services','blog','contact'].includes(r))?r:'home'};
 let renderedURL;
-let section=regional?.route||routeFromHash(),category='All',view='grid',keyboard=false,moreOpen=false,searchIndex=-1;
+let section=regional?.route||routeFromHash(),category='All',view='grid',keyboard=false,moreOpen=false;
 const saved=new Set();
 const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Match the horizontal glass dock used on the storefront.
@@ -227,6 +227,7 @@ function openProduct(id){document.querySelectorAll('dialog[open]').forEach(d=>d.
 function pulseIcon(button){playSymbol(button)}
 let toastTimer;
 function toast(text){const t=document.querySelector('#toast');t.textContent=text;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2800)}
+let renderEditorialResults, editorialSearch;
 function search(q=''){
   const label=value=>regional?.t?.(value) ?? value;
   const normalize=value=>value.normalize('NFKD').toLowerCase().replace(/\p{Mark}/gu,'');
@@ -236,18 +237,28 @@ function search(q=''){
   document.querySelector('#search-results').innerHTML=items.length
     ?items.map(item=>`<button ${item.kind==='Page'?'data-route':'data-product'}="${item.id}"><span>${escapeHTML(label(item.name))}</span><small>${escapeHTML(label(item.kind))} ↗</small></button>`).join('')
     :'<button disabled>'+escapeHTML(label('No results. Try “template” or “about”.'))+'</button>';
-  searchIndex=-1;
+  renderEditorialResults?.(q);
 }
-function openSearch(){search();document.querySelector('#search-input').value='';openDialog('search-panel');document.querySelector('#search-input').focus()}
+function openSearch(){
+  const input=document.querySelector('#search-input');
+  input.value='';
+  search();
+  openDialog('search-panel');
+  input.focus();
+  editorialSearch ??= import('/concept-02/cms-search.mjs?v=1').then(({mountEditorialSearch})=>{
+    renderEditorialResults=mountEditorialSearch(document.querySelector('#search-panel'));
+  }).catch(()=>{editorialSearch=undefined;});
+}
 document.querySelector('#search-input').addEventListener('input',e=>search(e.target.value));
 document.querySelector('#search-input').addEventListener('keydown',e=>{
-  const options=[...document.querySelectorAll('#search-results button:not(:disabled)')];
+  const options=[...document.querySelectorAll('#search-results :is(button:not(:disabled),a[href])')];
+  const selected=options.findIndex(option=>option.classList.contains('selected'));
   if(['ArrowDown','ArrowUp'].includes(e.key)){
     e.preventDefault();if(!options.length)return;
-    searchIndex=searchIndex<0?(e.key==='ArrowDown'?0:options.length-1):(searchIndex+(e.key==='ArrowDown'?1:-1)+options.length)%options.length;
-    options.forEach((el,i)=>el.classList.toggle('selected',i===searchIndex));options[searchIndex].scrollIntoView({block:'nearest'});
+    const next=selected<0?(e.key==='ArrowDown'?0:options.length-1):(selected+(e.key==='ArrowDown'?1:-1)+options.length)%options.length;
+    options.forEach((el,i)=>el.classList.toggle('selected',i===next));options[next].scrollIntoView({block:'nearest'});
   }
-  if(e.key==='Enter'){e.preventDefault();options[Math.max(0,searchIndex)]?.click()}
+  if(e.key==='Enter'){e.preventDefault();options[Math.max(0,selected)]?.click()}
 });
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();document.querySelector('#search-panel').open?document.querySelector('#search-panel').close():openSearch()}});
 document.addEventListener('click',e=>{

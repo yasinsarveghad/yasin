@@ -34,10 +34,21 @@ function folderIcon(name){
  if(name==='link')return `<svg class="interface-symbol symbol-link" data-symbol="link" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g data-part="link-a"><path d="m10 13.8-1.9 1.9a3.4 3.4 0 0 1-4.8-4.8l4.1-4.1a3.4 3.4 0 0 1 4.8 0"/></g><g data-part="link-b"><path d="m14 10.2 1.9-1.9a3.4 3.4 0 0 1 4.8 4.8l-4.1 4.1a3.4 3.4 0 0 1-4.8 0"/></g><path d="m8.9 15.1 6.2-6.2"/></svg>`;
  return icon(name);
 }
-root.querySelectorAll('[data-folder]').forEach(button=>{const mount=button.querySelector('.folder-symbol');mount.removeAttribute('data-icon');mount.innerHTML=folderIcon(folderSymbolNames[button.dataset.folder]);mount.querySelector('svg').dataset.motion='idle';button.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse'&&matchMedia('(hover:hover) and (pointer:fine)').matches){keyboard=false;playSymbol(mount)}})});
 const motionReduced=matchMedia('(prefers-reduced-motion:reduce)');
 const folderStates=[];
-root.querySelectorAll('.folder-item').forEach(button=>{
+const mounted=new WeakSet();
+function mountFolder(button){
+ if(mounted.has(button))return;
+ mounted.add(button);
+ const symbol=button.querySelector('.folder-symbol');
+ symbol.removeAttribute('data-icon');
+ symbol.innerHTML=folderIcon(folderSymbolNames[button.dataset.folder]??'work');
+ symbol.querySelector('svg').dataset.motion='idle';
+ button.addEventListener('pointerenter',event=>{
+   if(event.pointerType==='mouse'&&matchMedia('(hover:hover) and (pointer:fine)').matches){
+      keyboard=false;playSymbol(symbol);
+   }
+ });
  let position=0,velocity=0,target=0,frame=0,last=0;
  const a=button.querySelector('.paper-a'),b=button.querySelector('.paper-b'),c=button.querySelector('.paper-c'),front=button.querySelector('.folder-front'),scene=button.querySelector('.folder-scene'),sheen=button.querySelector('.glass-sheen'),avatars=[...button.querySelectorAll('.avatar')];const avatarMotion=avatars.map(()=>({x:0,v:0}));
  function paint(){
@@ -58,6 +69,15 @@ root.querySelectorAll('.folder-item').forEach(button=>{
 
  function to(value,instant=false){target=value;if(motionReduced.matches||instant){cancelAnimationFrame(frame);frame=0;position=motionReduced.matches?0:target;velocity=0;avatarMotion.forEach(m=>{m.x=position;m.v=0});paint();return}if(!frame){last=performance.now();frame=requestAnimationFrame(tick)}}
  button.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&matchMedia('(hover:hover) and (pointer:fine)').matches)to(1)});button.addEventListener('pointerleave',()=>to(0));button.addEventListener('pointerdown',()=>to(1.1));button.addEventListener('pointerup',e=>to(e.pointerType==='mouse'?1:0));button.addEventListener('pointercancel',()=>to(0));button.addEventListener('focus',()=>{if(button.matches(':focus-visible'))to(.6,true)});button.addEventListener('blur',()=>to(0));folderStates.push(()=>to(0,true));disposers.push(()=>{cancelAnimationFrame(frame);const svg=button.querySelector('.folder-symbol svg');symbolRuns.get(svg)?.forEach(commitSymbolRest);symbolRuns.delete(svg)});
+}
+const grid=root.querySelector('.folders');
+grid.querySelectorAll('.folder-item').forEach(mountFolder);
+const observer=new MutationObserver(records=>{
+ for(const {addedNodes} of records)for(const node of addedNodes){
+   if(node.parentElement===grid&&node.matches?.('.folder-item'))mountFolder(node);
+ }
 });
+observer.observe(grid,{childList:true});
+disposers.push(()=>observer.disconnect());
 const onReducedChange=()=>{if(motionReduced.matches)folderStates.forEach(stop=>stop())};motionReduced.addEventListener('change',onReducedChange);disposers.push(()=>motionReduced.removeEventListener('change',onReducedChange));
 }return{render,mount,unmount}})();

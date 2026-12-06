@@ -34,6 +34,7 @@ const currentScripts = new Set([
   'home-actions.mjs',
 ]);
 const cmsScripts = new Set(['aspectly-checkout.js', 'connect-card.mjs', 'market-store-page.js', 'services-page.js', 'store.js']);
+const editorialScripts = new Set(['design.js', 'portfolio-nav.js', 'home-content.mjs', 'work-folders.js']);
 const routeScripts = new Set(['design.js', 'portfolio-nav.js', 'service-request.mjs', 'services-page.js', 'site-footer.mjs']);
 const releaseScripts = new Set([
   'design.js', 'portfolio-nav.js', 'companion.js', 'service-request.mjs', 'aspectly-checkout.js', 'store.js',
@@ -135,17 +136,17 @@ function guideDirectory(region, copy) {
     const url = escape(routeFor(region, 'guides/' + service.guide));
     const cover = `<div class="journal-cover"><img src="${escape(service.image)}" alt="" ${first ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div>`;
     const heading = first ? 'h2' : 'h3';
-    const body = `<div class="journal-card-copy"><div class="journal-tags"><span>${escape(entry.name)}</span></div>
+    const body = `<div class="journal-card-copy"><div class="journal-tags"><span data-cms-category-label>${escape(entry.name)}</span></div>
       <${heading}>${title}</${heading}><p>${escape(entry.guide.description)}</p></div>`;
-    return `<article class="journal-card${first ? ' journal-featured' : ''}" ${first ? 'data-enter style="--step:3"' : 'data-reveal'}>
+    return `<article class="journal-card${first ? ' journal-featured' : ''}" data-cms-slug="${escape(service.guide)}" ${first ? 'data-enter style="--step:3"' : 'data-reveal'}>
       <a href="${url}">${first ? body + cover : cover + body}</a></article>`;
   };
-  return `<main id="journal-main" class="journal-main" lang="${escape(region.code)}" dir="${region.dir}">
+  return `<main id="journal-main" class="journal-main" lang="${escape(region.code)}" dir="${region.dir}" data-cms-library="guides">
     <header class="journal-hero"><span class="journal-badge" data-enter><img src="/concept-02/favicon/favicon.svg" width="18" height="18" alt="">${label}</span>
       <h1><span data-enter style="--step:1">${label}</span></h1><p data-enter style="--step:2">${escape(feature.description)}</p></header>
     ${material(featured, true)}
     <section class="journal-section"><div class="journal-section-heading" data-reveal><h2>${escape(copy.ui.related)}</h2></div>
-      <div class="journal-grid">${others.map(service => material(service)).join('')}</div></section></main>`;
+      <div class="journal-grid" data-cms-grid>${others.map(service => material(service)).join('')}</div></section></main>`;
 }
 
 function fallbackContent(region, path, page, copy) {
@@ -239,7 +240,7 @@ export async function renderSharedPage({region, path, page, seoDocument, copy, s
     (source, quote, asset) => {
       const script = asset.split('/').at(-1);
       if (!sharedScripts.has(script) && !releaseScripts.has(script) && !responsiveScripts.has(script)) return source;
-      const version = cmsScripts.has(script) ? 'cms-public-1' : currentScripts.has(script) ? 'site-polish-223' : responsiveScripts.has(script) ? 'mobile-ready-222'
+      const version = editorialScripts.has(script) ? 'editorial-cms-1' : cmsScripts.has(script) ? 'cms-public-1' : currentScripts.has(script) ? 'site-polish-223' : responsiveScripts.has(script) ? 'mobile-ready-222'
         : releaseScripts.has(script) ? 'mobile-locale-221' : routeScripts.has(script) ? 'portfolio-routes-219' : 'regional-copy-217';
       return `src=${quote}${asset}?v=${version}${quote}`;
     }))

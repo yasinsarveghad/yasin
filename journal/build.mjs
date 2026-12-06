@@ -43,7 +43,8 @@ const pathFor = post => journal + post.slug + '/';
 const imageFor = post => '/concept-02/work-assets/artwork/' + post.image + '.webp';
 const timeFor = post => Math.ceil((post.summary + ' ' + post.sections.flat().join(' ')).split(/\s+/).length / 200) + ' min read';
 const escape = value => value.replace(/[&<>"']/g, character => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[character]));
-const categoryPath = category => journal + 'topics/' + category.toLowerCase().replaceAll(' ', '-') + '/';
+const categoryKey = category => category.toLowerCase().replaceAll(' ', '-');
+const categoryPath = category => journal + 'topics/' + categoryKey(category) + '/';
 const topics = posts.map(post => post.category);
 const description = 'Field notes on AI systems, automation and digital design by Yasin Sarveghad.';
 
@@ -56,10 +57,10 @@ function byline(post, article = false) {
 }
 
 function card(post, featured = false) {
-  return `<article class="journal-card${featured ? ' journal-featured' : ''}" ${featured ? 'data-enter style="--step:3"' : 'data-reveal'}>
+  return `<article class="journal-card${featured ? ' journal-featured' : ''}" data-cms-slug="${post.slug}" data-cms-category="${categoryKey(post.category)}" ${featured ? 'data-enter style="--step:3"' : 'data-reveal'}>
     <a href="${pathFor(post)}">
       ${featured ? '' : cover(post)}
-      <div class="journal-card-copy"><div class="journal-tags">${featured ? '<span>Featured</span>' : ''}<span>${post.category}</span><small>${timeFor(post)}</small></div>
+      <div class="journal-card-copy"><div class="journal-tags">${featured ? '<span>Featured</span>' : ''}<span data-cms-category-label>${post.category}</span><small>${timeFor(post)}</small></div>
       <h${featured ? 2 : 3}>${post.title}</h${featured ? 2 : 3}><p>${escape(post.summary)}</p>${byline(post)}</div>
       ${featured ? cover(post, true) : ''}
     </a></article>`;
@@ -69,11 +70,11 @@ function section(title, copy, content, action = '') {
   return `<section class="journal-section"><div class="journal-section-heading" data-reveal><h2>${title}</h2><div><p>${copy}</p>${action}</div></div>${content}</section>`;
 }
 
-const grid = entries => `<div class="journal-grid">${entries.map(post => card(post)).join('')}</div>`;
+const grid = entries => `<div class="journal-grid" data-cms-grid>${entries.map(post => card(post)).join('')}</div>`;
 const journalAction = (href,label,path) => `<a class="entry-store market-glass-surface journal-action" href="${href}">${glassActionContent(label,`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`)}</a>`;
 const explore = journalAction(archive,'Explore all posts','M4 6h16M4 12h16M4 18h11');
 const about = journalAction('/about/?lang=en','Meet Yasin','M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z');
-const topicLinks = `<nav class="journal-topics" aria-label="Journal topics"><a href="${archive}">All posts</a>${topics.map(topic => `<a href="${categoryPath(topic)}">${topic}</a>`).join('')}</nav>`;
+const topicLinks = `<nav class="journal-topics" aria-label="Journal topics"><a href="${archive}">All posts</a>${topics.map(topic => `<a href="${categoryPath(topic)}" data-cms-category="${categoryKey(topic)}">${topic}</a>`).join('')}</nav>`;
 
 function page(path, title, summary, content, post) {
   const url = origin + path;
@@ -109,13 +110,13 @@ ${(path===journal||post)?'<link rel="stylesheet" href="/concept-02/glass-action.
 <script defer src="/concept-02/route-wave.js?v=4"></script>
 <script defer src="/concept-02/shell-context.js"></script>
 <script defer src="/kaviyan-concept/portfolio-nav.js?v=mobile-ready-222"></script>
-<script defer src="/concept-02/cms-public.js?v=1"></script>
-  <script type="module" src="/journal/journal.mjs?v=regional-copy-217"></script>
+<script defer src="/concept-02/cms-public.js?v=2"></script>
+${post ? '' : '<script type="module" src="/concept-02/cms-editorial.js?v=1"></script>\n'}<script type="module" src="/journal/journal.mjs?v=regional-copy-217"></script>
 <script type="module" src="/concept-02/site-footer.mjs?v=portfolio-routes-219"></script>
 </head>
 <body class="journal-page${path===journal?' journal-home':''}">
 <a class="journal-skip" href="#journal-main">Skip to content</a>
-<main id="journal-main" class="journal-main" lang="en" dir="ltr">
+<main id="journal-main" class="journal-main" lang="en" dir="ltr"${post ? '' : ' data-cms-library="articles"'}${path.startsWith(journal + 'topics/') ? ` data-cms-topic="${path.split('/').at(-2)}"` : ''}>
 ${content}
 </main>
 <footer class="ys-footer" data-yasin-footer></footer>

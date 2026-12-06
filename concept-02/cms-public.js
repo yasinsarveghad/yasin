@@ -3,8 +3,8 @@
   'use strict';
   if (window.YasinCMS) return;
   const records = new Map();
-  const kinds = new Set(['products', 'services', 'pages']);
-  const localizedText = ['title', 'summary', 'body', 'coverAlt', 'includes', 'seoTitle', 'seoDescription', 'planNotes'];
+  const kinds = new Set(['products', 'services', 'pages', 'articles', 'work', 'guides']);
+  const localizedText = ['title', 'summary', 'body', 'coverAlt', 'includes', 'seoTitle', 'seoDescription', 'planNotes', 'role', 'client', 'actionLabel', 'tags'];
   const pages = new Map([
     ['home', ['#tecreate-hero h1', '#tecreate-hero .te-role, #tecreate-hero .te-subtitle', '#hero-track [data-framer-name="Intro"] [data-framer-name="Body"] p']],
     ['about', ['.obsidian-about .ob-hero h1', '.obsidian-about .ob-hero-copy > p', '.obsidian-about .profile-intro p']],

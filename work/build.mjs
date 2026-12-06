@@ -131,7 +131,7 @@ ${alternateTags(editorialAlternates('work/' + project.slug, url(project.slug)))}
 ${projectPage(project,related,'en')}
 <template id="wk-persian">${projectPage(project,related,'fa')}</template>
 <footer class="ys-footer" data-yasin-footer></footer>
-<script defer src="/kaviyan-concept/portfolio-nav.js?v=mobile-ready-222"></script>
+<script defer src="/kaviyan-concept/portfolio-nav.js?v=editorial-cms-1"></script>
 <script type="module" src="/work/project.mjs?v=regional-copy-217"></script>
 <script type="module" src="/concept-02/site-footer.mjs?v=portfolio-routes-219"></script>
 </body>

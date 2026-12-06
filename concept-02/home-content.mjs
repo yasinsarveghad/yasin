@@ -1,5 +1,6 @@
 import {mountClearGlass} from './clear-glass.mjs?v=3';
 import {whenHomeReady} from './home-ready.mjs?v=1';
+import {editorialImage, editorialText} from './cms-editorial.js?v=1';
 
 const artwork = '/concept-02/work-assets/artwork/';
 const portfolio = route => '/' + route + '/';
@@ -55,32 +56,47 @@ function destination(anchor, href, variant = 'route') {
   anchor.dataset.homeDestination = href;
 }
 
-function content(anchor, label, value) {
-  text(anchor.querySelector(`[data-framer-name="${label}"] .framer-text`), value);
+function content(anchor, label, value, cmsCopy) {
+  const field = anchor.querySelector(`[data-framer-name="${label}"] .framer-text`);
+  if (cmsCopy !== undefined && field) {
+    if (cmsCopy) field.setAttribute('translate', 'no');
+    else if (field.hasAttribute('data-home-cms-copy')) field.removeAttribute('translate');
+    field.toggleAttribute('data-home-cms-copy', cmsCopy);
+  }
+  text(field, value);
 }
 
-function artworkFor(anchor, covers) {
+function artworkFor(anchor, covers, alt = []) {
   anchor.querySelectorAll('img').forEach((image, index) => {
     const source = covers[index] ?? covers[0];
+    const description = alt[index] ?? '';
+    if (image.alt !== description) image.alt = description;
     if (image.getAttribute('src') === source) return;
     image.removeAttribute('srcset');
     image.removeAttribute('sizes');
     image.loading = 'lazy';
     image.src = source;
-    image.alt = '';
   });
 }
 
 function updateProject(anchor, data) {
   const [slug, prefix, title, faSummary, summary, faTitle] = data;
+  const record = window.YasinCMS?.document('work', slug);
+  const label = editorialText(record, 'title');
+  const lead = editorialText(record, 'summary');
+  const card = anchor.closest('[data-framer-name="Project List"] > *') ?? anchor;
+  card.toggleAttribute('data-home-hidden', record?.enabled === false);
   destination(anchor, `/work/${slug}/`, 'project');
-  content(anchor, 'Title', t(title, faTitle ?? title));
-  content(anchor, 'Summary', t(summary, faSummary));
+  content(anchor, 'Title', label || t(title, faTitle ?? title), Boolean(label));
+  content(anchor, 'Summary', lead || t(summary, faSummary), Boolean(lead));
   anchor.querySelectorAll('[data-framer-name="Client"],[data-framer-name="Year"]').forEach(el => el.setAttribute('data-home-hidden', ''));
   anchor.querySelectorAll('[data-framer-name="Label"]').forEach(el => {
     if (!el.closest('[data-framer-name="Stat"]')) text(el.querySelector('.framer-text'), t('Case study', 'مطالعهٔ موردی'));
   });
-  artworkFor(anchor, ['platform', 'tool', 'hero'].map(type => artwork + prefix + '-' + type + '.webp'));
+  const cover = editorialImage(record?.cover);
+  const overrides = [editorialImage(record?.gallery?.[0]), editorialImage(record?.gallery?.[1]), cover];
+  const covers = ['platform', 'tool', 'hero'].map((type, index) => overrides[index] || artwork + prefix + '-' + type + '.webp');
+  artworkFor(anchor, covers, ['', '', cover && editorialText(record, 'coverAlt', true)]);
 }
 
 function updateService(anchor, slug) {
@@ -328,6 +344,7 @@ function schedule() {
 
 function start() {
   sync();
+  window.addEventListener('yasin-cms-ready', schedule);
   main.addEventListener('click', event => {
     const anchor = event.target.closest('a[data-home-destination]');
     if (!anchor || anchor.hasAttribute('download') || (anchor.target && anchor.target !== '_self') ||

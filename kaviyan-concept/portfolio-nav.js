@@ -4,7 +4,7 @@ const regional=window.PortfolioRegional;
 const regionalPathFor=route=>route==='home'?'':route==='blog'?'journal':route.replace(/^store(?=\/|$)/,'templates');
 const host=realDocument.createElement('div');host.id='portfolio-navigation';host.dataset.portfolioNavigation='';host.hidden=true;realDocument.body.append(host);
 const root=host.attachShadow({mode:'open'});
-const stylesheet=realDocument.createElement('link');stylesheet.rel='stylesheet';stylesheet.href='/kaviyan-concept/portfolio-nav.css?revision=shared-dock-safe-area';root.append(stylesheet);
+const stylesheet=realDocument.createElement('link');stylesheet.rel='stylesheet';stylesheet.href='/kaviyan-concept/portfolio-nav.css?revision=editorial-cms-1';root.append(stylesheet);
 const content=realDocument.createElement('div');content.innerHTML="<div class=\"nav-skin\"><nav class=\"liquid-nav\" aria-label=\"Primary navigation\" data-dock><span class=\"liquid-lens\" aria-hidden=\"true\"></span><div class=\"dock-buttons\"></div></nav><dialog class=\"more-panel\" id=\"more-panel\" aria-labelledby=\"more-title\"><div class=\"card-drag\" aria-hidden=\"true\"><span></span></div><button class=\"round-button card-close\" data-close aria-label=\"Close menu\" data-icon=\"close\"></button><header class=\"pairing-heading\"><span class=\"pairing-portrait\"><img src=\"/sidefolio/dist/assets/yasin-sarveghad.webp\" alt=\"\"></span><h2 id=\"more-title\">Your space. Within reach.</h2><p>Yasin Sarveghad</p></header><nav class=\"more-links\" aria-label=\"All pages\"><button data-route=\"home\"><span data-icon=\"home\"></span><span>Home</span></button><button data-route=\"work\"><span data-icon=\"work\"></span><span>Work</span></button><button data-route=\"store\"><span data-icon=\"store\"></span><span>Store</span></button><button data-route=\"about\"><span data-icon=\"about\"></span><span>About</span></button><button data-route=\"services\"><span data-icon=\"services\"></span><span>Services</span></button><button data-route=\"blog\"><span data-icon=\"notes\"></span><span>Journal</span></button><button data-route=\"contact\"><span data-icon=\"mail\"></span><span>Let\u2019s talk</span></button></nav><footer class=\"pairing-footer\"><button class=\"round-button\" data-search aria-label=\"Search\" data-icon=\"search\"></button><button class=\"round-button\" data-theme aria-label=\"Switch appearance\" data-icon=\"sun\"></button><button class=\"card-done\" data-close>Done</button></footer></dialog><dialog class=\"search-panel\" id=\"search-panel\" aria-label=\"Search pages and products\"><form method=\"dialog\"><span data-icon=\"search\"></span><input id=\"search-input\" placeholder=\"Find your next starting point\u2026\" aria-label=\"Search the site\" autocomplete=\"off\"><button aria-label=\"Close search\">esc</button></form><div class=\"search-results\" id=\"search-results\"></div><footer><span>\u2191 \u2193 to explore</span><span>\u21b5 to open</span></footer></dialog><div class=\"toast\" id=\"toast\" role=\"status\"></div></div>";root.append(content);
 const skin=root.querySelector('.nav-skin');
 const document={querySelector:root.querySelector.bind(root),querySelectorAll:root.querySelectorAll.bind(root),getElementById:root.getElementById.bind(root),addEventListener:(type,listener,...options)=>(type==='visibilitychange'?realDocument:root).addEventListener(type,listener,...options),createElement:realDocument.createElement.bind(realDocument),body:skin,documentElement:skin,fonts:realDocument.fonts,timeline:realDocument.timeline,get hidden(){return realDocument.hidden}};
@@ -164,7 +164,7 @@ const destinations=[['home','Home'],['about','About'],['work','Selected work'],[
 const dock=document.querySelector('[data-dock]'),main=document.querySelector('main');
 const compact=matchMedia('(max-width:1099px)'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const routeFromHash=()=>{const r=location.hash.replace(/^#\/?/,'');return ['home','work','store','about','services','blog','contact'].includes(r)?r:'home'};
-let section=regional?.route?.split('/')[0]||(location.pathname.startsWith("/journal")?"blog":location.pathname.startsWith("/templates")?"store":location.pathname.startsWith("/work/")?"work":(location.pathname.startsWith("/guides/")||location.pathname.startsWith("/services/mobile-apps/"))?"services":"home"),category='All',view='grid',keyboard=false,moreOpen=false,searchIndex=-1;
+let section=regional?.route?.split('/')[0]||(location.pathname.startsWith("/journal")?"blog":location.pathname.startsWith("/templates")?"store":location.pathname.startsWith("/work/")?"work":(location.pathname.startsWith("/guides/")||location.pathname.startsWith("/services/mobile-apps/"))?"services":"home"),category='All',view='grid',keyboard=false,moreOpen=false;
 const saved=new Set();
 const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Port of the exact Titana liquidSlots geometry; the vertical adaptation applies
@@ -297,6 +297,7 @@ document.querySelectorAll('dialog').forEach(dialog=>{
 function pulseIcon(button){playSymbol(button)}
 let toastTimer;
 function toast(text){const t=document.querySelector('#toast');t.textContent=text;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2800)}
+let renderEditorialResults, editorialSearch;
 function search(q=''){
   const label=value=>regional?.t?.(value) ?? (window.PortfolioLanguage?.text(value) || value);
   const normalize=value=>value.normalize('NFKD').toLowerCase().replace(/\p{Mark}/gu,'');
@@ -306,18 +307,28 @@ function search(q=''){
   document.querySelector('#search-results').innerHTML=items.length
     ?items.map(item=>`<button ${item.kind==='Page'?'data-route':'data-product'}="${item.id}"><span>${escapeHTML(label(item.name))}</span><small>${escapeHTML(label(item.kind))} ↗</small></button>`).join('')
     :'<button disabled>'+escapeHTML(label('No results. Try “template” or “about”.'))+'</button>';
-  searchIndex=-1;
+  renderEditorialResults?.(q);
 }
-function openSearch(){search();document.querySelector('#search-input').value='';openDialog('search-panel');document.querySelector('#search-input').focus()}
+function openSearch(){
+  const input=document.querySelector('#search-input');
+  input.value='';
+  search();
+  openDialog('search-panel');
+  input.focus();
+  editorialSearch ??= import('/concept-02/cms-search.mjs?v=1').then(({mountEditorialSearch})=>{
+    renderEditorialResults=mountEditorialSearch(document.querySelector('#search-panel'));
+  }).catch(()=>{editorialSearch=undefined;});
+}
 document.querySelector('#search-input').addEventListener('input',e=>search(e.target.value));
 document.querySelector('#search-input').addEventListener('keydown',e=>{
-  const options=[...document.querySelectorAll('#search-results button:not(:disabled)')];
+  const options=[...document.querySelectorAll('#search-results :is(button:not(:disabled),a[href])')];
+  const selected=options.findIndex(option=>option.classList.contains('selected'));
   if(['ArrowDown','ArrowUp'].includes(e.key)){
     e.preventDefault();if(!options.length)return;
-    searchIndex=searchIndex<0?(e.key==='ArrowDown'?0:options.length-1):(searchIndex+(e.key==='ArrowDown'?1:-1)+options.length)%options.length;
-    options.forEach((el,i)=>el.classList.toggle('selected',i===searchIndex));options[searchIndex].scrollIntoView({block:'nearest'});
+    const next=selected<0?(e.key==='ArrowDown'?0:options.length-1):(selected+(e.key==='ArrowDown'?1:-1)+options.length)%options.length;
+    options.forEach((el,i)=>el.classList.toggle('selected',i===next));options[next].scrollIntoView({block:'nearest'});
   }
-  if(e.key==='Enter'){e.preventDefault();options[Math.max(0,searchIndex)]?.click()}
+  if(e.key==='Enter'){e.preventDefault();options[Math.max(0,selected)]?.click()}
 });
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();document.querySelector('#search-panel').open?document.querySelector('#search-panel').close():openSearch()}});
 document.addEventListener('click',e=>{

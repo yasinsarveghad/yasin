@@ -156,7 +156,7 @@ test('market directory shares the approved navigation, footer and metadata in ev
     const region = getMarket(code);
     const {default: copy} = await import('../locales/content/' + language + '.mjs');
     const html = await directory(region, copy, origin, localePaths, {'Skip to content': 'Translated skip link'});
-    assert.match(html, /\/kaviyan-concept\/portfolio-nav\.js\?v=mobile-ready-222/, language);
+    assert.match(html, /\/kaviyan-concept\/portfolio-nav\.js\?v=editorial-cms-1/, language);
     assert.match(html, /data-yasin-footer/, language);
     assert.doesNotMatch(html, /class="regional-header"|\/locales\/approved-dock/, language);
     assert.match(html, /Translated skip link/, language);

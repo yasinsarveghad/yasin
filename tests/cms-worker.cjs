@@ -6,7 +6,8 @@ const {DatabaseSync} = require('node:sqlite');
 const test = require('node:test');
 
 const source = import('../cms-worker/index.mjs').then(module => module.default);
-const migration = readFileSync(join(__dirname, '../cms-worker/drizzle/0000_published.sql'), 'utf8');
+const migrations = ['0000_published.sql', '0001_editorial.sql']
+  .map(name => readFileSync(join(__dirname, '../cms-worker/drizzle', name), 'utf8'));
 const site = 'https://yasin.example';
 const key = 'sample-publication-test-secret-0123456789';
 const mediaId = 'c0d0a8a1-7ac3-4fdb-b497-d73f38e958e5.png';
@@ -20,7 +21,7 @@ if (!crypto.subtle.timingSafeEqual) {
 async function setup({secret = key} = {}) {
   const worker = await source;
   const sqlite = new DatabaseSync(':memory:');
-  sqlite.exec(migration);
+  for (const migration of migrations) sqlite.exec(migration);
   const objects = new Map();
   const env = {
     CMS_PUBLISH_KEY: secret,
@@ -125,6 +126,31 @@ test('mutation authentication fails closed and request limits are enforced', asy
   const unavailable = await setup({secret:''});
   assert.equal((await unavailable.request('/cms/content', put(publication(1)))).status, 401);
   unavailable.sqlite.close();
+});
+
+test('editorial records publish by kind, validate dates and links, and project only summaries for collections', async t => {
+  const {request, sqlite} = await setup();
+  t.after(() => sqlite.close());
+  const write = (kind, slug, revision, data, operation = 'publish') =>
+    request('/cms/content', put(JSON.stringify({kind, slug, revision, data, operation})));
+  const source = {title:'A new article', summary:'Public summary', body:'## Full article body',
+    date:'2026-12-06', tags:['UX'], role:'Designer', client:'Independent research',
+    actionLabel:'Browse services', actionUrl:'/services/?from=article',
+    localizations:{fa:{title:'یادداشت جدید', body:'## متن مقاله', tags:['طراحی'], role:'طراح', actionLabel:'خدمات'}}};
+  assert.equal((await write('articles', 'all-posts', 1, source)).status, 400);
+  assert.equal((await write('articles', 'new-study', 1, {...source, date:'2026-02-31'})).status, 400);
+  assert.equal((await write('work', 'new-study', 1, {...source, actionUrl:'javascript:alert(1)'})).status, 400);
+  for (const kind of ['articles', 'work', 'guides']) assert.equal((await write(kind, 'new-study', 1, source)).status, 200);
+  const {items} = await (await request('/cms/content')).json();
+  assert.equal(items.length, 3);
+  assert.ok(items.every(item => !('body' in item.data) && !('body' in item.data.localizations.fa)));
+  assert.deepEqual(items[0].data.localizations.fa.tags, ['طراحی']);
+  assert.equal(items[0].data.actionUrl, source.actionUrl);
+  const editorial = sqlite.prepare('SELECT data FROM cms_editorial_published WHERE kind=?').get('articles');
+  assert.equal(JSON.parse(editorial.data).body, source.body);
+  assert.equal((await write('work', 'new-study', 2, null, 'unpublish')).status, 200);
+  assert.equal((await write('work', 'new-study', 1, source)).status, 409);
+  assert.equal((await (await request('/cms/content')).json()).items.length, 2);
 });
 
 test('public media requires matching raster type and its address remains immutable', async () => {

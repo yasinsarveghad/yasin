@@ -1,0 +1,104 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+const modulePromise = import('../cms-worker/editorial.mjs');
+const origin = 'https://yasin.titanaraino.chatgpt.site';
+const live = {
+  title:'New field note',
+  summary:'A practical example.',
+  body:'## First step\nRead the [related service](/services/websites/).\n\n- Take notes\n- Try an example',
+  cover:'/cms/media/c0d0a8a1-7ac3-4fdb-b497-d73f38e958e5.png',
+  coverAlt:'A browser layout',
+  tags:['Web design'],
+  date:'2026-12-06',
+  localizations:{fa:{title:'یادداشت تازه', summary:'یک نمونهٔ کاربردی', body:'## گام اول\nاین راهنما را بخوانید.'}},
+};
+
+async function fixture(rows) {
+  const {editorialResponse} = await modulePromise;
+  const sitemap = '<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+    '<url><loc>' + origin + '/work/original/</loc></url><url><loc>' + origin + '/services/</loc></url></urlset>';
+  let assetsRead = 0;
+  const env = {
+    DB:{prepare(sql) {
+      assert.match(sql,/cms_editorial_published/);
+      return {
+        all:async () => ({results:rows.filter(row => row.data !== null).map(row => ({...row,data:JSON.stringify(row.data)}))}),
+        bind(kind,slug) {
+          return {first:async () => {
+            const row = rows.find(item => item.kind === kind && item.slug === slug);
+            return row ? {data:row.data === null ? null : JSON.stringify(row.data)} : null;
+          }};
+        },
+      };
+    }},
+    ASSETS:{async fetch(req) {
+      assetsRead += 1;
+      if (new URL(req.url).pathname === '/sitemap.xml') return new Response(sitemap, {headers:{'content-type':'application/xml'}});
+      return new Response(null, {status:404});
+    }},
+  };
+  return {
+    request(path, options) {return editorialResponse(new Request(origin + path, options),env);},
+    assetsRead: () => assetsRead,
+  };
+}
+
+test('editorial path matching excludes indexes, assets, and invalid regional routes', async () => {
+  const {matchEditorialPath} = await modulePromise;
+  assert.equal(matchEditorialPath('/journal/my-story/').kind,'articles');
+  assert.equal(matchEditorialPath('/en-gb/work/my-project/').lang,'en');
+  assert.equal(matchEditorialPath('/zh-tw/guides/my-guide/').lang,'zh-tw');
+  assert.equal(matchEditorialPath('/guides/my-guide/fa/').lang,'fa');
+  for (const path of ['/journal/topics/automation/','/guides/assets/','/work/fonts/',
+    '/journal/all-posts/','/fr-fr/journal/example/','/fa-ir/guides/example/fa/','/admin/']) assert.equal(matchEditorialPath(path),null);
+});
+
+test('server HTML shows published content and indexes authored translations only', async () => {
+  const {request} = await fixture([{kind:'articles',slug:'new-note',data:live}]);
+  const en = await request('/journal/new-note/');
+  assert.equal(en.status,200);
+  assert.equal(en.headers.get('cache-control'),'public, max-age=30');
+  assert.match(await en.text(), /<h1>New field note<\/h1>.*<time datetime="2026-12-06">/s);
+  const fa = await (await request('/fa-ir/journal/new-note/')).text();
+  assert.match(fa, /<html lang="fa-IR" dir="rtl">/);
+  assert.match(fa, /<h1>یادداشت تازه<\/h1>/);
+  assert.ok(fa.includes('rel="canonical" href="' + origin + '/fa-ir/journal/new-note/"'));
+  const de = await (await request('/de-de/journal/new-note/')).text();
+  assert.ok(de.includes('rel="canonical" href="' + origin + '/journal/new-note/"'));
+  assert.ok(!de.includes('hreflang="de-DE"'));
+  const head = await request('/journal/new-note/',{method:'HEAD'});
+  assert.equal(head.status,200);
+  assert.equal(await head.text(),'');
+  assert.equal((await request('/journal/new-note?theme=dark')).headers.get('location'), origin + '/journal/new-note/?theme=dark');
+});
+
+test('unpublished entries fall through and disabled detail and sitemap agree', async () => {
+  const {request, assetsRead} = await fixture([
+    {kind:'work', slug:'unpublished', data:null},
+    {kind:'work', slug:'original', data:{...live,enabled:false}},
+    {kind:'guides', slug:'new-guide', data:live},
+  ]);
+  assert.equal(await request('/work/unpublished/'),null);
+  assert.equal(await request('/journal/unregistered/'),null);
+  assert.equal(assetsRead(),0);
+  const disabled = await request('/work/original/');
+  assert.equal(disabled.status,404);
+  assert.equal(disabled.headers.get('x-robots-tag'),'noindex');
+  const xml = await (await request('/sitemap.xml')).text();
+  assert.ok(xml.includes('<loc>' + origin + '/guides/new-guide/</loc>'));
+  assert.ok(xml.includes('<loc>' + origin + '/guides/new-guide/fa/</loc>'));
+  assert.ok(xml.includes('xmlns:xhtml='));
+  assert.ok(!xml.includes('<loc>' + origin + '/work/original/</loc>'));
+  assert.ok(xml.includes('<loc>' + origin + '/services/</loc>'));
+});
+
+test('rich text escapes raw HTML and restricts link schemes', async () => {
+  const {editorialRichText, matchEditorialPath} = await modulePromise;
+  const page = matchEditorialPath('/work/example/');
+  const body = editorialRichText('## One\n<p>literal HTML</p>\n\n- [valid](/services/)\n- [unsafe](javascript:alert(1))\n- [protocol relative](//example.com)',page);
+  assert.match(body, /<h2>One<\/h2>/);
+  assert.match(body, /&lt;p&gt;literal HTML&lt;\/p&gt;/);
+  assert.match(body, /<a href="\/services\/">valid<\/a>/);
+  assert.equal([...body.matchAll(/<a\b/g)].length,1);
+});

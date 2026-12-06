@@ -1,20 +1,26 @@
-const kinds = new Set(['products', 'services', 'pages']);
+import {editorialResponse} from './editorial.mjs';
+
+const editorialKinds = new Set(['articles', 'work', 'guides']);
+const kinds = new Set(['products', 'services', 'pages', ...editorialKinds]);
 const reserved = new Set(['product', 'request', 'checkout', 'index', 'admin']);
+const editorialReserved = new Set(['all-posts', 'topics', 'fa', 'assets', 'fonts']);
 const locales = ['fa', 'es', 'de', 'ar', 'zh-cn', 'zh-tw'];
+const editorialBodyPaths = ['$.body', ...locales.map(locale => `$.localizations."${locale}".body`)].map(path => `'${path}'`).join(',');
 const slugPattern = /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/;
 const mediaPattern = /^([a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})\.(webp|png|jpg|gif|avif)$/;
 const imageFormats = {webp:'image/webp', png:'image/png', jpg:'image/jpeg', gif:'image/gif', avif:'image/avif'};
 const textLimits = {title:160, summary:600, body:16000, coverAlt:240, category:72, platform:48, seoTitle:160, seoDescription:320, planNotes:3000};
 const translatedFields = ['title', 'summary', 'body', 'coverAlt', 'seoTitle', 'seoDescription', 'planNotes'];
+const editorialTextLimits = {role:160, client:160, actionLabel:80};
 const jsonLimit = 256 * 1024;
 const mediaLimit = 5 * 1024 * 1024;
 const encoder = new TextEncoder();
 const immutable = 'public, max-age=31536000, immutable';
 const noStore = 'no-store';
-const upsert = [
-  'INSERT INTO cms_published (kind, slug, data, revision) VALUES (?1, ?2, ?3, ?4)',
+const upsert = table => [
+  `INSERT INTO ${table} (kind, slug, data, revision) VALUES (?1, ?2, ?3, ?4)`,
   'ON CONFLICT(kind, slug) DO UPDATE SET data = excluded.data, revision = excluded.revision',
-  'WHERE excluded.revision > cms_published.revision',
+  `WHERE excluded.revision > ${table}.revision`,
 ].join(' ');
 
 class RequestError extends Error {
@@ -116,7 +122,28 @@ function cleanImage(value) {
   return parsed.href;
 }
 
-function cleanData(input) {
+function cleanDate(value) {
+  const date = cleanText(value, 10);
+  if (!date) return '';
+  const parsed = new Date(date + 'T00:00:00Z');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(parsed.valueOf()) || parsed.toISOString().slice(0, 10) !== date) throw new RequestError('Invalid calendar date.');
+  return date;
+}
+
+function cleanAction(value) {
+  const source = cleanText(value, 2048);
+  if (!source) return '';
+  if (/[\s<>"'\\\u0000-\u001f]/u.test(source) || source.startsWith('//') || !/^(?:\/|https:\/\/)/i.test(source)) throw new RequestError('Invalid action link.');
+  let url;
+  try { url = new URL(source, 'https://yasin.titanaraino.chatgpt.site'); }
+  catch { throw new RequestError('Invalid action link.'); }
+  if (url.protocol !== 'https:' || url.username || url.password) throw new RequestError('Invalid action link.');
+  return source.startsWith('/') ? url.pathname + url.search + url.hash : url.href;
+}
+
+const tags = value => cleanList(value, 12, tag => cleanText(tag, 80));
+
+function cleanData(input, kind) {
   if (!record(input)) throw new RequestError('Invalid content.');
   // Project only public fields, even if a future dashboard sends extra editor metadata.
   const data = Object.fromEntries(Object.entries(textLimits).map(([field, limit]) => [field, cleanText(input[field], limit)]));
@@ -132,6 +159,13 @@ function cleanData(input) {
   data.gallery = cleanList(input.gallery, 8, cleanImage);
   const included = value => cleanList(value, 30, item => cleanText(item, 240));
   data.includes = included(input.includes);
+  const editorial = editorialKinds.has(kind);
+  if (editorial) {
+    for (const [field, limit] of Object.entries(editorialTextLimits)) data[field] = cleanText(input[field], limit);
+    data.date = cleanDate(input.date);
+    data.tags = tags(input.tags);
+    data.actionUrl = cleanAction(input.actionUrl);
+  }
   data.localizations = {};
   if (input.localizations != null && !record(input.localizations)) throw new RequestError('Invalid translated content.');
   for (const locale of locales) {
@@ -142,6 +176,14 @@ function cleanData(input) {
     const translation = Object.fromEntries(sections.filter(([, value]) => value));
     const extra = included(localized.includes);
     if (extra.length) translation.includes = extra;
+    if (editorial) {
+      for (const [field, limit] of Object.entries(editorialTextLimits)) {
+        const value = cleanText(localized[field], limit);
+        if (value) translation[field] = value;
+      }
+      const localTags = tags(localized.tags);
+      if (localTags.length) translation.tags = localTags;
+    }
     if (Object.keys(translation).length) data.localizations[locale] = translation;
   }
   return data;
@@ -149,7 +191,9 @@ function cleanData(input) {
 
 async function contentRoute(request, env) {
   if (request.method === 'GET') {
-    const {results} = await env.DB.prepare('SELECT kind, slug, data, revision FROM cms_published WHERE data IS NOT NULL ORDER BY kind, slug').all();
+    // Collection cards and search need summaries only. Keep full editorial bodies on their own pages.
+    const {results} = await env.DB.prepare(`SELECT kind, slug, data, revision FROM cms_published WHERE data IS NOT NULL
+      UNION ALL SELECT kind, slug, json_remove(data, ${editorialBodyPaths}) AS data, revision FROM cms_editorial_published WHERE data IS NOT NULL ORDER BY kind, slug`).all();
     const items = results.map(row => ({kind:row.kind, slug:row.slug, data:JSON.parse(row.data), revision:row.revision}));
     return json({items}, 200, 'public, max-age=30');
   }
@@ -160,14 +204,16 @@ async function contentRoute(request, env) {
   if (!record(input)) throw new RequestError('Invalid publication.');
   const {kind, slug, revision, operation} = input;
   if (!kinds.has(kind) || typeof slug !== 'string' || !slugPattern.test(slug) || reserved.has(slug)
+      || (editorialKinds.has(kind) && editorialReserved.has(slug))
       || !Number.isSafeInteger(revision) || revision <= 0 || !['publish', 'unpublish'].includes(operation)) {
     throw new RequestError('Invalid publication.');
   }
   if (operation === 'unpublish' && input.data != null) throw new RequestError('An unpublish request cannot include content.');
-  const data = operation === 'publish' ? JSON.stringify(cleanData(input.data)) : null;
-  const result = await env.DB.prepare(upsert).bind(kind, slug, data, revision).run();
+  const data = operation === 'publish' ? JSON.stringify(cleanData(input.data, kind)) : null;
+  const table = editorialKinds.has(kind) ? 'cms_editorial_published' : 'cms_published';
+  const result = await env.DB.prepare(upsert(table)).bind(kind, slug, data, revision).run();
   if (!result.meta.changes) {
-    const existing = await env.DB.prepare('SELECT data, revision FROM cms_published WHERE kind = ? AND slug = ?').bind(kind, slug).first();
+    const existing = await env.DB.prepare(`SELECT data, revision FROM ${table} WHERE kind = ? AND slug = ?`).bind(kind, slug).first();
     if (existing?.revision !== revision || existing.data !== data) throw new RequestError('Publication revision conflicts.', 409);
   }
   return json({ok:true, revision});
@@ -225,10 +271,19 @@ async function mediaRoute(request, env, id) {
 
 export default {
   async fetch(request, env) {
-    const {pathname} = new URL(request.url);
+    const url = new URL(request.url);
+    const {pathname} = url;
     const isContent = pathname === '/cms/content';
     const isMedia = pathname.startsWith('/cms/media/');
-    if (!isContent && !isMedia) return env.ASSETS.fetch(request);
+    if (!isContent && !isMedia) {
+      try {
+        const editorial = await editorialResponse(request, env, url);
+        if (editorial) return editorial;
+      } catch {
+        console.error('Editorial content unavailable. Serving the existing page.');
+      }
+      return env.ASSETS.fetch(request);
+    }
     try {
       return await (isContent ? contentRoute(request, env) : mediaRoute(request, env, pathname.slice('/cms/media/'.length)));
     } catch (error) {
