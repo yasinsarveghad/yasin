@@ -59,11 +59,17 @@ function mount(card) {
   const isContact = regional?.path === 'contact' || location.hash === '#/contact';
   const selectedService = isContact && typeof findService === 'function' ? findService(query.get('service')) : null;
   const collaboration = isContact && query.get('intent') === 'collaboration';
+  const product = collaboration ? query.get('product') : null;
   const tier = selectedService && servicePlanNames.find(([id]) => id === query.get('plan'));
   let fa = document.documentElement.lang === 'fa';
   const t = (en, per) => regional?.t(en, per) ?? (fa ? per : en);
-  const contextLabel = () => collaboration ? t('Direct collaboration','همکاری مستقیم')
+  const contextLabel = () => collaboration ? productTitle() || t('Direct collaboration','همکاری مستقیم')
     : selectedService ? [selectedService, tier].filter(Boolean).map(([, en, per]) => t(en, per)).join(' · ') : '';
+  function productTitle() {
+    if (!product || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(product) || product.length > 80) return '';
+    const title = window.YasinCMS?.document?.('products', product)?.title;
+    return typeof title === 'string' ? title.trim() : '';
+  }
   let projectContext = contextLabel();
   const steps = projectContext ? [
     {...projectSteps[0], fields:projectSteps[0].fields.filter(([key]) => key !== 'service')},
@@ -95,6 +101,10 @@ function mount(card) {
     const context = card.querySelector('.connect-selected-plan');
     if (context) context.textContent = projectContext;
   }
+  if (product) window.addEventListener('yasin-cms-ready', () => {
+    projectContext = contextLabel();
+    localizeHeader();
+  }, {signal});
 
   function field([key,label,type,detail,optional]) {
     const value = drafts[mode][key] ?? '';

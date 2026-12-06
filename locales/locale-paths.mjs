@@ -50,6 +50,7 @@ export const localePaths = new Set([
   "templates/storlypro/checkout",
   "templates/marketlypro",
   "templates/marketlypro/checkout",
+  "templates/product",
   "work/ys-ai-syndicate",
   "work/workflow-automation",
   "work/ai-systems-and-assistants",

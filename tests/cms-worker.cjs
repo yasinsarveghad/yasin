@@ -1,0 +1,154 @@
+const assert = require('node:assert/strict');
+const {timingSafeEqual} = require('node:crypto');
+const {readFileSync} = require('node:fs');
+const {join} = require('node:path');
+const {DatabaseSync} = require('node:sqlite');
+const test = require('node:test');
+
+const source = import('../cms-worker/index.mjs').then(module => module.default);
+const migration = readFileSync(join(__dirname, '../cms-worker/drizzle/0000_published.sql'), 'utf8');
+const site = 'https://yasin.example';
+const key = 'sample-publication-test-secret-0123456789';
+const mediaId = 'c0d0a8a1-7ac3-4fdb-b497-d73f38e958e5.png';
+const png = Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3);
+
+if (!crypto.subtle.timingSafeEqual) {
+  Object.defineProperty(crypto.subtle, 'timingSafeEqual', {value:(a,b) =>
+    timingSafeEqual(Buffer.from(a), Buffer.from(b))});
+}
+
+async function setup({secret = key} = {}) {
+  const worker = await source;
+  const sqlite = new DatabaseSync(':memory:');
+  sqlite.exec(migration);
+  const objects = new Map();
+  const env = {
+    CMS_PUBLISH_KEY: secret,
+    DB: {prepare(query) {
+      const statement = sqlite.prepare(query);
+      function prepared(args) {
+        return {
+          bind(...args) {return prepared(args);},
+          async run() {return {meta:{changes:Number(statement.run(...args).changes)}};},
+          async all() {return {results:statement.all(...args)};},
+          async first() {return statement.get(...args) ?? null;},
+        };
+      }
+      return prepared([]);
+    }},
+    MEDIA: {
+      async head(id) {return objects.get(id);},
+      async get(id) {return objects.get(id);},
+      async put(id, bytes, options) {
+        assert.equal(options.onlyIf.get('if-none-match'), '*');
+        if (objects.has(id)) return null;
+        const object = {body:bytes, size:bytes.byteLength, httpEtag:'"sample-etag"',
+          httpMetadata:options.httpMetadata, customMetadata:options.customMetadata};
+        objects.set(id, object);
+        return object;
+      },
+    },
+  };
+  return {
+    worker, env, objects, sqlite,
+    request(path, options) {return worker.fetch(new Request(site + path, options), env);},
+  };
+}
+
+function put(body, options = {}) {
+  return {method:'PUT', body, headers:{authorization:'Bearer ' + key, 'content-type':'application/json', ...options}};
+}
+
+const publication = (revision, data = {title:'Example product'}) =>
+  JSON.stringify({kind:'products', slug:'example-product', operation:'publish', revision, data});
+
+test('static traffic delegates untouched to the asset binding', async () => {
+  const {worker, env, sqlite} = await setup();
+  const original = new Request(site + '/fa-ir/services/websites/?lang=fa', {headers:{'accept-language':'fa'}});
+  const asset = new Response('original static route', {headers:{'content-type':'text/html'}});
+  env.ASSETS = {fetch(request) {
+    assert.equal(request, original);
+    return asset;
+  }};
+  assert.equal(await worker.fetch(original, env), asset);
+  sqlite.close();
+});
+
+test('published content excludes private fields and retains monotonic tombstones', async () => {
+  const {request, sqlite} = await setup();
+  let response = await request('/cms/content');
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('cache-control'), 'public, max-age=30');
+  assert.deepEqual(await response.json(), {items:[]});
+
+  const data = {title:'Example product', body:'Helpful context', cover:'/cms/media/' + mediaId, price:19, enabled:true,
+    includes:['Source files'], localizations:{fa:{title:'قالب نمونه', privateNote:'not public'}},
+    draft:'unreleased', publicationKey:'not public'};
+  const published = publication(2, data);
+  response = await request('/cms/content', put(published));
+  assert.deepEqual(await response.json(), {ok:true, revision:2});
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  assert.equal((await request('/cms/content', put(published))).status, 200);
+  assert.equal((await request('/cms/content', put(publication(2, {title:'Changed revision'})))).status, 409);
+  assert.equal((await request('/cms/content', put(publication(1)))).status, 409);
+
+  const {items:[item]} = await (await request('/cms/content')).json();
+  assert.equal(item.revision, 2);
+  assert.equal(item.slug, 'example-product');
+  assert.equal(item.data.title, data.title);
+  assert.equal(item.data.price, 19);
+  assert.equal(item.data.cover, data.cover);
+  assert.deepEqual(item.data.localizations, {fa:{title:'قالب نمونه'}});
+  assert.ok(!('draft' in item.data) && !('publicationKey' in item.data));
+
+  const remove = put(JSON.stringify({kind:'products', slug:'example-product', operation:'unpublish', revision:3, data:null}));
+  assert.equal((await request('/cms/content', remove)).status, 200);
+  assert.equal((await request('/cms/content', remove)).status, 200);
+  assert.deepEqual(await (await request('/cms/content')).json(), {items:[]});
+  assert.equal((await request('/cms/content', put(published))).status, 409);
+  assert.equal((await request('/cms/content', put(publication(4)))).status, 200);
+  assert.equal((await (await request('/cms/content')).json()).items[0].revision, 4);
+  sqlite.close();
+});
+
+test('mutation authentication fails closed and request limits are enforced', async () => {
+  const {request, sqlite} = await setup();
+  assert.equal((await request('/cms/content', put(publication(1), {authorization:'Bearer wrong'}))).status, 401);
+  assert.equal((await request('/cms/content', put(publication(1), {'content-type':'text/plain'}))).status, 415);
+  assert.equal((await request('/cms/content', put('{"value":"' + 'x'.repeat(262145) + '"}'))).status, 413);
+  assert.equal((await request('/cms/content', put(publication(1, {title:'Example',cover:'/media/' + mediaId})))).status, 400);
+  assert.equal((await request('/cms/content', put(publication(1, {title:'Example',cover:'javascript:alert(1)'})))).status, 400);
+  assert.equal((await request('/cms/content', {method:'POST'})).status, 405);
+  assert.deepEqual(await (await request('/cms/content')).json(), {items:[]});
+  sqlite.close();
+
+  const unavailable = await setup({secret:''});
+  assert.equal((await unavailable.request('/cms/content', put(publication(1)))).status, 401);
+  unavailable.sqlite.close();
+});
+
+test('public media requires matching raster type and its address remains immutable', async () => {
+  const {request, sqlite, objects} = await setup();
+  const path = '/cms/media/' + mediaId;
+  assert.equal((await request(path)).status, 404);
+  assert.equal((await request(path, put(png, {authorization:'Bearer wrong', 'content-type':'image/png'}))).status, 401);
+  assert.equal((await request(path, put(png, {'content-type':'image/webp'}))).status, 415);
+  assert.equal((await request(path, put(Uint8Array.of(1, 2, 3), {'content-type':'image/png'}))).status, 415);
+  assert.equal((await request(path, put(png, {'content-type':'image/png', 'content-length':String(5242881)}))).status, 413);
+  assert.equal((await request(path, put(png, {'content-type':'image/png'}))).status, 201);
+  assert.equal((await request(path, put(png, {'content-type':'image/png'}))).status, 200);
+  const different = new Uint8Array(png);
+  different[8] = 4;
+  assert.equal((await request(path, put(different, {'content-type':'image/png'}))).status, 409);
+  assert.equal(objects.size, 1);
+  const response = await request(path);
+  assert.equal(response.headers.get('content-type'), 'image/png');
+  assert.equal(response.headers.get('cache-control'), 'public, max-age=31536000, immutable');
+  assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+  assert.deepEqual(new Uint8Array(await response.arrayBuffer()), png);
+  const head = await request(path, {method:'HEAD'});
+  assert.equal(head.headers.get('content-length'), String(png.length));
+  assert.equal(await head.text(), '');
+  assert.equal((await request('/cms/media/my-invalid-image.png')).status, 404);
+  sqlite.close();
+});

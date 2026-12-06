@@ -28,6 +28,12 @@ html[data-theme=dark] body.market-store-page {
 }
 .market-store-page :where(button, input, select, textarea) { font-family: inherit; }
 .market-store-page a { color: inherit; text-decoration: none; }
+.market-published-copy { white-space: pre-line; overflow-wrap: anywhere; }
+.market-store-page .market-published-product .ap-start { color: #fff; margin-block-start: 1rem; text-align: center; }
+.market-published-product .ap-accordions { grid-column: 1; }
+.market-published-product .ap-accordions:empty { display: none; }
+.market-published-product :where(h1, h2, p, li) { overflow-wrap: anywhere; }
+.market-store-page [data-store-inquiry] .market-price { white-space: normal; text-align: center; line-height: 1.15; }
 .market-store-page :where(.market-results-bar button, .faq-tabs button) {
   background: transparent;
   border: 0;

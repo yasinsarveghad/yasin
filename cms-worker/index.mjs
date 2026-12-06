@@ -1,0 +1,240 @@
+const kinds = new Set(['products', 'services', 'pages']);
+const reserved = new Set(['product', 'request', 'checkout', 'index', 'admin']);
+const locales = ['fa', 'es', 'de', 'ar', 'zh-cn', 'zh-tw'];
+const slugPattern = /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/;
+const mediaPattern = /^([a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})\.(webp|png|jpg|gif|avif)$/;
+const imageFormats = {webp:'image/webp', png:'image/png', jpg:'image/jpeg', gif:'image/gif', avif:'image/avif'};
+const textLimits = {title:160, summary:600, body:16000, coverAlt:240, category:72, platform:48, seoTitle:160, seoDescription:320, planNotes:3000};
+const translatedFields = ['title', 'summary', 'body', 'coverAlt', 'seoTitle', 'seoDescription', 'planNotes'];
+const jsonLimit = 256 * 1024;
+const mediaLimit = 5 * 1024 * 1024;
+const encoder = new TextEncoder();
+const immutable = 'public, max-age=31536000, immutable';
+const noStore = 'no-store';
+const upsert = [
+  'INSERT INTO cms_published (kind, slug, data, revision) VALUES (?1, ?2, ?3, ?4)',
+  'ON CONFLICT(kind, slug) DO UPDATE SET data = excluded.data, revision = excluded.revision',
+  'WHERE excluded.revision > cms_published.revision',
+].join(' ');
+
+class RequestError extends Error {
+  constructor(message, status = 400) {
+    super(message);
+    this.status = status;
+  }
+}
+
+function json(data, status = 200, cacheControl = noStore, extra = {}) {
+  return Response.json(data, {status, headers: {
+    'cache-control': cacheControl, 'x-content-type-options': 'nosniff', ...extra,
+  }});
+}
+
+async function authorized(request, env) {
+  const secret = env.CMS_PUBLISH_KEY;
+  if (typeof secret !== 'string' || !/^[!-~]{32,512}$/.test(secret)) return false;
+  const header = request.headers.get('authorization') ?? '';
+  const token = /^Bearer ([!-~]{1,512})$/i.exec(header)?.[1];
+  if (!token || typeof crypto.subtle.timingSafeEqual !== 'function') return false;
+  const [expected, supplied] = await Promise.all([secret, token].map(value =>
+    crypto.subtle.digest('SHA-256', encoder.encode(value))));
+  return crypto.subtle.timingSafeEqual(expected, supplied);
+}
+
+async function readBytes(request, limit) {
+  if (Number(request.headers.get('content-length')) > limit) throw new RequestError('Request is too large.', 413);
+  const reader = request.body?.getReader();
+  if (!reader) throw new RequestError('Request body is required.');
+  const chunks = [];
+  let size = 0;
+  while (true) {
+    const {value, done} = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > limit) {
+      await reader.cancel();
+      throw new RequestError('Request is too large.', 413);
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return bytes;
+}
+
+async function readJson(request) {
+  if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type') ?? '')) {
+    throw new RequestError('Expected JSON content.', 415);
+  }
+  const bytes = await readBytes(request, jsonLimit);
+  try {
+    return JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(bytes));
+  } catch {
+    throw new RequestError('Invalid JSON content.');
+  }
+}
+
+function record(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function cleanText(value, limit) {
+  if (value == null) return '';
+  if (typeof value !== 'string' || value.length > limit) throw new RequestError('Invalid content field.');
+  return value.trim();
+}
+
+function cleanList(value, limit, normalize) {
+  if (value == null) return [];
+  if (!Array.isArray(value) || value.length > limit) throw new RequestError('Invalid content list.');
+  return value.map(normalize).filter(Boolean);
+}
+
+function cleanImage(value) {
+  const url = cleanText(value, 2048);
+  if (!url) return '';
+  if (/[\s<>"'\\\u0000-\u001f]/u.test(url) || url.startsWith('//')) throw new RequestError('Invalid image address.');
+  let parsed;
+  try {
+    parsed = new URL(url, 'https://cms.invalid');
+  } catch {
+    throw new RequestError('Invalid image address.');
+  }
+  if (url.startsWith('/')) {
+    const path = parsed.pathname;
+    const valid = path.startsWith('/cms/media/')
+      ? mediaPattern.test(path.slice('/cms/media/'.length))
+      : /^\/(?:concept-02|guides|work|journal|sidefolio|assets|templates|design-system)\//.test(path);
+    if (!valid) throw new RequestError('Invalid public image address.');
+    return url;
+  }
+  if (!/^https:\/\//i.test(url) || parsed.username || parsed.password) throw new RequestError('Invalid image address.');
+  return parsed.href;
+}
+
+function cleanData(input) {
+  if (!record(input)) throw new RequestError('Invalid content.');
+  // Project only public fields, even if a future dashboard sends extra editor metadata.
+  const data = Object.fromEntries(Object.entries(textLimits).map(([field, limit]) => [field, cleanText(input[field], limit)]));
+  if (!data.title) throw new RequestError('Content title is required.');
+  const price = input.price ?? null;
+  if (price !== null && (typeof price !== 'number' || !Number.isFinite(price) || price < 0 || price > 1000000)) {
+    throw new RequestError('Invalid content price.');
+  }
+  if (input.enabled !== undefined && typeof input.enabled !== 'boolean') throw new RequestError('Invalid publication visibility.');
+  data.price = price;
+  data.enabled = input.enabled !== false;
+  data.cover = cleanImage(input.cover);
+  data.gallery = cleanList(input.gallery, 8, cleanImage);
+  const included = value => cleanList(value, 30, item => cleanText(item, 240));
+  data.includes = included(input.includes);
+  data.localizations = {};
+  if (input.localizations != null && !record(input.localizations)) throw new RequestError('Invalid translated content.');
+  for (const locale of locales) {
+    const localized = input.localizations?.[locale];
+    if (localized == null) continue;
+    if (!record(localized)) throw new RequestError('Invalid translated content.');
+    const sections = translatedFields.map(field => [field, cleanText(localized[field], textLimits[field])]);
+    const translation = Object.fromEntries(sections.filter(([, value]) => value));
+    const extra = included(localized.includes);
+    if (extra.length) translation.includes = extra;
+    if (Object.keys(translation).length) data.localizations[locale] = translation;
+  }
+  return data;
+}
+
+async function contentRoute(request, env) {
+  if (request.method === 'GET') {
+    const {results} = await env.DB.prepare('SELECT kind, slug, data, revision FROM cms_published WHERE data IS NOT NULL ORDER BY kind, slug').all();
+    const items = results.map(row => ({kind:row.kind, slug:row.slug, data:JSON.parse(row.data), revision:row.revision}));
+    return json({items}, 200, 'public, max-age=30');
+  }
+  if (request.method !== 'PUT') return json({error:'Method not allowed.'}, 405, noStore, {allow:'GET, PUT'});
+  if (!await authorized(request, env)) return json({error:'Authorization required.'}, 401, noStore, {'www-authenticate':'Bearer'});
+
+  const input = await readJson(request);
+  if (!record(input)) throw new RequestError('Invalid publication.');
+  const {kind, slug, revision, operation} = input;
+  if (!kinds.has(kind) || typeof slug !== 'string' || !slugPattern.test(slug) || reserved.has(slug)
+      || !Number.isSafeInteger(revision) || revision <= 0 || !['publish', 'unpublish'].includes(operation)) {
+    throw new RequestError('Invalid publication.');
+  }
+  if (operation === 'unpublish' && input.data != null) throw new RequestError('An unpublish request cannot include content.');
+  const data = operation === 'publish' ? JSON.stringify(cleanData(input.data)) : null;
+  const result = await env.DB.prepare(upsert).bind(kind, slug, data, revision).run();
+  if (!result.meta.changes) {
+    const existing = await env.DB.prepare('SELECT data, revision FROM cms_published WHERE kind = ? AND slug = ?').bind(kind, slug).first();
+    if (existing?.revision !== revision || existing.data !== data) throw new RequestError('Publication revision conflicts.', 409);
+  }
+  return json({ok:true, revision});
+}
+
+function imageType(bytes) {
+  const ascii = (start, end) => String.fromCharCode(...bytes.subarray(start, end));
+  if (bytes.length >= 12 && ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WEBP') return imageFormats.webp;
+  if ([137, 80, 78, 71, 13, 10, 26, 10].every((code, index) => bytes[index] === code)) return imageFormats.png;
+  if (bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255) return imageFormats.jpg;
+  if (['GIF87a', 'GIF89a'].includes(ascii(0, 6))) return imageFormats.gif;
+  if (ascii(4, 8) === 'ftyp' && ['avif', 'avis'].includes(ascii(8, 12))) return imageFormats.avif;
+  return '';
+}
+
+async function digestHex(bytes) {
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  return Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+async function mediaRoute(request, env, id) {
+  const extension = mediaPattern.exec(id)?.[2];
+  if (!extension) return json({error:'Image not found.'}, 404);
+  const contentType = imageFormats[extension];
+  if (request.method === 'GET' || request.method === 'HEAD') {
+    const image = await env.MEDIA[request.method === 'HEAD' ? 'head' : 'get'](id);
+    if (!image || image.httpMetadata?.contentType !== contentType) return json({error:'Image not found.'}, 404);
+    const headers = {
+      'content-type': contentType, 'content-length': String(image.size), 'cache-control': immutable,
+      'x-content-type-options': 'nosniff', etag: image.httpEtag,
+    };
+    return new Response(request.method === 'HEAD' ? null : image.body, {headers});
+  }
+  if (request.method !== 'PUT') return json({error:'Method not allowed.'}, 405, noStore, {allow:'GET, HEAD, PUT'});
+  if (!await authorized(request, env)) return json({error:'Authorization required.'}, 401, noStore, {'www-authenticate':'Bearer'});
+  if (request.headers.get('content-type')?.toLowerCase() !== contentType) throw new RequestError('Image format does not match its address.', 415);
+  const bytes = await readBytes(request, mediaLimit);
+  if (imageType(bytes) !== contentType) throw new RequestError('Invalid image format.', 415);
+
+  // Conditional create prevents simultaneous writes from overwriting the same public URL.
+  const sha256 = await digestHex(bytes);
+  const stored = await env.MEDIA.put(id, bytes, {
+    onlyIf: new Headers({'If-None-Match':'*'}),
+    httpMetadata: {contentType},
+    customMetadata: {sha256},
+  });
+  if (!stored) {
+    const existing = await env.MEDIA.head(id);
+    if (existing?.httpMetadata?.contentType !== contentType || existing?.customMetadata?.sha256 !== sha256) {
+      throw new RequestError('Image address is already in use.', 409);
+    }
+  }
+  return json({ok:true}, stored ? 201 : 200);
+}
+
+export default {
+  async fetch(request, env) {
+    const {pathname} = new URL(request.url);
+    const isContent = pathname === '/cms/content';
+    const isMedia = pathname.startsWith('/cms/media/');
+    if (!isContent && !isMedia) return env.ASSETS.fetch(request);
+    try {
+      return await (isContent ? contentRoute(request, env) : mediaRoute(request, env, pathname.slice('/cms/media/'.length)));
+    } catch (error) {
+      if (error instanceof RequestError) return json({error:error.message}, error.status);
+      console.error('CMS endpoint unavailable', request.method, isContent ? 'content' : 'media');
+      return json({error:'Publishing storage is unavailable.'}, 503);
+    }
+  },
+};

@@ -115,8 +115,9 @@
   }
   function photo(i) {
     return `<button type="button" class="ap-photo" data-gallery="${product.id}" data-frame="${i}" aria-haspopup="dialog" aria-label="${esc(frames[i].label)}">
-      <img src="${frames[i].src}" width="800" height="1200" alt="" decoding="async" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></button>`;
+      <img src="${esc(frames[i].src)}" width="800" height="1200" alt="" decoding="async" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></button>`;
   }
+  const productSubtitle = () => product.summary || t('A {platform} website template.','قالب وب‌سایت برای {platform}.').replace('{platform}', product.platform);
   function markup(item, images, content) {
     product = item;
     frames = images;
@@ -127,7 +128,7 @@
       : '<img src="/design-system/cloud-companions/assets/kai.webp" alt="" width="30" height="30">';
     return `<div class="ys-market ap-product${studio() ? ' ap-studio' : ''}"><header class="ap-product-head"><div>
       <a href="${localizedHref('/templates/')}">${t('Store','فروشگاه')}</a><h1>${esc(product.name)}</h1>
-      <p>${t('A {platform} website template.','قالب وب‌سایت برای {platform}.').replace('{platform}', product.platform)}</p></div><button class="av-pill av-ask-service ap-ask" type="button" aria-haspopup="dialog" data-ap-action="kai">
+      <p data-ap-product-subtitle>${esc(productSubtitle())}</p></div><button class="av-pill av-ask-service ap-ask" type="button" aria-haspopup="dialog" data-ap-action="kai">
         <span class="av-ask-avatar" aria-hidden="true">${avatar}</span><span dir="auto">${t('Ask Kai','از کای بپرسید')}</span>
       </button></header>
       <div class="ap-grid"><div class="ap-gallery">${photo(0)}<div class="ap-thumbnails">${[1,2,3].map(photo).join('')}</div></div>
@@ -142,26 +143,61 @@
         </section>${information()}</aside>
       <section class="ap-accordions" aria-labelledby="ap-description">
         <h2 id="ap-description">${t('Product overview','معرفی محصول')}</h2>
-        <p>${t(...content.intro)}</p><div data-ap-faq></div>
+        <p class="market-published-copy" data-ap-product-intro>${esc(t(...content.intro))}</p>
+        <p class="market-published-copy" data-ap-product-notes${product.planNotes ? '' : ' hidden'}>${esc(product.planNotes || '')}</p>
+        <div data-ap-faq></div>
       </section></div></div>`;
   }
   function mountFAQ(root, content) {
-    const target=root.querySelector('[data-ap-faq]');
-    if(!target) return;
+    const target=root?.querySelector('[data-ap-faq]');
+    if(!target || !window.ConceptFAQ) return;
     const entries=[
       [t('About the template','درباره قالب'),t(...content.intro)],
       [t('What’s included','محتویات قالب'),content.pages.map(page=>t(...page)).join(' · ')],
       [t('License & delivery','مجوز و تحویل'),t('Personal covers one project. Studio covers multiple projects. Checkout currently saves an order draft on this device.','مجوز شخصی برای یک پروژه و مجوز استودیو برای چند پروژه است. در حال حاضر پیش‌نویس سفارش روی همین دستگاه ذخیره می‌شود.')],
     ];
-    target.replaceChildren(window.ConceptFAQ.create(entries,{id:'aspectly-faq',exclusive:true}));
+    const existing = target.querySelectorAll('.concept-faq-body p');
+    if (existing.length === entries.length) {
+      entries.forEach(([, answer], i) => { existing[i].textContent = answer; });
+    } else target.replaceChildren(window.ConceptFAQ.create(entries,{id:'aspectly-faq',exclusive:true}));
+  }
+  function updateProduct(item, images, content) {
+    if (item.id !== product?.id || !images.length) return;
+    product = item;
+    frames = images;
+    const detail = main();
+    if (detail && content) {
+      detail.querySelector('h1').textContent = product.name;
+      detail.querySelector('[data-ap-product-subtitle]').textContent = productSubtitle();
+      detail.querySelector('[data-ap-product-intro]').textContent = t(...content.intro);
+      const notes = detail.querySelector('[data-ap-product-notes]');
+      notes.textContent = product.planNotes || '';
+      notes.hidden = !product.planNotes;
+      detail.querySelectorAll('[data-frame]').forEach(button => {
+        const frame = frames[Number(button.dataset.frame)];
+        button.setAttribute('aria-label', frame.label);
+        button.querySelector('img').src = frame.src;
+      });
+      detail.querySelectorAll('[name="license"]').forEach(input => {
+        input.closest('label').querySelector('bdi').textContent = formatPrice(product.price + (input.value === 'studio' ? 40 : 0));
+      });
+      detail.querySelector('[data-ap-start]').textContent = buyLabel();
+      mountFAQ(detail, content);
+    }
+    if (checkoutBody) {
+      checkoutBody.querySelectorAll('.ap-check-brand > span, .ap-item strong').forEach(label => { label.textContent = product.name; });
+      checkoutBody.querySelectorAll('.ap-item img').forEach(image => { image.src = frames[0].src; });
+      checkoutBody.querySelectorAll('[data-ap-amount]').forEach(label => { label.textContent = amount(); });
+      paintPreview();
+    }
   }
   const requirement = required => `<span class="ap-field-tag${required?' is-required':''}">${required?t('Required','اجباری'):t('Optional','اختیاری')}</span>`;
   const field = (key, label, type='text', attrs='') => `<label class="ap-field"><span class="ap-field-title">${label}${requirement(/\brequired\b/.test(attrs))}</span><input name="${key}" type="${type}" value="${esc(state[key])}" ${attrs}></label>`;
   function summary() {
     return `<section class="ap-card ap-summary"><h2>${t('Order summary','خلاصه سفارش')}</h2>
-      <div class="ap-item"><img src="${frames[0].src}" alt=""><div><strong>${esc(product.name)}</strong><small>${license()} · ${setupName()}</small></div></div>
+      <div class="ap-item"><img src="${esc(frames[0].src)}" alt=""><div><strong>${esc(product.name)}</strong><small>${license()} · ${setupName()}</small></div></div>
       ${state.path === 'brand' ? `<p role="status">${t('Setup quote pending','در انتظار برآورد راه‌اندازی')}</p>` : ''}
-      <div class="ap-total"><strong>${state.path === 'brand' ? t('License price','قیمت مجوز') : t('Total','مبلغ کل')}</strong><bdi>${amount()}</bdi></div></section>`;
+      <div class="ap-total"><strong>${state.path === 'brand' ? t('License price','قیمت مجوز') : t('Total','مبلغ کل')}</strong><bdi data-ap-amount>${amount()}</bdi></div></section>`;
   }
   function segment(group, items, active) {
     const groupLabel = group === 'device' ? t('Preview device','دستگاه پیش‌نمایش') : t('Editor sections','بخش‌های ویرایش');
@@ -284,8 +320,8 @@
     target.style.fontFamily = state.font;
     const name = esc(state.name || product.name);
     target.innerHTML = `<div class="ap-mock-nav" translate="no">${state.logo ? `<img src="${state.logo}" alt="">` : ''}${name}</div>
-      <div class="ap-mock-hero"><div><strong translate="no">${esc(state.headline || state.name || product.name)}</strong><p>${t('Website template','قالب وب‌سایت')}</p><span translate="no">${esc(state.cta || t('Shop now','خرید'))}</span></div><img src="${frames[0].src}" alt=""></div>
-      ${state.showProducts ? `<div class="ap-mock-items" style="--count:${state.density}">${Array.from({length:Number(state.density)},(_,i)=>`<img src="${frames[i%3+1].src}" alt="">`).join('')}</div>` : ''}`;
+      <div class="ap-mock-hero"><div><strong translate="no">${esc(state.headline || state.name || product.name)}</strong><p>${t('Website template','قالب وب‌سایت')}</p><span translate="no">${esc(state.cta || t('Shop now','خرید'))}</span></div><img src="${esc(frames[0].src)}" alt=""></div>
+      ${state.showProducts ? `<div class="ap-mock-items" style="--count:${state.density}">${Array.from({length:Number(state.density)},(_,i)=>`<img src="${esc(frames[i%3+1].src)}" alt="">`).join('')}</div>` : ''}`;
   }
   function selfSetup() {
     return `<div class="ap-card"><h2>${t('Customize your storefront','شخصی‌سازی فروشگاه')}</h2>${segment('tab',editorTabs(),state.tab)}
@@ -591,9 +627,9 @@
   function brandOrderCard() {
     return `<section class="ap-card ap-assembly-order">
       <h2>${t('Order & next step','سفارش و قدم بعد')}</h2>
-      <div class="ap-item"><img src="${frames[0].src}" alt=""><div><strong>${esc(product.name)}</strong>
+      <div class="ap-item"><img src="${esc(frames[0].src)}" alt=""><div><strong>${esc(product.name)}</strong>
         <small>${license()} · ${setupName()}</small></div></div>
-      <dl><div><dt>${t('License price','قیمت مجوز')}</dt><dd><bdi>${amount()}</bdi></dd></div>
+      <dl><div><dt>${t('License price','قیمت مجوز')}</dt><dd><bdi data-ap-amount>${amount()}</bdi></dd></div>
         <div><dt>${t('Setup quote','برآورد راه‌اندازی')}</dt><dd>${t('Pending','در انتظار برآورد')}</dd></div></dl>
       ${button(t('Edit brand details','ویرایش مشخصات برند'),'setup')}
       <p>${t('Choose a payment method and save your draft in the next step.','در مرحلهٔ بعد روش پرداخت را انتخاب کنید و پیش‌نویس را ذخیره کنید.')}</p>
@@ -733,7 +769,7 @@
       <span class="ap-step-dots" aria-hidden="true">${Array.from({length:stepCount},(_,i)=>`<i data-step-state="${i===step?'current':i<step?'done':'upcoming'}"></i>`).join('')}</span></nav></header>
       <form class="ap-flow"><div class="ap-flow-title"><h1 tabindex="-1">${title}</h1><p class="ap-step-requirements">${next==='brand'?t('Brand name and contact email are required. All other details are optional.','نام برند و ایمیل تماس اجباری هستند؛ سایر اطلاعات اختیاری است.'):next==='self'?t('All customization fields are optional. You can continue with the defaults.','تمام تنظیمات اختیاری هستند؛ می‌توانید با پیش‌فرض‌ها ادامه دهید.'):next==='review'&&state.path==='brand'?t('All design preferences are optional. Share only what matters to your brand.','همهٔ ترجیحات طراحی اختیاری‌اند؛ فقط موارد مهم برای برندتان را مشخص کنید.'):next==='review'?t('A contact email is required for digital delivery.','ایمیل تماس برای تحویل دیجیتال اجباری است.'):t('Payment preview · Save your preferred method with your draft.','پیش‌نمایش پرداخت · روش دلخواه را همراه پیش‌نویس ذخیره کنید.')}</p>${next==='brand'? `<p>${t('Tell us how the template should look and work for your brand.','بگویید قالب برای برندتان چه ظاهر و عملکردی داشته باشد.')}</p>`:''}</div><div class="ap-check-grid">${body()}</div><footer class="ap-actions"><span class="ap-action-lens" aria-hidden="true"></span>
       ${next==='self'?button(t('Use defaults','تنظیمات پیش‌فرض'),'defaults'):''}
-      <strong><bdi>${state.path==='brand'?t('Pending','در انتظار'):amount()}</bdi></strong>
+      <strong><bdi${state.path === 'self' ? ' data-ap-amount' : ''}>${state.path==='brand'?t('Pending','در انتظار'):amount()}</bdi></strong>
       <button type="submit" class="ap-primary" data-next="${nextAction}">${action}</button></footer><p role="status" class="ap-status" tabindex="-1"></p></form>`;
     const actionCard=checkoutBody.querySelector('.ap-action-lens');
     if (!matchMedia('(pointer: coarse)').matches) {
@@ -1021,5 +1057,5 @@
         break;
     }
   });
-  window.AspectlyCheckout={product:markup,mount:mountCheckout,mountFAQ};
+  window.AspectlyCheckout={product:markup,mount:mountCheckout,mountFAQ,updateProduct};
 })();

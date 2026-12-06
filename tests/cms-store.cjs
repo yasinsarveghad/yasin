@@ -1,0 +1,70 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const {test} = require('node:test');
+const vm = require('node:vm');
+
+const source = fs.readFileSync('concept-02/store.js', 'utf8').replace(
+  'window.PortfolioStore=',
+  'window.fixture={publishedCatalog,inquiryMarkup,productFrames,card};\nwindow.PortfolioStore=',
+);
+
+function open(records) {
+  const href = (path, query) => '/ar-ae/' + path + '/' + (query ? '?' + new URLSearchParams(query) : '');
+  const window = {
+    PortfolioRegional: {code: 'ar-AE', path: 'templates/product', t: text => text, href},
+    addEventListener() {},
+    ...(records && {YasinCMS: {list: kind => kind === 'products' ? records : []}}),
+  };
+  vm.runInNewContext(source, {
+    window, URL, URLSearchParams, location: {href: 'https://yasin.example/ar-ae/templates/product/'},
+    document: {documentElement: {dir: 'rtl', lang: 'ar-AE'}},
+  });
+  return {store: window.PortfolioStore, ...window.fixture};
+}
+
+test('Store keeps the twelve stock checkout identifiers and defaults without published products', () => {
+  const {store, publishedCatalog} = open();
+  assert.equal(store.catalog.length, 12);
+  assert.equal(publishedCatalog(), store.catalog);
+  const {price, id, platform} = store.catalog[0];
+  assert.deepEqual({price, id, platform}, {price: 19, id: 'aspectly-pro', platform: 'Framer'});
+});
+
+test('published stock product metadata and USD prices do not overwrite stock identifiers or rules', () => {
+  const {publishedCatalog, productFrames} = open([
+    {slug: 'aspectly-pro', title: 'Updated title', cover: '/cms/media/cover.webp', price: 39, category: 'Services', platform: 'Other'},
+    {slug: 'coachly', title: 'By quote', price: null},
+  ]);
+  const products = publishedCatalog();
+  assert.equal(products.length, 12);
+  assert.equal(products[0].name, 'Updated title');
+  assert.equal(products[0].price, 39);
+  assert.equal(products[0].category, 'E-Commerce');
+  assert.equal(products[0].platform, 'Framer');
+  assert.equal(products[0].inquiry, false);
+  assert.equal(productFrames(products[0])[0].src, '/cms/media/cover.webp');
+  assert.equal(products.find(item => item.id === 'coachly').price, 19);
+});
+
+test('new product is a localized inquiry and published text or media cannot create script markup', () => {
+  const literal = '<b onclick="bad()">Example</b>';
+  const {publishedCatalog, productFrames, inquiryMarkup, card} = open([
+    {slug: 'cms-new', title: literal, summary: literal, body: literal, includes: [literal], price: null,
+      cover: 'javascript:bad()', gallery: ['/cms/media/cover.webp', 'https://cdn.example/cover.png',
+        'https://cdn.example/cover.svg', 'https://cdn.example/cover.html', '//cdn.example/cover.png']},
+    {slug: '../escape', title: 'Invalid key'},
+  ]);
+  const products = publishedCatalog();
+  assert.equal(products.length, 13);
+  const item = products.at(-1);
+  assert.equal(item.inquiry, true);
+  assert.equal(item.price, null);
+  assert.deepEqual(Array.from(productFrames(item), frame => frame.src), ['/cms/media/cover.webp', 'https://cdn.example/cover.png']);
+  const markup = inquiryMarkup(item);
+  assert.match(markup, /dir="rtl"/);
+  assert.match(markup, /href="\/ar-ae\/contact\/\?product=cms-new&amp;intent=collaboration"/);
+  assert.match(markup, /&lt;b onclick=&quot;bad\(\)&quot;&gt;/);
+  assert.doesNotMatch(markup, /<b onclick|\/checkout\/|name="license"/);
+  assert.match(card(item), /href="\/ar-ae\/templates\/product\/\?item=cms-new"/);
+  assert.match(card(item), /By quote/);
+});

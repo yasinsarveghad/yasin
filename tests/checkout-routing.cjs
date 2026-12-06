@@ -67,7 +67,7 @@ assert.equal(slugs.length,12);
 for(const slug of slugs) for(const suffix of ['','checkout/']){
  const path='templates/'+slug+'/'+suffix+'index.html';
  const html=fs.readFileSync(path,'utf8');
- assert.match(html,/aspectly-checkout\.js\?v=site-polish-223/);
+ assert.match(html,/aspectly-checkout\.js\?v=cms-public-1/);
  if(fs.existsSync('dist/index.html')) assert.equal(fs.readFileSync('dist/'+path,'utf8'),html);
 }
 console.log('PASS product-specific checkout links and all published shared routes');

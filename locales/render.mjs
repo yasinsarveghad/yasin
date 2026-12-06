@@ -364,6 +364,9 @@ export function pagesFor(region, copy) {
     pages.set(route + '/checkout', {title: catalogue(region).preview + ' · ' + product.name, description: catalogue(region).disclosure,
       cover: product.image, render: () => checkout(region, copy, product), noindex: true});
   }
+  pages.set('templates/product', {
+    title: copy.store.itemLabel, description: copy.store.lead, cover: products[0].image, noindex: true,
+  });
   for (const [type, items] of [['work', workItems], ['journal', postItems]]) {
     for (const item of items) {
       pages.set(type + '/' + item.slug, editorial(item.text[0], item.text[1], item.image, () => story(region, copy, item, type), '/' + type + '/' + item.slug + '/'));

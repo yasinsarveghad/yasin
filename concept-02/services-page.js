@@ -306,6 +306,7 @@ function renderServicePlans(item,t) {
   const image = ([name,width,height]) => `<img src="/concept-02/work-assets/plan-art/${name}.webp" width="${width}" height="${height}" alt="" decoding="async" loading="lazy">`;
   return `<section class="av-panel av-plans" id="plans" aria-labelledby="av-plans-title">
     <h2 id="av-plans-title">${t('Pick your Plan','پلن خود را انتخاب کنید')}</h2>
+    <p class="av-plan-description" data-service-cms-field="planNotes" hidden></p>
     <div class="connect-switch" data-service-plan-switch role="tablist" aria-labelledby="av-plans-title"><span class="connect-lens" aria-hidden="true"></span>${servicePlanNames.map(([id,en,fa],i)=>
       `<button type="button" role="tab" id="av-plan-tab-${id}" aria-selected="${i===selected}" tabindex="${i===selected?0:-1}" aria-controls="av-plan-${id}">${t(en,fa)}</button>`).join('')}</div>
     <div class="av-plan-stage">${servicePlanNames.map(([id,en,fa],i)=>{
@@ -473,19 +474,19 @@ function renderServicePage(slug) {
   const deliverable = svg('<path d="m4 7 8-4 8 4v10l-8 4-8-4Z"/><path d="m4 7 8 4 8-4m-8 4v10m-4-6 2 1"/>');
   const image = (entry, variant, eager) => `<img src="${serviceArtwork(entry, variant)}" width="640" height="${variant === 'tool' ? 640 : 800}" alt="" decoding="async"${eager ? ' fetchpriority="high"' : ' loading="lazy"'}>`;
   const badge = (text, icon = '') => `<span class="av-badge">${icon}${text}</span>`;
-  const topics = entry => `<div class="av-tags av-service-topics">${badge(groupName(entry), bag)}${badge(`<bdi>${entry[5]}</bdi>`, tag)}</div>`;
+  const topics = entry => `<div class="av-tags av-service-topics">${badge(`<span data-service-cms-field="category">${groupName(entry)}</span>`, bag)}${badge(`<bdi data-service-cms-field="platform">${entry[5]}</bdi>`, tag)}</div>`;
   const output = entry => t(...serviceHighlights[entry[0]]);
   const facts = entry => `<ul class="av-facts">
-    <li>${layers}<bdi>${entry[5]}</bdi></li>
-    <li>${deliverable}${output(entry)}</li>
+    <li>${layers}<bdi data-service-cms-field="platform">${entry[5]}</bdi></li>
+    <li>${deliverable}<span data-service-cms-field="output">${output(entry)}</span></li>
   </ul>`;
   const card = (entry, index, compact = false) => {
     const href = pageHref('services/' + entry[0]);
     const preview = serviceDetails[entry[0]].visual ?? 'hero';
-    return `<article class="ys-offer-card${compact ? ' av-card-compact' : ' av-enter'}" ${compact ? '' : `data-service-group="${group(entry)[0]}"`} style="--delay:${Math.min(index, 5) * 45}ms">
-      <header class="ys-offer-head"><h2>${name(entry)}</h2><a class="entry-contact entry-contact--standalone ys-offer-action" href="${href}">${t('View service','مشاهدهٔ خدمت')}</a></header>
+    return `<article class="ys-offer-card${compact ? ' av-card-compact' : ' av-enter'}" ${compact ? '' : `data-service-group="${group(entry)[0]}"`} data-service-card="${entry[0]}" style="--delay:${Math.min(index, 5) * 45}ms">
+      <header class="ys-offer-head"><h2 data-service-cms-field="title">${name(entry)}</h2><a class="entry-contact entry-contact--standalone ys-offer-action" href="${href}">${t('View service','مشاهدهٔ خدمت')}</a></header>
       <div class="ys-offer-media">
-        <span class="ys-offer-tag">${groupName(entry)}</span>
+        <span class="ys-offer-tag" data-service-cms-field="category">${groupName(entry)}</span>
         <a class="ys-offer-art ys-offer-stack" href="${href}" aria-label="${t('Preview', 'پیش‌نمایش')} ${name(entry)}">
           <span class="ys-offer-shot ys-offer-shot--left" aria-hidden="true"><span class="ys-offer-rear-lens"></span></span>
           <span class="ys-offer-shot ys-offer-shot--right" aria-hidden="true"><span class="ys-offer-rear-lens"></span></span>
@@ -493,10 +494,10 @@ function renderServicePage(slug) {
         </a>
       </div>
       <dl class="ys-offer-facts">
-        <div><dt>${t('Pricing','قیمت‌گذاری')}</dt><dd>${t('By quote','پس از برآورد')}</dd></div>
-        <div><dt>${t('You get','خروجی شما')}</dt><dd>${output(entry)}</dd></div>
+        <div><dt>${t('Pricing','قیمت‌گذاری')}</dt><dd data-service-cms-field="price">${t('By quote','پس از برآورد')}</dd></div>
+        <div><dt>${t('You get','خروجی شما')}</dt><dd data-service-cms-field="output">${output(entry)}</dd></div>
       </dl>
-      <p class="ys-offer-description">${description(entry)}</p>
+      <p class="ys-offer-description" data-service-cms-field="summary">${description(entry)}</p>
     </article>`;
   };
 
@@ -511,7 +512,7 @@ function renderServicePage(slug) {
         <div class="av-services-hero-side">
           <p>${t('Need to launch something, bring your tools together or fix what’s already live? Start with the problem you want solved and see what you’ll get from each service.', 'می‌خواهید چیزی راه بیندازید، ابزارهایتان را به هم وصل کنید یا سیستم فعلی را بهتر کنید؟ از مسئله‌ای شروع کنید که باید حل شود و ببینید هر خدمت چه چیزی تحویل می‌دهد.')}</p>
           <div class="av-services-hero-chips">
-            <span class="av-hero-pill"><span class="av-hero-lens" aria-hidden="true"></span><span>${t(`${serviceCatalog.length} services`, `${serviceCatalog.length.toLocaleString('fa-IR')} خدمت`)}</span></span>
+            <span class="av-hero-pill"><span class="av-hero-lens" aria-hidden="true"></span><span data-service-cms-count>${t(`${serviceCatalog.length} services`, `${serviceCatalog.length.toLocaleString('fa-IR')} خدمت`)}</span></span>
             <a class="av-hero-pill" href="${pageHref('contact')}"><span class="av-hero-lens" aria-hidden="true"></span><span>${t('Project consultation', 'مشاورهٔ پروژه')}</span></a>
           </div>
         </div>
@@ -563,12 +564,12 @@ function renderServicePage(slug) {
     ? cast.character(kai, '/design-system/cloud-companions/assets/').replace('0 0 320 310', '0 22 320 220')
     : '<img src="/design-system/cloud-companions/assets/kai.webp" alt="" width="30" height="30">';
 
-  return `<article class="av-store av-services" dir="${direction}">
+  return `<article class="av-store av-services" dir="${direction}" data-service-detail="${item[0]}">
     <nav class="av-crumbs av-enter" aria-label="${t('Breadcrumb', 'مسیر صفحه')}">
       <a class="av-crumb-home" href="${pageHref('home')}" aria-label="${t('Home', 'خانه')}">${home}</a>${divider}
       <a href="${catalogHref('all')}">${t('Services', 'خدمات')}</a>${divider}
-      <a href="${catalogHref(group(item)[0])}">${groupName(item)}</a>${divider}
-      <span aria-current="page">${name(item)}</span>
+      <a href="${catalogHref(group(item)[0])}" data-service-cms-field="category">${groupName(item)}</a>${divider}
+      <span aria-current="page" data-service-cms-field="title">${name(item)}</span>
     </nav>
     <header class="av-detail-title av-enter">
       <h1>${name(item)}</h1>
@@ -583,8 +584,8 @@ function renderServicePage(slug) {
     <div class="av-detail">
       <aside class="av-panel av-summary av-enter" aria-label="${t('Service overview', 'معرفی خدمت')}">
         <h2>${t('How this helps', 'این خدمت چطور کمک می‌کند؟')}</h2>
-        <p>${description(item)}</p>
-        <p>${t(...details.intro)}</p>
+        <p data-service-cms-field="summary">${description(item)}</p>
+        <p data-service-cms-field="body">${t(...details.intro)}</p>
         <hr><h2>${t('At a glance', 'در یک نگاه')}</h2>${facts(item)}
         <hr><h2>${t('Topics', 'موضوع‌ها')}</h2>${topics(item)}
         <hr><h2>${t('Project lead', 'مسئول پروژه')}</h2>
@@ -596,7 +597,7 @@ function renderServicePage(slug) {
         </button>
         ${renderServicePlans(item,t)}
         <section class="av-panel av-enter"><h2>${t('What you get', 'آنچه تحویل می‌گیرید')} <span class="av-section-icon">${check}</span></h2>
-          <ul>${deliverables.map(line => `<li>${line}</li>`).join('')}</ul>
+          <ul data-service-cms-includes>${deliverables.map(line => `<li>${line}</li>`).join('')}</ul>
         </section>
         <section class="av-panel av-enter"><h2>${t('What we need to get started', 'برای شروع چه نیاز داریم')} <span class="av-section-icon">${file}</span></h2>
           <ul>${brief.slice(0, 2).map(line => `<li>${line}</li>`).join('')}</ul>
@@ -624,7 +625,7 @@ function renderServicePage(slug) {
       </div>
     </section>
     <dialog class="av-dialog" aria-labelledby="av-service-preview-title">
-      <div class="av-dialog-bar"><h2 id="av-service-preview-title">${name(item)}</h2>
+      <div class="av-dialog-bar"><h2 id="av-service-preview-title" data-service-cms-field="title">${name(item)}</h2>
         <form method="dialog"><button autofocus class="av-pill" aria-label="${t('Close preview', 'بستن پیش‌نمایش')}">${svg('<path d="m6 6 12 12M18 6 6 18"/>')}</button></form>
       </div>
       <div class="av-preview-tabs" role="group" aria-label="${t('Preview images', 'تصاویر پیش‌نمایش')}">
@@ -633,7 +634,221 @@ function renderServicePage(slug) {
       </div>
       <div class="av-dialog-image"><div data-av-image>${image(item, visual, false)}</div><div data-av-image hidden>${image(item, secondaryVisual, false)}</div></div>
     </dialog>
+    <section class="av-intro" data-service-unavailable hidden>
+      <a class="av-pill av-primary" href="${catalogHref('all')}">${t('All services', 'همهٔ خدمات')}</a>
+    </section>
   </article>`;
+}
+
+const serviceCmsText = value => typeof value === 'string' ? value.trim() : '';
+const serviceCmsList = value => Array.isArray(value) ? value.map(serviceCmsText).filter(Boolean) : [];
+const serviceCmsRecord = slug => window.YasinCMS?.document?.('services', slug);
+
+function serviceCmsImage(value) {
+  const url = serviceCmsText(value);
+  if (/^\/(?![\\/])/.test(url)) return url;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol === 'https:' && !parsed.username && !parsed.password) return parsed.href;
+  } catch {}
+  return '';
+}
+
+function serviceCmsLabel(en, fa) {
+  return window.PortfolioRegional?.t?.(en, fa) ?? (document.documentElement.lang === 'fa' ? fa : en);
+}
+
+function serviceCmsPrice(value) {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) return '';
+  const regional = window.PortfolioRegional;
+  return regional?.price?.(value, 'USD') ?? new Intl.NumberFormat(regional?.code || document.documentElement.lang || 'en', {
+    style: 'currency', currency: 'USD', currencyDisplay: 'code', minimumFractionDigits: 0,
+  }).format(value);
+}
+
+function serviceCmsCategory(value) {
+  const category = serviceCmsText(value);
+  const group = serviceGroups.slice(1).find(([id]) => id === category);
+  return {id: group?.[0], label: group ? serviceCmsLabel(...group.slice(1)) : category};
+}
+
+function setServiceCmsText(node, value) {
+  if (!node || !value) return;
+  node.setAttribute('translate', 'no');
+  if (node.textContent !== value) node.textContent = value;
+}
+
+function setServiceCmsFields(root, fields, prefix = '') {
+  for (const [field, value] of Object.entries(fields)) {
+    if (!value) continue;
+    for (const node of root.querySelectorAll(prefix + `[data-service-cms-field="${field}"]`)) {
+      setServiceCmsText(node, value);
+    }
+  }
+}
+
+function setServiceCmsCover(img, src, alt) {
+  if (!img) return;
+  if (src && img.getAttribute('src') !== src) img.src = src;
+  if (alt) {
+    img.setAttribute('translate', 'no');
+    img.alt = alt;
+  }
+}
+
+function updateServiceCmsCards(page) {
+  for (const card of page.querySelectorAll('[data-service-card]')) {
+    const record = serviceCmsRecord(card.dataset.serviceCard);
+    if (!record) continue;
+    card.toggleAttribute('data-service-disabled', record.enabled === false);
+    if (!card.hasAttribute('data-service-group')) card.hidden = record.enabled === false;
+    const category = serviceCmsCategory(record.category);
+    if (category.id && card.hasAttribute('data-service-group')) card.dataset.serviceGroup = category.id;
+    const title = serviceCmsText(record.title);
+    setServiceCmsFields(card, {
+      title, category: category.label, summary: serviceCmsText(record.summary),
+      output: serviceCmsList(record.includes)[0], price: serviceCmsPrice(record.price),
+    });
+    const preview = card.querySelector('.ys-offer-art');
+    if (title && preview) {
+      preview.setAttribute('translate', 'no');
+      preview.setAttribute('aria-label', serviceCmsLabel('Preview', 'پیش‌نمایش') + ' ' + title);
+    }
+    setServiceCmsCover(preview?.querySelector('img'), serviceCmsImage(record.cover), serviceCmsText(record.coverAlt));
+  }
+}
+
+function updateServiceCmsGallery(page, cover, alt, pictures) {
+  const dialog = page.querySelector('.av-dialog');
+  const panels = dialog.querySelector('.av-dialog-image');
+  setServiceCmsCover(panels.querySelector('img'), cover, alt);
+  const overviewUrl = panels.querySelector('img').getAttribute('src');
+  const gallery = [...new Set(pictures.map(serviceCmsImage).filter(url => url && url !== overviewUrl))];
+  if (!gallery.length) return;
+  const bar = dialog.querySelector('.av-preview-tabs');
+  const detail = bar.querySelector('[data-av-slide="1"]');
+  const selected = Math.min(Number(bar.querySelector('[aria-pressed="true"]').dataset.avSlide), gallery.length);
+  const picturesKey = JSON.stringify(gallery);
+  if (panels.dataset.cmsGallery === picturesKey) return;
+  panels.dataset.cmsGallery = picturesKey;
+  const first = panels.firstElementChild;
+  const overview = bar.querySelector('[data-av-slide="0"]');
+  const number = new Intl.NumberFormat(document.documentElement.lang);
+  const label = serviceCmsLabel('Detail', 'نمای جزئیات');
+  first.hidden = selected !== 0;
+  overview.setAttribute('aria-pressed', String(selected === 0));
+  const galleryPanels = [], galleryTabs = [];
+  gallery.forEach((url, index) => {
+    const tab = detail.cloneNode(false);
+    const labelText = gallery.length === 1 ? label : label + ' ' + number.format(index + 1);
+    tab.dataset.avSlide = String(index + 1);
+    tab.setAttribute('aria-pressed', String(selected === index + 1));
+    setServiceCmsText(tab, labelText);
+    const panel = document.createElement('div');
+    panel.setAttribute('data-av-image', '');
+    panel.hidden = selected !== index + 1;
+    const image = document.createElement('img');
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    setServiceCmsCover(image, url, labelText);
+    panel.append(image);
+    galleryPanels.push(panel);
+    galleryTabs.push(tab);
+  });
+  bar.replaceChildren(overview, ...galleryTabs);
+  panels.replaceChildren(first, ...galleryPanels);
+}
+
+function updateServiceCmsMetadata(page, record, cover) {
+  const name = serviceCmsText(record.title);
+  const title = serviceCmsText(record.seoTitle) || (name && name + ' · ' + serviceCmsLabel('Yasin Sarveghad', 'یاسین سروقد'));
+  const description = serviceCmsText(record.seoDescription) || serviceCmsText(record.summary);
+  if (!title && !description && !cover) return;
+  queueMicrotask(() => {
+    if (!page.isConnected) return;
+    if (title) {
+      if (window.PortfolioRegional) window.PortfolioRegional.title = title;
+      document.title = title;
+    }
+    if (location.pathname.startsWith('/concept-02/')) return;
+    const image = cover && new URL(cover, location.href).href;
+    const fields = [['name', 'description', description], ['property', 'og:title', title],
+      ['property', 'og:description', description], ['property', 'og:image', image]];
+    for (const [attribute, label, content] of fields) {
+      if (!content) continue;
+      const meta = document.head.querySelector(`meta[${attribute}="${label}"]`) ?? document.createElement('meta');
+      meta.setAttribute(attribute, label);
+      meta.content = content;
+      if (!meta.isConnected) document.head.append(meta);
+    }
+    for (const script of document.head.querySelectorAll('script[type="application/ld+json"]')) {
+      let schema;
+      try { schema = JSON.parse(script.textContent); } catch { continue; }
+      if (schema?.['@type'] !== 'Service') continue;
+      if (name) schema.name = schema.serviceType = name;
+      if (description) schema.description = description;
+      if (image) schema.image = image;
+      script.textContent = JSON.stringify(schema).replaceAll('<', '\\u003c');
+    }
+  });
+}
+
+function updateServiceCmsDetail(page, record) {
+  if (!record) return;
+  const fallback = page.querySelector('[data-service-unavailable]');
+  const heading = page.querySelector('.av-detail-title h1');
+  if (record.enabled === false) {
+    if (!heading) return;
+    const dialog = page.querySelector('dialog[open]');
+    dialog?.close();
+    const label = serviceCmsLabel('Service unavailable', 'خدمت پیدا نشد');
+    setServiceCmsText(heading, label);
+    fallback.prepend(heading);
+    fallback.hidden = false;
+    page.replaceChildren(fallback);
+    updateServiceCmsMetadata(page, {title: label}, '');
+    return;
+  }
+  if (!heading) return;
+
+  const cover = serviceCmsImage(record.cover);
+  const alt = serviceCmsText(record.coverAlt);
+  const includes = serviceCmsList(record.includes);
+  const category = serviceCmsCategory(record.category);
+  const body = serviceCmsText(record.body);
+  const notes = serviceCmsText(record.planNotes);
+  setServiceCmsText(heading, serviceCmsText(record.title));
+  setServiceCmsFields(page, {
+    title: serviceCmsText(record.title), category: category.label, platform: serviceCmsText(record.platform),
+    summary: serviceCmsText(record.summary), body, output: includes[0], planNotes: notes,
+  }, ':scope > :not(.av-related) ');
+  const crumb = page.querySelector('.av-crumbs a[data-service-cms-field="category"]');
+  if (category.id && crumb) {
+    const url = new URL(crumb.href);
+    url.searchParams.set('category', category.id);
+    crumb.href = url.href;
+  }
+  if (body.includes('\n')) page.querySelector('[data-service-cms-field="body"]').style.whiteSpace = 'pre-line';
+  if (notes) page.querySelector('[data-service-cms-field="planNotes"]').hidden = false;
+  if (includes.length) {
+    const list = page.querySelector('[data-service-cms-includes]');
+    list.replaceChildren(...includes.map(value => {
+      const item = document.createElement('li');
+      setServiceCmsText(item, value);
+      return item;
+    }));
+  }
+  const price = serviceCmsPrice(record.price);
+  if (price) {
+    const facts = page.querySelector('.av-summary .av-facts');
+    const line = facts.querySelector('[data-service-cms-price]') ?? document.createElement('li');
+    line.setAttribute('data-service-cms-price', '');
+    setServiceCmsText(line, serviceCmsLabel('Pricing', 'قیمت‌گذاری') + ' · ' + price);
+    if (!line.isConnected) facts.append(line);
+  }
+  setServiceCmsCover(page.querySelector('.av-feature img'), cover, alt);
+  updateServiceCmsGallery(page, cover, alt, serviceCmsList(record.gallery));
+  updateServiceCmsMetadata(page, record, cover);
 }
 
 function mountRelatedServices(page, reduceMotion) {
@@ -642,19 +857,27 @@ function mountRelatedServices(page, reduceMotion) {
 
   const viewport = carousel.querySelector('.av-related-window');
   const track = carousel.querySelector('.av-related-track');
+  const controls = carousel.querySelector('.av-related-controls');
+  const availableCards = () => [...track.children].filter(card => !card.hidden);
+  const visibleCount = () => Number(getComputedStyle(track).getPropertyValue('--related-visible')) || 1;
   let animation, timer, inView = false, lastMove = performance.now();
 
   function syncVisibleCards() {
-    const visible = Number(getComputedStyle(track).getPropertyValue('--related-visible'));
-    Array.from(track.children).forEach((card, index) => { card.inert = index >= visible; });
+    const cards = availableCards();
+    const visible = visibleCount();
+    cards.forEach((card, index) => { card.inert = index >= visible; });
+    carousel.hidden = cards.length === 0;
+    controls.toggleAttribute('inert', cards.length <= visible);
+    controls.style.display = cards.length <= visible ? 'none' : '';
   }
 
   function slide(step) {
-    if (animation) return;
+    const cards = availableCards();
+    if (animation || cards.length <= visibleCount()) return;
     clearTimeout(timer);
-    const first = track.firstElementChild;
-    const last = track.lastElementChild;
-    const distance = track.children[1].offsetLeft - first.offsetLeft;
+    const first = cards[0];
+    const last = cards.at(-1);
+    const distance = cards[1].offsetLeft - first.offsetLeft;
     lastMove = performance.now();
     if (step < 0) track.prepend(last);
 
@@ -682,7 +905,7 @@ function mountRelatedServices(page, reduceMotion) {
   });
 
   function canPlay() {
-    return page.isConnected && inView && !document.hidden && !reduceMotion.matches &&
+    return carousel.isConnected && inView && availableCards().length > visibleCount() && !document.hidden && !reduceMotion.matches &&
       !carousel.matches(':hover, :focus-within') && !animation;
   }
 
@@ -715,7 +938,7 @@ function mountRelatedServices(page, reduceMotion) {
   reduceMotion.addEventListener('change', schedule, {signal});
 
   const lifecycle = new MutationObserver(() => {
-    if (page.isConnected) return;
+    if (carousel.isConnected) return;
     clearTimeout(timer);
     animation?.cancel();
     observer.disconnect();
@@ -724,12 +947,21 @@ function mountRelatedServices(page, reduceMotion) {
     controller.abort();
   });
   lifecycle.observe(page.parentElement, {childList:true});
+  lifecycle.observe(page, {childList:true});
+  return () => {
+    syncVisibleCards();
+    schedule();
+  };
 }
+
+let refreshServiceCms;
+globalThis.window?.addEventListener?.('yasin-cms-ready', () => refreshServiceCms?.());
 
 function mountServicePage(root) {
   serviceFilterObserver?.disconnect();
   clearServiceLenses.forEach(cleanup => cleanup?.());
   clearServiceLenses = [];
+  refreshServiceCms = undefined;
   const page = root.querySelector('.av-services');
   if (!page) return;
   const regional = window.PortfolioRegional;
@@ -762,13 +994,20 @@ function mountServicePage(root) {
   }
 
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  mountRelatedServices(page, reduceMotion);
+  const refreshRelated = mountRelatedServices(page, reduceMotion);
   mountServicePlans(page);
   if (page.querySelector('[data-service-guide]')) mountServiceGlassActions(page);
+  function serviceCount(number) {
+    const formatted = new Intl.NumberFormat(regional?.code || (persian ? 'fa' : 'en')).format(number);
+    const pattern = page.dataset.countFormat || regional?.t?.('{count} services') ||
+      (persian ? '{count} خدمت' : '{count} services');
+    return pattern.replace('{count}', formatted);
+  }
   function updateFilter() {
     let visible = 0;
     cards.forEach(card => {
-      card.hidden = serviceFilter !== 'all' && card.dataset.serviceGroup !== serviceFilter;
+      card.hidden = card.hasAttribute('data-service-disabled') ||
+        (serviceFilter !== 'all' && card.dataset.serviceGroup !== serviceFilter);
       if (!card.hidden) card.style.setProperty('--delay', Math.min(visible++, 5) * 45 + 'ms');
     });
     filters.forEach(button => {
@@ -777,26 +1016,36 @@ function mountServicePage(root) {
       button.dataset.selected = selected;
     });
     placeFilterLens();
-    if (regional?.t) {
-      const localizedCount = new Intl.NumberFormat(regional.code).format(visible);
-      count.textContent = regional.t('{count} services').replace('{count}', localizedCount);
-    } else {
-      count.textContent = persian ? new Intl.NumberFormat('fa').format(visible) + ' خدمت' : visible + ' services';
-    }
+    count.textContent = serviceCount(visible);
   }
 
+  refreshServiceCms = () => {
+    if (!page.isConnected || !window.YasinCMS) return;
+    updateServiceCmsCards(page);
+    if (page.dataset.serviceDetail) updateServiceCmsDetail(page, serviceCmsRecord(page.dataset.serviceDetail));
+    if (count) {
+      updateFilter();
+      const available = cards.filter(card => !card.hasAttribute('data-service-disabled')).length;
+      if (available !== cards.length) setServiceCmsText(page.querySelector('[data-service-cms-count]'), serviceCount(available));
+    }
+    refreshRelated?.();
+  };
+  refreshServiceCms();
   if (count) updateFilter();
   const ask = page.querySelector('[data-ask-service]');
   ask?.addEventListener('click', () => {
     const entry = findService(ask.dataset.askService);
     const details = serviceDetails[entry[0]];
+    const record = serviceCmsRecord(entry[0]) ?? {};
+    const category = serviceCmsCategory(record.category);
+    const includes = serviceCmsList(record.includes);
     const language = persian ? 1 : 0;
     const text = value => regional?.t ? regional.t(value) : value;
     window.YasinCompanion?.openService({
-      name: text(entry[1 + language]),
-      group: text(serviceGroups.find(([id]) => id === details.group)[1 + language]),
-      description: text(entry[3 + language]),
-      deliverables: details.outputs.map(pair => text(pair[language])),
+      name: serviceCmsText(record.title) || text(entry[1 + language]),
+      group: category.label || text(serviceGroups.find(([id]) => id === details.group)[1 + language]),
+      description: serviceCmsText(record.summary) || text(entry[3 + language]),
+      deliverables: includes.length ? includes : details.outputs.map(pair => text(pair[language])),
       brief: details.brief.map(pair => text(pair[language])),
     }, ask);
   });

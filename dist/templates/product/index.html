@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Product details · Yasin Store</title>
+  <meta name="description" content="Explore a published product in Yasin’s store.">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/concept-02/favicon/favicon.svg?v=yasin-4">
+  <link rel="apple-touch-icon" sizes="180x180" href="/concept-02/favicon/favicon-light-180.png?v=yasin-4">
+  <script>
+    try {
+      const saved = localStorage.getItem('yasin-portfolio-theme');
+      document.documentElement.dataset.theme = saved === 'dark' || (!saved && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="/sidefolio/dist/fonts.css">
+  <link rel="stylesheet" href="/concept-02/store.css?v=mobile-ready-222">
+  <link rel="stylesheet" href="/concept-02/market-store.css?v=cms-store">
+  <link rel="stylesheet" href="/concept-02/aspectly-checkout.css?v=mobile-ready-222">
+  <link rel="stylesheet" href="/concept-02/site-footer.css?v=product-link-hover">
+  <script defer src="/concept-02/cms-public.js?v=1"></script>
+  <script defer src="/concept-02/store.js?v=cms-public-1"></script>
+  <script defer src="/concept-02/market-store-page.js?v=cms-public-1"></script>
+  <script defer src="/kaviyan-concept/portfolio-nav.js?v=mobile-ready-222"></script>
+  <script type="module" src="/concept-02/site-footer.mjs?v=portfolio-routes-219"></script>
+  <script type="module" src="/concept-02/site-scroll.mjs?v=mobile-locale-221"></script>
+</head>
+<body class="market-store-page">
+  <main id="store">
+    <noscript><h1>Product details</h1><p><a href="/templates/">Back to the store</a></p></noscript>
+  </main>
+  <footer class="ys-footer" data-yasin-footer></footer>
+</body>
+</html>

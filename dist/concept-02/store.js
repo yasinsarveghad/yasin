@@ -64,6 +64,51 @@ const searchKey = value => value.normalize('NFKD').replace(/[\p{M}\u0640\u200c\u
   .replace(/[يى]/g,'ی').replace(/ك/g,'ک').toLocaleLowerCase(regional?.code || (fa() ? 'fa' : 'en'));
 const raw=[['aspectly-pro','Aspectly Pro',19,'Framer','E-Commerce'],['shoply-pro','Shoply Pro',19,'Webflow','E-Commerce'],['coachly','Coachly',19,'Framer','Service'],['mindspring','MindSpring',59,'Framer','SaaS'],['eldaro','Eldaro',59,'Figma','Service'],['storlypro-premium','StorlyPro Premium',59,'Framer','E-Commerce'],['avelio-premium','Avelio Premium',19,'Webflow','Service'],['avelio','Avelio',59,'Framer','SaaS'],['yogast','Yogast',59,'Framer','Service'],['coachlypro','CoachlyPro',59,'Figma','Service'],['storlypro','Storlypro',19,'Webflow','E-Commerce'],['marketlypro','MarketlyPro',0,'Framer','SaaS']];
 const catalog=raw.map(([id,name,price,platform,category],i)=>({id,name,price,platform,category,type:i===11?'Single page':'Multipage',image:root+'store-assets/'+id+'.webp'}));
+const productSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+let displayedCatalog = catalog;
+let activeItem, cmsDetail = false;
+const stockProduct = id => catalog.find(item => item.id === id);
+const displayedProduct = id => displayedCatalog.find(item => item.id === id);
+const plain = value => typeof value === 'string' ? value.trim() : '';
+function publicImage(value) {
+  const source = plain(value);
+  if (!/^\/(?!\/)|^https:\/\//i.test(source) || source.includes('\\')) return '';
+  try {
+    const url = new URL(source, location.href);
+    if (url.username || url.password || !/\.(?:avif|gif|jpe?g|png|webp)$/i.test(url.pathname)) return '';
+    return source.startsWith('/') ? url.pathname + url.search : url.href;
+  } catch {
+    return '';
+  }
+}
+function publishedCatalog() {
+  const records = window.YasinCMS?.list?.('products');
+  if (!Array.isArray(records) || !records.length) return catalog;
+  const published = new Map();
+  for (const record of records) {
+    const id = plain(record?.slug);
+    if (id.length > 80 || !productSlug.test(id) || published.has(id)) continue;
+    const stock = stockProduct(id);
+    const name = plain(record.title) || stock?.name;
+    if (!name) continue;
+    const includes = Array.isArray(record.includes) ? record.includes.map(plain).filter(Boolean) : [];
+    const gallery = Array.isArray(record.gallery) ? record.gallery.map(publicImage).filter(Boolean) : [];
+    const category = plain(record.category);
+    published.set(id, {
+      ...stock, id, name, inquiry: !stock,
+      image: publicImage(record.cover) || stock?.image || '',
+      alt: plain(record.coverAlt), gallery,
+      summary: plain(record.summary), body: plain(record.body), includes, planNotes: plain(record.planNotes),
+      seoTitle: plain(record.seoTitle), seoDescription: plain(record.seoDescription),
+      category: stock?.category ?? (Object.keys(categoryDescriptions).find(value => value.toLowerCase() === category.toLowerCase()) ?? category),
+      platform: stock?.platform ?? plain(record.platform),
+      price: typeof record.price === 'number' && Number.isFinite(record.price) && record.price >= 0
+        ? record.price : stock?.price ?? null,
+    });
+  }
+  return [...catalog.map(item => published.get(item.id) ?? item),
+    ...[...published.values()].filter(item => item.inquiry)];
+}
 let host,observer,query='',platform='',category='',type='',faq='General';
 let searchIndex = [];
 const catalogPageSize = 6;
@@ -82,8 +127,18 @@ const spotlightWallpapers = [
   ['neon', 'rose'],
 ];
 const wallpaperUrl = (name, compact = false) => root + 'store-assets/catalog-banner-' + name + (compact ? '-mobile.webp' : '-wide.webp');
-const price=p=>p.price?formatPrice(p.price):t('Free','رایگان');
+const price=p=>p.price === null ? t('By quote','براساس برآورد') : p.price ? formatPrice(p.price) : t('Free','رایگان');
 const licenseAmount = (product, license) => product.price + (license === 'studio' ? 40 : 0);
+const productSummary = item => item.summary || (Object.hasOwn(categoryDescriptions, item.category) ? t(...categoryDescriptions[item.category]) : '');
+function marketLink(path, query) {
+  if (regional) return regional.href(path, query);
+  const parameters = new URLSearchParams(query);
+  const lang = new URLSearchParams(location.search).get('lang');
+  if (lang === 'en' || lang === 'fa') parameters.set('lang', lang);
+  else if (fa()) parameters.set('lang', 'fa');
+  return '/' + path + '/' + (parameters.size ? '?' + parameters : '');
+}
+const productLink = item => item.inquiry ? marketLink('templates/product', {item:item.id}) : storeUrl(item.id);
 const arrow='<span aria-hidden="true">↗</span>';
 const filterIcons = {
   platform: '<rect x="3" y="4" width="13" height="11" rx="2"/><path d="M6 19h7"/><rect x="17" y="8" width="4" height="11" rx="1"/>',
@@ -92,28 +147,31 @@ const filterIcons = {
 };
 function action(label,attrs='',secondary=false){return `<button class="ys-action ${secondary?'ys-secondary':''}" ${attrs}><span class="ys-action-label"><span>${label}</span><span aria-hidden="true">${label}</span></span>${arrow}</button>`;}
 function card(p, i = 0, hidden = false) {
-  const href = storeUrl(p.id);
-  const categoryLabel = t(p.category, {'E-Commerce':'فروشگاه', Service:'خدمات', SaaS:'نرم‌افزار'}[p.category]);
+  const href = productLink(p);
+  const categoryLabel = filterLabel(p.category);
   const preview = '<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 25 25 7M11 7h14v14"/></svg>';
-  return `<article class="market-card ys-reveal"${hidden ? ' hidden' : ''} style="--reveal-delay:${i % 4 * 50}ms">
-    <a href="${href}" class="market-card-link" aria-label="${esc(t('View {product}', 'مشاهدهٔ {product}').replace('{product}', p.name))}">
+  return `<article class="market-card ys-reveal" data-store-product="${p.id}"${p.inquiry ? ' data-store-inquiry' : ''}${hidden ? ' hidden' : ''} style="--reveal-delay:${i % 4 * 50}ms">
+    <a href="${esc(href)}" class="market-card-link" aria-label="${esc(t('View {product}', 'مشاهدهٔ {product}').replace('{product}', p.name))}">
       <div class="market-photo">
-        <img src="${p.image}" alt="" width="800" height="1200" loading="lazy" decoding="async">
+        ${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.alt || '')}" width="800" height="1200" loading="lazy" decoding="async">` : ''}
         ${standalone ? '' : `<span class="market-photo-hint" aria-hidden="true">${preview}</span>`}
       </div>
       ${standalone ? `<span class="market-card-category">${esc(categoryLabel)}</span>` : ''}
       <div class="market-card-body">
-        <div class="market-card-top"><h2><span class="market-title-motion"><bdi>${p.name}</bdi></span></h2><span class="market-price market-card-glass"><bdi>${price(p)}</bdi></span></div>
-        <p>${t(...categoryDescriptions[p.category])}</p>
+        <div class="market-card-top"><h2><span class="market-title-motion"><bdi>${esc(p.name)}</bdi></span></h2><span class="market-price market-card-glass"><bdi>${esc(price(p))}</bdi></span></div>
+        <p>${esc(productSummary(p))}</p>
       </div>
     </a>
-    ${standalone ? `<a href="${href}#choose-license" class="market-card-buy" aria-label="${esc((p.price?t('Buy','خرید'):t('View','مشاهده'))+' · '+t('Get started','شروع کار')+' · '+p.name)}"><span class="market-buy-lens" aria-hidden="true"></span><span class="market-buy-default">${p.price?t('Buy','خرید'):t('View','مشاهده')}</span><span class="market-buy-hover">${t('Get started','شروع کار')}</span></a>` : ''}
+    ${standalone ? (p.inquiry
+      ? `<a href="${esc(href)}" class="market-card-buy" aria-label="${esc(t('View {product}', 'مشاهدهٔ {product}').replace('{product}', p.name))}"><span class="market-buy-lens" aria-hidden="true"></span><span class="market-buy-default">${t('View','مشاهده')}</span><span class="market-buy-hover">${t('View product','مشاهدهٔ محصول')}</span></a>`
+      : `<a href="${href}#choose-license" class="market-card-buy" aria-label="${esc((p.price?t('Buy','خرید'):t('View','مشاهده'))+' · '+t('Get started','شروع کار')+' · '+p.name)}"><span class="market-buy-lens" aria-hidden="true"></span><span class="market-buy-default">${p.price?t('Buy','خرید'):t('View','مشاهده')}</span><span class="market-buy-hover">${t('Get started','شروع کار')}</span></a>`) : ''}
   </article>`;
 }
 function icon(name) {
   return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">${filterIcons[name]}</svg>`;
 }
-const filterLabel = value => t(value, ({ Free:'رایگان', Service:'خدمات', SaaS:'نرم‌افزار', 'E-Commerce':'فروشگاه', Multipage:'چندصفحه‌ای', 'Single page':'تک‌صفحه‌ای' })[value] || value);
+const filterLabels = {Free:'رایگان', Service:'خدمات', SaaS:'نرم‌افزار', 'E-Commerce':'فروشگاه', Multipage:'چندصفحه‌ای', 'Single page':'تک‌صفحه‌ای'};
+const filterLabel = value => t(value, Object.hasOwn(filterLabels, value) ? filterLabels[value] : value);
 function nativeSelect(label,key,items){return `<label class="market-select"><svg class="filter-symbol" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">${filterIcons[key]}</svg><span class="sr-only">${label}</span><select data-market-filter="${key}"><option value="">${label}</option>${items.map(x=>`<option value="${x}">${filterLabel(x)}</option>`).join('')}</select><span aria-hidden="true">⌄</span></label>`;}
 function select(label, key, items) {
   if (!standalone) return nativeSelect(label, key, items);
@@ -573,7 +631,7 @@ function catalogMarkup() {
         <button type="button" data-market-reset>${t('Reset filters', 'پاک‌کردن فیلترها')}</button>
       </div>
       <div class="market-grid" id="market-grid">
-        ${catalog.map((item, index) => card(item, index, true)).join('')}
+        ${displayedCatalog.map((item, index) => card(item, index, true)).join('')}
         <div class="market-empty" hidden>
           <h2>${t('No matching templates', 'قالبی پیدا نشد')}</h2>
           <p>${t('Try a different search or clear the filters.', 'عبارت دیگری را امتحان کنید یا فیلترها را پاک کنید.')}</p>
@@ -608,18 +666,67 @@ const productContent = {
 };
 
 function productFrames(p) {
-  return [p.image, ...detailAssets].map((src, i) => ({
+  const gallery = p.gallery ?? [];
+  const sources = p.inquiry ? [p.image, ...gallery] : [p.image, ...gallery, ...detailAssets];
+  return [...new Set(sources.filter(Boolean))].map((src, i) => ({
     src,
-    label: i === 0 ? p.name : t('Visual study {number}', 'مطالعهٔ تصویری {number}').replace('{number}', formatNumber(i)),
+    label: i === 0 ? p.alt || p.name : t('Visual study {number}', 'مطالعهٔ تصویری {number}').replace('{number}', formatNumber(i)),
   }));
+}
+function stockContent(item) {
+  const base = productContent[item.category];
+  const intro = item.body || item.summary;
+  return {
+    ...base,
+    intro: intro ? [intro, intro] : base.intro,
+    pages: item.includes?.length ? item.includes.map(value => [value, value]) : base.pages,
+  };
+}
+function productMetadata(item) {
+  const title = item.seoTitle || item.name + ' · ' + t('Yasin Store', 'فروشگاه یاسین');
+  const description = item.seoDescription || item.summary;
+  document.title = title;
+  if (regional) regional.title = title;
+  if (description) {
+    document.querySelectorAll('meta[name="description"], meta[property="og:description"], meta[name="twitter:description"]')
+      .forEach(tag => { tag.content = description; });
+  }
+  document.querySelectorAll('meta[property="og:title"], meta[name="twitter:title"]').forEach(tag => { tag.content = title; });
+}
+function inquiryMarkup(item) {
+  const back = marketLink('templates');
+  if (!item) return `<section class="market-product-heading market-notfound"><h1>${t('That template is not here.', 'این قالب پیدا نشد.')}</h1>
+    <a href="${esc(back)}">${t('Back to the collection', 'بازگشت به فروشگاه')} ↗</a></section>`;
+  const inquiry = marketLink('contact', {product:item.id, intent:'collaboration'});
+  const images = productFrames(item);
+  const photo = (frame, i) => `<button class="ap-photo" type="button" data-gallery="${item.id}" data-frame="${i}" aria-haspopup="dialog" aria-label="${esc(frame.label)}">
+      <img src="${esc(frame.src)}" alt="" width="800" height="1200" decoding="async" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></button>`;
+  return `<article class="ys-market ap-product market-published-product" dir="${rtl() ? 'rtl' : 'ltr'}">
+    <header class="ap-product-head"><div><a href="${esc(back)}">${t('Store','فروشگاه')}</a>
+      <h1>${esc(item.name)}</h1>${item.summary ? `<p>${esc(item.summary)}</p>` : ''}</div></header>
+    <div class="ap-grid">${images.length ? `<div class="ap-gallery">${photo(images[0], 0)}<div class="ap-thumbnails">${images.slice(1).map((frame, i) => photo(frame, i + 1)).join('')}</div></div>` : ''}
+      <section class="ap-accordions" aria-label="${t('Product overview','معرفی محصول')}">
+        ${item.body ? `<div class="market-published-copy">${esc(item.body)}</div>` : ''}
+        ${item.includes.length ? `<h2>${t('What’s included','محتویات قالب')}</h2><ul>${item.includes.map(value => `<li>${esc(value)}</li>`).join('')}</ul>` : ''}
+      </section>
+      <aside class="ap-rail"><section class="ap-card">
+        <h2>${t('Product information','اطلاعات محصول')}</h2>
+        ${item.category ? `<p>${esc(filterLabel(item.category))}</p>` : ''}
+        ${item.platform ? `<p>${esc(filterLabel(item.platform))}</p>` : ''}
+        <p><bdi>${esc(price(item))}</bdi></p>
+        ${item.planNotes ? `<p class="market-published-copy">${esc(item.planNotes)}</p>` : ''}
+        <a class="ap-primary ap-start" href="${esc(inquiry)}">${t('Discuss your project','دربارهٔ پروژه صحبت کنیم')}</a>
+      </section></aside>
+    </div>
+  </article>`;
 }
 
 function productMarkup(id) {
-  const p = catalog.find(item => item.id === id);
-  if (!p) return `<section class="market-notfound"><h1>${t('That template is not here.', 'این قالب پیدا نشد.')}</h1><a href="${storeUrl()}">${t('Back to the collection', 'بازگشت به فروشگاه')} ↗</a></section>`;
+  const p = standalone ? displayedProduct(id) : stockProduct(id);
+  if (!p || p.inquiry) return `<section class="market-notfound"><h1>${t('That template is not here.', 'این قالب پیدا نشد.')}</h1><a href="${storeUrl()}">${t('Back to the collection', 'بازگشت به فروشگاه')} ↗</a></section>`;
 
   if (standalone && window.AspectlyCheckout) {
-    return window.AspectlyCheckout.product(p, productFrames(p), productContent[p.category]);
+    return window.AspectlyCheckout.product(p, productFrames(p), stockContent(p));
   }
 
   const content = productContent[p.category];
@@ -735,10 +842,11 @@ function observe() {
   host.querySelectorAll('.ys-reveal:not(.is-visible), [data-market-reel]').forEach(element => observer.observe(element));
 }
 function catalogSearchIndex() {
-  return catalog.map(({name, category, platform, type}) => {
-    const descriptions = categoryDescriptions[category];
+  return displayedCatalog.map(item => {
+    const {name, category, platform, type} = item;
+    const descriptions = Object.hasOwn(categoryDescriptions, category) ? categoryDescriptions[category] : [];
     return searchKey([name, category, platform, type, ...descriptions,
-      filterLabel(category), filterLabel(type), t(...descriptions)].join(' '));
+      filterLabel(category), filterLabel(type), productSummary(item)].join(' '));
   });
 }
 function results(resetLimit = true) {
@@ -758,7 +866,7 @@ function results(resetLimit = true) {
   let count = 0;
   let firstNewCard;
   grid.querySelectorAll('.market-card').forEach((card, index) => {
-    const item = catalog[index];
+    const item = displayedCatalog[index];
     const matches = (!platform || item.platform === platform)
       && (!category || (category === 'Free' ? item.price === 0 : item.category === category))
       && (!type || item.type === type) && searchIndex[index].includes(term);
@@ -870,11 +978,13 @@ if (b.dataset.faqTab && faq !== b.dataset.faqTab) {
 
 let galleryFrames = [], galleryIndex = 0;
 function openGallery(trigger) {
-  const product = catalog.find(item => item.id === trigger.dataset.gallery);
+  const product = standalone ? displayedProduct(trigger.dataset.gallery) : stockProduct(trigger.dataset.gallery);
+  if (!product) return;
   galleryFrames = productFrames(product);
-  galleryIndex = Number(trigger.dataset.frame ?? 0);
+  if (!galleryFrames.length) return;
+  galleryIndex = Number(trigger.dataset.frame ?? 0) % galleryFrames.length;
   showModal(`<div class="market-lightbox market-detail-lightbox" dir="${rtl() ? 'rtl' : 'ltr'}">
-    <h2><bdi>${product.name}</bdi></h2>
+    <h2><bdi>${esc(product.name)}</bdi></h2>
     <img width="800" height="1200" alt="">
     <div class="market-gallery-controls">
       <button type="button" data-gallery-step="-1" aria-label="${t('Previous image', 'تصویر قبلی')}">‹</button>
@@ -899,10 +1009,66 @@ function moveGallery(step) {
 let clearStoreLenses = [];
 let stopProjectCategories;
 let faqLens;
-function mount(el,id,initialCategory=''){unmount();host=el;if(initialCategory)category=initialCategory;host.innerHTML=id?productMarkup(id):catalogMarkup();
-  searchIndex = id ? [] : catalogSearchIndex();
+function renderPublishedDetail() {
+  const item = displayedProduct(activeItem);
+  host.innerHTML = inquiryMarkup(item?.inquiry ? item : undefined);
+  if (item?.inquiry) productMetadata(item);
+}
+function refreshPublished() {
+  const previous = displayedCatalog;
+  displayedCatalog = publishedCatalog();
+  if (previous === displayedCatalog || !host?.isConnected) return;
+  if (cmsDetail) {
+    if (!host.querySelector('.market-published-product')) renderPublishedDetail();
+    return;
+  }
+  if (activeItem) {
+    const item = displayedProduct(activeItem);
+    if (standalone && item && item !== stockProduct(activeItem)) {
+      window.AspectlyCheckout?.updateProduct(item, productFrames(item), stockContent(item));
+      productMetadata(item);
+    }
+    return;
+  }
+  const grid = host.querySelector('#market-grid');
+  if (!grid) return;
+  const previousProducts = new Map(previous.map(item => [item.id, item]));
+  const cards = new Map([...grid.querySelectorAll('[data-store-product]')].map(entry => [entry.dataset.storeProduct, entry]));
+  const empty = grid.querySelector('.market-empty');
+  displayedCatalog.forEach((item, index) => {
+    const current = cards.get(item.id);
+    cards.delete(item.id);
+    if (current && previousProducts.get(item.id) === item) return;
+    const template = document.createElement('template');
+    template.innerHTML = card(item, index, current?.hidden ?? true);
+    const next = template.content.firstElementChild;
+    if (!current) {
+      empty.before(next);
+      return;
+    }
+    if (current.classList.contains('is-visible')) next.classList.add('is-visible');
+    const focused = document.activeElement;
+    const focusIndex = [...current.querySelectorAll('a')].indexOf(focused);
+    current.replaceWith(next);
+    if (focusIndex >= 0) next.querySelectorAll('a')[focusIndex]?.focus({preventScroll:true});
+  });
+  cards.forEach(entry => entry.remove());
+  searchIndex = catalogSearchIndex();
+  results(false);
+  observe();
+}
+function mount(el,id,initialCategory='',inquiry=false){
+  unmount();
+  host=el;
+  activeItem=id;
+  cmsDetail=inquiry;
+  displayedCatalog=publishedCatalog();
+  if(initialCategory)category=initialCategory;
+  if (inquiry) renderPublishedDetail();
+  else host.innerHTML=id?productMarkup(id):catalogMarkup();
+  searchIndex = id || inquiry ? [] : catalogSearchIndex();
   if (standalone) {
-    if (!id) stopProjectCategories = mountProjectCategories(el);
+    if (!id && !inquiry) stopProjectCategories = mountProjectCategories(el);
     const controls = [...el.querySelectorAll('.market-card-glass, .market-glass-surface')];
     import('/concept-02/glass-action.mjs?v=1').then(({glassActionContent}) => {
       if (host !== el) return;
@@ -934,11 +1100,14 @@ function mount(el,id,initialCategory=''){unmount();host=el;if(initialCategory)ca
       clearStoreLenses.push(...controls.filter(control => control.isConnected).map(mountClearGlass));
     }).catch(() => {});
   }
-  if (id && window.ConceptFAQ && window.AspectlyCheckout) {
-    const item = catalog.find(item => item.id === id);
-    if (item) window.AspectlyCheckout.mountFAQ(host, productContent[item.category]);
+  if (id && !inquiry && window.AspectlyCheckout) {
+    const item = displayedProduct(id);
+    if (item) {
+      window.AspectlyCheckout.mountFAQ(host, stockContent(item));
+      if (item !== stockProduct(id)) productMetadata(item);
+    }
   }
-  host.addEventListener('click',handleClick);host.addEventListener('input',handleInput);host.addEventListener('compositionend',handleInput);host.addEventListener('change',handleChange);host.addEventListener('keydown',handleKey);if(!id){stopSpotlight=startSpotlight(host.querySelector('.market-spotlight'));host.querySelectorAll('[data-market-filter]').forEach(x=>x.value=({platform,category,type})[x.dataset.marketFilter]);results()}observe();}
+  host.addEventListener('click',handleClick);host.addEventListener('input',handleInput);host.addEventListener('compositionend',handleInput);host.addEventListener('change',handleChange);host.addEventListener('keydown',handleKey);if(!id&&!inquiry){stopSpotlight=startSpotlight(host.querySelector('.market-spotlight'));host.querySelectorAll('[data-market-filter]').forEach(x=>x.value=({platform,category,type})[x.dataset.marketFilter]);results()}observe();}
 function handleInput(e){if(e.target.matches('[data-market-search]')&&!e.isComposing){query=e.target.value;results()}}
 function updateFilter(key, value) {
   if (key === 'platform') platform = value;
@@ -958,6 +1127,7 @@ function handleKey(e){
     return;
   }
   if(!e.target.matches('[data-faq-tab]')||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const tabs=[...host.querySelectorAll('[data-faq-tab]')],i=tabs.indexOf(e.target);const delta=(e.key==='ArrowRight'?1:-1)*(getComputedStyle(e.target.parentElement).direction==='rtl'?-1:1);const n=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+delta+tabs.length)%tabs.length;tabs[n].click();tabs[n].focus()}
-function unmount(){stopProjectCategories?.();stopProjectCategories=undefined;clearTimeout(loadMoreTimer);clearStoreLenses.forEach(cleanup => cleanup?.());clearStoreLenses = [];faqLens?.destroy();faqLens = undefined;document.removeEventListener('click', closeGlassFilters);stopSpotlight?.();stopSpotlight=null;observer?.disconnect();if(host){host.removeEventListener('click',handleClick);host.removeEventListener('input',handleInput);host.removeEventListener('compositionend',handleInput);host.removeEventListener('change',handleChange);host.removeEventListener('keydown',handleKey)}if(modal?.open)modal.close();}
-window.PortfolioStore=Object.freeze({mount,unmount,catalog,productFrames});
+function unmount(){stopProjectCategories?.();stopProjectCategories=undefined;clearTimeout(loadMoreTimer);clearStoreLenses.forEach(cleanup => cleanup?.());clearStoreLenses = [];faqLens?.destroy();faqLens = undefined;document.removeEventListener('click', closeGlassFilters);stopSpotlight?.();stopSpotlight=null;observer?.disconnect();if(host){host.removeEventListener('click',handleClick);host.removeEventListener('input',handleInput);host.removeEventListener('compositionend',handleInput);host.removeEventListener('change',handleChange);host.removeEventListener('keydown',handleKey)}host=undefined;if(modal?.open)modal.close();}
+window.addEventListener?.('yasin-cms-ready', refreshPublished);
+window.PortfolioStore=Object.freeze({mount,unmount,catalog,productFrames,product:displayedProduct,refreshPublished});
 })();

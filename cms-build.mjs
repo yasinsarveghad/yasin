@@ -1,0 +1,29 @@
+import {access, cp, mkdir, readdir, writeFile} from 'node:fs/promises';
+import {join, resolve} from 'node:path';
+
+const output = process.argv[2] && resolve(process.argv[2]);
+if (!output || output === process.cwd()) throw new Error('Provide a separate directory for the hosted artifact.');
+await access('dist/index.html');
+const server = join(output, 'dist/server');
+await Promise.all([
+  mkdir(join(output, '.openai'), {recursive:true}),
+  mkdir(join(output, 'dist/.openai'), {recursive:true}),
+  mkdir(join(server, 'drizzle/meta'), {recursive:true}),
+]);
+await Promise.all([
+  cp('.openai/hosting.json', join(output, '.openai/hosting.json')),
+  cp('.openai/hosting.json', join(output, 'dist/.openai/hosting.json')),
+  cp('dist', join(output, 'dist/client'), {recursive:true}),
+  cp('cms-worker/index.mjs', join(server, 'index.js')),
+  cp('cms-worker/drizzle', join(server, 'drizzle'), {recursive:true}),
+]);
+const entries = (await readdir('cms-worker/drizzle')).filter(name => /^\d{4}_.+\.sql$/.test(name)).sort();
+await writeFile(join(server,'drizzle/meta/_journal.json'), JSON.stringify({
+  version:'7', dialect:'sqlite', entries:entries.map((name, idx) => ({idx, version:'6', when:1796515200000 + idx, tag:name.slice(0,-4), breakpoints:true})),
+}, null, 2));
+await writeFile(join(server, 'wrangler.json'), JSON.stringify({
+  name:'yasin-portfolio', main:'index.js', compatibility_date:'2026-08-20',
+  assets:{directory:'../client', binding:'ASSETS', html_handling:'auto-trailing-slash', not_found_handling:'none', run_worker_first:['/cms/*']},
+  d1_databases:[{binding:'DB', database_name:'yasin-content', database_id:'00000000-0000-0000-0000-000000000000', migrations_dir:'drizzle'}],
+}, null, 2));
+console.log('Packaged existing public routes plus the published-content API.');
