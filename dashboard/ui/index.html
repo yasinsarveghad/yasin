@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#f1f1f4">
+  <title>Yasin · Website admin</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/yasin.svg">
+  <link rel="stylesheet" href="/admin.css?v=store-growth-1">
+  <script type="module" src="/admin.js?v=store-growth-1"></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-overview" viewBox="0 0 24 24">
+      <path d="m3 10 9-7.5 9 7.5v10a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z"/>
+    </symbol>
+    <symbol id="icon-product" viewBox="0 0 24 24">
+      <path d="M12 2.8 21 7.7v8.7l-9 4.9-9-4.9V7.7L12 2.8Z"/>
+      <path d="m3 7.7 9 4.9 9-4.9m-9 4.9v8.7"/>
+    </symbol>
+    <symbol id="icon-services" viewBox="0 0 24 24">
+      <path d="m12 3 10 5-10 5L2 8l10-5ZM2 12.5l10 5 10-5M2 17l10 5 10-5"/>
+    </symbol>
+    <symbol id="icon-pages" viewBox="0 0 24 24">
+      <path d="M14 2.8H5.5a1 1 0 0 0-1 1v16.4a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1V8.3L14 2.8Zm0 0v5.5h5.5"/>
+    </symbol>
+    <symbol id="icon-articles" viewBox="0 0 24 24">
+      <rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8m-8 3.5h8M8 16h4"/>
+    </symbol>
+    <symbol id="icon-work" viewBox="0 0 24 24">
+      <path d="M4 19.5h16a1.5 1.5 0 0 0 1.5-1.5V8.5A1.5 1.5 0 0 0 20 7h-7l-2.2-2.5H4A1.5 1.5 0 0 0 2.5 6v12A1.5 1.5 0 0 0 4 19.5Z"/>
+    </symbol>
+    <symbol id="icon-guides" viewBox="0 0 24 24">
+      <path d="M12 6.5c-2.3-2-5.3-2.5-9-2v14c3.7-.5 6.7 0 9 2 2.3-2 5.3-2.5 9-2v-14c-3.7-.5-6.7 0-9 2Zm0 0v14"/>
+    </symbol>
+    <symbol id="icon-more" viewBox="0 0 24 24">
+      <circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>
+    </symbol>
+    <symbol id="icon-inbox" viewBox="0 0 24 24">
+      <rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>
+    </symbol>
+    <symbol id="icon-orders" viewBox="0 0 24 24">
+      <path d="M5 8h14l1 12H4L5 8Zm4 0V6a3 3 0 1 1 6 0v2m-5 6 1.5 1.5L15 12"/>
+    </symbol>
+    <symbol id="icon-forms" viewBox="0 0 24 24">
+      <path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/>
+    </symbol>
+    <symbol id="icon-growth" viewBox="0 0 24 24">
+      <path d="M4 4v16h16M8 15l4-4 3 2 5-6m0 0h-4m4 0v4"/>
+    </symbol>
+    <symbol id="icon-external" viewBox="0 0 24 24">
+      <path d="M13.5 4H20v6.5m0-6.5-9.5 9.5M10 5.5H5.5A1.5 1.5 0 0 0 4 7v11.5A1.5 1.5 0 0 0 5.5 20H17a1.5 1.5 0 0 0 1.5-1.5V14"/>
+    </symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-5.5-5.5L19 12l-5.5 5.5"/></symbol>
+    <symbol id="icon-back" viewBox="0 0 24 24"><path d="M20 12H5m5.5 5.5L5 12l5.5-5.5"/></symbol>
+    <symbol id="icon-account" viewBox="0 0 24 24">
+      <circle cx="12" cy="8" r="3.3"/><path d="M4.6 20v-1.6c0-2.7 3.3-4.4 7.4-4.4s7.4 1.7 7.4 4.4V20"/>
+    </symbol>
+    <symbol id="icon-eye" viewBox="0 0 24 24">
+      <path d="M2 12s3.7-6.4 10-6.4S22 12 22 12s-3.7 6.4-10 6.4S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/>
+    </symbol>
+    <symbol id="icon-publish" viewBox="0 0 24 24">
+      <path d="M12 16V4.5m-4.3 4.3L12 4.5l4.3 4.3M4 13v5.4A1.6 1.6 0 0 0 5.6 20h12.8a1.6 1.6 0 0 0 1.6-1.6V13"/>
+    </symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24">
+      <circle cx="10.6" cy="10.6" r="6.1"/><path d="m15 15 4.2 4.2"/>
+    </symbol>
+    <symbol id="icon-edit" viewBox="0 0 24 24">
+      <path d="m4 20 1-5L16.3 3.7a2.1 2.1 0 0 1 3 3L8 18l-4 2Zm10.8-14.8 3 3"/>
+    </symbol>
+  </svg>
+
+  <div id="loading-view" class="entry-screen">
+    <img class="brand-mark" src="/assets/yasin.svg" alt="" width="42" height="42">
+    <span role="status">Opening your dashboard…</span>
+    <a class="button button--quiet" href="">Try again</a>
+  </div>
+  <noscript><p class="noscript-message">Enable JavaScript to sign in and manage the website.</p></noscript>
+
+  <main id="auth-view" class="entry-screen" aria-labelledby="auth-title" hidden>
+    <section class="surface auth-card">
+      <div class="brand"><img class="brand-mark" src="/assets/yasin.svg" alt="" width="40" height="40"><span>Yasin</span></div>
+      <h1 id="auth-title">Sign in</h1>
+      <p id="auth-description">Manage your website content.</p>
+      <form id="auth-form" method="post">
+        <label class="field" for="auth-email"><span>Email</span><input id="auth-email" name="email" type="email" autocomplete="username" required></label>
+        <label class="field" for="auth-password"><span>Password</span><input id="auth-password" name="password" type="password" autocomplete="current-password" required></label>
+        <p id="auth-status" class="form-status" role="status" aria-live="polite"></p>
+        <button id="auth-submit" class="button button--primary" type="submit">Sign in</button>
+      </form>
+    </section>
+  </main>
+
+  <div id="admin-view" hidden>
+    <a class="skip-link" href="#admin-main">Skip to content</a>
+    <header class="topbar">
+      <button class="brand" type="button" data-admin-nav="overview" aria-label="Yasin overview">
+        <img class="brand-mark" src="/assets/yasin.svg" alt="" width="40" height="40"><span>Yasin</span>
+      </button>
+      <nav class="primary-nav segment" aria-label="Dashboard">
+        <button class="segment-item" type="button" data-admin-nav="overview" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#icon-overview"></use></svg><span>Overview</span></button>
+        <button class="segment-item" type="button" data-admin-nav="products"><svg class="icon" aria-hidden="true"><use href="#icon-product"></use></svg><span>Products</span></button>
+        <button class="segment-item" type="button" data-admin-nav="services"><svg class="icon" aria-hidden="true"><use href="#icon-services"></use></svg><span>Services</span></button>
+        <button class="segment-item" type="button" data-admin-nav="pages"><svg class="icon" aria-hidden="true"><use href="#icon-pages"></use></svg><span>Pages</span></button>
+        <details id="editorial-menu" class="editorial-menu">
+          <summary class="segment-item"><svg class="icon" aria-hidden="true"><use href="#icon-more"></use></svg><span>More</span></summary>
+          <div class="surface editorial-dropdown">
+            <button type="button" data-admin-nav="inbox"><svg class="icon" aria-hidden="true"><use href="#icon-inbox"></use></svg>Inbox</button>
+            <button type="button" data-admin-nav="orders"><svg class="icon" aria-hidden="true"><use href="#icon-orders"></use></svg>Orders</button>
+            <button type="button" data-admin-nav="growth"><svg class="icon" aria-hidden="true"><use href="#icon-growth"></use></svg>Store growth</button>
+            <button type="button" data-admin-nav="catalog-settings"><svg class="icon" aria-hidden="true"><use href="#icon-forms"></use></svg>Catalog &amp; Forms</button>
+            <hr class="overview-more-divider">
+            <button type="button" data-admin-nav="articles"><svg class="icon" aria-hidden="true"><use href="#icon-articles"></use></svg>Articles</button>
+            <button type="button" data-admin-nav="work"><svg class="icon" aria-hidden="true"><use href="#icon-work"></use></svg>Work</button>
+            <button type="button" data-admin-nav="guides"><svg class="icon" aria-hidden="true"><use href="#icon-guides"></use></svg>Guides</button>
+          </div>
+        </details>
+      </nav>
+      <div class="topbar-actions">
+        <a id="view-site" class="button button--quiet site-link" href="https://yasin.titanaraino.chatgpt.site/" target="_blank" rel="noopener">
+          <svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg><span>View site</span>
+        </a>
+        <details class="account-menu">
+          <summary class="button button--quiet button--icon" aria-label="Account"><svg class="icon" aria-hidden="true"><use href="#icon-account"></use></svg></summary>
+          <div class="surface account-dropdown">
+            <p id="admin-email" class="account-email"></p>
+            <button type="button" data-admin-nav="settings">Account settings</button>
+            <button id="logout-button" type="button">Sign out</button>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <main id="admin-main" class="workspace" tabindex="-1">
+      <section data-admin-section="overview" aria-labelledby="overview-title">
+        <header class="section-header">
+          <h1 id="overview-title">Overview</h1>
+          <div class="section-actions">
+            <button id="new-article" class="button button--quiet" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-articles"></use></svg><span>New article</span></button>
+            <button id="new-product" class="button button--primary" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg><span>New product</span></button>
+          </div>
+        </header>
+        <div id="overview-stats" hidden></div>
+        <div class="overview-grid">
+          <article class="surface manage-card">
+            <div class="manage-copy">
+              <h2>Products</h2>
+              <p>Catalog, prices and media</p>
+              <button class="text-action" type="button" data-admin-nav="products">Manage products <svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg></button>
+            </div>
+            <div class="manage-art manage-art--products"><img src="/assets/products.webp" alt="" width="640" height="800" decoding="async"></div>
+          </article>
+          <article class="surface manage-card">
+            <div class="manage-copy">
+              <h2>Services</h2>
+              <p>Service pages, plans and guides</p>
+              <button class="text-action" type="button" data-admin-nav="services">Manage services <svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg></button>
+            </div>
+            <div class="manage-art manage-art--services"><img src="/assets/services.webp" alt="" width="640" height="800" decoding="async"></div>
+          </article>
+        </div>
+        <nav class="surface overview-editorial overview-operations" aria-label="Customer operations">
+          <button type="button" data-admin-nav="inbox"><svg class="icon" aria-hidden="true"><use href="#icon-inbox"></use></svg><span>Inbox</span><svg class="icon route-arrow" aria-hidden="true"><use href="#icon-arrow"></use></svg></button>
+          <button type="button" data-admin-nav="orders"><svg class="icon" aria-hidden="true"><use href="#icon-orders"></use></svg><span>Orders</span><svg class="icon route-arrow" aria-hidden="true"><use href="#icon-arrow"></use></svg></button>
+          <button type="button" data-admin-nav="growth"><svg class="icon" aria-hidden="true"><use href="#icon-growth"></use></svg><span>Store growth</span><svg class="icon route-arrow" aria-hidden="true"><use href="#icon-arrow"></use></svg></button>
+          <button type="button" data-admin-nav="catalog-settings"><svg class="icon" aria-hidden="true"><use href="#icon-forms"></use></svg><span>Catalog &amp; Forms</span><svg class="icon route-arrow" aria-hidden="true"><use href="#icon-arrow"></use></svg></button>
+        </nav>
+        <nav class="surface overview-editorial" aria-label="Editorial content">
+          <button type="button" data-admin-nav="articles"><svg class="icon" aria-hidden="true"><use href="#icon-articles"></use></svg><span>Articles</span><svg class="icon route-arrow" aria-hidden="true"><use href="#icon-arrow"></use></svg></button>
+          <button type="button" data-admin-nav="work"><svg class="icon" aria-hidden="true"><use href="#icon-work"></use></svg><span>Work</span><svg class="icon route-arrow" aria-hidden="true"><use href="#icon-arrow"></use></svg></button>
+          <button type="button" data-admin-nav="guides"><svg class="icon" aria-hidden="true"><use href="#icon-guides"></use></svg><span>Guides</span><svg class="icon route-arrow" aria-hidden="true"><use href="#icon-arrow"></use></svg></button>
+        </nav>
+        <section class="surface recent-panel" aria-labelledby="recent-heading">
+          <div class="panel-heading">
+            <h2 id="recent-heading">Recent edits</h2>
+            <button id="overview-refresh" class="button button--quiet" type="button" hidden>Refresh</button>
+          </div>
+          <div class="recent-columns" aria-hidden="true"><span>Title</span><span>Status</span></div>
+          <div id="recent-edits" aria-live="polite"></div>
+        </section>
+      </section>
+
+      <section data-admin-section="operations" aria-labelledby="operations-title" hidden>
+        <header class="section-header"><h1 id="operations-title">Inbox</h1></header>
+        <div id="operations-root"></div>
+      </section>
+
+      <section data-admin-section="growth" aria-labelledby="growth-title" hidden>
+        <header class="section-header"><h1 id="growth-title">Store growth</h1></header>
+        <div id="growth-root"></div>
+      </section>
+
+      <section data-admin-section="catalog" aria-labelledby="catalog-title" hidden>
+        <header class="section-header">
+          <div>
+            <h1 id="catalog-title">Products</h1>
+            <p id="catalog-description" class="section-description"></p>
+          </div>
+          <div class="section-actions">
+            <button id="catalog-forms-link" class="button button--quiet" type="button" data-admin-nav="catalog-settings" hidden><svg class="icon" aria-hidden="true"><use href="#icon-forms"></use></svg><span>Catalog &amp; Forms</span></button>
+            <button id="catalog-create" class="button button--primary" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg><span>New product</span></button>
+          </div>
+        </header>
+        <div class="surface catalog-panel">
+          <div class="catalog-toolbar">
+            <label class="catalog-search">
+              <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+              <span class="sr-only">Search entries</span>
+              <input id="catalog-search" type="search" placeholder="Search…">
+            </label>
+            <label class="catalog-filter">
+              <span class="sr-only">Status</span>
+              <select id="catalog-filter">
+                <option value="all">All statuses</option>
+                <option value="draft">Draft</option>
+                <option value="published">Published</option>
+                <option value="archived">Archived</option>
+              </select>
+            </label>
+          </div>
+          <div id="catalog-list" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section id="editor-view" data-admin-section="editor" aria-labelledby="editor-title" hidden>
+        <button id="editor-back" class="text-action editor-back" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-back"></use></svg><span>Back</span></button>
+        <header class="section-header editor-heading">
+          <div class="editor-heading-copy">
+            <h1 id="editor-title">Product</h1><span id="editor-badge" class="chip">Draft</span>
+          </div>
+          <div class="editor-heading-actions">
+            <button id="editor-preview-button" class="button button--quiet" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-eye"></use></svg><span>Preview</span></button>
+            <button id="editor-publish" class="button button--primary" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-publish"></use></svg><span>Publish</span></button>
+          </div>
+        </header>
+        <div class="editor-grid">
+          <form id="editor-form" class="surface editor-card" method="post">
+            <nav id="editor-tabs" class="segment tab-segment" aria-label="Editor sections">
+              <button class="segment-item" type="button" data-editor-tab="content" aria-current="true">Content</button>
+              <button class="segment-item" type="button" data-editor-tab="media">Media</button>
+              <button class="segment-item" type="button" data-editor-tab="pricing">Pricing</button>
+              <button class="segment-item" type="button" data-editor-tab="seo">SEO</button>
+            </nav>
+            <div id="editor-locales" class="segment locale-segment" role="group" aria-label="Content language"></div>
+            <div id="editor-fields" class="editor-fields"></div>
+            <div class="editor-footer">
+              <p id="editor-save-status" class="form-status" role="status" aria-live="polite"></p>
+              <button id="editor-save" class="button button--quiet" type="submit">Save draft</button>
+            </div>
+          </form>
+          <aside class="surface preview-card" aria-labelledby="preview-title">
+            <h2 id="preview-title">Store preview</h2>
+            <div id="editor-preview" tabindex="-1"></div>
+          </aside>
+        </div>
+        <div class="record-actions">
+          <button id="editor-unpublish" class="button button--quiet" type="button" hidden>Unpublish</button>
+          <button id="editor-restore" class="button button--quiet" type="button" hidden>Restore</button>
+          <button id="editor-delete" class="button button--quiet button--danger" type="button" hidden>Delete draft</button>
+        </div>
+      </section>
+
+      <section data-admin-section="settings" aria-labelledby="settings-title" hidden>
+        <header class="section-header"><h1 id="settings-title">Account settings</h1></header>
+        <section class="surface settings-panel" aria-labelledby="password-title">
+          <h2 id="password-title">Change password</h2>
+          <p id="settings-email" class="settings-email"></p>
+          <form id="password-form" method="post">
+            <label class="field" for="current-password"><span>Current password</span><input id="current-password" name="currentPassword" type="password" autocomplete="current-password" required></label>
+            <label class="field" for="new-password"><span>New password</span><input id="new-password" name="newPassword" type="password" autocomplete="new-password" minlength="12" required></label>
+            <label class="field" for="confirm-password"><span>Confirm new password</span><input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" required></label>
+            <p id="password-status" class="form-status" role="status" aria-live="polite"></p>
+            <button class="button button--primary" type="submit">Change password</button>
+          </form>
+        </section>
+      </section>
+    </main>
+    <p id="admin-status" class="toast" role="status" aria-live="polite" aria-atomic="true"></p>
+  </div>
+
+  <dialog id="confirm-dialog" class="surface decision-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-description">
+    <form method="dialog">
+      <h2 id="confirm-title">Confirm change</h2>
+      <p id="confirm-description"></p>
+      <div class="dialog-actions">
+        <button class="button button--quiet" type="submit" value="cancel" autofocus>Cancel</button>
+        <button id="confirm-action" class="button button--primary" type="submit" value="confirm">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

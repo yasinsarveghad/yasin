@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.openai/
+.sites-runtime/
+.wrangler/
+.env*
+.dev.vars*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.db
+*.db-*

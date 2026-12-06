@@ -1,0 +1,42 @@
+name: Verify dashboard
+
+on:
+  pull_request:
+    paths:
+      - dashboard/**
+      - .github/workflows/dashboard.yml
+  push:
+    branches: [main]
+    paths:
+      - dashboard/**
+      - .github/workflows/dashboard.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dashboard
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Check source separation
+        run: |
+          test -s dist/client/index.html
+          test -s dist/server/index.js
+          test ! -e .openai/hosting.json
+          test ! -e dist/.openai/hosting.json
+          test ! -e ../dist/dashboard
