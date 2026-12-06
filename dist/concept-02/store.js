@@ -1,4 +1,4 @@
-/* Reference-led store. All order actions remain browser-local previews. */
+/* Storefront catalog, filters, and checkout navigation. */
 (()=>{'use strict';
 const root='/concept-02/',esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const regional = window.PortfolioRegional;
@@ -67,9 +67,20 @@ const catalog=raw.map(([id,name,price,platform,category],i)=>({id,name,price,pla
 const productSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 let displayedCatalog = catalog;
 let activeItem, cmsDetail = false;
+const stockCategories = new Map([['service','Service'], ['saas','SaaS'], ['e-commerce','E-Commerce'], ['free','Free']]);
+const stockCategoryChoices = [...stockCategories.values()];
+let categorySettings = new Map(), categoryIntake, managedCategories = false;
+let intakeConfiguration = () => window.YasinIntake?.configuration?.();
 const stockProduct = id => catalog.find(item => item.id === id);
 const displayedProduct = id => displayedCatalog.find(item => item.id === id);
 const plain = value => typeof value === 'string' ? value.trim() : '';
+function categoryTranslation(entry) {
+  const locale = regional?.code || document.documentElement.lang || 'en';
+  const language = locale.toLowerCase().split('-')[0];
+  const keys = {fa:'labelFa',ar:'labelAr',es:'labelEs',de:'labelDe',zh:'labelZh'};
+  const traditional = /^zh-(tw|hk|hant)(-|$)/i.test(locale);
+  return (traditional && plain(entry.labelZhTw)) || plain(entry[keys[language]]) || plain(entry.label);
+}
 function publicImage(value) {
   const source = plain(value);
   if (!/^\/(?!\/)|^https:\/\//i.test(source) || source.includes('\\')) return '';
@@ -108,6 +119,36 @@ function publishedCatalog() {
   }
   return [...catalog.map(item => published.get(item.id) ?? item),
     ...[...published.values()].filter(item => item.inquiry)];
+}
+function configuredCatalog() {
+  const items = publishedCatalog();
+  const config = intakeConfiguration();
+  const settings = config?.settings;
+  categorySettings = new Map();
+  managedCategories = Boolean(config?.revision || settings?.categories?.length);
+  if (!settings) return items;
+  if (Array.isArray(settings.categories)) {
+    for (const entry of settings.categories) {
+      const id = plain(entry?.id);
+      if (!productSlug.test(id) || entry.active === false || !plain(entry.label)) continue;
+      categorySettings.set(stockCategories.get(id) || id, categoryTranslation(entry));
+    }
+  }
+  const assignments = settings.assignments ?? {};
+  if (!categorySettings.size && !Object.keys(assignments).length) return items;
+  return items.map(item => {
+    const assignment = Object.hasOwn(assignments, item.id) ? assignments[item.id] : undefined;
+    const id = plain(assignment?.categoryId);
+    const categoryId = stockCategories.get(id) || id;
+    const assignedCategory = categorySettings.get(categoryId);
+    const categoryLabel = assignedCategory || categorySettings.get(item.category);
+    const requestedType = plain(assignment?.type);
+    const normalizedType = requestedType.toLowerCase().replace(/\s+/g, '-');
+    const assignedType = normalizedType === 'single-page' ? 'Single page'
+      : ['multi-page', 'multipage'].includes(normalizedType) ? 'Multipage' : requestedType;
+    if (!categoryLabel && !assignedType) return item;
+    return {...item, categoryId: assignedCategory ? categoryId : undefined, categoryLabel, type: assignedType || item.type};
+  });
 }
 let host,observer,query='',platform='',category='',type='',faq='General';
 let searchIndex = [];
@@ -148,7 +189,7 @@ const filterIcons = {
 function action(label,attrs='',secondary=false){return `<button class="ys-action ${secondary?'ys-secondary':''}" ${attrs}><span class="ys-action-label"><span>${label}</span><span aria-hidden="true">${label}</span></span>${arrow}</button>`;}
 function card(p, i = 0, hidden = false) {
   const href = productLink(p);
-  const categoryLabel = filterLabel(p.category);
+  const categoryLabel = p.categoryLabel || filterLabel(p.category);
   const preview = '<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 25 25 7M11 7h14v14"/></svg>';
   return `<article class="market-card ys-reveal" data-store-product="${p.id}"${p.inquiry ? ' data-store-inquiry' : ''}${hidden ? ' hidden' : ''} style="--reveal-delay:${i % 4 * 50}ms">
     <a href="${esc(href)}" class="market-card-link" aria-label="${esc(t('View {product}', 'مشاهدهٔ {product}').replace('{product}', p.name))}">
@@ -171,8 +212,13 @@ function icon(name) {
   return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">${filterIcons[name]}</svg>`;
 }
 const filterLabels = {Free:'رایگان', Service:'خدمات', SaaS:'نرم‌افزار', 'E-Commerce':'فروشگاه', Multipage:'چندصفحه‌ای', 'Single page':'تک‌صفحه‌ای'};
-const filterLabel = value => t(value, Object.hasOwn(filterLabels, value) ? filterLabels[value] : value);
-function nativeSelect(label,key,items){return `<label class="market-select"><svg class="filter-symbol" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">${filterIcons[key]}</svg><span class="sr-only">${label}</span><select data-market-filter="${key}"><option value="">${label}</option>${items.map(x=>`<option value="${x}">${filterLabel(x)}</option>`).join('')}</select><span aria-hidden="true">⌄</span></label>`;}
+const filterLabel = value => categorySettings.get(value) || t(value, Object.hasOwn(filterLabels, value) ? filterLabels[value] : value);
+const categoryChoices = () => managedCategories ? [...categorySettings.keys()] : stockCategoryChoices;
+const typeChoices = () => [...new Set(['Multipage', 'Single page', ...displayedCatalog.map(item => item.type).filter(Boolean)])];
+const nativeOptions = (label, items) => `<option value="">${esc(label)}</option>${items.map(value => `<option value="${esc(value)}">${esc(filterLabel(value))}</option>`).join('')}`;
+const glassOptions = (label, items) => ['', ...items].map(value =>
+  `<button type="button" data-filter-option="${esc(value)}" aria-pressed="false"><span>${esc(value ? filterLabel(value) : label)}</span><span aria-hidden="true">✓</span></button>`).join('');
+function nativeSelect(label,key,items){return `<label class="market-select"><svg class="filter-symbol" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">${filterIcons[key]}</svg><span class="sr-only">${label}</span><select data-market-filter="${key}">${nativeOptions(label, items)}</select><span aria-hidden="true">⌄</span></label>`;}
 function select(label, key, items) {
   if (!standalone) return nativeSelect(label, key, items);
   return `<details class="market-filter" data-glass-filter="${key}">
@@ -181,9 +227,7 @@ function select(label, key, items) {
       <span class="sr-only">${label}: </span><span data-filter-label>${label}</span><span class="market-filter-chevron" aria-hidden="true">⌄</span>
     </summary>
     <div class="market-filter-panel market-glass-surface" id="market-filter-${key}" role="group" aria-label="${label}">
-      ${['', ...items].map(value => `<button type="button" data-filter-option="${value}" aria-pressed="false">
-        <span>${value ? filterLabel(value) : label}</span><span aria-hidden="true">✓</span>
-      </button>`).join('')}
+      ${glassOptions(label, items)}
     </div>
   </details>`;
 }
@@ -623,8 +667,8 @@ function catalogMarkup() {
       <div class="market-filters">
         ${search()}
         ${select(t('Platform', 'پلتفرم'), 'platform', ['Framer', 'Webflow', 'Figma'])}
-        ${select(t('Category', 'دسته‌بندی'), 'category', ['Service', 'SaaS', 'E-Commerce', 'Free'])}
-        ${select(t('Type', 'نوع'), 'type', ['Multipage', 'Single page'])}
+        ${select(t('Category', 'دسته‌بندی'), 'category', categoryChoices())}
+        ${select(t('Type', 'نوع'), 'type', typeChoices())}
       </div>
       <div class="market-results-bar">
         <span role="status" id="market-count"></span>
@@ -711,7 +755,8 @@ function inquiryMarkup(item) {
       </section>
       <aside class="ap-rail"><section class="ap-card">
         <h2>${t('Product information','اطلاعات محصول')}</h2>
-        ${item.category ? `<p>${esc(filterLabel(item.category))}</p>` : ''}
+        <p data-product-category-label${item.categoryLabel || item.category ? '' : ' hidden'}>${esc(item.categoryLabel || filterLabel(item.category))}</p>
+        <p data-product-type-label${item.type ? '' : ' hidden'}>${item.type ? esc(filterLabel(item.type)) : ''}</p>
         ${item.platform ? `<p>${esc(filterLabel(item.platform))}</p>` : ''}
         <p><bdi>${esc(price(item))}</bdi></p>
         ${item.planNotes ? `<p class="market-published-copy">${esc(item.planNotes)}</p>` : ''}
@@ -846,7 +891,7 @@ function catalogSearchIndex() {
     const {name, category, platform, type} = item;
     const descriptions = Object.hasOwn(categoryDescriptions, category) ? categoryDescriptions[category] : [];
     return searchKey([name, category, platform, type, ...descriptions,
-      filterLabel(category), filterLabel(type), productSummary(item)].join(' '));
+      item.categoryLabel || filterLabel(category), filterLabel(type), productSummary(item)].join(' '));
   });
 }
 function results(resetLimit = true) {
@@ -868,7 +913,7 @@ function results(resetLimit = true) {
   grid.querySelectorAll('.market-card').forEach((card, index) => {
     const item = displayedCatalog[index];
     const matches = (!platform || item.platform === platform)
-      && (!category || (category === 'Free' ? item.price === 0 : item.category === category))
+      && (!category || (category === 'Free' ? item.price === 0 : (item.categoryId || item.category) === category))
       && (!type || item.type === type) && searchIndex[index].includes(term);
     if (matches) count++;
     const visible = matches && count <= catalogLimit;
@@ -1014,24 +1059,64 @@ function renderPublishedDetail() {
   host.innerHTML = inquiryMarkup(item?.inquiry ? item : undefined);
   if (item?.inquiry) productMetadata(item);
 }
+function refreshCatalogFilters() {
+  const categories = categoryChoices(), types = typeChoices();
+  if (category && !categories.includes(category) && !stockCategoryChoices.includes(category)) category = '';
+  if (type && !types.includes(type)) type = '';
+  for (const [key, label, options, value] of [
+    ['category', t('Category','دسته‌بندی'), categories, category],
+    ['type', t('Type','نوع'), types, type],
+  ]) {
+    const select = host.querySelector(`select[data-market-filter="${key}"]`);
+    if (select) {
+      select.innerHTML = nativeOptions(label, options);
+      select.value = value;
+    }
+    const filter = host.querySelector(`[data-glass-filter="${key}"]`);
+    if (!filter) continue;
+    const panel = filter.querySelector('.market-filter-panel');
+    const focused = panel.contains(document.activeElement) ? document.activeElement.dataset.filterOption : undefined;
+    panel.innerHTML = glassOptions(label, options);
+    if (focused !== undefined) {
+      const button = [...panel.querySelectorAll('[data-filter-option]')].find(item => item.dataset.filterOption === focused);
+      (button || filter.querySelector('summary')).focus({preventScroll:true});
+    }
+  }
+}
 function refreshPublished() {
   const previous = displayedCatalog;
-  displayedCatalog = publishedCatalog();
-  if (previous === displayedCatalog || !host?.isConnected) return;
+  displayedCatalog = configuredCatalog();
+  if (!host?.isConnected) return;
   if (cmsDetail) {
-    if (!host.querySelector('.market-published-product')) renderPublishedDetail();
+    const detail = host.querySelector('.market-published-product');
+    const item = displayedProduct(activeItem);
+    if (!detail) renderPublishedDetail();
+    else if (item?.inquiry) {
+      const category = detail.querySelector('[data-product-category-label]');
+      const type = detail.querySelector('[data-product-type-label]');
+      const categoryLabel = item.categoryLabel || item.category;
+      category.textContent = categoryLabel ? item.categoryLabel || filterLabel(item.category) : '';
+      category.hidden = !categoryLabel;
+      type.textContent = item.type ? filterLabel(item.type) : '';
+      type.hidden = !item.type;
+    }
     return;
   }
   if (activeItem) {
     const item = displayedProduct(activeItem);
-    if (standalone && item && item !== stockProduct(activeItem)) {
+    if (standalone && item && item !== previous.find(entry => entry.id === activeItem)) {
       window.AspectlyCheckout?.updateProduct(item, productFrames(item), stockContent(item));
-      productMetadata(item);
+      if (item.seoTitle || item.summary || item.body) productMetadata(item);
     }
     return;
   }
   const grid = host.querySelector('#market-grid');
   if (!grid) return;
+  refreshCatalogFilters();
+  if (previous === displayedCatalog) {
+    results(false);
+    return;
+  }
   const previousProducts = new Map(previous.map(item => [item.id, item]));
   const cards = new Map([...grid.querySelectorAll('[data-store-product]')].map(entry => [entry.dataset.storeProduct, entry]));
   const empty = grid.querySelector('.market-empty');
@@ -1062,11 +1147,15 @@ function mount(el,id,initialCategory='',inquiry=false){
   host=el;
   activeItem=id;
   cmsDetail=inquiry;
-  displayedCatalog=publishedCatalog();
+  displayedCatalog=configuredCatalog();
   if(initialCategory)category=initialCategory;
   if (inquiry) renderPublishedDetail();
   else host.innerHTML=id?productMarkup(id):catalogMarkup();
   searchIndex = id || inquiry ? [] : catalogSearchIndex();
+  categoryIntake ??= import('/concept-02/intake.mjs?v=1').then(({ready, configuration}) => {
+    intakeConfiguration = configuration;
+    return ready;
+  }).then(refreshPublished).catch(() => {});
   if (standalone) {
     if (!id && !inquiry) stopProjectCategories = mountProjectCategories(el);
     const controls = [...el.querySelectorAll('.market-card-glass, .market-glass-surface')];
@@ -1104,7 +1193,7 @@ function mount(el,id,initialCategory='',inquiry=false){
     const item = displayedProduct(id);
     if (item) {
       window.AspectlyCheckout.mountFAQ(host, stockContent(item));
-      if (item !== stockProduct(id)) productMetadata(item);
+      if (item.seoTitle || item.summary || item.body) productMetadata(item);
     }
   }
   host.addEventListener('click',handleClick);host.addEventListener('input',handleInput);host.addEventListener('compositionend',handleInput);host.addEventListener('change',handleChange);host.addEventListener('keydown',handleKey);if(!id&&!inquiry){stopSpotlight=startSpotlight(host.querySelector('.market-spotlight'));host.querySelectorAll('[data-market-filter]').forEach(x=>x.value=({platform,category,type})[x.dataset.marketFilter]);results()}observe();}
@@ -1129,5 +1218,6 @@ function handleKey(e){
   if(!e.target.matches('[data-faq-tab]')||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const tabs=[...host.querySelectorAll('[data-faq-tab]')],i=tabs.indexOf(e.target);const delta=(e.key==='ArrowRight'?1:-1)*(getComputedStyle(e.target.parentElement).direction==='rtl'?-1:1);const n=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+delta+tabs.length)%tabs.length;tabs[n].click();tabs[n].focus()}
 function unmount(){stopProjectCategories?.();stopProjectCategories=undefined;clearTimeout(loadMoreTimer);clearStoreLenses.forEach(cleanup => cleanup?.());clearStoreLenses = [];faqLens?.destroy();faqLens = undefined;document.removeEventListener('click', closeGlassFilters);stopSpotlight?.();stopSpotlight=null;observer?.disconnect();if(host){host.removeEventListener('click',handleClick);host.removeEventListener('input',handleInput);host.removeEventListener('compositionend',handleInput);host.removeEventListener('change',handleChange);host.removeEventListener('keydown',handleKey)}host=undefined;if(modal?.open)modal.close();}
 window.addEventListener?.('yasin-cms-ready', refreshPublished);
+window.addEventListener?.('yasin-intake-config-change', refreshPublished);
 window.PortfolioStore=Object.freeze({mount,unmount,catalog,productFrames,product:displayedProduct,refreshPublished});
 })();

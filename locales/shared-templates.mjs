@@ -35,6 +35,7 @@ const currentScripts = new Set([
 ]);
 const cmsScripts = new Set(['aspectly-checkout.js', 'connect-card.mjs', 'market-store-page.js', 'services-page.js', 'store.js']);
 const editorialScripts = new Set(['design.js', 'portfolio-nav.js', 'home-content.mjs', 'work-folders.js']);
+const operationScripts = new Set(['connect-card.mjs', 'service-request.mjs', 'store.js', 'aspectly-checkout.js']);
 const routeScripts = new Set(['design.js', 'portfolio-nav.js', 'service-request.mjs', 'services-page.js', 'site-footer.mjs']);
 const releaseScripts = new Set([
   'design.js', 'portfolio-nav.js', 'companion.js', 'service-request.mjs', 'aspectly-checkout.js', 'store.js',
@@ -240,7 +241,7 @@ export async function renderSharedPage({region, path, page, seoDocument, copy, s
     (source, quote, asset) => {
       const script = asset.split('/').at(-1);
       if (!sharedScripts.has(script) && !releaseScripts.has(script) && !responsiveScripts.has(script)) return source;
-      const version = editorialScripts.has(script) ? 'editorial-cms-1' : cmsScripts.has(script) ? 'cms-public-1' : currentScripts.has(script) ? 'site-polish-223' : responsiveScripts.has(script) ? 'mobile-ready-222'
+      const version = operationScripts.has(script) ? 'operations-1' : editorialScripts.has(script) ? 'editorial-cms-1' : cmsScripts.has(script) ? 'cms-public-1' : currentScripts.has(script) ? 'site-polish-223' : responsiveScripts.has(script) ? 'mobile-ready-222'
         : releaseScripts.has(script) ? 'mobile-locale-221' : routeScripts.has(script) ? 'portfolio-routes-219' : 'regional-copy-217';
       return `src=${quote}${asset}?v=${version}${quote}`;
     }))

@@ -1,5 +1,6 @@
 import {glassActionContent, mountGlassAction} from './glass-action.mjs?v=1';
 import {requestOptions} from './service-request-options.mjs?v=2';
+import {intakeFormText} from './intake-form-copy.mjs?v=1';
 
 const query = new URLSearchParams(location.search);
 const regional = window.PortfolioRegional;
@@ -16,10 +17,12 @@ const planContext = hasPlans && new URLSearchParams({service: service[0], ...(pl
 const backHref = hasPlans ? (regional?.href('services/' + service[0], planContext)
   ?? ('/services/' + service[0] + '/' + (service[0] === 'mobile-apps' && locale.lang === 'fa' ? 'fa/' : '') + '?' + planContext)) : catalogHref;
 const t = (en, per) => regional?.t(en, per) ?? (fa ? per : en);
+const language = regional?.language ?? (fa ? 'fa' : 'en');
+const intakeText = key => intakeFormText(key, language);
 const label = ([, en, per]) => t(en, per);
 const fill = (pattern, fields) => pattern.replace(/\{([a-z]+)\}/g, (token, key) => fields[key] ?? token);
 const root = document.querySelector('[data-service-request]');
-const deliveryEndpoint = document.querySelector('meta[name="service-request-endpoint"]')?.content.trim();
+const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[char]));
 const mailbox = 'viyako.designs@gmail.com';
 const svg = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
 const check = svg('<path d="m4 12 5 5L20 6"/>');
@@ -57,16 +60,16 @@ function activateGlass() {
   root.querySelectorAll('.entry-store').forEach(action => mountGlassAction(action).catch(() => {}));
 }
 
-function showConfirmation() {
+function showConfirmation(requestReference) {
   document.title = t('Request sent · Yasin','درخواست ارسال شد | یاسین');
   if (regional) regional.title = document.title;
   root.innerHTML = `${header(false)}<main class="sr-success" aria-labelledby="sr-success-title">
     <div class="sr-success-inner">
       <div class="sr-medallion" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path pathLength="1" d="m12 24 8 8 16-17" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-      <div class="sr-success-message"><h1 id="sr-success-title" tabindex="-1">${t('Request sent.','درخواست ارسال شد.')}</h1>
-      <p>${t('Thanks for sharing your project.','ممنون که از پروژه‌تان گفتید.')}</p></div>
+      <div class="sr-success-message"><h1 id="sr-success-title" tabindex="-1">${intakeText('requestReceived')}</h1>
+      <p>${intakeText('receipt')} <bdi>${escape(requestReference)}</bdi></p></div>
       <div class="sr-consultation">${mail}<div><h2>${t('Your consultation','مشاورهٔ شما')}</h2>
-      <p>${t('I’ll email you within 24 hours to discuss your project and next steps.','حداکثر تا ۲۴ ساعت آینده دربارهٔ پروژه‌تان و قدم‌های بعدی به شما ایمیل می‌زنم.')}</p></div></div>
+      <p>${intakeText('reply')}</p></div></div>
       <div class="sr-success-action"><a class="entry-store market-glass-surface" href="${catalogHref}">${glassActionContent(t('Back to services','بازگشت به خدمات'),back)}</a></div>
     </div></main>`;
   window.scrollTo(0, 0);
@@ -86,7 +89,7 @@ function renderForm() {
     <div class="sr-primary">
       <div class="sr-intro"><h1>${t('Tell me about your project','از پروژه‌تان بگویید')}</h1>
       <p>${t('Share what you have in mind. I’ll reply by email.','بگویید چه چیزی در ذهن دارید. از طریق ایمیل پاسخ می‌دهم.')}</p></div>
-      <form class="sr-form" aria-labelledby="sr-form-title">
+      <form class="sr-form" method="post" aria-labelledby="sr-form-title">
         <h2 class="sr-visually-hidden" id="sr-form-title">${t('Project details','جزئیات پروژه')}</h2>
         <fieldset><legend>${t('Project goal','هدف پروژه')} ${required}</legend><div class="sr-choices sr-goals">${options.goals.map(option => choice('goal','radio',option)).join('')}</div></fieldset>
         <fieldset><legend>${t('What should be included?','چه چیزهایی لازم دارید؟')} ${optional}</legend><div class="sr-choices sr-scopes">${options.scope.map(option => choice('scope','checkbox',option)).join('')}</div></fieldset>
@@ -98,17 +101,24 @@ function renderForm() {
         <details class="sr-reference"><summary>${plus}${t('Add a reference link','افزودن لینک مرجع')}</summary>
           <label class="sr-field"><span>${t('Reference link','لینک مرجع')} ${optional}</span><input name="reference" type="url" dir="ltr" inputmode="url" maxlength="500" placeholder="https://"></label>
         </details>
+        <details class="sr-reference"><summary>${plus}${intakeText('timingAndBudget')}</summary>
+          <div class="sr-pair">
+            <label class="sr-field"><span>${intakeText('timeline')} ${optional}</span><input name="timeline" maxlength="160"></label>
+            <label class="sr-field"><span>${intakeText('budget')} ${optional}</span><input name="budget" maxlength="160"></label>
+          </div>
+        </details>
+        <div data-service-order-questions></div>
         <div class="sr-actions">
-          <button class="entry-store market-glass-surface" type="submit">${glassActionContent(t(deliveryEndpoint ? 'Send request' : 'Continue to email',deliveryEndpoint ? 'ارسال درخواست' : 'ادامه در برنامهٔ ایمیل'),send)}</button>
-          <p>${deliveryEndpoint ? t('I’ll use your email to reply.','پاسخ را به ایمیل شما می‌فرستم.') : t('Review and send the draft in your email app.','پیش‌نویس را در برنامهٔ ایمیل بازبینی و ارسال کنید.')}</p>
+          <button class="entry-store market-glass-surface" type="submit">${glassActionContent(intakeText('sendRequest'),send)}</button>
+          <button class="entry-contact entry-contact--standalone sr-email-fallback" type="button" data-prepare-draft>${intakeText('prepareEmail')}</button>
         </div>
-        ${deliveryEndpoint ? '' : `<div class="sr-draft" hidden>
+        <div class="sr-draft" hidden>
           <div class="sr-draft-actions"><a data-draft-email>${t('Open email app','باز کردن برنامهٔ ایمیل')}</a>
           <button type="button" data-copy-draft>${t('Copy draft','کپی پیش‌نویس')}</button></div>
           <p>${t('Email','ایمیل')} <bdi>${mailbox}</bdi></p>
           <label class="sr-field" hidden><span>${t('Select and copy the draft, then paste it into your email.','پیش‌نویس را انتخاب و کپی کنید و در ایمیل خود بچسبانید.')}</span>
           <textarea data-draft-text readonly dir="auto" rows="4"></textarea></label>
-        </div>`}
+        </div>
         <p class="sr-status" role="status" aria-live="polite"></p>
       </form>
     </div>
@@ -138,9 +148,25 @@ function renderForm() {
   const draft = form.querySelector('.sr-draft');
   const draftEmail = draft?.querySelector('[data-draft-email]');
   const draftText = draft?.querySelector('[data-draft-text]');
+  const questionSlot = form.querySelector('[data-service-order-questions]');
+  const intake = import('./intake.mjs?v=1');
+  let questionMount;
   let pending = false;
-  let requestId;
-  let lastPayload;
+
+  function mountQuestions() {
+    questionMount = intake.then(module => module.mountOrderQuestions(questionSlot, {
+      kind:'service', slug:service[0], language,
+    })).catch(() => null);
+  }
+  mountQuestions();
+  window.addEventListener('yasin-intake-config-change', () => {
+    if (form.isConnected) mountQuestions();
+  });
+
+  function setStatus(message = '', error = false) {
+    status.textContent = message;
+    status.toggleAttribute('data-error', error);
+  }
 
   function syncSummary() {
     const fields = new FormData(form);
@@ -171,7 +197,7 @@ function renderForm() {
       draft.hidden = true;
       draftEmail.removeAttribute('href');
       draftText.value = '';
-      status.textContent = '';
+      setStatus();
     }
   }
 
@@ -184,7 +210,7 @@ function renderForm() {
     const text = draftText.value;
     try {
       await navigator.clipboard.writeText(text);
-      if (!draft.hidden && draftText.value === text) status.textContent = t('Draft copied.','پیش‌نویس کپی شد.');
+      if (!draft.hidden && draftText.value === text) setStatus(t('Draft copied.','پیش‌نویس کپی شد.'));
     } catch {
       if (draft.hidden || draftText.value !== text) return;
       draftText.closest('label').hidden = false;
@@ -193,78 +219,96 @@ function renderForm() {
     }
   });
   reference.addEventListener('invalid', () => { reference.closest('details').open = true; });
-  form.querySelector('.sr-reference').addEventListener('toggle', event => {
+  reference.closest('details').addEventListener('toggle', event => {
     if (event.currentTarget.open && document.activeElement === event.currentTarget.querySelector('summary')) reference.focus();
+  });
+
+  function validateBase() {
+    validateText();
+    return [...form.elements].every(input => input.hasAttribute('data-intake-question') || input.reportValidity());
+  }
+
+  function formValues() {
+    const fields = new FormData(form);
+    return {
+      name: name.value.trim(), email: fields.get('email').trim(), brief: brief.value.trim(),
+      goal: fields.get('goal'), scope: fields.getAll('scope'), reference: reference.value.trim(),
+      budget: fields.get('budget').trim(), timeline: fields.get('timeline').trim(),
+    };
+  }
+
+  form.querySelector('[data-prepare-draft]').addEventListener('click', () => {
+    if (pending || !validateBase()) return;
+    const data = formValues();
+    const selectedScope = options.scope.filter(([id]) => data.scope.includes(id)).map(label);
+    const scope = regional ? new Intl.ListFormat(regional.code).format(selectedScope) : selectedScope.join(fa ? '، ' : ', ');
+    const goal = options.goals.find(([id]) => id === data.goal);
+    const body = [
+      `${t('Service','خدمت')}: ${label(service)}`,
+      `${t('Plan','پلن')}: ${label(plan)}`,
+      `${t('Goal','هدف')}: ${goal ? label(goal) : ''}`,
+      `${t('Scope','محدوده')}: ${scope}`,
+      '', data.brief, '',
+      `${t('Name','نام')}: ${data.name}`,
+      `${t('Email','ایمیل')}: ${data.email}`,
+      ...(data.reference ? [`${t('Reference','مرجع')}: ${data.reference}`] : []),
+      ...(data.timeline ? [`${intakeText('timeline')}: ${data.timeline}`] : []),
+      ...(data.budget ? [`${intakeText('budget')}: ${data.budget}`] : []),
+    ].join('\n').replace(/\r?\n/g, '\r\n');
+    const subject = fill(t('Service request for {service}','درخواست خدمت {service}'), {service:label(service)});
+    draftText.value = subject + '\n\n' + body;
+    draftText.closest('label').hidden = true;
+    draftEmail.href = `mailto:${mailbox}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    draft.hidden = false;
+    setStatus(t('Send the draft from your email app to complete your request.','برای تکمیل درخواست، پیش‌نویس را از برنامهٔ ایمیل بفرستید.'));
+    draftEmail.focus();
   });
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (pending) return;
-    validateText();
-    if (!form.reportValidity()) return;
-    const fields = new FormData(form);
-    const payload = {
-      service: service[0], plan: plan[0], language: regional?.language ?? (fa ? 'fa' : 'en'),
-      locale: regional?.code ?? (fa ? 'fa-IR' : 'en-US'),
-      name: name.value.trim(), email: fields.get('email').trim(), brief: brief.value.trim(),
-      goal: fields.get('goal'), scope: fields.getAll('scope'), reference: reference.value.trim(),
-    };
-
-    if (!deliveryEndpoint) {
-      const selectedScope = options.scope.filter(([id]) => payload.scope.includes(id)).map(label);
-      const scope = regional ? new Intl.ListFormat(regional.code).format(selectedScope) : selectedScope.join(fa ? '، ' : ', ');
-      const goal = options.goals.find(([id]) => id === payload.goal);
-      const body = [
-        `${t('Service','خدمت')}: ${label(service)}`,
-        `${t('Plan','پلن')}: ${label(plan)}`,
-        `${t('Goal','هدف')}: ${goal ? label(goal) : ''}`,
-        `${t('Scope','محدوده')}: ${scope}`,
-        '', payload.brief, '',
-        `${t('Name','نام')}: ${payload.name}`,
-        `${t('Email','ایمیل')}: ${payload.email}`,
-        ...(payload.reference ? [`${t('Reference','مرجع')}: ${payload.reference}`] : []),
-      ].join('\n').replace(/\r?\n/g, '\r\n');
-      const subject = fill(t('Service request for {service}','درخواست خدمت {service}'), {service: label(service)});
-      draftText.value = subject + '\n\n' + body;
-      draftText.closest('label').hidden = true;
-      draftEmail.href = `mailto:${mailbox}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      draft.hidden = false;
-      status.textContent = t('Send the draft from your email app to complete your request.','برای تکمیل درخواست، پیش‌نویس را از برنامهٔ ایمیل بفرستید.');
-      draftEmail.focus();
-      draftEmail.click();
-      return;
-    }
-
+    if (pending || !validateBase()) return;
     const button = form.querySelector('[type="submit"]');
     const buttonLabel = button.querySelector('.entry-store-icon + span');
-    const controls = form.querySelectorAll('input:enabled, textarea:enabled, button:enabled');
+    const controls = [...form.querySelectorAll('button:enabled')];
     pending = true;
     controls.forEach(control => { control.disabled = true; });
     form.setAttribute('aria-busy','true');
-    status.textContent = '';
-    buttonLabel.textContent = t('Sending…','در حال ارسال…');
-
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 12000);
+    draft.hidden = true;
+    setStatus();
+    buttonLabel.textContent = intakeText('sending');
     try {
-      const serialized = JSON.stringify(payload);
-      if (serialized !== lastPayload) requestId = crypto.randomUUID();
-      lastPayload = serialized;
-      const response = await fetch(deliveryEndpoint, {
-        method: 'POST', headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({...payload, requestId}),
-        signal: controller.signal,
+      const {submitIntake} = await intake;
+      const questionForm = await questionMount;
+      if (!questionForm) throw new Error('Questions unavailable');
+      if (!questionForm.enabled) {
+        setStatus(intakeText('paused'), true);
+        return;
+      }
+      let supplemental;
+      try { supplemental = questionForm.collect(); }
+      catch {
+        setStatus(intakeText('completeQuestions'), true);
+        return;
+      }
+      if (!validateBase()) return;
+      const data = formValues();
+      const details = {goal:data.goal, scope:data.scope, plan:plan[0]};
+      for (const key of ['reference','budget','timeline']) if (data[key]) details[key] = data[key];
+      const inputs = form.querySelectorAll('input:enabled, textarea:enabled, select:enabled');
+      controls.push(...inputs);
+      inputs.forEach(input => { input.disabled = true; });
+      const accepted = await submitIntake({
+        kind:'service', slug:service[0], name:data.name, email:data.email, message:data.brief,
+        locale:regional?.code ?? (fa ? 'fa-IR' : 'en-US'), sourcePath:location.pathname, details, ...supplemental,
       });
-      if (!response.ok || (await response.json()).accepted !== true) throw new Error('Request not accepted');
-      showConfirmation();
-    } catch {
-      status.textContent = t('We couldn’t confirm delivery. Try again.','ارسال تأیید نشد. دوباره تلاش کنید.');
+      showConfirmation(accepted.reference);
+    } catch (error) {
+      setStatus(error.name === 'IntakeError' ? error.message : intakeText('failed'), true);
     } finally {
-      clearTimeout(timeout);
       pending = false;
       controls.forEach(control => { control.disabled = false; });
       form.removeAttribute('aria-busy');
-      buttonLabel.textContent = t('Send request','ارسال درخواست');
+      buttonLabel.textContent = intakeText('sendRequest');
     }
   });
 

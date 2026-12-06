@@ -5,15 +5,16 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync('concept-02/store.js', 'utf8').replace(
   'window.PortfolioStore=',
-  'window.fixture={publishedCatalog,inquiryMarkup,productFrames,card};\nwindow.PortfolioStore=',
+  'window.fixture={publishedCatalog,configuredCatalog,categoryChoices,inquiryMarkup,productFrames,card};\nwindow.PortfolioStore=',
 );
 
-function open(records) {
+function open(records, config) {
   const href = (path, query) => '/ar-ae/' + path + '/' + (query ? '?' + new URLSearchParams(query) : '');
   const window = {
     PortfolioRegional: {code: 'ar-AE', path: 'templates/product', t: text => text, href},
     addEventListener() {},
     ...(records && {YasinCMS: {list: kind => kind === 'products' ? records : []}}),
+    ...(config && {YasinIntake: {configuration: () => config}}),
   };
   vm.runInNewContext(source, {
     window, URL, URLSearchParams, location: {href: 'https://yasin.example/ar-ae/templates/product/'},
@@ -67,4 +68,26 @@ test('new product is a localized inquiry and published text or media cannot crea
   assert.doesNotMatch(markup, /<b onclick|\/checkout\/|name="license"/);
   assert.match(card(item), /href="\/ar-ae\/templates\/product\/\?item=cms-new"/);
   assert.match(card(item), /By quote/);
+});
+
+test('active configured categories and product types preserve prices and the legacy category keys', () => {
+  const {configuredCatalog, categoryChoices, card} = open([], {revision:2, settings:{
+    categories:[
+      {id:'e-commerce', label:'Storefronts', active:true},
+      {id:'interface-kits', label:'Interface kits', active:true},
+      {id:'archived', label:'Archived', active:false},
+    ],
+    assignments:{
+      'aspectly-pro':{categoryId:'interface-kits', type:'Component bundle'},
+      'shoply-pro':{categoryId:'e-commerce', type:'single-page'},
+    },
+  }});
+  const [aspectly, shoply] = configuredCatalog();
+  assert.deepEqual([...categoryChoices()], ['E-Commerce', 'interface-kits']);
+  assert.equal(aspectly.categoryId, 'interface-kits');
+  assert.equal(aspectly.type, 'Component bundle');
+  assert.equal(aspectly.price, 19);
+  assert.match(card(aspectly), /Interface kits/);
+  assert.equal(shoply.categoryId, 'E-Commerce');
+  assert.equal(shoply.type, 'Single page');
 });

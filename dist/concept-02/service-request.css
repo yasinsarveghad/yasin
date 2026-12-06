@@ -14,6 +14,7 @@
   --sr-edge: #cbd4e2;
   --sr-line: #e0e6ef;
   --sr-accent: #0755d5;
+  --sr-error: #a52636;
   --sr-icon: #6e6e73;
   --sr-selection: #eaf2ff;
   --sr-shadow: 0 12px 32px -26px #20365170;
@@ -40,6 +41,7 @@ html[lang="fa"] .service-request { font-family: Vazirmatn, system-ui, sans-serif
   --sr-edge: #526178;
   --sr-line: #364459;
   --sr-accent: #98bbff;
+  --sr-error: #ff9da9;
   --sr-icon: #a1a1a6;
   --sr-selection: #253c5d;
   --sr-shadow: 0 12px 32px -24px #0008;
@@ -180,7 +182,19 @@ html[lang="fa"] .service-request { font-family: Vazirmatn, system-ui, sans-serif
 .sr-reference:has(input:user-invalid) input { border-color: #d85556; }
 .sr-actions { display: grid; grid-template-columns: minmax(0,max-content) minmax(0,1fr); align-items: center; gap: .6rem 1rem; border-block-start: 1px solid var(--sr-line); padding-block-start: 1rem; }
 .sr-actions p, .sr-status { font-size: .9rem; color: var(--sr-muted); }
-.sr-status:empty { display: none; }
+.sr-status[data-error] { color: var(--sr-error); }
+.sr-status:empty, [data-service-order-questions]:empty { display: none; }
+.sr-actions .sr-email-fallback {
+  justify-self: start;
+  padding-inline: 12px;
+  border: 0;
+  color: var(--sr-accent);
+  font-weight: 500;
+  text-align: start;
+  white-space: normal;
+  cursor: pointer;
+}
+.sr-actions .sr-email-fallback:disabled { opacity: .65; cursor: progress; }
 .sr-draft { display: grid; gap: .55rem; min-inline-size: 0; font-size: .9rem; color: var(--sr-muted); overflow-wrap: anywhere; }
 .sr-draft [hidden], .sr-draft[hidden] { display: none; }
 .sr-draft-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; }

@@ -1,0 +1,42 @@
+.intake-questions {
+  display: grid;
+  min-inline-size: 0;
+  margin: 1rem 0;
+  padding: .9rem 1rem 1rem;
+  gap: .75rem;
+  border: 0;
+  border-radius: 18px;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+}
+.intake-questions legend { padding-inline: .4rem; font-weight: 620; }
+.intake-questions .intake-question {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: .4rem;
+  font: inherit;
+}
+.intake-questions .intake-question span { overflow-wrap: anywhere; }
+.intake-questions .intake-question input:not([type=checkbox]),
+.intake-questions .intake-question textarea,
+.intake-questions .intake-question select {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  width: 100%;
+  min-block-size: 44px;
+  padding: .62rem .8rem;
+  background: color-mix(in srgb, currentColor 4%, transparent);
+  color: inherit;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: 12px;
+  font: inherit;
+  font-size: max(1rem, 16px);
+}
+.intake-questions .intake-question select option { color: CanvasText; background: Canvas; }
+.intake-questions .intake-question--check {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .55rem;
+  align-items: start;
+}
+.intake-questions .intake-question--check input { inline-size: 1.2rem; block-size: 1.2rem; margin: .12rem 0 0; accent-color: #6264e7; }

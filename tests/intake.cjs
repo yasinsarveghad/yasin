@@ -1,0 +1,33 @@
+const assert = require('node:assert/strict');
+const test = require('node:test');
+
+test('order requests share an in-flight send, reuse a key after failure, and start a new intent after confirmation', async t => {
+  const requests = [];
+  const originalFetch = globalThis.fetch;
+  const originalWindow = globalThis.window;
+  t.after(() => {globalThis.fetch = originalFetch; globalThis.window = originalWindow;});
+  globalThis.window = new EventTarget();
+  let nextStatus = 503;
+  globalThis.fetch = async (path, options) => {
+    if (path.endsWith('/config')) return Response.json({revision:3,settings:{categories:[],assignments:{},forms:{}}});
+    requests.push({key:options.headers['idempotency-key'], body:options.body});
+    return Response.json(nextStatus === 201 ? {id:'fixture',reference:'REQ-TEST'} : {error:'Unavailable'},{status:nextStatus});
+  };
+  const {ready,submitIntake,effectiveOrderForm} = await import('../concept-02/intake.mjs');
+  assert.equal((await ready).revision,3);
+  const settings = {forms:{product:{enabled:false,questions:[{id:'purpose'}]},'product:website':{enabled:true,questions:[]}}};
+  assert.deepEqual(effectiveOrderForm({settings},'product','website'),{enabled:false,questions:[]});
+  assert.deepEqual(effectiveOrderForm({settings},'product','other'),{enabled:false,questions:[{id:'purpose'}]});
+  const payload = {kind:'product',name:'Example',email:'test@example.test',slug:'example',sourcePath:'/templates/example/',locale:'en',details:{setup:'self',license:'studio'},configurationRevision:3};
+  const first = submitIntake(payload);
+  const same = submitIntake({...payload, details:{license:'studio',setup:'self'}});
+  assert.equal(first,same);
+  await assert.rejects(first, error=>error.status===503);
+  assert.equal(requests.length,1);
+  nextStatus = 201;
+  assert.deepEqual(await submitIntake({...payload,configurationRevision:4}),{id:'fixture',reference:'REQ-TEST'});
+  assert.equal(requests[1].key,requests[0].key);
+  assert.equal(JSON.parse(requests[1].body).configurationRevision,4);
+  await submitIntake(payload);
+  assert.notEqual(requests[2].key,requests[1].key);
+});

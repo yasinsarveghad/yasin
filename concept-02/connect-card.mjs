@@ -1,10 +1,12 @@
 import {mountConnectSwitchLens} from './connect-switch.mjs?v=stable-tabs';
 import {glassActionContent, mountGlassAction} from './glass-action.mjs?v=1';
+import {intakeFormText} from './intake-form-copy.mjs?v=1';
 
 const address = 'viyako.designs@gmail.com';
 const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 12h15m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const mail = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>';
 const send = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m21 3-5 18-4-9-9-4 18-5ZM12 12l9-9"/></svg>';
+const receiptIcon = '<svg viewBox="0 0 72 72" aria-hidden="true"><circle class="connect-halo" cx="36" cy="36" r="33"/><circle class="connect-ring" cx="36" cy="36" r="28"/><path class="connect-tick" pathLength="1" d="m23 36 9 9 17-19"/></svg>';
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[char]));
 const name = ['name', ['Name','نام'], 'text', ['Your name','نام شما']];
 const email = ['email', ['Email','ایمیل'], 'email', ['you@company.com','you@company.com']];
@@ -56,26 +58,30 @@ function mount(card) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const query = new URLSearchParams(location.search);
   const regional = window.PortfolioRegional;
-  const isContact = regional?.path === 'contact' || location.hash === '#/contact';
+  const isContact = regional?.path === 'contact' || /\/contact\/?$/.test(location.pathname) || location.hash === '#/contact';
   const selectedService = isContact && typeof findService === 'function' ? findService(query.get('service')) : null;
   const collaboration = isContact && query.get('intent') === 'collaboration';
-  const product = collaboration ? query.get('product') : null;
+  const requestedProduct = isContact ? query.get('product') : null;
+  const product = requestedProduct && requestedProduct.length <= 96 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(requestedProduct) ? requestedProduct : null;
   const tier = selectedService && servicePlanNames.find(([id]) => id === query.get('plan'));
   let fa = document.documentElement.lang === 'fa';
   const t = (en, per) => regional?.t(en, per) ?? (fa ? per : en);
-  const contextLabel = () => collaboration ? productTitle() || t('Direct collaboration','همکاری مستقیم')
+  const language = () => regional?.language ?? document.documentElement.lang ?? 'en';
+  const intakeText = key => intakeFormText(key, language());
+  const contextLabel = () => product ? productTitle() || intakeText('product')
+    : collaboration ? t('Direct collaboration','همکاری مستقیم')
     : selectedService ? [selectedService, tier].filter(Boolean).map(([, en, per]) => t(en, per)).join(' · ') : '';
   function productTitle() {
-    if (!product || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(product) || product.length > 80) return '';
     const title = window.YasinCMS?.document?.('products', product)?.title;
     return typeof title === 'string' ? title.trim() : '';
   }
   let projectContext = contextLabel();
-  const steps = projectContext ? [
+  const steps = product || selectedService ? [
     {...projectSteps[0], fields:projectSteps[0].fields.filter(([key]) => key !== 'service')},
     ...projectSteps.slice(1),
   ] : projectSteps;
   let mode = projectContext ? 'project' : 'quick', step = 0, editing = false, ready = false;
+  let pending = false, receipt, questions;
   let revision = 0, motion, heightMotion, glassCleanup, outgoing;
   card.className = 'connect-card';
   card.innerHTML = `${projectContext ? `<p class="connect-selected-plan">${escape(projectContext)}</p>` : ''}<div class="connect-switch" role="tablist">
@@ -93,6 +99,41 @@ function mount(card) {
   const back = () => t('Back','بازگشت');
   const openEmail = () => t('Open email app','باز کردن برنامهٔ ایمیل');
   const format = number => fa ? persianNumber.format(number) : number;
+
+  function order() {
+    if (mode !== 'project') return null;
+    if (product) return {kind: 'product', slug: product};
+    const service = selectedService ?? serviceCatalog.find(([, en]) => en === drafts.project.service);
+    return service ? {kind: 'service', slug: service[0]} : null;
+  }
+
+  function connectQuestions(intake) {
+    const slot = panel.querySelector('[data-connect-order-questions]');
+    const item = order();
+    if (!slot || !item) return null;
+    const key = [item.kind, item.slug, language()].join('/');
+    if (questions?.key !== key || questions.failed) {
+      const container = document.createElement('div');
+      const state = {key, container, failed: false, hidden: true};
+      slot.replaceChildren(container);
+      slot.hidden = true;
+      state.promise = (intake ?? import('./intake.mjs?v=1')).then(module => module.mountOrderQuestions(container, {...item, language: language()}))
+        .then(configuration => {
+          state.hidden = !container.childNodes.length;
+          if (container.parentNode) container.parentNode.hidden = state.hidden;
+          return configuration;
+        })
+        .catch(() => {
+          state.failed = true;
+          return null;
+        });
+      questions = state;
+    } else if (questions.container.parentNode !== slot) {
+      slot.replaceChildren(questions.container);
+      slot.hidden = questions.hidden;
+    }
+    return questions.promise;
+  }
 
   function localizeHeader() {
     track.setAttribute('aria-label', t('Contact options','گزینه‌های ارتباط'));
@@ -114,7 +155,7 @@ function mount(card) {
     let control;
     if (type === 'select') control = `<select ${rules}>${detail.map(([en,per]) => `<option value="${escape(en)}"${en === value ? ' selected' : ''}>${escape(t(en,per))}</option>`).join('')}</select>`;
     else if (type === 'textarea') control = `<textarea ${rules} rows="4" maxlength="2400" placeholder="${escape(t(...detail))}">${escape(value)}</textarea>`;
-    else control = `<input ${rules} type="${type}"${(regional?.dir === 'rtl' || fa) && (type === 'url' || type === 'email') ? ' dir="ltr"' : ''} maxlength="${type === 'url' ? 500 : 254}" autocomplete="${key === 'name' || key === 'email' ? key : 'off'}" placeholder="${escape(t(...detail))}" value="${escape(value)}">`;
+    else control = `<input ${rules} type="${type}"${(regional?.dir === 'rtl' || fa) && (type === 'url' || type === 'email') ? ' dir="ltr"' : ''} maxlength="${type === 'url' ? 500 : key === 'name' ? 100 : 254}" autocomplete="${key === 'name' || key === 'email' ? key : 'off'}" placeholder="${escape(t(...detail))}" value="${escape(value)}">`;
     return `<label class="connect-field"><span>${t(...label)}${optional ? ` <small>${t('(optional)','(اختیاری)')}</small>` : ''}</span>${control}${error}</label>`;
   }
 
@@ -167,9 +208,14 @@ function mount(card) {
     if (initial || previousLens) switchLens.position(previousLens);
     panel.setAttribute('aria-labelledby', 'connect-' + mode);
 
-    if (ready) {
+    if (receipt) {
       panel.innerHTML = `<div class="connect-ready">
-        <svg viewBox="0 0 72 72" aria-hidden="true"><circle class="connect-halo" cx="36" cy="36" r="33"/><circle class="connect-ring" cx="36" cy="36" r="28"/><path class="connect-tick" pathLength="1" d="m23 36 9 9 17-19"/></svg>
+        ${receiptIcon}
+        ${title(intakeText(mode === 'quick' ? 'messageReceived' : 'requestReceived'))}
+        <p>${intakeText('reply')}</p><p>${intakeText('receipt')} <bdi>${escape(receipt.reference)}</bdi></p>
+        ${button(intakeText('another'),'again')}</div>`;
+    } else if (ready) {
+      panel.innerHTML = `<div class="connect-ready">
         ${title(mode === 'quick' ? t('Message ready.','پیام آماده است.') : t('Project brief ready.','شرح پروژه آماده است.'))}
         <p>${t('Send the draft from your email app.','پیش‌نویس را از برنامهٔ ایمیل خود ارسال کنید.')}</p><div class="connect-actions">
         <a class="entry-store market-glass-surface connect-primary" href="${escape(draft().url)}">${glassActionContent(openEmail(), mail)}</a>${button(t('Copy draft','کپی پیش‌نویس'),'copy')}${button(back(),'return')}</div>
@@ -182,13 +228,16 @@ function mount(card) {
         const values = fields.filter(([key]) => drafts.project[key]).map(definition => escape(displayValue(definition)));
         return `<div><dt>${t(...label)}</dt><dd>${values.join(' · ')}</dd>${button(t('Edit '+label[0].toLowerCase(),edit),'edit',i)}</div>`;
       }).join('')}</dl>` : '';
-      const label = !project ? t('Prepare message','آماده‌سازی پیام')
+      const finalStep = !project || step === 3;
+      const label = !project ? intakeText('sendMessage')
         : editing ? t('Update brief','به‌روزرسانی شرح پروژه')
-        : step < 3 ? t('Next','ادامه') : t('Prepare project brief','آماده‌سازی شرح پروژه');
-      panel.innerHTML = `<form novalidate>${progress}${title(project ? t(...steps[step].title) : t('Send a message.','پیام بفرستید.'))}${review}${fieldMarkup()}
+        : step < 3 ? t('Next','ادامه') : intakeText('sendRequest');
+      panel.innerHTML = `<form method="post" novalidate>${progress}${title(project ? t(...steps[step].title) : t('Send a message.','پیام بفرستید.'))}${review}${fieldMarkup()}
+        ${project && finalStep && order() ? '<div data-connect-order-questions></div>' : ''}
         <div class="connect-actions${project ? ' connect-step-actions' : ''}">${project && (step || editing) ? button(back(),'back') : ''}${submitButton(label, project && step < 3 && !editing ? arrow : send)}
-        ${project ? '' : `<a class="entry-contact entry-contact--standalone connect-secondary" data-direct href="${escape(draft().url)}">${openEmail()}</a>`}</div>
-        ${!project || step === 3 ? `<small class="connect-hint">${t('Review the draft, then send it from your email app.','پیش‌نویس را بازبینی کنید و بعد از برنامهٔ ایمیل خود بفرستید.')}</small>` : ''}</form>`;
+        ${finalStep ? button(intakeText('prepareEmail'),'prepare-email') : ''}</div>
+        ${finalStep ? '<small class="connect-hint connect-intake-status" data-intake-status role="status" aria-live="polite"></small>' : ''}</form>`;
+      connectQuestions();
     }
     const glass = panel.querySelector('.connect-primary');
     if (glass) mountGlassAction(glass).then(cleanup => {
@@ -203,7 +252,8 @@ function mount(card) {
   }
 
   function save(form) {
-    for (const [key,value] of new FormData(form)) drafts[mode][key] = value.trim();
+    const formData = new FormData(form);
+    for (const [key] of fields()) drafts[mode][key] = String(formData.get(key) ?? '').trim();
   }
   function validate(form) {
     let first;
@@ -234,12 +284,13 @@ function mount(card) {
   }
 
   function switchMode(next) {
-    if (next === mode) return;
+    if (pending || next === mode) return;
     const form = panel.querySelector('form');
     if (form) save(form);
     editing = false;
     mode = next;
     ready = false;
+    receipt = null;
     render({direction:mode === 'quick' ? -1 : 1});
   }
   card.addEventListener('keydown', event => {
@@ -251,30 +302,22 @@ function mount(card) {
   }, {signal});
   card.addEventListener('input', event => {
     const input = event.target;
-    if (!input.form || !panel.contains(input)) return;
+    if (!input.form || !panel.contains(input) || !fields().some(([key]) => key === input.name)) return;
     save(input.form);
+    if (input.name === 'service' && questions) {
+      const next = order();
+      if (!next || questions.key !== [next.kind, next.slug, language()].join('/')) questions = null;
+    }
     const error = panel.querySelector('#connect-error-' + input.name);
     if (error) error.hidden = true;
     input.form.querySelectorAll('[name="' + input.name + '"]').forEach(control => {
       control.removeAttribute('aria-invalid');
       control.removeAttribute('aria-describedby');
     });
-    const direct = panel.querySelector('[data-direct]');
-    if (direct) direct.href = draft().url;
   }, {signal});
   card.addEventListener('click', async event => {
-    const direct = event.target.closest('[data-direct]');
-    if (direct) {
-      const form = direct.closest('form');
-      if (!validate(form)) event.preventDefault();
-      else {
-        save(form);
-        direct.href = draft().url;
-      }
-      return;
-    }
     const control = event.target.closest('button');
-    if (!control) return;
+    if (!control || pending) return;
     if (control.dataset.mode) switchMode(control.dataset.mode);
     if (control.hasAttribute('data-edit')) {
       step = Number(control.dataset.edit);
@@ -292,6 +335,17 @@ function mount(card) {
       ready = false;
       render({direction:-1,focus:true});
     }
+    if (control.hasAttribute('data-again')) {
+      receipt = null;
+      render({direction:-1,focus:true});
+    }
+    if (control.hasAttribute('data-prepare-email')) {
+      const form = control.closest('form');
+      if (!validate(form)) return;
+      save(form);
+      ready = true;
+      render({focus:true});
+    }
     if (control.hasAttribute('data-copy')) {
       const status = panel.querySelector('[data-copy-status]');
       try {
@@ -302,27 +356,93 @@ function mount(card) {
       }
     }
   }, {signal});
-  card.addEventListener('submit', event => {
+  card.addEventListener('submit', async event => {
     event.preventDefault();
-    if (!validate(event.target)) return;
-    save(event.target);
+    const form = event.target;
+    if (pending || !panel.contains(form) || !validate(form)) return;
+    save(form);
     if (mode === 'project' && step < 3) {
       step = editing ? 3 : step+1;
       editing = false;
-    } else {
-      ready = true;
+      render({focus:true});
+      return;
     }
-    render({focus:true});
+
+    const submit = form.querySelector('[type=submit]');
+    const submitLabel = submit.querySelector('.entry-store-icon + span');
+    const originalLabel = submitLabel.textContent;
+    const status = form.querySelector('[data-intake-status]');
+    const controls = [...tabs, ...form.querySelectorAll('button:enabled')];
+    pending = true;
+    form.setAttribute('aria-busy','true');
+    controls.forEach(control => { control.disabled = true; });
+    submitLabel.textContent = intakeText('sending');
+    status.textContent = '';
+    const intake = import('./intake.mjs?v=1');
+    const configuredQuestions = connectQuestions(intake);
+    try {
+      const {submitIntake} = await intake;
+      const questionForm = configuredQuestions && await configuredQuestions;
+      if (signal.aborted) return;
+      if (configuredQuestions && !questionForm) throw new Error('Questions unavailable');
+      if (questionForm?.enabled === false) {
+        status.textContent = intakeText('paused');
+        return;
+      }
+      let supplemental = {};
+      try { if (questionForm) supplemental = questionForm.collect(); }
+      catch {
+        status.textContent = intakeText('completeQuestions');
+        return;
+      }
+      if (!validate(form)) return;
+      save(form);
+      const data = drafts[mode];
+      const item = order() ?? {kind:'message', slug:''};
+      const details = {};
+      if (mode === 'project') {
+        for (const key of ['situation','outcome','company','stage','timeline','budget','reference']) {
+          if (data[key]) details[key] = data[key];
+        }
+        if (tier && item.kind === 'service') details.plan = tier[0];
+        if (collaboration) details.intent = 'collaboration';
+      }
+      const inputs = form.querySelectorAll('input:enabled, textarea:enabled, select:enabled');
+      controls.push(...inputs);
+      inputs.forEach(input => { input.disabled = true; });
+      const accepted = await submitIntake({...item, name:data.name, email:data.email, message:data.message ?? data.overview,
+        locale:regional?.code ?? (fa ? 'fa-IR' : 'en-US'), sourcePath:location.pathname, details, ...supplemental});
+      if (signal.aborted) return;
+      receipt = accepted;
+      drafts[mode] = {};
+      if (mode === 'project') {
+        questions = null;
+        step = 0;
+      }
+      render({focus:true});
+    } catch (error) {
+      if (signal.aborted) return;
+      status.textContent = error.name === 'IntakeError' ? error.message : intakeText('failed');
+    } finally {
+      pending = false;
+      form.removeAttribute('aria-busy');
+      controls.forEach(control => { control.disabled = false; });
+      submitLabel.textContent = originalLabel;
+    }
+  }, {signal});
+  window.addEventListener('yasin-intake-config-change', () => {
+    questions = null;
+    connectQuestions();
   }, {signal});
   const localeObserver = new MutationObserver(() => {
     const next = document.documentElement.lang === 'fa';
     if (fa === next) return;
     const form = panel.querySelector('form');
-    if (form) save(form);
+    if (form && !pending) save(form);
     fa = next;
     projectContext = contextLabel();
     localizeHeader();
-    render({initial:true});
+    if (!pending) render({initial:true});
   });
   localeObserver.observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
   localizeHeader();

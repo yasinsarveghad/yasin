@@ -24,7 +24,8 @@
   const draftSuffix = productSlug === 'aspectly-pro' ? '' : ':' + productSlug;
   const sessionKey = 'yasin-aspectly-checkout' + draftSuffix;
   const savedKey = 'yasin-aspectly-draft' + draftSuffix;
-  let product, frames, stage='product', checkoutBody, releaseActionGlass;
+  let product, frames, stage='product', checkoutBody, releaseActionGlass, releaseProductIntake;
+  const productSubmission = {};
   function readDraft(storageType, key) {
     try {
       const storage = storageType === 'session' ? sessionStorage : localStorage;
@@ -107,11 +108,14 @@
       <span><strong>${label}</strong>${hint ? `<small>${hint}</small>` : ''}</span>${price ? `<bdi>${price}</bdi>` : ''}</label>`;
   }
   const button = (label, action, primary = false) => `<button type="button" class="${primary ? 'ap-primary' : 'ap-quiet'}" data-ap-action="${action}">${label}</button>`;
+  const categoryCaption = () => product.categoryLabel || t(...({ 'E-Commerce':['E-commerce','فروشگاه اینترنتی'], Service:['Service','خدمات'], SaaS:['SaaS','نرم‌افزار'] }[product.category] || ['Website','وب‌سایت']));
+  const typeCaption = () => product.type === 'Single page' ? t('Single page','تک‌صفحه‌ای')
+    : product.type === 'Multipage' ? t('Multipage','چندصفحه‌ای') : product.type || '';
   function information() {
     return `<section class="ap-card ap-info"><h2>${t('Product information', 'اطلاعات محصول')}</h2><dl>
-      ${[[t('Category','دسته‌بندی'),t(...({ 'E-Commerce':['E-commerce','فروشگاه اینترنتی'], Service:['Service','خدمات'], SaaS:['SaaS','نرم‌افزار'] }[product.category] || ['Website','وب‌سایت']))],[t('Type','نوع'),product.type === 'Single page' ? t('Single page','تک‌صفحه‌ای') : t('Multipage','چندصفحه‌ای')],
-          [t('Platform','پلتفرم'),product.platform],[t('Format','فرمت'),t('Digital','دیجیتال')]]
-          .map(([k,v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></section>`;
+      ${[['category',t('Category','دسته‌بندی'),categoryCaption()],['type',t('Type','نوع'),typeCaption()],
+          ['platform',t('Platform','پلتفرم'),product.platform],['format',t('Format','فرمت'),t('Digital','دیجیتال')]]
+          .map(([key,label,value]) => `<div><dt>${label}</dt><dd data-ap-product-meta="${key}">${esc(value)}</dd></div>`).join('')}</dl></section>`;
   }
   function photo(i) {
     return `<button type="button" class="ap-photo" data-gallery="${product.id}" data-frame="${i}" aria-haspopup="dialog" aria-label="${esc(frames[i].label)}">
@@ -170,6 +174,8 @@
       detail.querySelector('h1').textContent = product.name;
       detail.querySelector('[data-ap-product-subtitle]').textContent = productSubtitle();
       detail.querySelector('[data-ap-product-intro]').textContent = t(...content.intro);
+      detail.querySelector('[data-ap-product-meta="category"]').textContent = categoryCaption();
+      detail.querySelector('[data-ap-product-meta="type"]').textContent = typeCaption();
       const notes = detail.querySelector('[data-ap-product-notes]');
       notes.textContent = product.planNotes || '';
       notes.hidden = !product.planNotes;
@@ -348,6 +354,12 @@
     ['11-50','11–50 people','۱۱ تا ۵۰ نفر'], ['51-200','51–200 people','۵۱ تا ۲۰۰ نفر'],
     ['201+','201+ people','۲۰۱ نفر یا بیشتر'],
   ];
+  const brandScopeOptions = [
+    ['identity','Visual identity','هویت بصری'],
+    ['homepage','Homepage layout','چیدمان صفحه اصلی'],
+    ['catalog','Product catalog','کاتالوگ محصولات'],
+    ['content','Copy and imagery','متن و تصاویر'],
+  ];
   const displayLocale = () => regional?.code || (document.documentElement.lang === 'fa' ? 'fa' : 'en');
   const numberFormat = () => new Intl.NumberFormat(displayLocale());
   const countryCodes = 'AW AF AO AI AX AL AD AE AR AM AS AQ TF AG AU AT AZ BI BE BJ BQ BF BD BG BH BS BA BL BY BZ BM BO BR BB BN BT BV BW CF CA CC CH CL CN CI CM CD CG CK CO KM CV CR CU CW CX KY CY CZ DE DJ DM DK DO DZ EC EG ER EH ES EE ET FI FJ FK FR FO FM GA GB GE GG GH GI GN GP GM GW GQ GR GD GL GT GF GU GY HK HM HN HR HT HU ID IM IN IO IE IR IQ IS IL IT JM JE JO JP KZ KE KG KH KI KN KR KW LA LB LR LY LC LI LK LS LT LU LV MO MF MA MC MD MG MV MX MH MK ML MT MM ME MN MP MZ MR MS MQ MU MW MY YT NA NC NE NF NG NI NU NL NO NP NR NZ OM PK PA PN PE PH PW PG PL PR KP PT PY PS PF QA RE RO RU RW SA SD SN SG GS SH SJ SB SL SV SM SO PM RS SS ST SR SK SI SE SZ SX SC SY TC TD TG TH TJ TK TM TL TO TT TN TR TV TW TZ UG UA UM UY US UZ VA VC VE VG VI VN VU WF WS YE ZA ZM ZW'.split(' ');
@@ -469,7 +481,7 @@
         <h2 id="ap-brand-identity">${t('Brand identity','هویت برند')}</h2>
         <div class="ap-brand-fields">
           ${field('brandName',t('Brand name','نام برند'),'text','autocomplete="organization" required maxlength="80"')}
-          ${field('brandUrl',t('Website or reference URL','آدرس وب‌سایت یا نمونه'),'url','autocomplete="url" maxlength="500" placeholder="https://"')}
+          ${field('brandUrl',t('Website or reference URL','آدرس وب‌سایت یا نمونه'),'url','autocomplete="url" maxlength="500" pattern="[hH][tT][tT][pP][sS]?://.+" placeholder="https://"')}
           ${brandSelect('brandCategory',t('Business category','دستهٔ کسب‌وکار'),t('Select a category','انتخاب دسته'),localeOptions(brandCategories))}
           ${brandSelect('brandCountry',t('Country','کشور'),t('Select a country','انتخاب کشور'))}
           ${brandSelect('brandSize',t('Team size','اندازهٔ تیم'),t('Select team size','انتخاب تعداد افراد'),localeOptions(teamSizes))}
@@ -555,16 +567,10 @@
     brandHeightMotion=viewport.animate([{height:height+'px'},{height:panel.offsetHeight+'px'}],{duration:360,easing});
   }
   function customizationScope() {
-    const scope = [
-      ['identity',t('Visual identity','هویت بصری')],
-      ['homepage',t('Homepage layout','چیدمان صفحه اصلی')],
-      ['catalog',t('Product catalog','کاتالوگ محصولات')],
-      ['content',t('Copy and imagery','متن و تصاویر')],
-    ];
     return `<section class="ap-scope-panel" aria-labelledby="ap-brand-scope">
         <h3 id="ap-brand-scope">${t('What should we customize?','چه بخش‌هایی شخصی‌سازی شوند؟')}${requirement(false)}</h3>
         <div class="ap-brand-scope" role="group" aria-labelledby="ap-brand-scope">
-        ${scope.map(([id,label])=>`<label class="ap-choice"><input name="brandScope" type="checkbox" value="${id}" ${state.brandScope.includes(id)?'checked':''}><span>${label}</span></label>`).join('')}
+        ${localeOptions(brandScopeOptions).map(([id,label])=>`<label class="ap-choice"><input name="brandScope" type="checkbox" value="${id}" ${state.brandScope.includes(id)?'checked':''}><span>${label}</span></label>`).join('')}
         </div>
 </section>`;
   }
@@ -737,10 +743,45 @@
     return `<div class="ap-payment-column"><section class="ap-card ap-payment-card"><header><span class="ap-payment-eyebrow">${t('CHECKOUT','تکمیل سفارش')}</span><h2>${t('How would you like to pay?','چطور می‌خواهید پرداخت کنید؟')}</h2><p class="ap-muted">${t('Choose your preferred payment method.','روش پرداخت دلخواهتان را انتخاب کنید.')}</p></header>
       <fieldset class="ap-payment-methods"><legend class="ap-sr-only">${t('Payment method','روش پرداخت')}</legend>${paymentMethods.map(([id,en,fa,icon])=>`<label class="ap-pay-option"><input type="radio" name="paymentMethod" value="${id}" ${state.paymentMethod===id?'checked':''} aria-controls="ap-payment-panel">${paymentMarks(id,icon)}<span>${t(en,fa)}</span><span class="ap-pay-check" aria-hidden="true"></span></label>`).join('')}</fieldset>
       <div data-payment-fields aria-live="polite">${paymentFields()}</div></section>
-      <section class="ap-card ap-payment-availability"><span aria-hidden="true">ⓘ</span><div><h3>${t('Payment is not connected yet','درگاه پرداخت هنوز متصل نیست')}</h3><p>${t('You can choose a method and save an order draft. No payment will be collected. Brand setup pricing must be confirmed before purchase.','می‌توانید روش دلخواه را انتخاب و پیش‌نویس سفارش را ذخیره کنید. مبلغی دریافت نمی‌شود. هزینهٔ راه‌اندازی سفارشی پیش از خرید باید تأیید شود.')}</p></div></section></div>
+      <section class="ap-card ap-payment-availability"><span aria-hidden="true">ⓘ</span><div><h3>${t('Payment is not connected yet','درگاه پرداخت هنوز متصل نیست')}</h3><p>${t('You can choose a method and save an order draft. No payment will be collected. Brand setup pricing must be confirmed before purchase.','می‌توانید روش دلخواه را انتخاب و پیش‌نویس سفارش را ذخیره کنید. مبلغی دریافت نمی‌شود. هزینهٔ راه‌اندازی سفارشی پیش از خرید باید تأیید شود.')}</p><button type="button" class="ap-quiet ap-order-request-jump" data-ap-action="order-request" hidden>${t('Product enquiry','درخواست دربارهٔ محصول')}</button></div></section></div>
       <aside class="ap-rail">${summary()}<section class="ap-card ap-payment-contact"><h2>${t('Contact details','اطلاعات تماس')}</h2>${editRow(t('Contact email','ایمیل تماس'),esc(state.email),state.path==='brand'?'setup':'review')}<p class="ap-muted">${t('Digital delivery · No shipping address needed.','تحویل دیجیتال · آدرس ارسال لازم نیست.')}</p></section></aside>`;
   }
+  function orderDetails() {
+    const details = {license:state.license, setup:state.path, delivery:state.delivery === 'priority' ? 'priority' : 'standard'};
+    if (state.path !== 'brand') return details;
+
+    const reference = state.brandUrl.trim();
+    if (reference.length <= 500 && /^https?:\/\//i.test(reference)) {
+      try {
+        const url = new URL(reference);
+        if (!url.username && !url.password) details.reference = reference;
+      } catch {}
+    }
+    const palette = [...new Set(state.brandColors.split(',').map(hexColor).filter(Boolean))];
+    const scope = brandScopeOptions.map(([id]) => id).filter(id => state.brandScope.includes(id));
+    return {
+      ...details,
+      brandName:state.brandName.trim().slice(0,80),
+      brandCategory:state.brandCategory.slice(0,32),
+      brandCountry:state.brandCountry.slice(0,2),
+      brandSize:state.brandSize.slice(0,12),
+      brandGoal:state.brandGoal.slice(0,8),
+      brandPages:state.brandPages.trim().slice(0,200),
+      brandAssetsStatus:state.brandAssetsStatus.slice(0,8),
+      brandAudience:state.brandAudience.trim().slice(0,140),
+      brandColors:palette.slice(0,Math.floor(1200 / '#000000, '.length)).join(', '),
+      brandFont:state.brandFont.trim().slice(0,80),
+      ...(scope.length && {brandScope:scope}),
+      layout:state.layout === 'stack' ? 'stack' : 'split',
+      density:[2,3,4].includes(Number(state.density)) ? Number(state.density) : 3,
+      showProducts:state.showProducts,
+      headline:state.headline.trim().slice(0,70),
+      cta:state.cta.trim().slice(0,24),
+    };
+  }
   function show(next) {
+    releaseProductIntake?.();
+    releaseProductIntake=undefined;
     releaseActionGlass?.();
     releaseActionGlass=undefined;
     brandSwitchObserver?.disconnect();
@@ -770,7 +811,20 @@
       <form class="ap-flow"><div class="ap-flow-title"><h1 tabindex="-1">${title}</h1><p class="ap-step-requirements">${next==='brand'?t('Brand name and contact email are required. All other details are optional.','نام برند و ایمیل تماس اجباری هستند؛ سایر اطلاعات اختیاری است.'):next==='self'?t('All customization fields are optional. You can continue with the defaults.','تمام تنظیمات اختیاری هستند؛ می‌توانید با پیش‌فرض‌ها ادامه دهید.'):next==='review'&&state.path==='brand'?t('All design preferences are optional. Share only what matters to your brand.','همهٔ ترجیحات طراحی اختیاری‌اند؛ فقط موارد مهم برای برندتان را مشخص کنید.'):next==='review'?t('A contact email is required for digital delivery.','ایمیل تماس برای تحویل دیجیتال اجباری است.'):t('Payment preview · Save your preferred method with your draft.','پیش‌نمایش پرداخت · روش دلخواه را همراه پیش‌نویس ذخیره کنید.')}</p>${next==='brand'? `<p>${t('Tell us how the template should look and work for your brand.','بگویید قالب برای برندتان چه ظاهر و عملکردی داشته باشد.')}</p>`:''}</div><div class="ap-check-grid">${body()}</div><footer class="ap-actions"><span class="ap-action-lens" aria-hidden="true"></span>
       ${next==='self'?button(t('Use defaults','تنظیمات پیش‌فرض'),'defaults'):''}
       <strong><bdi${state.path === 'self' ? ' data-ap-amount' : ''}>${state.path==='brand'?t('Pending','در انتظار'):amount()}</bdi></strong>
-      <button type="submit" class="ap-primary" data-next="${nextAction}">${action}</button></footer><p role="status" class="ap-status" tabindex="-1"></p></form>`;
+      <button type="submit" class="ap-primary" data-next="${nextAction}">${action}</button></footer><p role="status" class="ap-status" tabindex="-1"></p></form>
+      ${next === 'payment' ? '<div class="ap-flow ap-product-request-region" data-ap-product-request></div>' : ''}`;
+    const requestContainer = checkoutBody.querySelector('[data-ap-product-request]');
+    if (requestContainer) {
+      import('/concept-02/product-intake.mjs?v=1').then(({mountProductIntake}) => {
+        if (!requestContainer.isConnected) return;
+        const locale = regional?.code ?? (document.documentElement.lang === 'fa' ? 'fa-IR' : 'en-US');
+        releaseProductIntake = mountProductIntake(requestContainer, {
+          slug:product.id, email:state.email, locale, translate:t,
+          details:orderDetails,
+        }, productSubmission);
+        checkoutBody.querySelector('[data-ap-action="order-request"]').hidden = false;
+      }).catch(() => {});
+    }
     const actionCard=checkoutBody.querySelector('.ap-action-lens');
     if (!matchMedia('(pointer: coarse)').matches) {
       import('/concept-02/clear-glass.mjs?v=4').then(({mountClearGlass})=>{
@@ -1042,6 +1096,12 @@
         break;
       }
       case 'kai': window.YasinCompanion?.open(target); break;
+      case 'order-request': {
+        const section = checkoutBody.querySelector('[data-ap-product-request]');
+        section?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+        section?.querySelector('h2')?.focus({preventScroll:true});
+        break;
+      }
       case 'back':
         if(stage==='payment') navigate('review');
         else if(stage==='review') navigate(state.path);

@@ -1,4 +1,5 @@
 import {editorialResponse} from './editorial.mjs';
+import {operationsRoute} from './operations.mjs';
 
 const editorialKinds = new Set(['articles', 'work', 'guides']);
 const kinds = new Set(['products', 'services', 'pages', ...editorialKinds]);
@@ -273,6 +274,14 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const {pathname} = url;
+    if (pathname === '/cms/intake' || pathname.startsWith('/cms/intake/') || pathname === '/cms/operations' || pathname.startsWith('/cms/operations/')) {
+      try {
+        return await operationsRoute(request, env, url, {authorized}) ?? json({error:'Not found.'},404);
+      } catch {
+        console.error('Operations endpoint unavailable', request.method);
+        return json({error:'Requests are temporarily unavailable.'},503);
+      }
+    }
     const isContent = pathname === '/cms/content';
     const isMedia = pathname.startsWith('/cms/media/');
     if (!isContent && !isMedia) {
