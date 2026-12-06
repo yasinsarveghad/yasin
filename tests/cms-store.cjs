@@ -5,7 +5,7 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync('concept-02/store.js', 'utf8').replace(
   'window.PortfolioStore=',
-  'window.fixture={publishedCatalog,configuredCatalog,categoryChoices,inquiryMarkup,productFrames,card};\nwindow.PortfolioStore=',
+  'window.fixture={publishedCatalog,configuredCatalog,categoryChoices,inquiryMarkup,productFrames,card,publishedSpotlight};\nwindow.PortfolioStore=',
 );
 
 function open(records, config) {
@@ -106,4 +106,36 @@ test('active configured categories and product types preserve prices and the leg
   assert.match(card(aspectly), /Interface kits/);
   assert.equal(shoply.categoryId, 'E-Commerce');
   assert.equal(shoply.type, 'Single page');
+});
+
+test('Store spotlight excludes disabled templates and uses current published names', () => {
+  const {publishedCatalog, publishedSpotlight} = open([
+    {slug:'shoply-pro', enabled:false},
+    {slug:'aspectly-pro', title:'Updated storefront title'},
+  ]);
+  const spotlight = publishedSpotlight(publishedCatalog());
+  assert.deepEqual(Array.from(spotlight, pick => pick.id), ['aspectly-pro','marketlypro','mindspring']);
+  assert.equal(spotlight[0].product.name, 'Updated storefront title');
+  assert.equal(publishedSpotlight([]).length, 0);
+});
+
+test('Store boot accepts managed category slugs alongside the established aliases', () => {
+  const source = fs.readFileSync('concept-02/market-store-page.js', 'utf8');
+  const selectedCategory = filter => {
+    let initialCategory;
+    vm.runInNewContext(source, {
+      URLSearchParams,
+      location:{search:'?category=' + encodeURIComponent(filter),hash:''},
+      window:{
+        PortfolioRegional:{path:'templates'},
+        PortfolioStore:{catalog:[],mount:(root,id,value)=>{initialCategory=value;}},
+      },
+      document:{documentElement:{},getElementById:()=>({}),querySelector:()=>null},
+    });
+    return initialCategory;
+  };
+  assert.equal(selectedCategory('resume-sites'),'resume-sites');
+  assert.equal(selectedCategory('e-commerce'),'E-Commerce');
+  assert.equal(selectedCategory('2'),'SaaS');
+  assert.equal(selectedCategory('../invalid'),undefined);
 });

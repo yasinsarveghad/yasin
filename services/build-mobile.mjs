@@ -58,7 +58,7 @@ for (const lang of ['en', 'fa']) {
   <link rel="stylesheet" href="/concept-02/avanza-store.css?v=mobile-ready-222">
   <link rel="stylesheet" href="/kaviyan-concept/faq.css?v=question-box">
   <link rel="stylesheet" href="/concept-02/services-page.css?v=mobile-ready-222">
-  <link rel="stylesheet" href="/concept-02/connect-card.css?v=operations-2">
+  <link rel="stylesheet" href="/concept-02/connect-card.css?v=operations-3">
   <link rel="stylesheet" href="/concept-02/offer-card.css?v=service-card-minimal">
   <link rel="stylesheet" href="/concept-02/site-footer.css?v=text-fade">
   <link rel="stylesheet" href="/concept-02/section-tags.css?v=1">

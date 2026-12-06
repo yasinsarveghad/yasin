@@ -1,4 +1,4 @@
-import {IntakeError, mountOrderQuestions, submitIntake} from './intake.mjs?v=2';
+import {IntakeError, mountOrderQuestions, submitIntake} from './intake.mjs?v=3';
 import {intakeFormText} from './intake-form-copy.mjs?v=2';
 
 const paused = {

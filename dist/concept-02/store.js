@@ -155,7 +155,7 @@ function configuredCatalog() {
     return {...item, categoryId: assignedCategory ? categoryId : undefined, categoryLabel, type: assignedType || item.type};
   });
 }
-let host,observer,query='',platform='',category='',type='',faq='General';
+let host,observer,query='',platform='',category='',type='',faq='General',requestedCategory='';
 let searchIndex = [];
 const catalogPageSize = 6;
 let catalogLimit = catalogPageSize;
@@ -165,7 +165,7 @@ const spotlightPicks = [
   { id: 'aspectly-pro', label: ['For storefronts', 'ویژهٔ فروشگاه'], icon: '<path d="M4 9h16l-2-5H6zM5 9v11h14V9m-10 11v-6h6v6"/>' },
   { id: 'marketlypro', label: ['Recommended', 'پیشنهاد شده'], icon: '<path d="M12 2v5m0 10v5M2 12h5m10 0h5"/><path d="M12 6c0 3-3 6-6 6 3 0 6 3 6 6 0-3 3-6 6-6-3 0-6-3-6-6Z"/>' },
   { id: 'mindspring', label: ['Trend', 'ترند'], icon: '<path d="m3 17 6-6 4 4 7-8m-6 0h6v6"/>' },
-].map(pick => ({ ...pick, product: catalog.find(product => product.id === pick.id) }));
+];
 const spotlightWallpapers = [
   ['light', 'dark'],
   ['violet', 'mint'],
@@ -301,11 +301,18 @@ function faqRows(items){return items.map(([q,a],i)=>`<details class="market-ques
 function spotlightRow({label, icon, product}) {
   return `<span class="market-spotlight-row"><svg viewBox="0 0 24 24">${icon}</svg><span>${t(...label)} · <strong><bdi>${esc(product.name)}</bdi></strong></span></span>`;
 }
-function spotlightMarkup() {
-  const { id, product } = spotlightPicks[0];
+function publishedSpotlight(items = displayedCatalog) {
+  return spotlightPicks.flatMap(pick => {
+    const product = items.find(item => item.id === pick.id);
+    return product ? [{...pick, product}] : [];
+  });
+}
+function spotlightMarkup(pick) {
+  if (!pick) return '';
+  const { id, product } = pick;
   return `<a class="market-spotlight" href="${storeUrl(id)}" aria-label="${esc(t('View product: {product}', 'مشاهدهٔ محصول: {product}').replace('{product}', product.name))}">
     <span class="market-spotlight-glass" aria-hidden="true"></span>
-    <span class="market-spotlight-window" aria-hidden="true">${spotlightRow(spotlightPicks[0])}</span>
+    <span class="market-spotlight-window" aria-hidden="true">${spotlightRow(pick)}</span>
     <span class="market-spotlight-action" aria-hidden="true">${t('View product', 'مشاهدهٔ محصول')}</span>
     <svg class="market-spotlight-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg>
   </a>`;
@@ -380,7 +387,8 @@ function mountSpotlightOptics(link, options) {
   return art.children;
 }
 
-function startSpotlight(link) {
+function startSpotlight(link, picks) {
+  if (!link) return;
   const viewport = link.querySelector('.market-spotlight-window');
   const wallpapers = link.parentElement.querySelector('.market-hero-art').children;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -420,13 +428,13 @@ function startSpotlight(link) {
   };
   const restart = () => {
     clearTimeout(timer);
-    if (!link.isConnected || link.dataset.hovered || link.hasAttribute('data-pressed') || link === document.activeElement ||
+    if (picks.length < 2 || !link.isConnected || link.dataset.hovered || link.hasAttribute('data-pressed') || link === document.activeElement ||
         document.hidden || !visible || limitedMotion()) return;
     timer = setTimeout(advance, 5200);
   };
   async function advance() {
     const currentSequence = ++sequence;
-    const next = (index + 1) % spotlightPicks.length;
+    const next = (index + 1) % picks.length;
     const dark = document.documentElement.dataset.theme === 'dark' || document.body.classList.contains('dark');
     const mobile = compact.matches;
     const loaded = await loadWallpaper(wallpaperUrl(spotlightWallpapers[next][Number(dark)], mobile));
@@ -437,7 +445,7 @@ function startSpotlight(link) {
     const previous = wallpapers[index];
     const samplePrevious = sampledWallpapers?.[index];
     index = next;
-    const pick = spotlightPicks[index];
+    const pick = picks[index];
     const incoming = wallpapers[index];
     const sampleIncoming = sampledWallpapers?.[index];
     incoming.dataset.incoming = '';
@@ -525,6 +533,26 @@ function startSpotlight(link) {
   }, options);
   restart();
   return () => { pause(); settle(); backgroundFade?.cancel(); sampleFade?.cancel(); visibility.disconnect(); events.abort(); };
+}
+function refreshSpotlight(previous) {
+  const picks = publishedSpotlight();
+  const prior = publishedSpotlight(previous);
+  if (picks.length === prior.length && picks.every((pick,index) =>
+    pick.id === prior[index].id && pick.product.name === prior[index].product.name)) return;
+  const hero = host.querySelector('.market-hero');
+  if (!hero) return;
+  const link = hero.querySelector('.market-spotlight');
+  const focused = link && document.activeElement === link;
+  stopSpotlight?.();
+  link?.remove();
+  hero.querySelectorAll('.market-hero-art > span').forEach((wallpaper,index) => {
+    wallpaper.toggleAttribute('data-current', index === 0);
+    delete wallpaper.dataset.incoming;
+  });
+  hero.insertAdjacentHTML('beforeend', spotlightMarkup(picks[0]));
+  const replacement = hero.querySelector('.market-spotlight');
+  stopSpotlight = startSpotlight(replacement, picks);
+  if (focused) (replacement || host.querySelector('#market-catalog'))?.focus({preventScroll:true});
 }
 const projectCategories = [
   {
@@ -664,7 +692,7 @@ function catalogMarkup() {
       <span class="market-hero-art" aria-hidden="true">${spotlightWallpapers.map((_, index) => spotlightWallpaper(index)).join('')}</span>
       <h1 id="market-hero-title">${t('Yasin’s Template Store', 'فروشگاه قالب‌های یاسین')}</h1>
       <p>${t('Explore website templates for your next project in Framer, Webflow, or Figma.', 'قالب وب‌سایت پروژهٔ بعدی‌ات را برای Framer، Webflow یا Figma پیدا کن.')}</p>
-      ${spotlightMarkup()}
+      ${spotlightMarkup(publishedSpotlight()[0])}
     </section>
     ${standalone ? projectPathsMarkup() + projectCategories.slice(1).map(categoryCardMarkup).join('') : ''}
     <section class="market-catalog" id="market-catalog"${standalone ? ' tabindex="-1" aria-labelledby="market-catalog-title"' : ''}>
@@ -936,7 +964,7 @@ function results(resetLimit = true) {
   host.querySelector('.market-results-bar [data-market-reset]').hidden = !(term || platform || category || type);
   return firstNewCard;
 }
-function reset(){query=platform=category=type='';host.querySelectorAll('[data-market-search]').forEach(x=>x.value='');host.querySelectorAll('[data-market-filter]').forEach(x=>x.value='');results();}
+function reset(){query=platform=category=type=requestedCategory='';host.querySelectorAll('[data-market-search]').forEach(x=>x.value='');host.querySelectorAll('[data-market-filter]').forEach(x=>x.value='');results();}
 let modal,returnFocus;
 function closeModal(){if(modal?.open)modal.close();}
 function ensureModal(){if(modal)return;modal=document.createElement('dialog');modal.className='market-modal';modal.setAttribute('aria-label',t('Product and order preview','پیش‌نمایش محصول و سفارش'));document.body.append(modal);modal.addEventListener('click',e=>{if(e.target===modal||e.target.closest('[data-market-close]'))closeModal();
@@ -1067,6 +1095,10 @@ function renderPublishedDetail() {
 }
 function refreshCatalogFilters() {
   const categories = categoryChoices(), types = typeChoices();
+  if (requestedCategory && categories.includes(requestedCategory)) {
+    category = requestedCategory;
+    requestedCategory = '';
+  }
   if (category && !categories.includes(category) && !stockCategoryChoices.includes(category)) category = '';
   if (type && !types.includes(type)) type = '';
   for (const [key, label, options, value] of [
@@ -1124,6 +1156,7 @@ function refreshPublished() {
   }
   const grid = host.querySelector('#market-grid');
   if (!grid) return;
+  refreshSpotlight(previous);
   refreshCatalogFilters();
   if (previous === displayedCatalog) {
     results(false);
@@ -1160,11 +1193,15 @@ function mount(el,id,initialCategory='',inquiry=false){
   activeItem=id;
   cmsDetail=inquiry;
   displayedCatalog=configuredCatalog();
-  if(initialCategory)category=initialCategory;
+  requestedCategory=initialCategory;
+  if (initialCategory && (categoryChoices().includes(initialCategory) || stockCategoryChoices.includes(initialCategory))) {
+    category = initialCategory;
+    requestedCategory = '';
+  }
   if (inquiry) renderPublishedDetail();
   else host.innerHTML=id?productMarkup(id):catalogMarkup();
   searchIndex = id || inquiry ? [] : catalogSearchIndex();
-  categoryIntake ??= import('/concept-02/intake.mjs?v=2').then(({ready, configuration}) => {
+  categoryIntake ??= import('/concept-02/intake.mjs?v=3').then(({ready, configuration}) => {
     intakeConfiguration = configuration;
     return ready;
   }).then(refreshPublished).catch(() => {});
@@ -1208,11 +1245,14 @@ function mount(el,id,initialCategory='',inquiry=false){
       if (item.seoTitle || item.summary || item.body) productMetadata(item);
     }
   }
-  host.addEventListener('click',handleClick);host.addEventListener('input',handleInput);host.addEventListener('compositionend',handleInput);host.addEventListener('change',handleChange);host.addEventListener('keydown',handleKey);if(!id&&!inquiry){stopSpotlight=startSpotlight(host.querySelector('.market-spotlight'));host.querySelectorAll('[data-market-filter]').forEach(x=>x.value=({platform,category,type})[x.dataset.marketFilter]);results()}observe();}
+  host.addEventListener('click',handleClick);host.addEventListener('input',handleInput);host.addEventListener('compositionend',handleInput);host.addEventListener('change',handleChange);host.addEventListener('keydown',handleKey);if(!id&&!inquiry){stopSpotlight=startSpotlight(host.querySelector('.market-spotlight'),publishedSpotlight());host.querySelectorAll('[data-market-filter]').forEach(x=>x.value=({platform,category,type})[x.dataset.marketFilter]);results()}observe();}
 function handleInput(e){if(e.target.matches('[data-market-search]')&&!e.isComposing){query=e.target.value;results()}}
 function updateFilter(key, value) {
   if (key === 'platform') platform = value;
-  if (key === 'category') category = value;
+  if (key === 'category') {
+    category = value;
+    requestedCategory = '';
+  }
   if (key === 'type') type = value;
   results();
 }

@@ -844,7 +844,7 @@
       ${next === 'payment' ? '<div class="ap-flow ap-product-request-region" data-ap-product-request></div>' : ''}`;
     const requestContainer = checkoutBody.querySelector('[data-ap-product-request]');
     if (requestContainer) {
-      import('/concept-02/product-intake.mjs?v=2').then(({mountProductIntake}) => {
+      import('/concept-02/product-intake.mjs?v=3').then(({mountProductIntake}) => {
         if (!requestContainer.isConnected) return;
         const locale = regional?.code ?? (document.documentElement.lang === 'fa' ? 'fa-IR' : 'en-US');
         releaseProductIntake = mountProductIntake(requestContainer, {

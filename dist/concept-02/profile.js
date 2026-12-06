@@ -70,7 +70,6 @@ async function mountAboutStoryAction(action){
   action.innerHTML=glassActionContent(action.textContent,folder);
   return mountGlassAction(action);
 }
-function profileServices(){return hero('EXPERTISE / WAYS TO WORK TOGETHER','Less manual work.<br><span>More possibility.</span>','Focused support across AI, automation, and web design — shaped around the process you want to improve.')+serviceRows()+processSteps()+`<section class="scope-note"><span class="eyebrow">START WITH THE RIGHT QUESTION</span><h2>What should work better?</h2><p>A repetitive task, disconnected tools, a new website, or an AI idea. A clear starting point helps define the right scope.</p></section>`+contactStrip()}
 function profileWork(){
   const fa=document.documentElement.lang==='fa';
   const t=(en,per)=>fa?per:en;
@@ -99,7 +98,6 @@ function profileWork(){
     </div>
   </div>`;
 }
-function profileNotes(){return hero('PERSPECTIVES / AI & SYSTEMS','Think clearly.<br><span>Build deliberately.</span>','The principles behind my approach to AI, automation, and digital experiences.')+`<section class="journal-list">${[['AI FOR BUSINESS','Start with the process.','A useful AI system begins with a defined need: what should improve, who will use it, and where human judgment belongs.'],['AUTOMATION DESIGN','Connect with intention.','Mapping inputs, handoffs, and exceptions helps turn a collection of tools into a coherent workflow.'],['WEB EXPERIENCES','Make the next step clear.','A website should help people understand the offer and take a useful next step. Design and automation should support that journey.']].map(x=>`<article class="journal-row"><span>${x[0]}</span><div><h2>${x[1]}</h2><p>${x[2]}</p></div></article>`).join('')}</section>`+contactStrip()}
 function profileContact(){
   const fa=document.documentElement.lang==='fa';
   const t=(en,per)=>fa?per:en;

@@ -14,6 +14,8 @@ const textLimits = {title:160, summary:600, body:16000, coverAlt:240, category:7
 const translatedFields = ['title', 'summary', 'body', 'coverAlt', 'seoTitle', 'seoDescription', 'planNotes'];
 const editorialTextLimits = {role:160, client:160, actionLabel:80};
 const jsonLimit = 256 * 1024;
+// Match the private editor's expanded limit for all seven editorial languages.
+const editorialJsonLimit = 768 * 1024;
 const mediaLimit = 5 * 1024 * 1024;
 const encoder = new TextEncoder();
 const immutable = 'public, max-age=31536000, immutable';
@@ -77,12 +79,15 @@ async function readJson(request) {
   if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type') ?? '')) {
     throw new RequestError('Expected JSON content.', 415);
   }
-  const bytes = await readBytes(request, jsonLimit);
+  const bytes = await readBytes(request, editorialJsonLimit);
+  let input;
   try {
-    return JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(bytes));
+    input = JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(bytes));
   } catch {
     throw new RequestError('Invalid JSON content.');
   }
+  if (bytes.length > jsonLimit && !editorialKinds.has(input?.kind)) throw new RequestError('Request is too large.', 413);
+  return input;
 }
 
 function record(value) {

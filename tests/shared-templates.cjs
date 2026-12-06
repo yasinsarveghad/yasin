@@ -45,6 +45,7 @@ test('localized Home uses the exact approved Framer shell and early locale metad
   assert.match(html, /<section id="tecreate-hero"[\s\S]*?<h1>Other text<\/h1>[\s\S]*?<\/section>\s*<div id="main"/);
   assert.doesNotMatch(html, /welcome-signature\.(?:js|css)/);
   assert.doesNotMatch(html, retiredHomeSections);
+  assert.doesNotMatch(html, /id="__framer-badge-container"/);
   assert.ok(html.includes(`rel="canonical" href="${href}"`));
   assert.doesNotMatch(html, /<script src="\/locales\/regional\.mjs"/);
 });
@@ -70,9 +71,10 @@ test('public Home has no original template claims before JavaScript runs', async
 });
 
 test('Home hydration omits the same seven retired sections as the initial document', () => {
-  const runtime = 'kaviyan-concept/runtime/portfolio-home-page.mjs';
   for (const base of [join(__dirname, '..'), join(__dirname, '../dist')]) {
-    assert.doesNotMatch(readFileSync(join(base, runtime), 'utf8'), retiredHomeHydration, runtime);
+    const runtime = join(base, 'kaviyan-concept/runtime');
+    assert.doesNotMatch(readFileSync(join(runtime, 'portfolio-home-page.mjs'), 'utf8'), retiredHomeHydration);
+    assert.doesNotMatch(readFileSync(join(runtime, 'portfolio-home.mjs'), 'utf8'), /__framer-badge-container/);
   }
 });
 

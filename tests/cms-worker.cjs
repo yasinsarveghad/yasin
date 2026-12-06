@@ -153,6 +153,26 @@ test('editorial records publish by kind, validate dates and links, and project o
   assert.equal((await (await request('/cms/content')).json()).items.length, 2);
 });
 
+test('editorial publishing accepts full multilingual text while keeping JSON upload limits', async t => {
+  const {request,sqlite} = await setup();
+  t.after(() => sqlite.close());
+  const translation = {
+    title:'文'.repeat(160), body:'文'.repeat(16000), summary:'文'.repeat(600),
+    planNotes:'文'.repeat(3000), includes:Array(30).fill('文'.repeat(240)),
+    tags:Array(12).fill('文'.repeat(80)),
+  };
+  const localizations = Object.fromEntries(['fa','es','de','ar','zh-cn','zh-tw'].map(locale => [locale,translation]));
+  const record = {kind:'articles',slug:'multilingual',revision:1,operation:'publish',data:{...translation,localizations}};
+  const payload = JSON.stringify(record);
+  assert.ok(Buffer.byteLength(payload) > 512 * 1024);
+  assert.equal((await request('/cms/content',put(payload))).status,200);
+  const stored = JSON.parse(sqlite.prepare('SELECT data FROM cms_editorial_published WHERE slug=?').get(record.slug).data);
+  assert.equal(stored.body,translation.body);
+  assert.deepEqual(stored.localizations,localizations);
+  assert.equal((await request('/cms/content',put(JSON.stringify({...record,padding:'a'.repeat(768 * 1024)})))).status,413);
+  assert.equal((await request('/cms/content',put(publication(1,{title:'Product',padding:'a'.repeat(256 * 1024)})))).status,413);
+});
+
 test('public media requires matching raster type and its address remains immutable', async () => {
   const {request, sqlite, objects} = await setup();
   const path = '/cms/media/' + mediaId;

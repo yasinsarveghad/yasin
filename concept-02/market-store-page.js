@@ -13,7 +13,8 @@
   const categories = {service: 'Service', saas: 'SaaS', 'e-commerce': 'E-Commerce', free: 'Free'};
   const filter = params.get('category');
   const category = Object.hasOwn(categories, filter) ? categories[filter] :
-    regional && /^[0-2]$/.test(filter) ? ['E-Commerce', 'Service', 'SaaS'][filter] : undefined;
+    regional && /^[0-2]$/.test(filter) ? ['E-Commerce', 'Service', 'SaaS'][filter] :
+    filter && /^[a-z0-9][a-z0-9-]{0,62}$/.test(filter) ? filter : undefined;
   if (!regional) {
     let language = requested;
     try {

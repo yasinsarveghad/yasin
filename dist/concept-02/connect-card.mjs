@@ -118,7 +118,7 @@ function mount(card) {
       const state = {key, container, failed: false, hidden: true};
       slot.replaceChildren(container);
       slot.hidden = true;
-      state.promise = (intake ?? import('./intake.mjs?v=2')).then(module => module.mountOrderQuestions(container, {...item, language: language()}))
+      state.promise = (intake ?? import('./intake.mjs?v=3')).then(module => module.mountOrderQuestions(container, {...item, language: language()}))
         .then(configuration => {
           state.hidden = !container.childNodes.length;
           if (container.parentNode) container.parentNode.hidden = state.hidden;
@@ -379,7 +379,7 @@ function mount(card) {
     controls.forEach(control => { control.disabled = true; });
     submitLabel.textContent = intakeText('sending');
     status.textContent = '';
-    const intake = import('./intake.mjs?v=2');
+    const intake = import('./intake.mjs?v=3');
     const configuredQuestions = connectQuestions(intake);
     try {
       const {submitIntake} = await intake;

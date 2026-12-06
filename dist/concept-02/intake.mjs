@@ -59,8 +59,8 @@ export class IntakeError extends Error {
 }
 
 export async function mountOrderQuestions(container, {kind,slug = '',language = 'en'}) {
-  let {revision,settings} = await ready;
-  if (snapshot.revision !== revision) ({revision,settings} = snapshot);
+  await ready;
+  const {revision,settings} = snapshot;
   const form = effectiveOrderForm({settings}, kind, slug);
   const categoryId = kind === 'product' ? settings.productCategories?.[slug] ?? '' : undefined;
   const context = {configurationRevision:revision, ...(categoryId !== undefined ? {categoryId} : {})};

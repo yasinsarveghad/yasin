@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const {once} = require('node:events');
 const test = require('node:test');
 
 test('order requests share an in-flight send, reuse a key after failure, and start a new intent after confirmation', async t => {
@@ -38,4 +39,42 @@ test('order requests share an in-flight send, reuse a key after failure, and sta
   assert.equal(JSON.parse(requests[1].body).configurationRevision,4);
   await submitIntake(payload);
   assert.notEqual(requests[2].key,requests[1].key);
+});
+
+test('a refreshed order form uses the current product category even when settings revision is unchanged', async t => {
+  const originalFetch = globalThis.fetch;
+  const originalWindow = globalThis.window;
+  t.after(() => {globalThis.fetch = originalFetch; globalThis.window = originalWindow;});
+  globalThis.window = new EventTarget();
+  let categoryId = 'templates';
+  const revision = 3;
+  globalThis.fetch = async path => path.endsWith('/config') ? Response.json({revision, settings:{
+    categories:[],
+    productCategories:{website:categoryId},
+    forms:{
+      'product-category:templates':{enabled:true,questions:[]},
+      'product-category:software':{enabled:false,questions:[]},
+    },
+  }}) : Response.json({code:'configuration_changed'},{status:409});
+
+  const {mountOrderQuestions, submitIntake} = await import('../concept-02/intake.mjs?category-refresh');
+  const container = {
+    ownerDocument:{getElementById:()=>({})},
+    dataset:{},
+    querySelectorAll:()=>[],
+    replaceChildren(){},
+  };
+  const context = {kind:'product',slug:'website'};
+  const original = await mountOrderQuestions(container, context);
+  assert.equal(original.enabled,true);
+  assert.equal(original.collect().categoryId,'templates');
+
+  categoryId = 'software';
+  const updated = once(window,'yasin-intake-config-change');
+  await assert.rejects(submitIntake({...context,...original.collect(),sourcePath:'/templates/website/',locale:'en'}),
+    error => error.code === 'configuration_changed');
+  await updated;
+  const current = await mountOrderQuestions(container, context);
+  assert.equal(current.enabled,false);
+  assert.deepEqual(current.collect(),{answers:{},configurationRevision:revision,categoryId:'software'});
 });
