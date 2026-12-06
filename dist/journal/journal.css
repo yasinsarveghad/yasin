@@ -104,14 +104,13 @@ html[data-theme="dark"] .journal-badge img { filter: invert(1); }
 .journal-section-heading { width: min(910px, 100%); margin: 0 auto clamp(34px, 6vw, 90px); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 5vw, 76px); }
 .journal-section-heading h2, .journal-editorial h2 { font-size: clamp(33px, 4vw, 55px); }
 .journal-section-heading p { font-size: 17px; max-width: 380px; }
-.journal-text-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; font-weight: 650; }
-.journal-text-link span { display: grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; color: var(--journal-bg); background: var(--journal-ink); font-size: 13px; transition: transform .28s; }
+.journal-back-icon { flex: none; margin-inline-end: .5em; }
+:dir(rtl) > .journal-back-icon { transform: scaleX(-1); }
 .journal-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 3vw, 42px); }
 .journal-grid > :nth-child(2) { --step: 1; }
 .journal-grid > :nth-child(3) { --step: 2; }
 .journal-topics { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
-.journal-topics a { padding: 10px 17px; background: var(--journal-card); border: 1px solid var(--journal-line); border-radius: 100px; }
-.journal-topics a:hover { background: var(--journal-soft); }
+.journal-topics .entry-contact[aria-current="page"] { --connect-rest: var(--journal-soft); }
 .journal-editorial { width: min(1188px, calc(100% - 48px)); margin: clamp(76px, 10vw, 145px) auto; text-align: center; padding: clamp(42px, 8vw, 105px) 24px; background: var(--journal-soft); border: 1px solid var(--journal-line); border-radius: 24px; }
 .journal-editorial h2 { max-width: 720px; margin: 18px auto; }
 .journal-archive { min-height: 440px; gap: 24px; padding-bottom: 50px; }
@@ -133,7 +132,6 @@ html[data-theme="dark"] .journal-badge img { filter: invert(1); }
 @media (hover: hover) {
   .journal-card:has(a:hover) { border-color: color-mix(in srgb, var(--journal-ink) 18%, var(--journal-line)); box-shadow: 0 16px 40px rgb(18 32 45 / 9%); }
   .journal-card a:hover img { transform: scale(1.045); }
-  .journal-text-link:hover span { transform: translateX(3px); }
 }
 @media (max-width: 850px) {
   .journal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -166,13 +164,11 @@ html[data-theme="dark"] .journal-badge img { filter: invert(1); }
 }
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }
-  .journal-main *, .journal-main *::before, .journal-main *::after { transition: none !important; }
+  .journal-main *, .journal-main *::before, .journal-main *::after, .journal-action { transition: none !important; }
 }
 @media (max-width: 809px) {
   .journal-main [data-enter] { animation: none; }
 }
-.journal-topics a[aria-current="page"] { color: var(--journal-bg); background: var(--journal-ink); border-color: var(--journal-ink); }
-
 .journal-home .journal-section .journal-card,
 .journal-home .journal-editorial {
   border:0;
@@ -182,12 +178,20 @@ html[data-theme="dark"] .journal-badge img { filter: invert(1); }
 [data-theme=dark] .journal-home :is(.journal-section .journal-card,.journal-editorial) {
   box-shadow:0 4px 12px rgb(0 0 0 / 19%),0 16px 30px -16px rgb(0 0 0 / 45%);
 }
-.journal-main .journal-action {
-  --entry-store:var(--journal-card);
-  --entry-ink:var(--journal-ink);
-  margin-block-start:16px;
-  font-weight:550;
+.journal-action {
+  --entry-store: var(--journal-card, var(--cms-surface, Canvas));
+  --entry-ink: var(--journal-ink, var(--cms-ink, CanvasText));
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  font-size: .9375rem;
+  font-weight: 500;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  text-decoration: none;
 }
+.journal-action.entry-contact, .journal-action.entry-store { white-space: normal; }
+.journal-action > span:last-child { min-inline-size: 0; }
+.journal-section-heading .journal-action { margin-block-start: 16px; }
 @media (hover:hover) and (pointer:fine) {
   .journal-home .journal-section .journal-card:has(a:hover) {
     box-shadow:0 6px 14px rgb(18 32 45 / 8%),0 18px 35px -15px rgb(18 32 45 / 24%);

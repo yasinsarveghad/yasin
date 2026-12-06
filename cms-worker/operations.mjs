@@ -15,10 +15,13 @@ const defaultSettings = {
   assignments:{},
   forms:{product:{enabled:true, questions:[]}, service:{enabled:true, questions:[]}},
 };
-const stockProducts = [
-  'aspectly-pro', 'shoply-pro', 'coachly', 'mindspring', 'eldaro', 'storlypro-premium',
-  'avelio-premium', 'avelio', 'yogast', 'coachlypro', 'storlypro', 'marketlypro',
-];
+const stockProducts = new Map([
+  ['aspectly-pro',['e-commerce',19]], ['shoply-pro',['e-commerce',19]],
+  ['coachly',['service',19]], ['mindspring',['saas',59]], ['eldaro',['service',59]],
+  ['storlypro-premium',['e-commerce',59]], ['avelio-premium',['service',19]],
+  ['avelio',['saas',59]], ['yogast',['service',59]], ['coachlypro',['service',59]],
+  ['storlypro',['e-commerce',19]], ['marketlypro',['saas',0]],
+]);
 const stockServices = [
   'websites', 'interface-design', 'ai-systems', 'dashboards', 'software',
   'mobile-apps', 'motion', 'automation', 'technical-support', 'consulting',
@@ -30,7 +33,8 @@ const detailLimits = {
   situation:2400, outcome:2400, features:400,
   delivery:8, brandCategory:32, brandCountry:2, brandSize:12, brandGoal:8, brandPages:200,
   brandAssetsStatus:8, brandAudience:140, brandColors:1200, brandFont:80, brandScope:8,
-  layout:5, density:8, showProducts:8, headline:70, cta:24,
+  layout:5, density:8, showProducts:8, headline:70, cta:24, brandNotes:1200,
+  storeName:40, themeColor:7, themeFont:20,
 };
 const bodyLimit = 160 * 1024;
 const settingsBodyLimit = 768 * 1024;
@@ -157,7 +161,9 @@ function cleanSettings(value) {
   if (forms.length > 100) invalid('forms');
   const byForm = {...defaultSettings.forms, ...Object.fromEntries(forms.map(([id, form]) => {
     const [kind, source, ...suffix] = id.split(':');
-    if (!['product', 'service'].includes(kind) || suffix.length || source !== undefined && !slugPattern.test(source)) invalid('form ID');
+    const itemScope = ['product', 'service'].includes(kind) && (source === undefined || slugPattern.test(source));
+    const categoryScope = kind === 'product-category' && categoryIDs.has(source);
+    if (suffix.length || !(itemScope || categoryScope)) invalid('form ID');
     object(form, 'form');
     const questions = distinct(array(form.questions, 12, 'questions').map(question => {
       object(question, 'question');
@@ -178,16 +184,34 @@ async function readSettings(db) {
 }
 
 async function publicCatalog(db) {
-  const visible = {product:new Set(stockProducts), service:new Set(stockServices)};
+  const visible = {product:new Set(stockProducts.keys()), service:new Set(stockServices)};
+  const productData = new Map();
   const {results} = await db.prepare(
-    "SELECT kind, slug, json_extract(data, '$.enabled') AS enabled FROM cms_published WHERE kind IN ('products', 'services') AND data IS NOT NULL",
+    "SELECT kind, slug, json_extract(data, '$.enabled') AS enabled, " +
+    "json_extract(data, '$.category') AS category, json_extract(data, '$.price') AS price " +
+    "FROM cms_published WHERE kind IN ('products', 'services') AND data IS NOT NULL",
   ).all();
-  for (const {kind, slug:recordSlug, enabled} of results) {
+  for (const {kind, slug:recordSlug, enabled, category, price} of results) {
     const records = visible[kind === 'products' ? 'product' : 'service'];
     if (enabled === 0) records.delete(recordSlug);
-    else records.add(recordSlug);
+    else {
+      records.add(recordSlug);
+      if (kind === 'products') productData.set(recordSlug,{category,price});
+    }
   }
-  return visible;
+  return {...visible, productData};
+}
+
+function productCategory(settings, available, id) {
+  const savedCategory = available.productData.get(id)?.category;
+  const active = settings.categories.filter(category => category.active);
+  const exact = active.find(category => category.id === savedCategory);
+  if (exact) return exact;
+  const assigned = active.find(category => category.id === settings.assignments[id]?.categoryId);
+  if (assigned) return assigned;
+  const legacy = typeof savedCategory === 'string' ? savedCategory.toLowerCase() : '';
+  return active.find(category => category.id === legacy || category.label.toLowerCase() === legacy) ??
+    active.find(category => category.id === stockProducts.get(id)?.[0]);
 }
 
 function publicSettings(settings, available) {
@@ -196,11 +220,14 @@ function publicSettings(settings, available) {
   const assignments = Object.fromEntries(Object.entries(settings.assignments)
     .filter(([id, assignment]) => available.product.has(id) && (active.has(assignment.categoryId) || assignment.type))
     .map(([id, assignment]) => [id, active.has(assignment.categoryId) ? assignment : {categoryId:'',type:assignment.type}]));
+  const productCategories = Object.fromEntries([...available.product]
+    .map(id => [id,productCategory(settings, available, id)?.id]).filter(([, category]) => category));
   const forms = Object.fromEntries(Object.entries(settings.forms).filter(([id]) => {
     const [kind, source] = id.split(':');
+    if (kind === 'product-category') return active.has(source);
     return !source || available[kind].has(source);
   }));
-  return {categories, assignments, forms};
+  return {categories, assignments, forms, productCategories};
 }
 
 async function addrFingerprint(value) {
@@ -290,11 +317,12 @@ function normalizedAnswers(input) {
   return distinct(records, 'answer IDs').sort((left, right) => left.id.localeCompare(right.id));
 }
 
-function answersFor(answers, settings, {kind, slug, locale}, enforce = true) {
+function answersFor(answers, settings, {kind, slug, locale}, enforce = true, categoryId = '') {
   const base = settings.forms[kind], override = slug && settings.forms[kind + ':' + slug];
-  const enabled = base?.enabled !== false && override?.enabled !== false;
+  const category = categoryId && settings.forms['product-category:' + categoryId];
+  const enabled = base?.enabled !== false && category?.enabled !== false && override?.enabled !== false;
   if (enforce && !enabled) throw new OperationsError('Requests for this item are paused.', 409, 'form_unavailable');
-  const questions = override?.questions ?? base?.questions ?? [];
+  const questions = override?.questions ?? category?.questions ?? base?.questions ?? [];
   const submitted = new Map(answers.map(({id, value}) => [id, value]));
   if (answers.some(answer => !questions.some(question => question.id === answer.id))) invalid('additional answers');
   const language = locale.toLowerCase().split('-')[0];
@@ -337,6 +365,19 @@ function cleanIntake(input) {
     locale:safeLocale(input.locale), sourcePath:sourcePath(input.sourcePath),
     details:cleanDetails(input.details), answers:normalizedAnswers(input.answers),
   };
+}
+
+function addProductContext(intake, available, category) {
+  const {license, setup, brandName} = intake.details;
+  if ((setup !== undefined || license !== undefined) &&
+    (!['brand', 'self'].includes(setup) || !['personal','studio'].includes(license))) invalid('license or setup');
+  if (setup === 'brand' && (typeof brandName !== 'string' || !brandName)) invalid('brand name');
+  if (category) intake.details.productCategory = category.label;
+  const published = available.productData.get(intake.slug)?.price;
+  const base = typeof published === 'number' && Number.isFinite(published) && published >= 0 ? published : stockProducts.get(intake.slug)?.[1];
+  if (typeof base === 'number') {
+    intake.details.priceAtRequest = {amount:Math.round((base + (license === 'studio' ? 40 : 0)) * 100) / 100,currency:'USD'};
+  }
 }
 
 function date(value) {
@@ -460,10 +501,16 @@ async function recordIntake(request, env, url) {
 
   let revision = null;
   if (intake.kind !== 'message') {
+    if (!intake.slug) invalid('item');
     const [snapshot, available] = await Promise.all([readSettings(env.DB), publicCatalog(env.DB)]);
-    if (intake.slug && !available[intake.kind].has(intake.slug)) throw new OperationsError('This item is unavailable.', 404, 'item_unavailable');
+    if (!available[intake.kind].has(intake.slug)) throw new OperationsError('This item is unavailable.', 404, 'item_unavailable');
     configurationsMatch(validRevision(input.configurationRevision, false), snapshot.revision);
-    intake.answers = answersFor(intake.answers, snapshot.settings, intake);
+    const category = intake.kind === 'product' ? productCategory(snapshot.settings, available, intake.slug) : undefined;
+    if (intake.kind === 'product' && Object.hasOwn(input, 'categoryId') && input.categoryId !== (category?.id ?? '')) {
+      throw new OperationsError('The product category changed. Review the form and try again.', 409, 'configuration_changed');
+    }
+    intake.answers = answersFor(intake.answers, snapshot.settings, intake, true, category?.id);
+    if (intake.kind === 'product') addProductContext(intake, available, category);
     revision = snapshot.revision;
   } else if (intake.answers.length) {
     invalid('additional answers');
@@ -491,8 +538,9 @@ async function manualCreate(request, db) {
   const prior = await replay(db, key, fingerprint);
   if (prior) return json({item:toItem(prior)});
   if (intake.answers.length) {
-    const {settings} = await readSettings(db);
-    intake.answers = answersFor(intake.answers, settings, intake, false);
+    const [{settings}, available] = await Promise.all([readSettings(db), publicCatalog(db)]);
+    const category = intake.kind === 'product' ? productCategory(settings, available, intake.slug) : undefined;
+    intake.answers = answersFor(intake.answers, settings, intake, false, category?.id);
   }
   const created = await addItem(db, intake, tracking, key, fingerprint);
   return json({item:toItem(created.row)}, created.created ? 201 : 200);
@@ -568,6 +616,9 @@ async function singleItem(request, db, id) {
   const address = Object.hasOwn(input, 'email') ? email(input.email) : item.email;
   const message = Object.hasOwn(input, 'message') ? text(input.message, 6000, 'message', {required:true, multiline:true}) : item.message;
   const details = Object.hasOwn(input, 'details') ? cleanDetails(input.details) : item.details;
+  for (const key of ['productCategory','priceAtRequest']) {
+    if (Object.hasOwn(item.details,key)) details[key] = item.details[key];
+  }
   const result = await db.prepare(
     'UPDATE cms_operations SET name = ?, email = ?, message = ?, details = ?, status = ?, notes = ?, quote = ?, ' +
     'due_date = ?, payment_status = ?, updated_at = ?, revision = revision + 1 WHERE id = ? AND revision = ?',

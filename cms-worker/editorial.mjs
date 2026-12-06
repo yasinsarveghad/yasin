@@ -106,8 +106,118 @@ function inline(value, page) {
   return output + escape(value.slice(offset));
 }
 
+const articleSpans = /`(?<code>[^`\n]+)`|\[(?<label>[^\]\n]+)\]\((?<target>(?:[^\s()<>]|\([^()\s<>]*\))+)\)|\*\*(?<strong>[^*\n]+)\*\*|\*(?<emphasis>[^*\n]+)\*/g;
+const articleImage = /^!\[([^\]\n]*)\]\((\S+)\)$/;
+const articleFence = /^```([a-z0-9_+-]{1,24})?$/i;
+const mediaFile = '[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\\.(?:webp|png|jpg|gif|avif)';
+const localImageFile = new RegExp('^/(?:cms/)?media/(' + mediaFile + ')$');
+const approvedAsset = /^\/(?:concept-02|guides|work|journal|sidefolio|assets|templates|design-system)\//;
+const tableLabel = {en:'Table', fa:'جدول', es:'Tabla', de:'Tabelle', ar:'جدول', 'zh-cn':'表格', 'zh-tw':'表格'};
+
+function articleInline(value, page) {
+  let output = '', offset = 0;
+  for (const match of value.matchAll(articleSpans)) {
+    const {code, label, target, strong, emphasis} = match.groups;
+    output += escape(value.slice(offset, match.index));
+    if (code) output += '<code>' + escape(code) + '</code>';
+    else if (label) {
+      const href = safeLink(target, page);
+      output += href ? '<a href="' + escape(href) + '">' + escape(label) + '</a>' : escape(label);
+    } else if (strong) output += '<strong>' + escape(strong) + '</strong>';
+    else output += '<em>' + escape(emphasis) + '</em>';
+    offset = match.index + match[0].length;
+  }
+  return output + escape(value.slice(offset));
+}
+
+function inlineImageSource(source, page) {
+  const href = safeLink(source, page);
+  if (!href || href.startsWith('#') || !source.startsWith('/') && !/^https:\/\//i.test(source)) return '';
+  if (/^https:\/\//i.test(href)) return href;
+  const path = new URL(href, publicOrigin).pathname;
+  const file = localImageFile.exec(path)?.[1];
+  if (file) return '/cms/media/' + file;
+  return approvedAsset.test(path) ? href : '';
+}
+
+function tableCells(line = '') {
+  if (!line.startsWith('|') || !line.endsWith('|') || line.length < 3) return [];
+  return line.slice(1, -1).split(/(?<!\\)\|/).map(cell => cell.trim().replace(/\\\|/g, '|'));
+}
+
+function articleRichText(value, page) {
+  const lines = value.split(/\r?\n/);
+  const output = [];
+  let paragraph = [];
+  function flush() {
+    if (paragraph.length) output.push('<p>' + articleInline(paragraph.join(' '), page) + '</p>');
+    paragraph = [];
+  }
+  const wrap = (tag, content) => '<' + tag + '>' + articleInline(content, page) + '</' + tag + '>';
+  const listItem = line => /^(?:([-*])|(\d{1,9})[.)])\s+(.+)$/.exec(line.trim());
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    const heading = /^(#{2,3})\s+(.+)$/.exec(line);
+    const fence = articleFence.exec(line);
+    const image = articleImage.exec(line);
+    const list = listItem(line);
+    const columns = tableCells(line);
+    const divider = columns.length && tableCells(lines[i + 1]?.trim());
+    if (!line) flush();
+    else if (heading) {
+      flush();
+      output.push(wrap('h' + heading[1].length, heading[2]));
+    } else if (fence) {
+      flush();
+      const code = [];
+      while (++i < lines.length && lines[i].trim() !== '```') code.push(lines[i]);
+      const locale = fence[1] ? ' class="language-' + escape(fence[1].toLowerCase()) + '"' : '';
+      output.push('<pre dir="ltr" tabindex="0"><code' + locale + '>' + escape(code.join('\n')) + '</code></pre>');
+    } else if (image) {
+      flush();
+      const src = inlineImageSource(image[2], page);
+      if (src) output.push('<figure class="cms-editorial-image cms-article-inline-image"><img src="' + escape(src) +
+        '" alt="' + escape(image[1]) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer"></figure>');
+      else if (image[1]) output.push('<p>' + escape(image[1]) + '</p>');
+    } else if (/^>(?:\s|$)/.test(line)) {
+      flush();
+      const quote = [line.slice(1).trim()];
+      while (/^\s*>(?:\s|$)/.test(lines[i + 1] ?? '')) quote.push(lines[++i].trim().slice(1).trim());
+      const paragraphs = quote.join('\n').split(/\n{2,}/).filter(nonempty).map(text => wrap('p', text.replaceAll('\n', ' ')));
+      output.push('<blockquote>' + paragraphs.join('') + '</blockquote>');
+    } else if (list) {
+      flush();
+      const ordered = Boolean(list[2]), tag = ordered ? 'ol' : 'ul';
+      const start = ordered && Number(list[2]) !== 1 ? ' start="' + Number(list[2]) + '"' : '';
+      const items = [list[3]];
+      for (let next = listItem(lines[i + 1] ?? ''); next && Boolean(next[2]) === ordered; next = listItem(lines[i + 1] ?? '')) {
+        items.push(next[3]);
+        i++;
+      }
+      output.push('<' + tag + start + '>' + items.map(item => wrap('li', item)).join('') + '</' + tag + '>');
+    } else if (divider && divider.length === columns.length && divider.every(cell => /^:?-{3,}:?$/.test(cell))) {
+      flush();
+      i++;
+      const rows = [];
+      for (let cells = tableCells(lines[i + 1]?.trim()); cells.length === columns.length; cells = tableCells(lines[i + 1]?.trim())) {
+        rows.push('<tr>' + cells.map(cell => wrap('td', cell)).join('') + '</tr>');
+        i++;
+      }
+      const header = columns.map(column => '<th scope="col">' + articleInline(column, page) + '</th>').join('');
+      output.push('<div class="cms-article-table" role="region" aria-label="' + (tableLabel[page.lang] || tableLabel.en) +
+        '" tabindex="0"><table><thead><tr>' + header + '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>');
+    } else if (/^---+$/.test(line)) {
+      flush();
+      output.push('<hr>');
+    } else paragraph.push(line);
+  }
+  flush();
+  return output.join('\n');
+}
+
 export function editorialRichText(value, page, heading = 'h2') {
   if (!nonempty(value)) return '';
+  if (page.kind === 'articles') return articleRichText(value, page);
   const output = [];
   let paragraph = [];
   let items = [];
@@ -170,7 +280,8 @@ function galleryMarkup(gallery, page) {
 function actionMarkup(data, page) {
   if (!nonempty(data.actionLabel)) return '';
   const href = safeLink(data.actionUrl, page);
-  return href ? '<p class="cms-editorial-action"><a class="entry-store market-glass-surface" href="' + escape(href) + '">' + escape(data.actionLabel) + '</a></p>' : '';
+  const attributes = page.kind === 'articles' ? ' journal-action" data-journal-glass-action' : '"';
+  return href ? '<p class="cms-editorial-action"><a class="entry-store market-glass-surface' + attributes + ' href="' + escape(href) + '">' + escape(data.actionLabel) + '</a></p>' : '';
 }
 
 function factsMarkup(data, page) {
@@ -193,6 +304,19 @@ const extraStyles = '.cms-editorial-extra{max-inline-size:min(100%,75rem);margin
   '.cms-editorial-facts{display:flex;flex-wrap:wrap;gap:1rem 2rem;margin-block:1.2rem 0}.cms-editorial-facts dt{font-size:.875rem;opacity:.72}.cms-editorial-facts dd{margin:0;font-weight:550}' +
   '.cms-editorial-action{margin-block-start:2rem}.cms-editorial-action a{display:inline-flex;align-items:center;min-block-size:44px;border-radius:100px;padding:.65rem 1.15rem;font-weight:600}' +
   '.cms-editorial-date{font-size:.9rem;opacity:.75}.cms-editorial-extra:has(>.cms-editorial-cover)>.cms-editorial-copy{margin-block-start:2rem}';
+
+const articleStyles = '.cms-editorial-copy ol{padding-inline-start:1.45em}.cms-editorial-copy li+li{margin-block-start:.3em}' +
+  '.cms-editorial-copy blockquote{margin-inline:0;padding-inline:1.2em;border-inline-start:.18em solid currentColor}' +
+  '.cms-editorial-copy blockquote p{margin-block:.65em}.cms-editorial-copy code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88em}' +
+  '.cms-editorial-copy :not(pre)>code{border-radius:.35rem;padding:.1em .28em;background:color-mix(in srgb,currentColor 8%,transparent)}' +
+  '.cms-editorial-copy pre,.cms-article-table{max-inline-size:100%;overflow-x:auto;border-radius:.85rem;background:color-mix(in srgb,currentColor 6%,transparent)}' +
+  '.cms-editorial-copy pre{padding:1em;white-space:pre;overflow-wrap:normal;line-height:1.55}' +
+  '.cms-editorial-copy pre:focus-visible,.cms-article-table:focus-visible{outline:2px solid #3478f6;outline-offset:3px}' +
+  '.cms-article-table table{inline-size:100%;border-collapse:collapse;line-height:1.45}' +
+  '.cms-article-table :is(th,td){padding:.65em .85em;text-align:start;vertical-align:top;min-inline-size:7em}' +
+  '.cms-article-table :is(th,tr+tr>td){border-block-end:1px solid color-mix(in srgb,currentColor 14%,transparent)}' +
+  '.cms-editorial-copy .cms-article-inline-image{margin-block:1.35em}.cms-article-inline-image img{aspect-ratio:auto;object-fit:contain}' +
+  '.cms-editorial-copy hr{border:0;border-block-start:1px solid color-mix(in srgb,currentColor 20%,transparent)}';
 
 const fullStyles = '.cms-editorial-page{--cms-ink:#1d1d1f;--cms-muted:#515158;--cms-paper:#f6f6f8;--cms-surface:#e9e9ee;margin:0;background:var(--cms-paper);color:var(--cms-ink);font:400 1rem/1.5 "Site SF",system-ui,sans-serif}' +
   'html[data-theme=dark] .cms-editorial-page{--cms-ink:#f4f4f5;--cms-muted:#aeafb7;--cms-paper:#1c1c1e;--cms-surface:#303034}' +
@@ -329,7 +453,7 @@ function rewriteExisting(asset, data, page, head) {
   if (title || extras || copy.body && !guide || date || tags) {
     rewriter.on('head', {element(element) {
       if (title) element.append('<script>if(window.PortfolioRegional)window.PortfolioRegional.title=' + safeJson(title) + ';</script>', publicHead);
-      if (extras || copy.body && !guide || date || tags) element.append('<style>' + extraStyles + '</style>', publicHead);
+      if (extras || copy.body && !guide || date || tags) element.append('<style>' + extraStyles + (journal && copy.body ? articleStyles : '') + '</style>', publicHead);
     }});
   }
   if (nonempty(copy.title)) {
@@ -409,6 +533,7 @@ function languageAlternates(page, data) {
 
 function newDocument(data, page, disabled = false) {
   const ui = localUI[page.lang];
+  const journal = page.kind === 'articles';
   const copies = copyFor(data, page.lang, false);
   const links = languageAlternates(page, data);
   const bodyLanguage = links.some(([, , lang]) => lang === page.lang) ? page.lang : 'en';
@@ -445,17 +570,19 @@ function newDocument(data, page, disabled = false) {
       '<script type="application/ld+json">' + safeJson(schema) + '</script>') +
     '<link rel="icon" type="image/svg+xml" href="/concept-02/favicon/favicon.svg?v=yasin-4">' +
     '<link rel="apple-touch-icon" href="/concept-02/favicon/favicon-light-180.png?v=yasin-4">' +
-    '<link rel="stylesheet" href="/locales/regional.css"><link rel="stylesheet" href="/concept-02/entry-navigation.css?v=16">' +
-    '<style>' + extraStyles + fullStyles + '</style><script defer src="/kaviyan-concept/appearance.js?v=mobile-ready-222"></script>' +
+    '<link rel="stylesheet" href="/locales/regional.css"><link rel="stylesheet" href="/concept-02/entry-navigation.css?v=' + (journal ? '21' : '16') + '">' +
+    (journal ? '<link rel="stylesheet" href="/journal/journal.css?v=journal-actions-1"><script type="module" src="/journal/journal.mjs?v=journal-actions-1"></script>' : '') +
+    '<style>' + extraStyles + fullStyles + (journal ? articleStyles : '') + '</style><script defer src="/kaviyan-concept/appearance.js?v=mobile-ready-222"></script>' +
     '</head><body class="cms-editorial-page"><a class="cms-editorial-skip" href="#cms-editorial-main">' + escape(ui[6]) + '</a>' +
     '<header class="cms-editorial-bar"><a class="cms-editorial-brand" href="' + escape(sectionPath(page, '')) + '">' +
     '<img src="/concept-02/favicon/favicon.svg?v=yasin-4" alt="" width="30" height="30">' + escape(ui[10]) +
     '</a><nav aria-label="' + escape(ui[0]) + '">' + nav + '</nav></header>' +
     '<main class="cms-editorial-main" id="cms-editorial-main"><article lang="' + languageTag(regions[bodyLanguage][0]) + '" dir="' + direction(bodyLanguage) + '">' +
-    '<header class="cms-editorial-hero"><a href="' + escape(sectionPath(page)) + '">' + escape(category) + '</a><h1>' + escape(visibleTitle) + '</h1>' +
+    '<header class="cms-editorial-hero"><a' + (journal ? ' class="entry-contact entry-contact--standalone journal-action"' : '') +
+    ' href="' + escape(sectionPath(page)) + '">' + escape(category) + '</a><h1>' + escape(visibleTitle) + '</h1>' +
     (!disabled && nonempty(copies.summary) ? '<p class="cms-editorial-lead">' + escape(copies.summary) + '</p>' : '') + content + '</header>' +
     (!disabled ? picture(copies.cover, copies.coverAlt, page, true) +
-      '<div class="cms-editorial-content"><div class="cms-editorial-copy">' + editorialRichText(copies.body, page) + actionMarkup(copies, page) + '</div>' +
+      '<div class="cms-editorial-content"><div class="cms-editorial-copy">' + editorialRichText(copies.body, {...page, lang:bodyLanguage}) + actionMarkup(copies, page) + '</div>' +
       galleryMarkup(copies.gallery, page) + '</div>' : '') + '</article></main>' +
     '<footer class="cms-editorial-bottom">' + languageNav + '</footer></body></html>';
 }

@@ -70,6 +70,22 @@ test('new product is a localized inquiry and published text or media cannot crea
   assert.match(card(item), /By quote/);
 });
 
+test('disabled products disappear from the catalogue and exact CMS category assignments reach the storefront', () => {
+  const {configuredCatalog} = open([
+    {slug:'coachly',title:'Retired stock',enabled:false},
+    {slug:'old-cms',title:'Retired custom product',enabled:false},
+    {slug:'aspectly-pro',title:'Updated product',category:'resume-sites'},
+  ],{revision:2,settings:{
+    categories:[{id:'resume-sites',label:'Résumé sites',active:true}],
+    assignments:{'aspectly-pro':{categoryId:'old',type:'Kit'}},
+    productCategories:{'aspectly-pro':'resume-sites'},
+  }});
+  const catalog = configuredCatalog();
+  assert.equal(catalog.some(item => ['coachly','old-cms'].includes(item.id)),false);
+  assert.equal(catalog.find(item => item.id === 'aspectly-pro').categoryLabel,'Résumé sites');
+  assert.equal(catalog.find(item => item.id === 'aspectly-pro').type,'Kit');
+});
+
 test('active configured categories and product types preserve prices and the legacy category keys', () => {
   const {configuredCatalog, categoryChoices, card} = open([], {revision:2, settings:{
     categories:[

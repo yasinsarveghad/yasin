@@ -102,3 +102,33 @@ test('rich text escapes raw HTML and restricts link schemes', async () => {
   assert.match(body, /<a href="\/services\/">valid<\/a>/);
   assert.equal([...body.matchAll(/<a\b/g)].length,1);
 });
+
+test('published articles render structured prose and safe media while preserving metadata', async () => {
+  const body = [
+    '## Name the result', 'Use **clear language**, *short labels* and `x < y`.', '',
+    '### First example', '2. Plan', '3) Check', '- Share', '',
+    '> One point', '>', '> Another point', '---', '',
+    '```js', 'const text = "<em>escaped</em>";', '![Demo](/cms/media/not-an-image.png)', '```', '',
+    '![A screen](/media/c0d0a8a1-7ac3-4fdb-b497-d73f38e958e5.png)',
+    '![No remote HTTP image](http://example.test/photo.png)',
+    '![No unrelated internal resource](/cms/operations)', '',
+    '| Question | Answer |', '| --- | --- |', '| Time \\| money | [Use the guide](/guides/) |', '',
+    '<iframe>Example</iframe>', '[Bad link](javascript:alert(1))', '[Bad link](//external.example/)',
+  ].join('\n');
+  const {request} = await fixture([{kind:'articles',slug:'formatted',data:{...live, body,
+    actionLabel:'Contact', actionUrl:'/contact/', seoTitle:'Search title'}}]);
+  const html = await (await request('/journal/formatted/')).text();
+  assert.match(html, /<title>Search title<\/title>/);
+  assert.match(html, /<time datetime="2026-12-06">/);
+  assert.match(html, /<h2>Name the result<\/h2>.*<h3>First example<\/h3>/s);
+  assert.match(html, /<strong>clear language<\/strong>, <em>short labels<\/em> and <code>x &lt; y<\/code>/);
+  assert.match(html, /<ol start="2"><li>Plan<\/li><li>Check<\/li><\/ol>\n<ul><li>Share<\/li><\/ul>/);
+  assert.match(html, /<blockquote><p>One point<\/p><p>Another point<\/p><\/blockquote>\n<hr>/);
+  assert.ok(html.includes('<code class="language-js">const text = &quot;&lt;em&gt;escaped&lt;/em&gt;&quot;;\n![Demo](/cms/media/not-an-image.png)</code>'));
+  assert.equal((html.match(/cms-article-inline-image"><img/g) || []).length, 1);
+  assert.match(html, /<img src="\/cms\/media\/c0d0a8a1-7ac3-4fdb-b497-d73f38e958e5\.png" alt="A screen" loading="lazy"/);
+  assert.match(html, /<th scope="col">Question<\/th>.*<td>Time \| money<\/td><td><a href="\/guides\/">Use the guide<\/a>/s);
+  assert.match(html, /&lt;iframe&gt;Example&lt;\/iframe&gt;/);
+  assert.doesNotMatch(html, /<iframe|href="(?:javascript:|\/\/)|src="http:/);
+  assert.match(html, /class="entry-store market-glass-surface journal-action" data-journal-glass-action href="\/contact\/"/);
+});

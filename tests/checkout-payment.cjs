@@ -19,6 +19,7 @@ Object.assign(api.state, {
   brandUrl:'HTTPS://example.test/sample', brandCategory:'retail', brandCountry:'AE',
   brandSize:'2-10', brandGoal:'sales', brandPages:'Shop and FAQ', brandAssetsStatus:'partial',
   brandAudience:'Retail customers', brandColors:'#f0f0f0, F0F0F0, #123456, invalid', brandFont:'Inter',
+  notes:'Please keep the existing menu.\nUse the sample images.',
   brandScope:['identity', 'catalog', 'identity', 'unknown'], layout:'stack', density:'4',
   showProducts:false, headline:'A better shop', cta:'Explore', files:['private.jpg'], logo:'blob:private',
 });
@@ -28,12 +29,16 @@ assert.deepEqual(serializeDetails(), {
   reference:'HTTPS://example.test/sample', brandCategory:'retail', brandCountry:'AE', brandSize:'2-10',
   brandGoal:'sales', brandPages:'Shop and FAQ', brandAssetsStatus:'partial', brandAudience:'Retail customers',
   brandColors:'#F0F0F0, #123456', brandFont:'Inter', brandScope:['identity', 'catalog'],
+  brandNotes:'Please keep the existing menu.\nUse the sample images.',
   layout:'stack', density:4, showProducts:false, headline:'A better shop', cta:'Explore',
 });
 for (const url of ['ftp://example.test', 'https://user:password@example.test', 'https://', 'javascript:void(0)']) {
   api.state.brandUrl = url;
   assert.equal(Object.hasOwn(api.orderDetails(), 'reference'), false);
 }
-Object.assign(api.state, {path:'self', delivery:'standard'});
-assert.deepEqual(serializeDetails(), {license:'studio', setup:'self', delivery:'standard'});
+Object.assign(api.state, {path:'self', name:' Yasin Store ', color:'#0f12ae', font:'Georgia'});
+assert.deepEqual(serializeDetails(), {
+  license:'studio', setup:'self', delivery:'standard', storeName:'Yasin Store', themeColor:'#0F12AE', themeFont:'Georgia',
+  layout:'stack', density:4, showProducts:false, headline:'A better shop', cta:'Explore',
+});
 console.log('PASS product request details retain only selected nonfinancial order fields.');

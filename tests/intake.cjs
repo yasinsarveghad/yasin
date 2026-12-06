@@ -18,6 +18,14 @@ test('order requests share an in-flight send, reuse a key after failure, and sta
   const settings = {forms:{product:{enabled:false,questions:[{id:'purpose'}]},'product:website':{enabled:true,questions:[]}}};
   assert.deepEqual(effectiveOrderForm({settings},'product','website'),{enabled:false,questions:[]});
   assert.deepEqual(effectiveOrderForm({settings},'product','other'),{enabled:false,questions:[{id:'purpose'}]});
+  const categorySettings = {productCategories:{website:'templates'},forms:{
+    product:{enabled:true,questions:[{id:'all'}]},'product-category:templates':{enabled:true,questions:[{id:'pages'}]},
+  }};
+  assert.deepEqual(effectiveOrderForm({settings:categorySettings},'product','website'),{enabled:true,questions:[{id:'pages'}]});
+  categorySettings.forms['product:website'] = {enabled:true,questions:[{id:'custom'}]};
+  assert.deepEqual(effectiveOrderForm({settings:categorySettings},'product','website'),{enabled:true,questions:[{id:'custom'}]});
+  categorySettings.forms['product-category:templates'].enabled = false;
+  assert.deepEqual(effectiveOrderForm({settings:categorySettings},'product','website'),{enabled:false,questions:[{id:'custom'}]});
   const payload = {kind:'product',name:'Example',email:'test@example.test',slug:'example',sourcePath:'/templates/example/',locale:'en',details:{setup:'self',license:'studio'},configurationRevision:3};
   const first = submitIntake(payload);
   const same = submitIntake({...payload, details:{license:'studio',setup:'self'}});

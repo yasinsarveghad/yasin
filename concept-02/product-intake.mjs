@@ -1,5 +1,5 @@
-import {IntakeError, mountOrderQuestions, submitIntake} from './intake.mjs?v=1';
-import {intakeFormText} from './intake-form-copy.mjs?v=1';
+import {IntakeError, mountOrderQuestions, submitIntake} from './intake.mjs?v=2';
+import {intakeFormText} from './intake-form-copy.mjs?v=2';
 
 const paused = {
   en:'Online requests are unavailable for this product.',
@@ -21,11 +21,12 @@ export function mountProductIntake(container, context, submission) {
   const events = new AbortController();
   container.innerHTML = `<section class="ap-card ap-product-intake" aria-labelledby="ap-order-request-title">
     <h2 id="ap-order-request-title" tabindex="-1">${escape(copy('product'))}</h2>
+    <p class="ap-muted">${escape(copy('productPreferences'))}</p>
     <form class="ap-order-request-form">
       <fieldset class="ap-intake-fields">
         <div class="ap-brand-fields">
           <label class="ap-field"><span>${escape(t('Name','نام'))}</span><input name="requestName" maxlength="120" autocomplete="name" required></label>
-          <label class="ap-field"><span>${escape(t('Contact email','ایمیل تماس'))}</span><input name="requestEmail" type="email" dir="ltr" maxlength="254" autocomplete="email" required value="${escape(email)}"></label>
+          <label class="ap-field"><span>${escape(t('Contact email','ایمیل تماس'))}</span><input name="requestEmail" type="email" pattern=".+@.+[.].+" dir="ltr" maxlength="254" autocomplete="email" required value="${escape(email)}"></label>
         </div>
         <label class="ap-field"><span>${escape(t('Message','پیام'))}</span><textarea name="requestMessage" maxlength="2400" rows="4" required></textarea></label>
         <div data-product-questions></div>

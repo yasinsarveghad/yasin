@@ -136,6 +136,20 @@ test('published configuration filters internal slugs and validates current struc
   assert.equal((await post({...message,configurationRevision:0})).status,201);
 });
 
+test('public requests for a product or service require a visible catalog item', async t => {
+  const {post,sqlite} = await fixture(t);
+  for (const kind of ['product', 'service']) {
+    const missing = await post({...message,kind});
+    assert.equal(missing.status,400);
+    assert.equal((await missing.json()).code,'invalid_input');
+    const unknown = await post({...message,kind,slug:'unlisted-item'});
+    assert.equal(unknown.status,404);
+    assert.equal((await unknown.json()).code,'item_unavailable');
+  }
+  assert.equal(sqlite.prepare('SELECT count(*) AS total FROM cms_operations').get().total,0);
+  assert.equal((await post(message)).status,201);
+});
+
 test('admin creates and tracks records with revision guard, safe filters, pagination and timeline', async t => {
   const {request} = await fixture(t);
   const manual = (data, id) => request('/cms/operations',{method:'POST',admin:true,body:data,headers:{'Idempotency-Key':id}});
@@ -168,6 +182,63 @@ test('admin creates and tracks records with revision guard, safe filters, pagina
   const page2 = await (await request('/cms/operations?limit=1&cursor='+first.nextCursor,{admin:true})).json();
   assert.notEqual(first.items[0].id,page2.items[0].id);
   assert.equal(page2.nextCursor,null);
+});
+
+test('published product categories personalize questions and keep the checkout details and price snapshot', async t => {
+  const {post,request,settings,update,sqlite} = await fixture(t);
+  const initial = (await settings()).settings;
+  initial.categories.push({id:'landing',label:'Landing pages',labelFa:'صفحات فرود',active:true});
+  initial.assignments['aspectly-pro'] = {categoryId:'service',type:'Kit'};
+  initial.forms.product.questions = [{id:'general',label:'General request',type:'text',required:true}];
+  initial.forms['product-category:landing'] = {enabled:true,questions:[
+    {id:'brief',label:'Project brief',labelFa:'شرح پروژه',type:'textarea',required:true},
+    {id:'ready',label:'Ready to launch?',type:'checkbox',required:true},
+  ]};
+  assert.equal((await update({revision:0,settings:initial})).status,200);
+  const setProduct = (category, price) => sqlite.prepare("INSERT OR REPLACE INTO cms_published (kind, slug, data, revision) VALUES ('products','aspectly-pro',?,1)")
+    .run(JSON.stringify({enabled:true,category,price}));
+  setProduct('landing',31.5);
+  const config = await (await request('/cms/intake/config')).json();
+  assert.equal(config.settings.productCategories['aspectly-pro'],'landing');
+  assert.equal(config.settings.productCategories['marketlypro'],'saas');
+  const data = {...product,categoryId:'landing',configurationRevision:1,details:{
+    ...product.details,storeName:'Example store',themeColor:'#22aaee',themeFont:'serif',showProducts:false,
+    priceAtRequest:{amount:1,currency:'USD'},
+  },answers:{brief:'خط اول\nخط دوم',ready:true}};
+  assert.equal((await post({...data,answers:{...data.answers,ready:false}})).status,400);
+  const created = await post(data);
+  assert.equal(created.status,201);
+  const id = (await created.json()).id;
+  const record = await (await request('/cms/operations/'+id,{admin:true})).json();
+  assert.deepEqual(record.item.answers,[{id:'brief',label:'شرح پروژه',value:'خط اول\nخط دوم'},{id:'ready',label:'Ready to launch?',value:true}]);
+  assert.deepEqual(record.item.details.priceAtRequest,{amount:71.5,currency:'USD'});
+  assert.equal(record.item.details.storeName,'Example store');
+  assert.equal(record.item.details.showProducts,false);
+  assert.equal(record.item.details.productCategory,'Landing pages');
+  setProduct('service',90);
+  const stale = await post(data);
+  assert.equal(stale.status,409);
+  assert.equal((await stale.json()).code,'configuration_changed');
+  const newIntake = await post({...data,categoryId:'service',answers:{general:'Use the global form'}});
+  assert.equal(newIntake.status,201);
+  const withoutName = await post({...data,categoryId:'service',answers:{general:'For a brand'},details:{setup:'brand',license:'studio'}});
+  assert.equal(withoutName.status,400);
+  const brand = await post({...data,categoryId:'service',answers:{general:'For a brand'},details:{setup:'brand',license:'studio',
+    brandName:'An example brand',brandNotes:'First line\nSecond line',cardNumber:'never store'}});
+  assert.equal(brand.status,201);
+  const brandId = (await brand.json()).id;
+  const brandRecord = (await (await request('/cms/operations/'+brandId,{admin:true})).json()).item;
+  assert.equal(brandRecord.details.brandNotes,'First line\nSecond line');
+  assert.equal(brandRecord.details.cardNumber,undefined);
+  assert.equal(brandRecord.notes,'');
+  const previous = await (await request('/cms/operations/'+id,{admin:true})).json();
+  assert.deepEqual(previous.item.details.priceAtRequest,{amount:71.5,currency:'USD'});
+  initial.forms['product:aspectly-pro'] = {enabled:true,questions:[{id:'specific',label:'Specific question',type:'text',required:true}]};
+  initial.forms['product-category:landing'].enabled = false;
+  assert.equal((await update({revision:1,settings:initial})).status,200);
+  assert.equal((await post({...data,categoryId:'service',configurationRevision:2,answers:{specific:'Override'}})).status,201);
+  setProduct('landing',90);
+  assert.equal((await post({...data,configurationRevision:2,answers:{specific:'Paused category'}})).status,409);
 });
 
 test('intake rejects cross-origin submissions, honeypots and excessive repeat requests', async t => {

@@ -10,6 +10,14 @@ function load(search,hash,session=null,slug='aspectly-pro',saved=new Map()){
 const tests=[['fresh checkout opens updated brand flow','','',null,'brand','brand'],['implicit legacy self draft does not override updated flow','','',{path:'self'},'brand','brand'],['explicit self choice is preserved','','',{path:'self',setupChoice:true},'self','self'],['explicit brand query beats stale self hash','?setup=brand','#self',null,'brand','brand'],['explicit self query beats stale brand hash','?setup=self','#brand',null,'self','self'],['explicit brand review in fresh tab','?setup=brand','#review',null,'review','brand'],['explicit self review beats stale brand draft','?setup=self','#review',{path:'brand'},'review','self'],['legacy brand entry','','#brand',null,'brand','brand'],['legacy self entry','','#self',null,'self','self'],['existing brand draft','','#review',{path:'brand'},'review','brand']];
 let failed=0;for(const [name,search,hash,session,step,path] of tests){const r=load(search,hash,session);try{assert.equal(r.result.step,step);assert.equal(r.result.path,path);console.log('PASS',name);}catch(e){failed++;console.log('FAIL',name,'actual',r.result,'expected',{step,path});}}
 if(!failed){const r=load('?setup=brand','#brand');r.context.window.test.navigate('review');assert.equal(new URLSearchParams(r.location.search).get('setup'),'brand');assert.equal(r.location.hash,'#review');console.log('PASS navigation keeps setup in URL');}
+const paymentDraft={email:'buyer@example.test',brandName:'Site brand',brandUrl:'https://example.test/site'};
+assert.equal(load('?setup=brand','#payment',paymentDraft).result.step,'payment');
+assert.equal(load('?setup=brand','#payment',{...paymentDraft,brandName:' '}).result.step,'brand');
+assert.equal(load('?setup=brand','#payment',{...paymentDraft,email:'buyer@example'}).result.step,'brand');
+assert.equal(load('?setup=brand','#payment',{...paymentDraft,brandUrl:'https://user:pass@example.test'}).result.step,'brand');
+assert.equal(load('?setup=self','#payment',{email:paymentDraft.email}).result.step,'payment');
+assert.equal(load('?setup=self','#payment',{email:'buyer@example'}).result.step,'review');
+console.log('PASS restored payment deep links validate the selected setup before taking requests.');
 assert.ok(fs.readFileSync('concept-02/store.js','utf8').includes('href="${href}#choose-license" class="market-card-buy'));
 console.log('PASS catalog Buy opens the setup selector');
 process.exitCode=failed?1:0;
@@ -67,7 +75,7 @@ assert.equal(slugs.length,12);
 for(const slug of slugs) for(const suffix of ['','checkout/']){
  const path='templates/'+slug+'/'+suffix+'index.html';
  const html=fs.readFileSync(path,'utf8');
- assert.match(html,/aspectly-checkout\.js\?v=operations-1/);
+ assert.match(html,/aspectly-checkout\.js\?v=operations-2/);
  if(fs.existsSync('dist/index.html')) assert.equal(fs.readFileSync('dist/'+path,'utf8'),html);
 }
 console.log('PASS product-specific checkout links and all published shared routes');

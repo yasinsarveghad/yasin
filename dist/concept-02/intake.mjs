@@ -1,4 +1,4 @@
-const fallback = Object.freeze({revision:0, settings:{categories:[], assignments:{}, forms:{}}});
+const fallback = Object.freeze({revision:0, settings:{categories:[], assignments:{}, forms:{}, productCategories:{}}});
 const labels = {
   en:['A few details about your request','Choose an option','Please answer the required questions.','The request was not confirmed. Try again, or use the email option if available.','The form has changed. Review the questions and try again.','Too many requests. Try again in a few minutes.','Check the details below and try again.'],
   fa:['چند سؤال دربارهٔ درخواست شما','یک گزینه انتخاب کنید','به سؤال‌های ضروری پاسخ بدهید.','ثبت درخواست تأیید نشد. دوباره تلاش کنید یا اگر امکانش هست از ایمیل استفاده کنید.','فرم تغییر کرده است. سؤال‌ها را بررسی کنید و دوباره تلاش کنید.','درخواست‌های زیادی فرستاده شده است. چند دقیقهٔ دیگر دوباره تلاش کنید.','اطلاعات فرم را بررسی کنید و دوباره تلاش کنید.'],
@@ -44,11 +44,14 @@ const localized = (item, language) => {
 const supported = new Set(['text','textarea','select','checkbox']);
 
 export function effectiveOrderForm(config, kind, slug) {
-  const forms = config.settings?.forms ?? {};
+  const settings = config.settings ?? {};
+  const forms = settings.forms ?? {};
+  const categoryId = kind === 'product' ? settings.productCategories?.[slug] ?? '' : '';
+  const categoryForm = categoryId && forms['product-category:' + categoryId];
   const globalForm = forms[kind];
   const itemForm = forms[kind + ':' + slug];
-  return {enabled: globalForm?.enabled !== false && itemForm?.enabled !== false,
-    questions: Array.isArray(itemForm?.questions) ? itemForm.questions : globalForm?.questions ?? []};
+  return {enabled: globalForm?.enabled !== false && categoryForm?.enabled !== false && itemForm?.enabled !== false,
+    questions: itemForm?.questions ?? categoryForm?.questions ?? globalForm?.questions ?? []};
 }
 
 export class IntakeError extends Error {
@@ -59,6 +62,9 @@ export async function mountOrderQuestions(container, {kind,slug = '',language = 
   let {revision,settings} = await ready;
   if (snapshot.revision !== revision) ({revision,settings} = snapshot);
   const form = effectiveOrderForm({settings}, kind, slug);
+  const categoryId = kind === 'product' ? settings.productCategories?.[slug] ?? '' : undefined;
+  const context = {configurationRevision:revision, ...(categoryId !== undefined ? {categoryId} : {})};
+  const category = categoryId && settings.categories?.find(item => item.id === categoryId);
   const copy = copyFor(language);
   const doc = container.ownerDocument;
   if (!doc.getElementById('yasin-intake-styles')) {
@@ -76,12 +82,12 @@ export async function mountOrderQuestions(container, {kind,slug = '',language = 
   container.dataset.intakeFor = formKey;
   container.replaceChildren();
   if (!form.enabled || !Array.isArray(form.questions) || !form.questions.length) {
-    return {enabled:form.enabled, collect:() => ({answers:{}, configurationRevision:revision})};
+    return {enabled:form.enabled, collect:() => ({answers:{}, ...context})};
   }
   const group = doc.createElement('fieldset');
   group.className = 'intake-questions';
   const legend = doc.createElement('legend');
-  legend.textContent = copy[0];
+  legend.textContent = category ? copy[0] + ' · ' + localized(category, language) : copy[0];
   group.append(legend);
   for (const question of form.questions) {
     if (!question || !supported.has(question.type) || !/^[a-z0-9-]{1,64}$/.test(question.id)) continue;
@@ -129,7 +135,7 @@ export async function mountOrderQuestions(container, {kind,slug = '',language = 
       if (input.type === 'checkbox') answers[input.dataset.intakeQuestion] = input.checked;
       else if (input.value.trim()) answers[input.dataset.intakeQuestion] = input.value.trim();
     }
-    return {answers, configurationRevision:revision};
+    return {answers, ...context};
   }};
 }
 
@@ -194,7 +200,7 @@ export function submitIntake(payload) {
   const input = {...payload, sourcePath:payload.sourcePath ?? location.pathname};
   const body = JSON.stringify(stable(input));
   if (!submissions.has(body)) {
-    const {configurationRevision, ...intent} = input;
+    const {configurationRevision, categoryId, ...intent} = input;
     submissions.set(body, sendIntake(body, JSON.stringify(stable(intent)), payload.locale).finally(() => submissions.delete(body)));
   }
   return submissions.get(body);

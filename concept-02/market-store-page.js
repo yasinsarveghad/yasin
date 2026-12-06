@@ -37,12 +37,15 @@
 
   const checkout = document.querySelector('[data-aspectly-checkout]');
   if (checkout) {
-    if (!stock) { location.replace(regional ? regional.href('templates') : '/templates/'); return; }
+    const storeHref = regional ? regional.href('templates') : '/templates/';
+    if (!stock) { location.replace(storeHref); return; }
     store.refreshPublished();
-    let active = store.product(slug) ?? stock;
+    let active = store.product(slug);
+    if (!active) { location.replace(storeHref); return; }
     window.AspectlyCheckout.mount(active, store.productFrames(active), checkout);
     window.addEventListener('yasin-cms-ready', () => {
-      const current = store.product(slug) ?? stock;
+      const current = store.product(slug);
+      if (!current) { location.replace(storeHref); return; }
       if (current === active) return;
       window.AspectlyCheckout.updateProduct(current, store.productFrames(current));
       active = current;

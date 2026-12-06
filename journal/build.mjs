@@ -71,10 +71,12 @@ function section(title, copy, content, action = '') {
 }
 
 const grid = entries => `<div class="journal-grid" data-cms-grid>${entries.map(post => card(post)).join('')}</div>`;
-const journalAction = (href,label,path) => `<a class="entry-store market-glass-surface journal-action" href="${href}">${glassActionContent(label,`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`)}</a>`;
-const explore = journalAction(archive,'Explore all posts','M4 6h16M4 12h16M4 18h11');
-const about = journalAction('/about/?lang=en','Meet Yasin','M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z');
-const topicLinks = `<nav class="journal-topics" aria-label="Journal topics"><a href="${archive}">All posts</a>${topics.map(topic => `<a href="${categoryPath(topic)}" data-cms-category="${categoryKey(topic)}">${topic}</a>`).join('')}</nav>`;
+const archiveIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h11"/></svg>';
+const backIcon = '<svg class="journal-back-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 5-7 7 7 7M5 12h14"/></svg>';
+const explore = `<a class="entry-store market-glass-surface journal-action" href="${archive}">${glassActionContent('Explore all posts', archiveIcon)}</a>`;
+const secondary = (href, label, attributes = '', icon = '') => `<a class="entry-contact entry-contact--standalone journal-action" href="${href}"${attributes}>${icon}<span>${escape(label)}</span></a>`;
+const about = secondary('/about/?lang=en', 'Meet Yasin');
+const topicLinks = `<nav class="journal-topics" aria-label="Journal topics">${secondary(archive, 'All posts')}${topics.map(topic => secondary(categoryPath(topic), topic, ` data-cms-category="${categoryKey(topic)}"`)).join('')}</nav>`;
 
 function page(path, title, summary, content, post) {
   const url = origin + path;
@@ -104,14 +106,15 @@ ${alternateTags(editorialAlternates(path.slice(1, -1), path))}
 <link rel="icon" type="image/svg+xml" sizes="any" href="/concept-02/favicon/favicon.svg?v=yasin-4"><link rel="apple-touch-icon" sizes="180x180" href="/concept-02/favicon/favicon-light-180.png?v=yasin-4">
 <script>try{const saved=localStorage.getItem('yasin-portfolio-theme');document.documentElement.dataset.theme=saved|| (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const lang=new URL(location.href).searchParams.get('lang');if(lang==='fa'||lang==='en')localStorage.setItem('yasin-portfolio-language',lang);document.documentElement.lang=localStorage.getItem('yasin-portfolio-language')==='fa'?'fa':'en'}catch{}</script>
 <link rel="stylesheet" href="/sidefolio/dist/fonts.css">
-<link rel="stylesheet" href="/journal/journal.css?v=compact-first-paint">
-${(path===journal||post)?'<link rel="stylesheet" href="/concept-02/glass-action.css?v=1">\n':''}<link rel="stylesheet" href="/concept-02/route-wave.css?v=4">
+<link rel="stylesheet" href="/concept-02/entry-navigation.css?v=21">
+<link rel="stylesheet" href="/journal/journal.css?v=journal-actions-1">
+<link rel="stylesheet" href="/concept-02/route-wave.css?v=4">
 <link rel="stylesheet" href="/concept-02/site-footer.css?v=text-fade">
 <script defer src="/concept-02/route-wave.js?v=4"></script>
 <script defer src="/concept-02/shell-context.js"></script>
 <script defer src="/kaviyan-concept/portfolio-nav.js?v=mobile-ready-222"></script>
 <script defer src="/concept-02/cms-public.js?v=2"></script>
-${post ? '' : '<script type="module" src="/concept-02/cms-editorial.js?v=1"></script>\n'}<script type="module" src="/journal/journal.mjs?v=regional-copy-217"></script>
+${post ? '' : '<script type="module" src="/concept-02/cms-editorial.js?v=1"></script>\n'}<script type="module" src="/journal/journal.mjs?v=journal-actions-1"></script>
 <script type="module" src="/concept-02/site-footer.mjs?v=portfolio-routes-219"></script>
 </head>
 <body class="journal-page${path===journal?' journal-home':''}">
@@ -147,7 +150,7 @@ for (const [path, heading, entries, summary] of [
   ...topics.map(topic => [categoryPath(topic), topic, posts.filter(post => post.category === topic), topicSummaries[topic]]),
 ]) {
   page(path, heading, summary, `<header class="journal-hero journal-archive">
-    <a class="journal-text-link" href="${journal}" data-enter>← Journal</a><h1 data-enter style="--step:1">${heading}</h1>
+    ${secondary(journal, 'Journal', ' data-enter', backIcon)}<h1 data-enter style="--step:1">${heading}</h1>
     <p data-enter style="--step:2">${summary}</p>${topicLinks}</header><section class="journal-section"><h2 class="journal-visually-hidden">Posts</h2>${grid(entries)}</section>`);
 }
 

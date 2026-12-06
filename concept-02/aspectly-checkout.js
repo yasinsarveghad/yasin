@@ -8,6 +8,8 @@
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
   const defaults = { name: '', color: '#fa7900', font: 'system-ui', layout: 'split', density: '3', showProducts: true, headline: '', cta: '' };
+  const storefrontFonts = [['system-ui','System font','فونت سیستم'],['Georgia','Georgia','Georgia'],['Helvetica','Helvetica','Helvetica']];
+  const emailAttrs = 'autocomplete="email" required maxlength="180" pattern=".+@.+[.].+"';
   const state = { ...defaults, license: 'personal', path: 'brand', setupChoice: false, paymentMethod: 'card', tab: 'brand', device: 'wide', delivery: 'standard', email: '', notes: '', brandName: '', brandUrl: '', brandCategory: '', brandCountry: '', brandSize: '', brandGoal: '', brandPages: '', brandAssetsStatus: '', brandAudience: '', brandColors: '', brandFont: '', brandTab: 'brand', brandScope: [], logo: '', files: [] };
   const pathname = regional ? '/' + regional.path.replace(/^\/+/, '') : location.pathname;
   const productSlug = pathname?.match(/^\/templates\/([a-z0-9-]+)(?:\/checkout)?\/?$/)?.[1] || 'aspectly-pro';
@@ -73,6 +75,24 @@
     if(location.href!==url.href) history.pushState(null,'',url.href);
     show(step);
   }
+  const validEmail = value => /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/u.test(value.trim());
+  function validReference(value) {
+    const reference = value.trim();
+    if (!reference) return true;
+    if (reference.length > 500 || !/^https?:\/\//i.test(reference)) return false;
+    try {
+      const url = new URL(reference);
+      return !url.username && !url.password;
+    } catch {
+      return false;
+    }
+  }
+  function brandProblem() {
+    if (!state.brandName.trim()) return 'brandName';
+    if (!validEmail(state.email)) return 'email';
+    if (!validReference(state.brandUrl)) return 'brandUrl';
+    return '';
+  }
   function restoreStage() {
     selectLicense();
     const setup=new URLSearchParams(location.search).get('setup');
@@ -80,8 +100,10 @@
     const explicitSetup=selectedSetup==='brand'||selectedSetup==='self';
     if(explicitSetup) {state.path=selectedSetup;state.setupChoice=true;}
     const step=location.hash.slice(1);
+    const readyForPayment=state.path==='brand' ? !brandProblem() : validEmail(state.email);
     const next=step==='brand'||step==='self' ? (explicitSetup?selectedSetup:step) :
-      step==='payment' && /^[^@\s]+@[^@\s]+$/.test(state.email) ? 'payment' :
+      step==='payment' && readyForPayment ? 'payment' :
+      step==='payment' && state.path==='brand' ? 'brand' :
       step==='review'||step==='payment' ? 'review' : state.path==='brand' ? 'brand' : 'self';
     if(next==='brand'||next==='self') {state.path=next;
       if(step==='brand'||step==='self') state.setupChoice=true;
@@ -315,7 +337,7 @@
     return field('name',t('Store name','نام فروشگاه'),'text','maxlength="40"') +
       `<label class="ap-field"><span class="ap-field-title">${t('Logo','لوگو')}${requirement(false)}</span><input type="file" name="logo" accept="image/png,image/jpeg,image/webp"></label>` +
       field('color',t('Accent color','رنگ تأکیدی'),'color') +
-      `<label class="ap-field"><span class="ap-field-title">${t('Typography','تایپوگرافی')}${requirement(false)}</span><select name="font">${[['system-ui',t('System font','فونت سیستم')],['Georgia','Georgia'],['Helvetica','Helvetica']].map(([v,l])=>`<option value="${v}" ${state.font===v?'selected':''}>${l}</option>`).join('')}</select></label>`;
+      `<label class="ap-field"><span class="ap-field-title">${t('Typography','تایپوگرافی')}${requirement(false)}</span><select name="font">${localeOptions(storefrontFonts).map(([v,l])=>`<option value="${v}" ${state.font===v?'selected':''}>${l}</option>`).join('')}</select></label>`;
   }
   function paintPreview() {
     updateAssembly();
@@ -495,7 +517,7 @@
       <section class="ap-card ap-brand-section">
         <fieldset><legend>${t('Delivery preference','اولویت تحویل')}${requirement(true)}</legend>
         ${choice('delivery','standard',t('Standard','عادی'))}${choice('delivery','priority',t('Priority','اولویت‌دار'),t('Subject to availability','بسته به ظرفیت'))}</fieldset>
-        ${field('email',t('Contact email','ایمیل تماس'),'email','autocomplete="email" required maxlength="180"')}
+        ${field('email',t('Contact email','ایمیل تماس'),'email',emailAttrs)}
       </section></div><aside class="ap-brand-rail">${summary()}</aside>`;
   }
   let brandSwitchObserver, brandLensMotion, brandPanelMotion, brandHeightMotion, brandOutgoing;
@@ -691,7 +713,7 @@
       return `<div class="ap-brand-form">${brandCustomization()}</div>
         <aside class="ap-rail ap-assembly-rail">${assemblyCard()}${brandOrderCard()}</aside>`;
     }
-    return `<div class="ap-card ap-editor">${field('email',t('Contact email','ایمیل تماس'),'email','autocomplete="email" required maxlength="180"')}
+    return `<div class="ap-card ap-editor">${field('email',t('Contact email','ایمیل تماس'),'email',emailAttrs)}
       ${editRow(t('License','مجوز'),license(),'license')}${editRow(t('Setup','راه‌اندازی'),setupName(),'setup')}
       ${editRow(t('Delivery','تحویل'),t('Digital access','دسترسی دیجیتال'))}</div><aside>${summary()}</aside>`;
   }
@@ -747,20 +769,31 @@
       <aside class="ap-rail">${summary()}<section class="ap-card ap-payment-contact"><h2>${t('Contact details','اطلاعات تماس')}</h2>${editRow(t('Contact email','ایمیل تماس'),esc(state.email),state.path==='brand'?'setup':'review')}<p class="ap-muted">${t('Digital delivery · No shipping address needed.','تحویل دیجیتال · آدرس ارسال لازم نیست.')}</p></section></aside>`;
   }
   function orderDetails() {
-    const details = {license:state.license, setup:state.path, delivery:state.delivery === 'priority' ? 'priority' : 'standard'};
-    if (state.path !== 'brand') return details;
-
-    const reference = state.brandUrl.trim();
-    if (reference.length <= 500 && /^https?:\/\//i.test(reference)) {
-      try {
-        const url = new URL(reference);
-        if (!url.username && !url.password) details.reference = reference;
-      } catch {}
+    const density = Number(state.density);
+    const details = {
+      license:state.license,
+      setup:state.path,
+      delivery:state.path === 'brand' && state.delivery === 'priority' ? 'priority' : 'standard',
+      layout:state.layout === 'stack' ? 'stack' : 'split',
+      density:[2,3,4].includes(density) ? density : 3,
+      showProducts:state.showProducts,
+      headline:state.headline.trim().slice(0,70),
+      cta:state.cta.trim().slice(0,24),
+    };
+    if (state.path !== 'brand') {
+      return {
+        ...details,
+        storeName:state.name.trim().slice(0,40),
+        themeColor:hexColor(state.color) || hexColor(defaults.color),
+        themeFont:storefrontFonts.some(([font]) => font === state.font) ? state.font : defaults.font,
+      };
     }
+    const reference = state.brandUrl.trim();
     const palette = [...new Set(state.brandColors.split(',').map(hexColor).filter(Boolean))];
     const scope = brandScopeOptions.map(([id]) => id).filter(id => state.brandScope.includes(id));
     return {
       ...details,
+      ...(reference && validReference(reference) && {reference}),
       brandName:state.brandName.trim().slice(0,80),
       brandCategory:state.brandCategory.slice(0,32),
       brandCountry:state.brandCountry.slice(0,2),
@@ -771,12 +804,8 @@
       brandAudience:state.brandAudience.trim().slice(0,140),
       brandColors:palette.slice(0,Math.floor(1200 / '#000000, '.length)).join(', '),
       brandFont:state.brandFont.trim().slice(0,80),
+      brandNotes:state.notes.trim().slice(0,1200),
       ...(scope.length && {brandScope:scope}),
-      layout:state.layout === 'stack' ? 'stack' : 'split',
-      density:[2,3,4].includes(Number(state.density)) ? Number(state.density) : 3,
-      showProducts:state.showProducts,
-      headline:state.headline.trim().slice(0,70),
-      cta:state.cta.trim().slice(0,24),
     };
   }
   function show(next) {
@@ -815,7 +844,7 @@
       ${next === 'payment' ? '<div class="ap-flow ap-product-request-region" data-ap-product-request></div>' : ''}`;
     const requestContainer = checkoutBody.querySelector('[data-ap-product-request]');
     if (requestContainer) {
-      import('/concept-02/product-intake.mjs?v=1').then(({mountProductIntake}) => {
+      import('/concept-02/product-intake.mjs?v=2').then(({mountProductIntake}) => {
         if (!requestContainer.isConnected) return;
         const locale = regional?.code ?? (document.documentElement.lang === 'fa' ? 'fa-IR' : 'en-US');
         releaseProductIntake = mountProductIntake(requestContainer, {
@@ -859,20 +888,23 @@
     if (!event.target.matches('.ap-flow')) return;
     event.preventDefault();
     const next=event.submitter?.dataset.next;
-    if(stage==='brand'&&!state.brandName.trim()) {
-      const name=event.target.querySelector('[name=brandName]');
-      name.setCustomValidity(t('Enter your brand name.','نام برند را وارد کنید.'));name.reportValidity();return;
+    if(stage==='brand'||next==='payment'&&state.path==='brand') {
+      const problem=brandProblem();
+      if(problem) {
+        if(stage!=='brand') navigate('brand');
+        const field=checkoutBody.querySelector(`[name=${problem}]`);
+        const messages={
+          brandName:t('Enter your brand name.','نام برند را وارد کنید.'),
+          email:t('Enter a valid email address.','یک نشانی ایمیل معتبر وارد کنید.'),
+          brandUrl:t('Enter an HTTP or HTTPS link without a username or password.','لینک را با HTTP یا HTTPS و بدون نام کاربری یا رمز عبور وارد کنید.'),
+        };
+        field.setCustomValidity(messages[problem]);field.reportValidity();return;
+      }
     }
     if (next==='save') {
       const status=event.target.querySelector('.ap-status');
       save(status);
       status.focus();
-    }
-    else if(next==='payment'&&state.path==='brand'&&(!state.brandName.trim()||!/^[^@\s]+@[^@\s]+$/.test(state.email))) {
-      navigate('brand');
-      const missing=checkoutBody.querySelector(state.brandName.trim()?'[name=email]':'[name=brandName]');
-      if(!state.brandName.trim()) missing.setCustomValidity(t('Enter your brand name.','نام برند را وارد کنید.'));
-      missing.reportValidity();
     }
     else if (next) navigate(next);
   });
@@ -951,7 +983,7 @@
       return;
     }
     if (!field.closest('.ap-checkout,.ap-product') || !(field.name in state) || field.type==='file') return;
-    if(field.name==='brandName') field.setCustomValidity('');
+    if(['brandName','brandUrl','email'].includes(field.name)) field.setCustomValidity('');
     if(field.name==='paymentMethod') {
       if(!paymentMethods.some(([id])=>id===field.value)) return;
       state.paymentMethod=field.value;remember();

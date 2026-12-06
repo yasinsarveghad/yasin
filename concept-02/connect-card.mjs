@@ -11,11 +11,12 @@ const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&
 const name = ['name', ['Name','نام'], 'text', ['Your name','نام شما']];
 const email = ['email', ['Email','ایمیل'], 'email', ['you@company.com','you@company.com']];
 const quickFields = [name, email, ['message', ['Message','پیام'], 'textarea', ['Write your message…','پیامتان را بنویسید…']]];
+const chooseService = ['Help me choose a service','برای انتخاب خدمت کمک می‌خواهم'];
 const projectSteps = [
   {label:['Project','پروژه'], edit:'ویرایش پروژه', title:['Tell me about the project.','از پروژه‌تان بگویید.'], fields:[
     ['service',['Service','خدمت'],'radio',[
       ...serviceCatalog.map(([, en, fa]) => [en, fa]),
-      ['Help me choose a service','برای انتخاب خدمت کمک می‌خواهم'],
+      chooseService,
     ]],
     ['overview',['Project overview','معرفی پروژه'],'textarea',['What would you like to build?','دوست دارید چه چیزی بسازید؟']],
   ]},
@@ -117,7 +118,7 @@ function mount(card) {
       const state = {key, container, failed: false, hidden: true};
       slot.replaceChildren(container);
       slot.hidden = true;
-      state.promise = (intake ?? import('./intake.mjs?v=1')).then(module => module.mountOrderQuestions(container, {...item, language: language()}))
+      state.promise = (intake ?? import('./intake.mjs?v=2')).then(module => module.mountOrderQuestions(container, {...item, language: language()}))
         .then(configuration => {
           state.hidden = !container.childNodes.length;
           if (container.parentNode) container.parentNode.hidden = state.hidden;
@@ -378,7 +379,7 @@ function mount(card) {
     controls.forEach(control => { control.disabled = true; });
     submitLabel.textContent = intakeText('sending');
     status.textContent = '';
-    const intake = import('./intake.mjs?v=1');
+    const intake = import('./intake.mjs?v=2');
     const configuredQuestions = connectQuestions(intake);
     try {
       const {submitIntake} = await intake;
@@ -406,6 +407,10 @@ function mount(card) {
         }
         if (tier && item.kind === 'service') details.plan = tier[0];
         if (collaboration) details.intent = 'collaboration';
+        if (item.kind === 'message' && data.service === chooseService[0]) {
+          if (collaboration) details.goal = 'choose-service';
+          else details.intent = 'choose-service';
+        }
       }
       const inputs = form.querySelectorAll('input:enabled, textarea:enabled, select:enabled');
       controls.push(...inputs);

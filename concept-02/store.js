@@ -96,9 +96,14 @@ function publishedCatalog() {
   const records = window.YasinCMS?.list?.('products');
   if (!Array.isArray(records) || !records.length) return catalog;
   const published = new Map();
+  const disabled = new Set();
   for (const record of records) {
     const id = plain(record?.slug);
     if (id.length > 80 || !productSlug.test(id) || published.has(id)) continue;
+    if (record.enabled === false) {
+      disabled.add(id);
+      continue;
+    }
     const stock = stockProduct(id);
     const name = plain(record.title) || stock?.name;
     if (!name) continue;
@@ -117,7 +122,7 @@ function publishedCatalog() {
         ? record.price : stock?.price ?? null,
     });
   }
-  return [...catalog.map(item => published.get(item.id) ?? item),
+  return [...catalog.filter(item => !disabled.has(item.id)).map(item => published.get(item.id) ?? item),
     ...[...published.values()].filter(item => item.inquiry)];
 }
 function configuredCatalog() {
@@ -138,7 +143,7 @@ function configuredCatalog() {
   if (!categorySettings.size && !Object.keys(assignments).length) return items;
   return items.map(item => {
     const assignment = Object.hasOwn(assignments, item.id) ? assignments[item.id] : undefined;
-    const id = plain(assignment?.categoryId);
+    const id = plain(settings.productCategories ? settings.productCategories[item.id] : assignment?.categoryId);
     const categoryId = stockCategories.get(id) || id;
     const assignedCategory = categorySettings.get(categoryId);
     const categoryLabel = assignedCategory || categorySettings.get(item.category);
@@ -767,7 +772,8 @@ function inquiryMarkup(item) {
 }
 
 function productMarkup(id) {
-  const p = standalone ? displayedProduct(id) : stockProduct(id);
+  const present = displayedProduct(id);
+  const p = standalone ? present : present && stockProduct(id);
   if (!p || p.inquiry) return `<section class="market-notfound"><h1>${t('That template is not here.', 'این قالب پیدا نشد.')}</h1><a href="${storeUrl()}">${t('Back to the collection', 'بازگشت به فروشگاه')} ↗</a></section>`;
 
   if (standalone && window.AspectlyCheckout) {
@@ -913,7 +919,7 @@ function results(resetLimit = true) {
   grid.querySelectorAll('.market-card').forEach((card, index) => {
     const item = displayedCatalog[index];
     const matches = (!platform || item.platform === platform)
-      && (!category || (category === 'Free' ? item.price === 0 : (item.categoryId || item.category) === category))
+      && (!category || (item.categoryId || item.category) === category || category === 'Free' && item.price === 0)
       && (!type || item.type === type) && searchIndex[index].includes(term);
     if (matches) count++;
     const visible = matches && count <= catalogLimit;
@@ -1090,7 +1096,7 @@ function refreshPublished() {
   if (cmsDetail) {
     const detail = host.querySelector('.market-published-product');
     const item = displayedProduct(activeItem);
-    if (!detail) renderPublishedDetail();
+    if (!detail || !item) renderPublishedDetail();
     else if (item?.inquiry) {
       const category = detail.querySelector('[data-product-category-label]');
       const type = detail.querySelector('[data-product-type-label]');
@@ -1104,7 +1110,13 @@ function refreshPublished() {
   }
   if (activeItem) {
     const item = displayedProduct(activeItem);
-    if (standalone && item && item !== previous.find(entry => entry.id === activeItem)) {
+    const previousItem = previous.find(entry => entry.id === activeItem);
+    if (!item || !previousItem) {
+      if (item !== previousItem) {
+        host.innerHTML = productMarkup(activeItem);
+        if (item && standalone) window.AspectlyCheckout?.mountFAQ(host, stockContent(item));
+      }
+    } else if (standalone && item !== previousItem) {
       window.AspectlyCheckout?.updateProduct(item, productFrames(item), stockContent(item));
       if (item.seoTitle || item.summary || item.body) productMetadata(item);
     }
@@ -1152,7 +1164,7 @@ function mount(el,id,initialCategory='',inquiry=false){
   if (inquiry) renderPublishedDetail();
   else host.innerHTML=id?productMarkup(id):catalogMarkup();
   searchIndex = id || inquiry ? [] : catalogSearchIndex();
-  categoryIntake ??= import('/concept-02/intake.mjs?v=1').then(({ready, configuration}) => {
+  categoryIntake ??= import('/concept-02/intake.mjs?v=2').then(({ready, configuration}) => {
     intakeConfiguration = configuration;
     return ready;
   }).then(refreshPublished).catch(() => {});

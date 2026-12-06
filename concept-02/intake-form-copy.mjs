@@ -13,6 +13,7 @@ const phrases = {
   sending: ['Sending…', 'در حال ارسال…', 'Enviando…', 'Wird gesendet…', 'جارٍ الإرسال…', '正在发送…', '傳送中…'],
   another: ['Send another message', 'ارسال پیام دیگر', 'Enviar otro mensaje', 'Weitere Nachricht senden', 'إرسال رسالة أخرى', '发送另一条消息', '傳送另一則訊息'],
   product: ['Product enquiry', 'درخواست دربارهٔ محصول', 'Consulta sobre un producto', 'Produktanfrage', 'استفسار عن منتج', '产品咨询', '產品諮詢'],
+  productPreferences: ['Your setup and design preferences are included when you send this request.', 'با ارسال درخواست، تنظیمات راه‌اندازی و ترجیحات طراحی شما هم فرستاده می‌شود.', 'Al enviar la solicitud se incluyen tus preferencias de configuración y diseño.', 'Beim Absenden werden deine Einrichtungs- und Designwünsche mitgeschickt.', 'عند إرسال الطلب، سنستلم أيضاً خيارات الإعداد وتفضيلات التصميم التي اخترتها.', '提交申请时，你选择的设置和设计偏好也会一并发送。', '送出需求時，你選擇的設定和設計偏好也會一併傳送。'],
   timingAndBudget: ['Add a timeline or budget', 'افزودن زمان‌بندی یا بودجه', 'Añadir plazo o presupuesto', 'Zeitrahmen oder Budget hinzufügen', 'إضافة موعد أو ميزانية', '添加时间或预算', '新增時間或預算'],
   timeline: ['Timeline', 'زمان‌بندی', 'Plazo', 'Zeitrahmen', 'الجدول الزمني', '时间安排', '時間安排'],
   budget: ['Budget', 'بودجه', 'Presupuesto', 'Budget', 'الميزانية', '预算', '預算'],
