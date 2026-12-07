@@ -4,7 +4,7 @@ The source audit used the fresh-clone baseline `e6059cdee356f044da0f4992981f9075
 
 ## Route and link checks
 
-A clean Node 22 build on a different origin and the production site were crawled from their sitemaps and internal links. Each had 537 sitemap entries, 930 linked HTML responses and 473 asset URLs across all 21 markets. There were no missing pages or assets and no availability differences. The production HTML had 323 links to `/concept-02/#content`, whose target was absent on that page before JavaScript ran. Rebuilt pages point to `#content` on their own market route. The rebuilt site had zero reported anchor errors.
+A clean Node 22 build on a different origin and the production site were crawled from their sitemaps and internal links. Each had 537 sitemap entries, 930 linked HTML responses and 473 asset URLs across all 20 named markets and unprefixed routes. There were no missing pages or assets and no availability differences. The production HTML had 323 links to `/concept-02/#content`, whose target was absent on that page before JavaScript ran. Rebuilt pages point to `#content` on their own market route. The rebuilt site had zero reported anchor errors.
 
 The committed Nginx config passed 1,492 HTTP probes, including real 404s, legacy URL forms, query preservation and JavaScript module MIME types. To reproduce the crawl, serve the static output using the commands in the [deployment guide](../README.md) and run `python3 scripts/check-portability.py http://127.0.0.1:4185 --live https://yasin.titanaraino.chatgpt.site`.
 
