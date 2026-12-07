@@ -1,4 +1,4 @@
-import {articleComposer, articleImageMarkdown, renderArticleMarkdown} from './articles.js?v=2';
+import {articleComposer, articleImageMarkdown, renderArticleMarkdown} from './articles.js?v=3';
 
 const $ = id => document.getElementById(id);
 const hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
@@ -96,6 +96,7 @@ function syncAuth(session, {preserveUnsaved = false} = {}) {
   const firstLogin = session.mode === 'setup';
   const email = typeof session.email === 'string' ? session.email.trim().toLowerCase() : '';
   if (preserveUnsaved && session.mode === 'login' && email && email === state.ownerEmail && state.editor?.dirty) {
+    collectGalleryUrls(state.editor);
     const {record,slug,slugEdited,tab,lang,data} = state.editor;
     expiredEditor = {email,kind:state.kind,editor:{record,slug,slugEdited,tab,lang,data,dirty:true,busy:false,revisionKnown:true}};
   }
@@ -556,15 +557,17 @@ function blankFields(data = {}, kind = state.kind) {
   }
   copy.enabled = data.enabled !== false;
   copy.price = typeof data.price === 'number' ? data.price : null;
+  if (typeof data.coverDecorative === 'boolean') copy.coverDecorative = data.coverDecorative;
   copy.gallery = Array.isArray(data.gallery) ? [...data.gallery] : [];
+  if (Array.isArray(data.galleryAlt)) copy.galleryAlt = [...data.galleryAlt];
   copy.includes = Array.isArray(data.includes) ? [...data.includes] : [];
   copy.localizations = {};
   for (const [locale] of locales.slice(1)) {
     const translation = data.localizations?.[locale];
     if (!translation || typeof translation !== 'object') continue;
     const allowed = editorial
-      ? [...textFields.filter(key => key !== 'planNotes'),...editorialText,'tags']
-      : [...textFields,'includes'];
+      ? [...textFields.filter(key => key !== 'planNotes'),...editorialText,'tags','galleryAlt']
+      : [...textFields,'includes','galleryAlt'];
     const fields = Object.fromEntries(allowed.filter(key => hasOwn(translation,key))
       .map(key => [key,Array.isArray(translation[key]) ? [...translation[key]] : translation[key]]));
     if (Object.keys(fields).length) copy.localizations[locale] = fields;
@@ -760,7 +763,12 @@ function fieldsForTab() {
         field('cover',page ? 'Social sharing image URL' : 'Cover image URL',{help:'Use an uploaded image, a site-relative path, or an https URL.'}),
         ...(page ? [] : [field('gallery','Gallery image URLs',{type:'textarea',lines:true,help:'One image URL or site-relative path per line. Up to 8 images.'})]),
       ] : []),
-      ...(page ? [] : [field('coverAlt','Cover image description',{...local,max:240,help:'Describe the image for visitors who cannot see it. Leave empty when it is purely decorative.'})]),
+      ...(page ? [] : [
+        field('coverDecorative','Decorative cover image',{type:'checkbox',help:'Applies to every language. Choose this when the cover adds no information beyond the surrounding text.'}),
+        field('coverAlt','Cover image description',{...local,disabled:state.editor.data.coverDecorative,
+          help:'Describe what the cover shows or why it matters in a short sentence. Update the description when you replace the cover.'}),
+        galleryDescriptionFields(state.editor),
+      ]),
       ...(english ? [mediaControls()] : []),
     ];
   }
@@ -794,6 +802,100 @@ function fieldsForTab() {
     ...(english && !page && !editorial && !originalProduct ? [field('platform','Platform',{max:48})] : []),
     ...(english && !page ? [field('enabled','Visible when published',{type:'checkbox'})] : []),
   ];
+}
+
+function setGalleryDescriptions(copy, descriptions) {
+  while (descriptions.length && descriptions[descriptions.length - 1] == null) descriptions.pop();
+  if (descriptions.length) copy.galleryAlt = Array.from(descriptions, value => value ?? null);
+  else delete copy.galleryAlt;
+}
+
+function fieldLines(value) {
+  return value.split('\n').map(line => line.trim()).filter(Boolean);
+}
+
+function collectGalleryUrls(editor) {
+  const control = $('field-gallery');
+  if (!control) return;
+  const urls = fieldLines(control.value);
+  if (urls.length !== editor.data.gallery.length || urls.some((url,index) => url !== editor.data.gallery[index])) updateGallery(editor,urls);
+}
+
+function updateGallery(editor, urls) {
+  const positions = new Map();
+  editor.data.gallery.forEach((url, index) => {
+    if (!positions.has(url)) positions.set(url,[]);
+    positions.get(url).push(index);
+  });
+  const indices = urls.map(url => positions.get(url)?.shift());
+  const {localizations} = editor.data;
+  for (const copy of [editor.data,...Object.values(localizations)]) {
+    const previous = copy.galleryAlt;
+    if (previous) setGalleryDescriptions(copy, indices.map(index => previous[index] ?? null));
+  }
+  for (const [lang,copy] of Object.entries(localizations)) {
+    if (!Object.keys(copy).length) delete localizations[lang];
+  }
+  editor.data.gallery = urls;
+  $('editor-fields').querySelector('[data-gallery-descriptions]')?.replaceWith(galleryDescriptionFields(editor));
+}
+
+function updateCover(editor, url) {
+  if (state.kind !== 'pages' && url && url !== editor.data.cover && editor.data.coverDecorative === undefined) {
+    editor.data.coverDecorative = false;
+  }
+  editor.data.cover = url;
+}
+
+function galleryDescriptionFields(editor) {
+  const group = create('div',{attrs:{'data-gallery-descriptions':''}});
+  if (!editor.data.gallery.length) return group;
+  const {lang,data} = editor;
+  const localized = lang !== 'en';
+  const existing = localized ? data.localizations[lang]?.galleryAlt : data.galleryAlt;
+  const pending = Boolean(editor.record?.pending);
+  const grid = create('div',{className:'media-list'});
+  group.append(create('fieldset',{},[
+    create('legend',{text:'Gallery image descriptions'}),
+    create('small',{text:localized
+      ? 'Describe each image in this language. A blank description uses English unless you mark the image decorative.'
+      : 'Describe what each image adds. Mark it decorative when its information is already available in nearby text.'}),
+    grid,
+  ]));
+  data.gallery.slice(0,8).forEach((url,index) => {
+    const title = 'Gallery image ' + (index + 1);
+    const alt = existing?.[index];
+    const input = create('input',{attrs:{type:'text',maxlength:fieldLimits.coverAlt,lang,
+      dir:rtlLocales.has(lang) ? 'rtl' : 'ltr','data-gallery-alt':index,
+      'aria-label':title + ' description',placeholder:localized ? data.galleryAlt?.[index] || 'Uses English when empty' : null}});
+    input.value = alt ?? '';
+    input.disabled = pending || alt === '';
+    const decorative = create('input',{attrs:{type:'checkbox','data-gallery-decorative':index,'aria-label':title + ' is decorative'}});
+    decorative.checked = alt === '';
+    decorative.disabled = pending;
+    const save = () => {
+      if (state.editor !== editor || editor.busy || pending) return;
+      const copy = localized ? data.localizations[lang] ??= {} : data;
+      const descriptions = [...(copy.galleryAlt ?? [])];
+      descriptions[index] = decorative.checked ? '' : input.value.trim() || null;
+      setGalleryDescriptions(copy,descriptions);
+      if (localized && !Object.keys(copy).length) delete data.localizations[lang];
+      updateDirty();
+    };
+    input.addEventListener('input',save);
+    decorative.addEventListener('change',() => {
+      input.disabled = decorative.checked;
+      save();
+      paintPreview();
+    });
+    const thumb = mediaImage(url);
+    grid.append(create('div',{className:'media-card'},[
+      ...(thumb ? [thumb] : []),create('strong',{text:title}),
+      create('label',{className:'field'},[create('span',{text:'Description'}),input]),
+      create('label',{className:'field field--check'},[create('span',{text:'Decorative'}),decorative]),
+    ]));
+  });
+  return group;
 }
 
 function paintFields() {
@@ -853,17 +955,23 @@ function editField(event) {
   const input = event.target.closest('[data-field]');
   const editor = state.editor;
   if (!input || !editor || editor.busy) return;
-  if ((input.localName === 'select') !== (event.type === 'change')) return;
   const key = input.dataset.field;
+  const galleryURL = key === 'gallery';
+  if ((input.localName === 'select' || galleryURL) !== (event.type === 'change')) {
+    if (galleryURL) updateDirty();
+    return;
+  }
   if (key === 'slug') {
     editor.slug = input.value.trim().toLowerCase();
     editor.slugEdited = true;
   } else {
     let value = input.value;
-    if (input.dataset.lines !== undefined) value = value.split('\n').map(line => line.trim()).filter(Boolean);
+    if (input.dataset.lines !== undefined) value = fieldLines(value);
     if (input.type === 'checkbox') value = input.checked;
     if (input.type === 'number') value = input.value === '' ? null : input.valueAsNumber;
-    if (input.dataset.localized !== undefined) {
+    if (key === 'gallery') updateGallery(editor,value);
+    else if (key === 'cover') updateCover(editor,value.trim());
+    else if (input.dataset.localized !== undefined) {
       const override = editor.data.localizations[editor.lang] ??= {};
       if (!value || Array.isArray(value) && !value.length) delete override[key];
       else override[key] = value;
@@ -876,6 +984,8 @@ function editField(event) {
     }
   }
   updateDirty();
+  if (key === 'coverDecorative' && $('field-coverAlt')) $('field-coverAlt').disabled = input.checked;
+  if (key === 'coverDecorative' || galleryURL) paintPreview();
   if (key === 'category' && state.kind === 'products') paintPreview();
   if (state.kind === 'articles') {
     clearTimeout(articlePreviewTimer);
@@ -970,8 +1080,9 @@ function paintPreview() {
   const editor = state.editor;
   const preview = $('editor-preview');
   if (!preview || !editor) return;
-  const data = {...editor.data,...editor.data.localizations[editor.lang]};
-  const cover = mediaImage(data.cover,data.coverAlt);
+  const translation = editor.data.localizations[editor.lang];
+  const data = {...editor.data,...translation};
+  const cover = mediaImage(data.cover,data.coverDecorative ? '' : data.coverAlt);
   const art = create('div',{className:'preview-art'});
   if (cover) art.append(cover);
   else art.append(create('div',{className:'preview-placeholder',text:'No cover image'}));
@@ -994,7 +1105,9 @@ function paintPreview() {
     if (data.planNotes) copy.append(create('p',{className:'preview-notes',text:data.planNotes}));
   }
   if (data.gallery.length) {
-    const gallery = create('div',{className:'preview-gallery'},data.gallery.map(url => mediaImage(url)).filter(Boolean));
+    const images = data.gallery.map((url,index) =>
+      mediaImage(url,translation?.galleryAlt?.[index] ?? editor.data.galleryAlt?.[index])).filter(Boolean);
+    const gallery = create('div',{className:'preview-gallery'},images);
     if (gallery.childNodes.length) copy.append(gallery);
   }
   const live = publicUrl(editor.record);
@@ -1035,11 +1148,18 @@ function mediaControls() {
 }
 
 function useMedia(item, target) {
-  if (!state.editor || state.editor.busy || state.editor.record?.pending || !imageUrl(item.url)) return;
-  if (target === 'cover') state.editor.data.cover = item.url;
-  else if (!state.editor.data.gallery.includes(item.url)) state.editor.data.gallery.push(item.url);
-  $('field-cover').value = state.editor.data.cover;
-  $('field-gallery').value = state.editor.data.gallery.join('\n');
+  const editor = state.editor;
+  if (!editor || editor.busy || editor.record?.pending || !imageUrl(item.url)) return;
+  const gallery = $('field-gallery');
+  if (target === 'cover') {
+    updateCover(editor,item.url);
+    $('field-cover').value = editor.data.cover;
+  } else {
+    if (!gallery || editor.data.gallery.includes(item.url)) return;
+    if (editor.data.gallery.length >= 8) return status('media-status','The gallery can contain up to 8 images.',true);
+    updateGallery(editor,[...editor.data.gallery,item.url]);
+    gallery.value = editor.data.gallery.join('\n');
+  }
   updateDirty();
   paintPreview();
   status('media-status',target === 'cover' ? 'Cover selected.' : 'Added to gallery.');
@@ -1061,6 +1181,7 @@ function insertArticleMedia(item) {
   focus(control);
   const caption = body.length - image.length + 2;
   control.setSelectionRange(caption,caption);
+  status('editor-save-status','Add a short description between the brackets. Leave them empty if the image is decorative.');
 }
 
 function paintMedia() {
@@ -1073,10 +1194,13 @@ function paintMedia() {
   target.replaceChildren(...state.media.map(item => {
     const photo = mediaImage(item.url);
     const cover = create('button',{className:'button button--quiet',text:'Use as cover',attrs:{type:'button'}});
-    const gallery = create('button',{className:'button button--quiet',text:'Add to gallery',attrs:{type:'button'}});
     cover.addEventListener('click',() => useMedia(item,'cover'));
-    gallery.addEventListener('click',() => useMedia(item,'gallery'));
-    const buttons = [cover,gallery];
+    const buttons = [cover];
+    if (state.kind !== 'pages') {
+      const gallery = create('button',{className:'button button--quiet',text:'Add to gallery',attrs:{type:'button'}});
+      gallery.addEventListener('click',() => useMedia(item,'gallery'));
+      buttons.push(gallery);
+    }
     if (state.kind === 'articles') {
       const insert = create('button',{className:'button button--quiet',text:'Insert in article',attrs:{type:'button'}});
       insert.addEventListener('click',() => insertArticleMedia(item));
@@ -1144,6 +1268,7 @@ function editorValidation() {
   if (state.kind === 'articles' && ['all-posts','topics','fa','assets','fonts'].includes(slug)) return ['content','slug','That Journal slug is reserved. Choose another.'];
   if (data.price !== null && (!Number.isFinite(data.price) || data.price < 0 || data.price > 1000000)) return ['pricing','price','Enter a valid price between 0 and 1,000,000 USD.'];
   if (data.cover && !imageUrl(data.cover)) return ['media','cover','Image URLs must use https or a site-relative path.'];
+  if (data.gallery.length > 8) return ['media','gallery','Use up to 8 gallery images.'];
   if (data.gallery.some(url => !imageUrl(url))) return ['media','gallery','Each gallery URL must use https or a site-relative path.'];
   if (isEditorial(state.kind)) {
     if (data.date && !parsedDate(data.date)) return ['pricing','date','Enter a valid calendar date.'];
@@ -1250,6 +1375,7 @@ async function mutateEditor({method, suffix = '', data, success, remove = false,
 $('editor-form').addEventListener('submit',event => {
   event.preventDefault();
   if (!state.editor || state.editor.busy || state.editor.record?.pending) return;
+  collectGalleryUrls(state.editor);
   const error = editorValidation();
   if (error) {
     const [tab,key,message,lang = 'en'] = error;

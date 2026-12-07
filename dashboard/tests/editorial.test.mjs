@@ -12,8 +12,9 @@ const content = {
   actionLabel:'Visit', actionUrl:'/work/?source=case#summary',
   localizations:{fa:{title:'نمونه‌کار', body:'## مراحل', tags:['طراحی'], role:'طراح', client:'مستقل', actionLabel:'دیدن'}},
 };
+const guideGallery = ['/guides/assets/first.webp','/guides/assets/second.webp'];
 const baseContent = [{kind:'products', slug:'current-product', data:{title:'Current product'}},
-  {kind:'guides', slug:'existing-guide', data:content}];
+  {kind:'guides', slug:'existing-guide', data:{...content,gallery:guideGallery}}];
 
 function fixture(t) {
   const sqlite = new DatabaseSync(':memory:');
@@ -113,6 +114,26 @@ test('editing existing editorial metadata preserves the original body and its in
   assert.equal(writes[1].data.body,changed.body);
 });
 
+test('image descriptions follow valid gallery slots and are released against the original image URLs', async t => {
+  const {send,writes} = fixture(t);
+  const data = {...content, gallery:[guideGallery[0],'',guideGallery[1]],
+    coverDecorative:true, galleryAlt:['A rehearsal dashboard','Unused',''],
+    localizations:{fa:{title:'راهنما',galleryAlt:[null,'نادیده','نمای تنظیمات']}},
+  };
+  const saved = await send('/guides/existing-guide','PUT',{data,revision:0});
+  assert.equal(saved.status,200);
+  assert.equal(saved.result.item.draft.coverDecorative,true);
+  assert.deepEqual(saved.result.item.draft.galleryAlt,['A rehearsal dashboard','']);
+  assert.deepEqual(saved.result.item.draft.localizations.fa.galleryAlt,[null,'نمای تنظیمات']);
+  assert.equal((await send('/guides/existing-guide/publish','POST',{revision:1})).status,200);
+  assert.deepEqual(writes[0].data.gallery,guideGallery);
+  assert.deepEqual(writes[0].data.galleryAlt,['A rehearsal dashboard','']);
+  assert.equal(writes[0].data.body,'');
+  assert.throws(() => cleanContent({...data,coverDecorative:'false'},'guides'),/whether the cover image is decorative/);
+  assert.throws(() => cleanContent({...data,galleryAlt:['a'.repeat(241)]},'guides'),/240 characters or fewer/);
+  assert.ok(!('coverDecorative' in cleanContent(content,'guides')));
+});
+
 test('a full multilingual editorial draft can be saved and released within a bounded request', async t => {
   const {send,writes} = fixture(t);
   const path = '/articles/multilingual';
@@ -141,7 +162,7 @@ test('article publishing verifies and copies inline uploads across translations 
   const example = '22d0a8a1-7ac3-4fdb-b497-d73f38e958e5.png';
   const {send, writes, sqlite} = fixture(t);
   const path = '/articles/inline-media';
-  const data = {...content, cover:'/media/' + first,
+  const data = {...content, cover:'/media/' + first, gallery:['/media/' + second], galleryAlt:['Project handoff'],
     body:'![Caption](/media/' + first + ')\n\n```md\n![Example](/media/' + example + ')\n```',
     localizations:{fa:{title:'مثال', body:'![تصویر](/media/' + second + ')'}}};
   const saved = await send(path, 'PUT', {data, revision:0});
@@ -164,6 +185,9 @@ test('article publishing verifies and copies inline uploads across translations 
   }}});
   assert.deepEqual(publicWrites.map(write => write.path), ['/cms/media/' + first, '/cms/media/' + second, '/cms/content']);
   assert.ok(publicWrites[0].bool && publicWrites[1].bool);
-  assert.equal(JSON.parse(publicWrites[2].body).data.cover, '/cms/media/' + first);
-  assert.equal(JSON.parse(publicWrites[2].body).data.body, data.body);
+  const published = JSON.parse(publicWrites[2].body).data;
+  assert.equal(published.cover, '/cms/media/' + first);
+  assert.deepEqual(published.gallery,['/cms/media/' + second]);
+  assert.deepEqual(published.galleryAlt,['Project handoff']);
+  assert.equal(published.body, data.body);
 });

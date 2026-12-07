@@ -64,6 +64,15 @@ function list(value, limit, validate, name) {
   return value.map(validate).filter(Boolean);
 }
 
+function galleryDescriptions(value, slots) {
+  if (value == null) return undefined;
+  if (!Array.isArray(value) || value.length > 8) throw new ContentError('Gallery image descriptions support up to 8 entries.');
+  const descriptions = value.map(alt => alt == null ? null : cleanText(alt, 'Gallery image description', limits.coverAlt));
+  const aligned = slots.map(({index}) => descriptions[index] ?? null);
+  while (aligned.length && aligned[aligned.length - 1] === null) aligned.pop();
+  return aligned.length ? aligned : undefined;
+}
+
 export function safeImage(value) {
   const source = cleanText(value, 'Image URL', 2048);
   if (!source) return '';
@@ -118,7 +127,17 @@ export function cleanContent(input, kind) {
   data.price = price === null ? null : Math.round(price * 100) / 100;
   data.enabled = input.enabled !== false;
   data.cover = safeImage(input.cover);
-  data.gallery = list(input.gallery, 8, safeImage, 'Gallery');
+  if (input.coverDecorative !== undefined) {
+    if (typeof input.coverDecorative !== 'boolean') throw new ContentError('Choose whether the cover image is decorative.');
+    data.coverDecorative = input.coverDecorative;
+  }
+  const gallerySlots = list(input.gallery, 8, (value, index) => {
+    const url = safeImage(value);
+    return url ? {url,index} : null;
+  }, 'Gallery');
+  data.gallery = gallerySlots.map(({url}) => url);
+  const galleryAlt = galleryDescriptions(input.galleryAlt, gallerySlots);
+  if (galleryAlt) data.galleryAlt = galleryAlt;
   data.includes = list(input.includes, 30, value => cleanText(value, 'Included item', 240), 'Included items');
   const editorial = editorialKinds.has(kind);
   if (editorial) {
@@ -139,6 +158,8 @@ export function cleanContent(input, kind) {
     }
     const includes = list(supplied.includes, 30, value => cleanText(value, 'Included item', 240), 'Included items');
     if (includes.length) copy.includes = includes;
+    const localizedGalleryAlt = galleryDescriptions(supplied.galleryAlt, gallerySlots);
+    if (localizedGalleryAlt) copy.galleryAlt = localizedGalleryAlt;
     if (editorial) {
       for (const [field, max] of Object.entries(editorialTextLimits)) {
         const value = cleanText(supplied[field], field, max);
@@ -204,11 +225,13 @@ function releaseData(data, base, kind) {
   const localizations = Object.fromEntries(Object.entries(data.localizations ?? {}).map(([locale, copy]) => [locale, {
     ...copy, body: copy.body === base.data.localizations?.[locale]?.body ? '' : copy.body,
   }]));
+  const galleryHasDescriptions = [data,...Object.values(localizations)].some(copy => copy.galleryAlt?.length);
+  const usesOriginalGallery = JSON.stringify(data.gallery) === JSON.stringify(base.data.gallery ?? []);
   return {
     ...data,
     body: data.body === base.data.body ? '' : data.body,
     cover: data.cover === (base.data.cover ?? '') ? '' : data.cover,
-    gallery: JSON.stringify(data.gallery) === JSON.stringify(base.data.gallery ?? []) ? [] : data.gallery,
+    gallery: usesOriginalGallery && !galleryHasDescriptions ? [] : data.gallery,
     localizations,
   };
 }

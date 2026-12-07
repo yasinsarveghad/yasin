@@ -303,6 +303,9 @@ export function articleComposer(field, origin) {
     linkMode = kind;
     linkRange = selection(input);
     captionTitle.textContent = kind === 'image' ? 'Image description' : 'Link text';
+    linkCaption.placeholder = kind === 'image' ? 'Describe what matters, or leave blank for a decorative image' : '';
+    if (kind === 'image') linkCaption.maxLength = 240;
+    else linkCaption.removeAttribute('maxlength');
     linkCaption.value = kind === 'image' ? '' : input.value.slice(...linkRange);
     linkAddress.value = '';
     linkAddress.placeholder = kind === 'image' ? '/media/… or https://…' : '/services/ or https://…';
