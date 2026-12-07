@@ -123,7 +123,7 @@ body{transition:background-color 220ms ease,color 220ms ease}
 /* Live theme transitions reverse from their current computed colors. */
 :root{--theme-duration:360ms;--theme-ease:var(--glass-ease)}
 body{transition:background-color var(--theme-duration) var(--theme-ease),color var(--theme-duration) var(--theme-ease)}
-.liquid-nav{transition:width .48s var(--glass-ease),height .48s var(--glass-ease),border-radius .48s var(--glass-ease),background-color var(--theme-duration) var(--theme-ease),color var(--theme-duration) var(--theme-ease),border-color var(--theme-duration) var(--theme-ease),box-shadow var(--theme-duration) var(--theme-ease)}
+.liquid-nav{transition:width .48s var(--glass-ease),height .48s var(--glass-ease),border-radius .48s var(--glass-ease),background-color var(--theme-duration) var(--theme-ease),color var(--theme-duration) var(--theme-ease),border-color var(--theme-duration) var(--theme-ease),box-shadow var(--theme-duration) var(--theme-ease),opacity var(--footer-overlay-duration,0s) ease,visibility var(--footer-overlay-duration,0s)}
 .liquid-nav-item{transition:transform .62s var(--glass-ease),width .62s var(--glass-ease),background-color var(--theme-duration) var(--theme-ease),color var(--theme-duration) var(--theme-ease)}
 .liquid-lens{transition:transform .62s var(--glass-ease),width .62s var(--glass-ease),height .62s var(--glass-ease),border-color var(--theme-duration) var(--theme-ease),box-shadow var(--theme-duration) var(--theme-ease)}
 .more-panel{transition:background-color var(--theme-duration) var(--theme-ease),color var(--theme-duration) var(--theme-ease),border-color var(--theme-duration) var(--theme-ease),box-shadow var(--theme-duration) var(--theme-ease)}

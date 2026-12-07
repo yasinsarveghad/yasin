@@ -11,7 +11,7 @@ if (!output) throw new Error('Usage: node scripts/rebuild-site.mjs <empty-output
 await mkdir(output, {recursive: true});
 if ((await readdir(output)).length) throw new Error(`Output directory must be empty: ${output}`);
 
-const publicFiles = ['.nojekyll', 'favicon.ico', 'index.html', 'robots.txt', 'sitemap.xml'];
+const publicFiles = ['.nojekyll', '404.html', 'favicon.ico', 'index.html', 'robots.txt', 'sitemap.xml'];
 const publicDirectories = [
   'cloud-companions', 'concept-01', 'concept-02', 'design-system', 'guides', 'journal',
   'kaviyan-concept', 'services', 'sidefolio', 'templates', 'work',

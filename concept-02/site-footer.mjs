@@ -43,37 +43,45 @@ function socialItem(network, label, href, path) {
 
 const projectIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 6h5v5M18 6l-8 8"/><path d="M11 6H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-4"/></svg>';
 let disposeGlass;
-let socialRow, overlapFrame, hoveredSocial;
-const footerLayout = new ResizeObserver(scheduleSocialOverlap);
+let footerPanel, socialRow, clearanceFrame, hoveredSocial;
+const mobileFooter = matchMedia('(max-width: 760px)');
+const footerLayout = new ResizeObserver(scheduleFooterClearance);
+const overlayState = new MutationObserver(scheduleFooterClearance);
 const observedOverlays = new WeakSet();
 
-function updateSocialOverlap() {
-  overlapFrame = 0;
-  const bounds = socialRow.getBoundingClientRect();
+function updateFooterClearance() {
+  clearanceFrame = 0;
   const dock = document.getElementById('portfolio-navigation')?.shadowRoot?.querySelector('.liquid-nav')
     ?? document.querySelector('.liquid-nav[data-dock]');
   const kai = document.getElementById('yasin-companion');
   const launcher = kai?.shadowRoot?.querySelector('.chat-launcher');
-  for (const overlay of [dock, launcher]) {
+  for (const overlay of [dock, kai]) {
     if (!overlay || observedOverlays.has(overlay)) continue;
     observedOverlays.add(overlay);
     footerLayout.observe(overlay);
+    overlayState.observe(overlay, {attributes: true, attributeFilter: ['data-expanded', 'data-open']});
   }
+  // Keep the controls clear through the wordmark and the bottom safe area.
+  const mobileFooterVisible = mobileFooter.matches && footerPanel.getBoundingClientRect().top < window.innerHeight
+    && footer.getBoundingClientRect().bottom > 0;
+  const bounds = mobileFooter.matches ? null : socialRow.getBoundingClientRect();
   const clearance = 8;
-  const overlaps = element => {
-    if (!element || bounds.bottom <= 0 || bounds.top >= window.innerHeight) return false;
+  const clearsFooter = element => {
+    if (!element) return false;
+    if (mobileFooter.matches) return mobileFooterVisible;
+    if (bounds.bottom <= 0 || bounds.top >= window.innerHeight) return false;
     const rect = element.getBoundingClientRect();
     return rect.width > 0 && rect.height > 0 &&
       bounds.left < rect.right + clearance && bounds.right > rect.left - clearance &&
       bounds.top < rect.bottom + clearance && bounds.bottom > rect.top - clearance;
   };
   if (dock && !dock.part.contains('footer-aware-dock')) dock.part.add('footer-aware-dock');
-  document.documentElement.toggleAttribute('data-footer-clears-dock', dock?.dataset.expanded !== 'true' && overlaps(dock));
-  document.documentElement.toggleAttribute('data-footer-clears-kai', !kai?.hasAttribute('data-open') && overlaps(launcher));
+  document.documentElement.toggleAttribute('data-footer-clears-dock', dock?.dataset.expanded !== 'true' && clearsFooter(dock));
+  document.documentElement.toggleAttribute('data-footer-clears-kai', !kai?.hasAttribute('data-open') && clearsFooter(launcher));
 }
 
-function scheduleSocialOverlap() {
-  if (!overlapFrame) overlapFrame = requestAnimationFrame(updateSocialOverlap);
+function scheduleFooterClearance() {
+  if (!clearanceFrame) clearanceFrame = requestAnimationFrame(updateFooterClearance);
 }
 
 function setSocialHover(item) {
@@ -132,8 +140,9 @@ function renderFooter() {
     </div>
     <div class="ys-footer-wordmark" aria-hidden="true" dir="ltr">Yasin</div>
   </div>`;
+  footerPanel = footer.querySelector('.ys-footer-panel');
   socialRow = footer.querySelector('.ys-footer-social');
-  scheduleSocialOverlap();
+  scheduleFooterClearance();
   const action = footer.querySelector('.ys-footer-action');
   mountGlassAction(action).then(dispose => {
     if (action.isConnected) disposeGlass = dispose;
@@ -153,10 +162,11 @@ window.addEventListener('pointerdown', event => {
 }, {passive: true, capture: true});
 window.addEventListener('blur', () => setSocialHover(undefined));
 window.addEventListener('pagehide', () => setSocialHover(undefined));
-window.addEventListener('scroll', scheduleSocialOverlap, {passive: true});
-window.addEventListener('resize', scheduleSocialOverlap, {passive: true});
-window.addEventListener('pageshow', scheduleSocialOverlap);
-window.addEventListener('load', scheduleSocialOverlap, {once: true});
+window.addEventListener('scroll', scheduleFooterClearance, {passive: true});
+window.addEventListener('resize', scheduleFooterClearance, {passive: true});
+window.visualViewport?.addEventListener('resize', scheduleFooterClearance, {passive: true});
+window.addEventListener('pageshow', scheduleFooterClearance);
+window.addEventListener('load', scheduleFooterClearance, {once: true});
 footerLayout.observe(footer);
 footerLayout.observe(document.body);
 new MutationObserver(renderFooter).observe(document.documentElement, {

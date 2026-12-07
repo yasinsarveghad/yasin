@@ -8,7 +8,17 @@ body.market-store-page:has(> .ys-footer) #store { padding-block-end: 0; }
 html[data-footer-clears-dock] .liquid-nav[data-dock],
 html[data-footer-clears-dock] #portfolio-navigation::part(footer-aware-dock),
 html[data-footer-clears-kai] #yasin-companion:not([data-open]) {
+  opacity: 0;
+  pointer-events: none;
   visibility: hidden;
+}
+
+#yasin-companion {
+  transition: opacity var(--footer-overlay-duration, 0s) ease, visibility var(--footer-overlay-duration, 0s);
+}
+
+@media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
+  html { --footer-overlay-duration: 180ms; }
 }
 
 .ys-footer {

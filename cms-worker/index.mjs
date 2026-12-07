@@ -297,6 +297,27 @@ async function mediaRoute(request, env, id) {
   return json({ok:true}, stored ? 201 : 200);
 }
 
+async function staticResponse(request, assets, url) {
+  const response = await assets.fetch(request);
+  if (response.status !== 404 || !['GET', 'HEAD'].includes(request.method)) return response;
+
+  const path = url.pathname.replace(/\/+$/, '');
+  const name = path.split('/').at(-1);
+  const destination = request.headers.get('sec-fetch-dest');
+  const accept = request.headers.get('accept');
+  if (/^\/(?:api|cms|dashboard)(?:\/|$)|\/\./i.test(path) ||
+      (name.includes('.') && !name.toLowerCase().endsWith('.html')) ||
+      (destination && !['document', 'iframe'].includes(destination)) ||
+      (accept && !/(?:^|,)\s*(?:text\/html|\*\/\*)(?=\s*[,;]|\s*$)/i.test(accept))) return response;
+
+  // Worker assets expose standalone .html files at their extensionless address.
+  const page = await assets.fetch(new Request(new URL('/404', url), {method:request.method}));
+  if (!page.ok) return response;
+  return new Response(request.method === 'HEAD' ? null : page.body, {status:404, headers:{
+    'content-type':'text/html; charset=utf-8', 'cache-control':noStore, 'x-content-type-options':'nosniff',
+  }});
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -321,7 +342,7 @@ export default {
       } catch {
         console.error('Editorial content unavailable. Serving the existing page.');
       }
-      return env.ASSETS.fetch(request);
+      return staticResponse(request, env.ASSETS, url);
     }
     try {
       return await (isContent ? contentRoute(request, env) : mediaRoute(request, env, pathname.slice('/cms/media/'.length)));

@@ -75,6 +75,42 @@ test('static traffic delegates untouched to the asset binding', async () => {
   sqlite.close();
 });
 
+test('missing page navigations return the branded document and retain their 404 status', async () => {
+  const {request, env, sqlite} = await setup();
+  const requests = [];
+  const html = readFileSync(join(__dirname, '../404.html'), 'utf8');
+  env.ASSETS = {fetch(incoming) {
+    const path = new URL(incoming.url).pathname;
+    requests.push([path, incoming.method]);
+    if (path === '/404') return new Response(incoming.method === 'HEAD' ? null : html);
+    return new Response(incoming.method === 'HEAD' ? null : 'original missing response', {status: 404});
+  }};
+
+  const page = await request('/fa-ir/services/missing-guide', {headers: {'sec-fetch-dest':'document', accept:'text/html'}});
+  assert.equal(page.status, 404);
+  assert.equal(page.headers.get('content-type'), 'text/html; charset=utf-8');
+  assert.equal(page.headers.get('cache-control'), 'no-store');
+  assert.match(await page.text(), /id="not-found-title"/);
+  const head = await request('/missing.html', {method:'HEAD'});
+  assert.equal(head.status, 404);
+  assert.equal(await head.text(), '');
+  assert.deepEqual(requests, [
+    ['/fa-ir/services/missing-guide', 'GET'], ['/404', 'GET'], ['/missing.html', 'HEAD'], ['/404', 'HEAD'],
+  ]);
+
+  for (const [path, options] of [
+    ['/missing.png'], ['/cms/unknown'], ['/api/unknown'], ['/dashboard/unknown'], ['/.git/unknown'],
+    ['/missing', {method:'POST'}], ['/missing', {headers:{accept:'application/json'}}],
+    ['/missing', {headers:{'sec-fetch-dest':'script'}}],
+  ]) {
+    const missing = await request(path, options);
+    assert.equal(missing.status, 404, path);
+    assert.equal(await missing.text(), 'original missing response', path);
+  }
+  assert.equal(requests.filter(([path]) => path === '/404').length, 2);
+  sqlite.close();
+});
+
 test('published content excludes private fields and retains monotonic tombstones', async () => {
   const {request, sqlite} = await setup();
   let response = await request('/cms/content');
