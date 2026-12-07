@@ -43,7 +43,7 @@ export function motionJaneBStudies({t, e}) {
     <header class="motion-janeb-section-head">
       <span class="ys-section-tag" data-section-icon="work">${t('Selected studies','نمونه‌های منتخب')}</span>
       <h2 id="motion-studies-title">${t('Motion in practice','موشن در عمل')}</h2>
-      <p>${t('Use these six visuals from the Jane B reference to explore a decision in the guide.','با این شش تصویر از مرجع Jane B، تصمیم‌های طراحی موشن را در بخش‌های راهنما بررسی کنید.')}</p>
+      <p>${t('These six studies show where motion can guide attention, clarify a choice or help someone follow a change.','این شش نمونه نشان می‌دهند موشن چطور توجه را هدایت می‌کند، انتخاب را روشن می‌کند یا دنبال کردن تغییر را آسان‌تر می‌کند.')}</p>
     </header>
     <div class="motion-janeb-projects">${studies.map(([name, category, title, copy, link]) => `<article>
       <a class="motion-janeb-project" href="#${link}">

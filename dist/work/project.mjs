@@ -60,7 +60,7 @@ gallery.addEventListener('click', event => {
   const preview = link.querySelector('img');
   zoom.querySelector('h2').textContent = caption;
   zoom.querySelector('a').href = link.href;
-  zoomImage.alt = caption;
+  zoomImage.alt = preview.alt;
   zoomImage.src = preview.src;
   zoom.showModal();
   const full = new Image();

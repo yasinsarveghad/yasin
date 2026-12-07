@@ -68,13 +68,19 @@ function element(tag, classes) {
   return node;
 }
 
+function cardImageAlt(record, visibleTitle) {
+  const alt = editorialText(record, 'coverAlt', true);
+  return record.coverDecorative || alt.toLocaleLowerCase() === visibleTitle?.trim().toLocaleLowerCase() ? '' : alt;
+}
+
 function updateLibraryCard(card, record, topicLabels) {
   if (!record) return;
   const created = card.hasAttribute('data-cms-added');
   const title = editorialText(record, 'title', created);
   const summary = editorialText(record, 'summary', created);
   const category = typeof record.category === 'string' ? record.category.trim() : '';
-  copyText(card.querySelector('h2, h3'), title);
+  const heading = card.querySelector('h2, h3');
+  copyText(heading, title);
   copyText(card.querySelector('.journal-card-copy > p'), summary);
   if (category) {
     const label = topicLabels.get(topicKey(category)) ?? (created || language() === 'en' ? category : '');
@@ -89,7 +95,7 @@ function updateLibraryCard(card, record, topicLabels) {
   }
   const wrapper = card.querySelector('.journal-cover');
   const cover = editorialImage(record.cover);
-  addImage(wrapper, cover, editorialText(record, 'coverAlt', created || Boolean(cover)), 640, 800);
+  addImage(wrapper, cover, cardImageAlt(record, heading?.textContent), 640, 800);
 }
 
 function createLibraryCard(section, record) {
@@ -135,10 +141,11 @@ function updateWorkCard(card, record) {
   card.hidden = record.enabled === false;
   if (card.hidden) return;
   const created = card.hasAttribute('data-cms-added');
-  copyText(card.querySelector('.folder-caption strong'), editorialText(record, 'title', created));
+  const heading = card.querySelector('.folder-caption strong');
+  copyText(heading, editorialText(record, 'title', created));
   copyText(card.querySelector('.folder-caption small'), editorialText(record, 'summary', created));
   const cover = editorialImage(record.cover);
-  addImage(card.querySelector('.paper-b'), cover, editorialText(record, 'coverAlt', created || Boolean(cover)), 560, 560);
+  addImage(card.querySelector('.paper-b'), cover, cardImageAlt(record, heading?.textContent), 560, 560);
   for (const [index, layer] of ['.paper-a', '.paper-c'].entries()) {
     const wrapper = card.querySelector(layer);
     const image = editorialImage(record.gallery?.[index]);

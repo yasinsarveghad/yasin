@@ -173,6 +173,27 @@ test('editorial publishing accepts full multilingual text while keeping JSON upl
   assert.equal((await request('/cms/content',put(publication(1,{title:'Product',padding:'a'.repeat(256 * 1024)})))).status,413);
 });
 
+test('public image descriptions preserve decorative and localized gallery positions', async t => {
+  const {request, sqlite} = await setup();
+  t.after(() => sqlite.close());
+  const gallery = ['', '/journal/assets/example.webp', '/journal/assets/next.webp'];
+  const data = {title:'Work with a gallery', coverDecorative:false, gallery,
+    galleryAlt:['Skipped image', 'An interface with “quotes”', ''], localizations:{
+      fa:{title:'نمونه‌کار', galleryAlt:[null,'','پنل تنظیمات']},
+    }};
+  const write = (revision, override = {}) => request('/cms/content', put(JSON.stringify({kind:'work',
+    slug:'with-gallery', revision, operation:'publish', data:{...data, ...override}})));
+  assert.equal((await write(1)).status, 200);
+  assert.equal((await write(1)).status, 200);
+  const {items:[item]} = await (await request('/cms/content')).json();
+  assert.equal(item.data.coverDecorative, false);
+  assert.deepEqual(item.data.gallery, gallery.slice(1));
+  assert.deepEqual(item.data.galleryAlt, ['An interface with “quotes”', '']);
+  assert.deepEqual(item.data.localizations.fa.galleryAlt, ['', 'پنل تنظیمات']);
+  for (const invalid of [{coverDecorative:'yes'}, {galleryAlt:[null, true]}, {galleryAlt:[null, 'x'.repeat(241)]},
+    {localizations:{fa:{galleryAlt:[null, {text:'invalid'}]}}}]) assert.equal((await write(2, invalid)).status, 400);
+});
+
 test('public media requires matching raster type and its address remains immutable', async () => {
   const {request, sqlite, objects} = await setup();
   const path = '/cms/media/' + mediaId;

@@ -62,6 +62,7 @@ test('each service has a bilingual guide and a preselected enquiry route', () =>
       const file = route.slice(1) + 'index.html';
       const source = read(file);
 
+      assert.ok([...source.matchAll(/<img\b[^>]*>/gi)].every(([image]) => /\balt="/.test(image)), file);
       assert.ok(detail.includes('data-service-guide href="' + route + '"'));
       assert.ok(detail.includes('data-ask-service="' + service + '"'));
       assert.equal(detail.match(/data-question-box/g)?.length, 1, `${service} uses the Home question box`);
@@ -134,6 +135,10 @@ test('each service has a bilingual guide and a preselected enquiry route', () =>
           assert.match(source, /id="crew"[\s\S]*?id="how-it-works"[\s\S]*?id="decision"/);
         } else if (service === 'interface-design') {
           assert.match(source, /class="gd-ux-hero gd-specline-hero"[\s\S]*?id="example"[\s\S]*?id="playground"[\s\S]*?id="request"/);
+          const gallery = source.match(/<div class="gd-specline-shots">([\s\S]*?)<\/section>/)?.[1];
+          assert.ok(gallery, file);
+          const descriptions = [...gallery.matchAll(/<img\b[^>]*\balt="([^"]+)"/gi)].map(([, alt]) => alt);
+          assert.equal(new Set(descriptions).size, 8, file);
         } else if (service === 'dashboards') {
           const sections = [...source.matchAll(/data-arvio-section="([^"]+)"/g)].map(([,section]) => section);
           assert.deepEqual(sections, ['introduction', 'features', 'process', 'interface', 'benefits', 'comparison']);

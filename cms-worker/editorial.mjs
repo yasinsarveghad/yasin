@@ -43,6 +43,26 @@ const nonempty = value => typeof value === 'string' && value.trim().length > 0;
 const languageTag = value => value.replace(/-([a-z]{2})$/, (_, country) => '-' + country.toUpperCase());
 const direction = lang => lang === 'ar' || lang === 'fa' ? 'rtl' : 'ltr';
 const rowKey = (kind, slug) => kind + '/' + slug;
+const imageFileAlt = /^(?:[^\s<>"']+\.(?:avif|gif|heic|jpe?g|png|svg|tiff?|webp)(?:[?#][^\s]*)?|[a-f\d]{16,}|[a-f\d]{8}(?:-[a-f\d]{4}){3}-[a-f\d]{12})$/iu;
+const genericImageAlt = /^(?:(?:alt text|image|img|photo|picture|screenshot|hero|cover|placeholder|image placeholder|cover image|hero image|screenshot image|photo image|عکس|تصویر|تصویر شاخص|تصویر جلد|صورة|صورة الغلاف|foto|imagen|bild|titelbild|图片|圖片|图像|圖像)(?:[ _-]?\d+)?)[.:]?$/iu;
+
+function authoredImageAlt(value) {
+  const alt = nonempty(value) ? value.trim() : '';
+  return imageFileAlt.test(alt) || genericImageAlt.test(alt) ? '' : alt;
+}
+
+function coverDescription(copy, fallback) {
+  if (copy.coverDecorative === true) return '';
+  const authored = authoredImageAlt(copy.coverAlt);
+  if (authored) return authored;
+  if (copy.coverDecorative !== false && copy.coverAlt === '') return '';
+  return fallback ? authoredImageAlt(copy.title) : '';
+}
+
+function galleryDescription(primary, fallback) {
+  if (primary === '') return '';
+  return authoredImageAlt(primary) || (fallback === '' ? '' : authoredImageAlt(fallback) || undefined);
+}
 
 export function matchEditorialPath(pathname) {
   const match = /^\/(?:([a-z]{2}-[a-z]{2})\/)?(journal|work|guides)\/([^/]+)(\/fa)?\/?$/.exec(pathname);
@@ -76,7 +96,10 @@ function copyFor(data, lang, withOriginal) {
   const base = lang === 'en' || !withOriginal ? data : {};
   const text = Object.fromEntries(textFields.map(key =>
     [key, nonempty(localization?.[key]) ? localization[key] : base[key]]));
-  return {...text, cover:data.cover, gallery:data.gallery, actionUrl:data.actionUrl,
+  const gallery = Array.isArray(data.gallery) ? data.gallery.map((source, index) => ({
+    source, alt:galleryDescription(localization?.galleryAlt?.[index], data.galleryAlt?.[index]),
+  })) : [];
+  return {...text, cover:data.cover, coverDecorative:data.coverDecorative, gallery, actionUrl:data.actionUrl,
     date:data.date, tags:localization?.tags ?? (lang === 'en' || !withOriginal ? data.tags : undefined)};
 }
 
@@ -176,9 +199,10 @@ function articleRichText(value, page) {
     } else if (image) {
       flush();
       const src = inlineImageSource(image[2], page);
+      const alt = authoredImageAlt(image[1]);
       if (src) output.push('<figure class="cms-editorial-image cms-article-inline-image"><img src="' + escape(src) +
-        '" alt="' + escape(image[1]) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer"></figure>');
-      else if (image[1]) output.push('<p>' + escape(image[1]) + '</p>');
+        '" alt="' + escape(alt) + '" loading="lazy" decoding="async" referrerpolicy="no-referrer"></figure>');
+      else if (alt) output.push('<p>' + escape(alt) + '</p>');
     } else if (/^>(?:\s|$)/.test(line)) {
       flush();
       const quote = [line.slice(1).trim()];
@@ -273,7 +297,7 @@ function picture(src, alt, page, main = false) {
 }
 
 function galleryMarkup(gallery, page) {
-  const images = Array.isArray(gallery) ? gallery.map(source => picture(source, '', page)).filter(Boolean) : [];
+  const images = gallery.map(({source, alt}) => picture(source, alt, page)).filter(Boolean);
   return images.length ? '<div class="cms-editorial-gallery">' + images.join('') + '</div>' : '';
 }
 
@@ -378,7 +402,7 @@ function headingForGuide(title, page) {
 
 function optionalExtra(data, page) {
   const guide = page.kind === 'guides';
-  const pictureMarkup = guide ? picture(data.cover, data.coverAlt, page, true) : '';
+  const pictureMarkup = guide ? picture(data.cover, coverDescription(data, true), page, true) : '';
   const gallery = galleryMarkup(data.gallery, page);
   const action = actionMarkup(data, page);
   const reading = guide ? editorialRichText(data.body, page, 'h3') : '';
@@ -437,23 +461,37 @@ function rewriteExisting(asset, data, page, head) {
   const description = copy.seoDescription || copy.summary;
   const cover = safeLink(copy.cover, page);
   const coverAbsolute = cover && !cover.startsWith('#') ? new URL(cover, publicOrigin + page.path).href : '';
-  const extras = optionalExtra(copy, page);
+  const authoredCover = coverDescription(copy, false);
+  const managedCover = coverAbsolute || authoredCover || copy.coverDecorative === true;
+  const pendingGallery = new Map(copy.gallery.map(item => [safeLink(item.source, page), item]));
+  const hasExtras = pendingGallery.size > 0 || Boolean(actionMarkup(copy, page)) ||
+    guide && Boolean(coverAbsolute || nonempty(copy.body));
   const date = timeMarkup(copy.date, page);
   const tags = tagsMarkup(copy.tags);
   const publicHead = {html:true};
+  let originalCover = '';
+  let originalCoverRendered = false;
   if (title) {
     rewriter.on('title', {element(element) {element.setInnerContent(title);}});
     setMeta(rewriter, ['meta[property="og:title"]', 'meta[name="twitter:title"]'], title);
   }
   setMeta(rewriter, ['meta[name="description"]', 'meta[property="og:description"]', 'meta[name="twitter:description"]'], description);
-  setMeta(rewriter, ['meta[property="og:image"]', 'meta[name="twitter:image"]'], coverAbsolute);
-  setMeta(rewriter, ['meta[property="og:image:alt"]', 'meta[name="twitter:image:alt"]'], copy.coverAlt);
+  for (const [attribute, property] of [['property', 'og:image'], ['name', 'twitter:image']]) {
+    rewriter.on(`meta[${attribute}="${property}"]`, {element(element) {
+      if (!originalCover) originalCover = safeLink(element.getAttribute('content'), page);
+      if (coverAbsolute) element.setAttribute('content', coverAbsolute);
+      if (authoredCover) element.after(`<meta ${attribute}="${property}:alt" content="${escape(authoredCover)}">`, publicHead);
+    }});
+    rewriter.on(`meta[${attribute}="${property}:alt"]`, {element(element) {
+      if (managedCover || !authoredImageAlt(element.getAttribute('content'))) element.remove();
+    }});
+  }
   adjustSchema(rewriter, {title:copy.title || copy.seoTitle, description, cover:coverAbsolute}, page);
 
-  if (title || extras || copy.body && !guide || date || tags) {
+  if (title || hasExtras || copy.body && !guide || date || tags) {
     rewriter.on('head', {element(element) {
       if (title) element.append('<script>if(window.PortfolioRegional)window.PortfolioRegional.title=' + safeJson(title) + ';</script>', publicHead);
-      if (extras || copy.body && !guide || date || tags) element.append('<style>' + extraStyles + (journal && copy.body ? articleStyles : '') + '</style>', publicHead);
+      if (hasExtras || copy.body && !guide || date || tags) element.append('<style>' + extraStyles + (journal && copy.body ? articleStyles : '') + '</style>', publicHead);
     }});
   }
   if (nonempty(copy.title)) {
@@ -474,17 +512,43 @@ function rewriteExisting(asset, data, page, head) {
         '.glow-hero-copy > p', '.gd-specline-intro > p', '.zenvix-hero-copy > p'];
     for (const selector of selectors) rewriter.on(selector, {element(element) {element.setInnerContent(copy.summary);}});
   }
-  if (!guide && (coverAbsolute || nonempty(copy.coverAlt))) {
+  const updateImageAlt = (element, replacement = false) => {
+    const originalAlt = element.getAttribute('alt');
+    const described = authoredImageAlt(originalAlt);
+    if (authoredCover || copy.coverDecorative === true) element.setAttribute('alt', escape(authoredCover));
+    else if (replacement || !described && (copy.coverDecorative === false || originalAlt !== '')) {
+      element.setAttribute('alt', escape(coverDescription(copy, true)));
+    }
+  };
+  if (guide) {
+    // The authored guide layout keeps its original artwork even when a new cover is published.
+    rewriter.on('#guide-main img', {element(element) {
+      if (!originalCover || safeLink(element.getAttribute('src'), page) !== originalCover) return;
+      originalCoverRendered = true;
+      if (!coverAbsolute || cover === originalCover) updateImageAlt(element);
+    }});
+  } else {
     rewriter.on(journal ? '.journal-post-image img' : '.wk-cover img', {element(element) {
-      if (coverAbsolute && element.getAttribute('src') !== cover) {
+      const replaced = Boolean(coverAbsolute && safeLink(element.getAttribute('src'), page) !== cover);
+      if (replaced) {
         element.setAttribute('src', cover);
         for (const name of ['srcset', 'sizes', 'width', 'height']) element.removeAttribute(name);
       }
-      if (nonempty(copy.coverAlt)) element.setAttribute('alt', copy.coverAlt);
+      updateImageAlt(element, replaced);
     }});
-    if (work && nonempty(copy.coverAlt)) rewriter.on('.wk-cover', {
+    if (work && coverDescription(copy, Boolean(coverAbsolute) || copy.coverDecorative === false)) rewriter.on('.wk-cover', {
       element(element) {element.removeAttribute('aria-hidden');},
     });
+  }
+  if (pendingGallery.size && (!journal || !nonempty(copy.body))) {
+    const galleryImages = journal ? '.journal-prose img' : work ? '.wk-gallery img' : '#guide-main img';
+    rewriter.on(galleryImages, {element(element) {
+      const source = safeLink(element.getAttribute('src'), page);
+      const item = pendingGallery.get(source);
+      if (!item) return;
+      if (item.alt !== undefined) element.setAttribute('alt', escape(item.alt));
+      pendingGallery.delete(source);
+    }});
   }
   if (!guide && nonempty(copy.body)) {
     const body = editorialRichText(copy.body, page, work ? 'h3' : 'h2');
@@ -515,10 +579,17 @@ function rewriteExisting(asset, data, page, head) {
     element.setInnerContent(dateDisplay(copy.date, page));
   }});
   if (guide && tags) rewriter.on('#guide-title', {element(element) {element.after(tags, publicHead);}});
-  if (extras) rewriter.on(journal ? 'article.journal-post' : work ? '#project-story' : '#guide-main > article', {
+  if (hasExtras) rewriter.on(journal ? 'article.journal-post' : work ? '#project-story' : '#guide-main > article', {
     element(element) {
-      if (work) element.after(extras, publicHead);
-      else element.append(extras, publicHead);
+      const extras = () => optionalExtra({...copy, cover:guide && originalCoverRendered && cover === originalCover ? '' : copy.cover,
+        gallery:[...pendingGallery.values()]}, page);
+      if (work) {
+        const content = extras();
+        if (content) element.after(content, publicHead);
+      } else element.onEndTag(tag => {
+        const content = extras();
+        if (content) tag.before(content, publicHead);
+      });
     },
   });
   const result = rewriter.transform(asset);
@@ -543,6 +614,7 @@ function newDocument(data, page, disabled = false) {
   const canonical = publicOrigin + editorialPath(page.lane, page.slug, bodyLanguage);
   const cover = disabled ? '' : safeLink(copies.cover, page);
   const imageURL = cover && !cover.startsWith('#') ? new URL(cover, publicOrigin + page.path).href : '';
+  const socialAlt = coverDescription(copies, false);
   const alternate = links.map(([tag, url]) => '<link rel="alternate" hreflang="' + tag + '" href="' + escape(url) + '">').join('') +
     '<link rel="alternate" hreflang="x-default" href="' + escape(links[0][1]) + '">';
   const category = ui[navKeys.indexOf(page.lane)];
@@ -566,7 +638,8 @@ function newDocument(data, page, disabled = false) {
       '<meta name="description" content="' + escape(description) + '"><meta property="og:type" content="article">' +
       '<meta property="og:title" content="' + escape(title) + '"><meta property="og:description" content="' + escape(description) + '">' +
       '<meta property="og:url" content="' + escape(canonical) + '">' +
-      (imageURL ? '<meta property="og:image" content="' + escape(imageURL) + '"><meta property="og:image:alt" content="' + escape(copies.coverAlt) + '">' : '') +
+      (imageURL ? '<meta property="og:image" content="' + escape(imageURL) + '">' +
+        (socialAlt ? '<meta property="og:image:alt" content="' + escape(socialAlt) + '">' : '') : '') +
       '<script type="application/ld+json">' + safeJson(schema) + '</script>') +
     '<link rel="icon" type="image/svg+xml" href="/concept-02/favicon/favicon.svg?v=yasin-4">' +
     '<link rel="apple-touch-icon" href="/concept-02/favicon/favicon-light-180.png?v=yasin-4">' +
@@ -581,7 +654,7 @@ function newDocument(data, page, disabled = false) {
     '<header class="cms-editorial-hero"><a' + (journal ? ' class="entry-contact entry-contact--standalone journal-action"' : '') +
     ' href="' + escape(sectionPath(page)) + '">' + escape(category) + '</a><h1>' + escape(visibleTitle) + '</h1>' +
     (!disabled && nonempty(copies.summary) ? '<p class="cms-editorial-lead">' + escape(copies.summary) + '</p>' : '') + content + '</header>' +
-    (!disabled ? picture(copies.cover, copies.coverAlt, page, true) +
+    (!disabled ? picture(copies.cover, coverDescription(copies, true), page, true) +
       '<div class="cms-editorial-content"><div class="cms-editorial-copy">' + editorialRichText(copies.body, {...page, lang:bodyLanguage}) + actionMarkup(copies, page) + '</div>' +
       galleryMarkup(copies.gallery, page) + '</div>' : '') + '</article></main>' +
     '<footer class="cms-editorial-bottom">' + languageNav + '</footer></body></html>';

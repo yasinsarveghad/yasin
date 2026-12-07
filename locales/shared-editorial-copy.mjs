@@ -13,7 +13,7 @@ import {editorialCaptions} from './content/editorial-captions.mjs';
 const originalGuides = {websites: {slug: 'modern-business-websites', ...websiteGuide}, ...guideSetA, ...guideSetB};
 const guideBySlug = new Map(Object.entries(originalGuides).map(([id, entry]) => [entry.slug, id]));
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-const originalCatalog = runInNewContext(read('concept-02/service-catalog.js') + '\n;serviceCatalog');
+const [originalCatalog, workArtworkAlts] = runInNewContext(read('concept-02/service-catalog.js') + '\n;[serviceCatalog, serviceArtworkAltRows]');
 // The Journal build has one source of article records. Evaluate only the static array.
 const journalSource = read('journal/build.mjs');
 const originalPosts = runInNewContext(journalSource.slice(
@@ -156,9 +156,9 @@ const phrasebook = [
   ['Meet Yasin','آشنایی با یاسین','Conoce a Yasin','Yasin kennenlernen','تعرّف إلى ياسين','认识 Yasin','認識 Yasin'],
   ['Keep reading.','به خواندن ادامه دهید.','Sigue leyendo.','Weiterlesen.','تابع القراءة.','继续阅读。','繼續閱讀。'],
   ['More notes from the journal.','یادداشت‌های دیگر مجله.','Más notas del diario.','Weitere Notizen aus dem Journal.','ملاحظات أخرى من اليوميات.','来自设计笔记的更多文章。','設計筆記的其他文章。'],
-  ['A blue display visualizing a connected system','تصویر آبی یک سیستم متصل','Una pantalla azul que ilustra un sistema conectado','Blauer Bildschirm mit einem vernetzten System','شاشة زرقاء تعرض نظاماً مترابطاً','蓝色屏幕展示互联系统','藍色螢幕呈現相互連結的系統'],
-  ['A screen showing a connected automation workflow','صفحه‌ای با گردش‌کار خودکار متصل','Pantalla con un flujo automatizado y conectado','Bildschirm mit einem verbundenen automatisierten Ablauf','شاشة تعرض سير عمل آلياً مترابطاً','屏幕展示相互连接的自动化流程','螢幕呈現串接後的自動化流程'],
-  ['A website design displayed on a laptop','طراحی یک وب‌سایت روی لپ‌تاپ','Un diseño web en un portátil','Website-Entwurf auf einem Laptop','تصميم موقع على حاسوب محمول','笔记本电脑上的网站设计','筆記型電腦上的網站設計'],
+  ["Desktop monitor showing a blue dashboard with a network globe", "نمایشگر رومیزی با داشبورد آبی و کره‌ای از اتصال‌های شبکه", "Monitor de escritorio con un panel azul y un globo de conexiones", "Desktopmonitor mit blauem Dashboard und einem Globus aus Netzwerkverbindungen", "شاشة مكتبية تعرض لوحة معلومات زرقاء مع كرة من وصلات الشبكة", "桌面显示器上显示蓝色仪表盘与网络球体", "桌上型顯示器上顯示藍色儀表板與網路球體"],
+  ["Tablet showing the steps of an automation as connected cards", "تبلتی که مرحله‌های اتوماسیون را به شکل کارت‌های متصل نشان می‌دهد", "Tableta que muestra los pasos de una automatización como tarjetas conectadas", "Tablet mit den Schritten einer Automatisierung als verbundene Karten", "جهاز لوحي يعرض خطوات الأتمتة في بطاقات مترابطة", "用相连的卡片显示自动化步骤的平板电脑", "以相連的卡片顯示自動化步驟的平板電腦"],
+  ["Landing page with an architectural photograph on a laptop", "صفحهٔ فرودی با عکس معماری روی نمایشگر لپ‌تاپ", "Página de destino con una fotografía arquitectónica en un portátil", "Landingpage mit einem Architekturfoto auf einem Laptop", "صفحة هبوط بصورة معمارية على شاشة حاسوب محمول", "笔记本电脑上显示带有建筑照片的落地页", "筆記型電腦上顯示帶有建築照片的登陸頁"],
 ];
 
 const workNotes = [
@@ -654,7 +654,11 @@ export function sharedEditorialCopy({region, copy, path}) {
     apply(workMetadata);
     workCopy(slug, copy, region, sourcePair, translated);
     workIndexCopy({region, path}).forEach(([source, target]) => add(source, target));
-    if (slug) apply(editorialCaptions);
+    if (slug) {
+      apply(editorialCaptions);
+      const project = projects.find(entry => entry.slug === slug);
+      if (project) apply(['hero', 'platform', 'tool'].map(view => workArtworkAlts[`${project.id}-${view}`]));
+    }
   } else {
     apply(journalHeadings);
     journalCopy(region, copy, add);

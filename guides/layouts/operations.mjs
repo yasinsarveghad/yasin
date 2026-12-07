@@ -122,7 +122,7 @@ export function software(ctx) {
         <div class="flowlink-hero-screen">
           <img src="${assets}workspace-960.webp" srcset="${assets}workspace-480.webp 480w, ${assets}workspace-960.webp 960w, ${assets}workspace-1600.webp 1600w" sizes="(max-width: 619px) calc(100vw - 54px), (max-width: 809px) 563px, (max-width: 989px) calc(100vw - 60px), (max-width: 1199px) 926px, (max-width: 1359px) calc(100vw - 64px), 1292px" width="960" height="600" alt="${t('An example workspace with an inbox, file list and a shared conversation.','نمونهٔ فضای کاری با صندوق پیام، فهرست فایل‌ها و یک گفت‌وگوی مشترک.')}" decoding="async" fetchpriority="high">
         </div>
-        <figcaption class="ops-case-sr">${t('Illustrative workspace from the Flowlink template.','تصویر نمونهٔ فضای کاری از تمپلیت Flowlink.')}</figcaption>
+        <figcaption class="ops-case-sr">${t('A workspace example for keeping requests and conversations together.','نمونه‌ای از فضای کاری که درخواست‌ها و گفت‌وگوها را یک‌جا نگه می‌دارد.')}</figcaption>
       </figure>
     </header>
     <section class="flowlink-topics" aria-label="${t('Topics in this guide','موضوعات این راهنما')}">

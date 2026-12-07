@@ -101,7 +101,7 @@ export function mountEditorialSearch(panel) {
     if (panel.open) render();
   });
   if (!view.YasinCMS) {
-    import('/concept-02/cms-public.js?v=2').then(() => view.YasinCMS?.ready).then(() => {
+    import('/concept-02/cms-public.js?v=media-alt-1').then(() => view.YasinCMS?.ready).then(() => {
       index();
       if (panel.open) render();
     }).catch(() => {});

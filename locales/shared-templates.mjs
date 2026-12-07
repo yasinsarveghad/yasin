@@ -36,6 +36,9 @@ const currentScripts = new Set([
 const cmsScripts = new Set(['aspectly-checkout.js', 'connect-card.mjs', 'market-store-page.js', 'services-page.js', 'store.js']);
 const editorialScripts = new Set(['design.js', 'portfolio-nav.js', 'home-content.mjs', 'work-folders.js']);
 const operationScripts = new Set(['connect-card.mjs', 'service-request.mjs', 'store.js', 'aspectly-checkout.js', 'market-store-page.js']);
+const mediaAltScripts = new Set(['cms-public.js', 'cms-editorial.js', 'store.js', 'aspectly-checkout.js',
+  'service-catalog.js', 'services-page.js', 'work-folders.js', 'design.js', 'companion.js']);
+const homeAltScripts = new Set(['tecreate-hero.js','home-content.mjs']);
 const routeScripts = new Set(['design.js', 'portfolio-nav.js', 'service-request.mjs', 'services-page.js', 'site-footer.mjs']);
 const releaseScripts = new Set([
   'design.js', 'portfolio-nav.js', 'companion.js', 'service-request.mjs', 'aspectly-checkout.js', 'store.js',
@@ -233,6 +236,10 @@ function localizeMarkup(content, strings, region, path, base, knownPaths) {
 export async function renderSharedPage({region, path, page, seoDocument, copy, strings, stringsAsset, knownPaths}) {
   const template = templateFor(path, region.language);
   const context = {code: region.code, language: region.language, dir: region.dir, path, route: template.route, template: '/' + template.file};
+  if (!path && strings) {
+    const alternatives = Object.entries(strings).filter(([english]) => english.startsWith('Character illustrating '));
+    if (alternatives.length) context.imageAlternatives = Object.fromEntries(alternatives);
+  }
   if (stringsAsset) context.stringsAsset = stringsAsset;
   else if (strings) context.strings = strings;
   const original = await loadTemplate(template.file);
@@ -240,8 +247,9 @@ export async function renderSharedPage({region, path, page, seoDocument, copy, s
   let document = original.replace(/<script\b[^>]*>/gi, tag => tag.replace(/\bsrc=(["'])([^"'?#]+)(?:\?[^"']*)?\1/i,
     (source, quote, asset) => {
       const script = asset.split('/').at(-1);
-      if (!sharedScripts.has(script) && !releaseScripts.has(script) && !responsiveScripts.has(script)) return source;
-      const version = operationScripts.has(script) ? 'operations-4' : editorialScripts.has(script) ? 'editorial-cms-1' : cmsScripts.has(script) ? 'cms-public-1' : currentScripts.has(script) ? 'site-polish-223' : responsiveScripts.has(script) ? 'mobile-ready-222'
+      if (!sharedScripts.has(script) && !releaseScripts.has(script) && !responsiveScripts.has(script) && !mediaAltScripts.has(script) && !homeAltScripts.has(script)) return source;
+      const version = homeAltScripts.has(script) ? 'home-alt-1' : mediaAltScripts.has(script) ? 'media-alt-1'
+        : operationScripts.has(script) ? 'operations-4' : editorialScripts.has(script) ? 'editorial-cms-1' : cmsScripts.has(script) ? 'cms-public-1' : currentScripts.has(script) ? 'site-polish-223' : responsiveScripts.has(script) ? 'mobile-ready-222'
         : releaseScripts.has(script) ? 'mobile-locale-221' : routeScripts.has(script) ? 'portfolio-routes-219' : 'regional-copy-217';
       return `src=${quote}${asset}?v=${version}${quote}`;
     }))
@@ -262,6 +270,8 @@ export async function renderSharedPage({region, path, page, seoDocument, copy, s
     } else {
       // The hero lives outside the React root, so its first paint can be localized before hydration.
       document = localizeHomeLinks(document, region).replace(homeHero, markup => localize(markup));
+      document = document.replace(/(<img\b[^>]*?\salt=")(Character illustrating [^"]+)(")/gi,
+        (_, before, label, after) => before + localizeText(label, context.imageAlternatives ?? {}) + after);
     }
   }
   if (path === 'guides') document = document.replace(main, () => guideDirectory(region, copy));

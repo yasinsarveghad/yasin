@@ -427,6 +427,17 @@ function serviceArtwork(item, variant = 'hero') {
   return '/concept-02/work-assets/artwork/' + item[6] + '-' + variant + '.webp';
 }
 
+function serviceArtworkLocale() {
+  return window.PortfolioRegional?.language || document.documentElement.lang || 'en';
+}
+
+function suppliedServiceArtworkAlt(src) {
+  const url = new URL(src, location.origin);
+  if (url.origin !== location.origin) return '';
+  const match = /^\/concept-02\/work-assets\/artwork\/(?:originals\/)?([a-z-]+)\.(?:webp|png)$/.exec(url.pathname);
+  return match ? serviceArtworkAlt(match[1], serviceArtworkLocale()) : '';
+}
+
 const escapeServiceText = text => String(text).replace(/[&<>"']/g, character =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[character]);
 
@@ -472,7 +483,10 @@ function renderServicePage(slug) {
   const check = serviceCheck;
   const tag = svg('<path d="M3 5a2 2 0 0 1 2-2h6l10 10-8 8L3 11Z"/><circle cx="7.5" cy="7.5" r="1"/>');
   const deliverable = svg('<path d="m4 7 8-4 8 4v10l-8 4-8-4Z"/><path d="m4 7 8 4 8-4m-8 4v10m-4-6 2 1"/>');
-  const image = (entry, variant, eager) => `<img src="${serviceArtwork(entry, variant)}" width="640" height="${variant === 'tool' ? 640 : 800}" alt="" decoding="async"${eager ? ' fetchpriority="high"' : ' loading="lazy"'}>`;
+  const image = (entry, variant, {informative = false, eager = false} = {}) => {
+    const alt = informative ? serviceArtworkAlt(`${entry[6]}-${variant}`, serviceArtworkLocale()) : '';
+    return `<img src="${serviceArtwork(entry, variant)}" width="640" height="${variant === 'tool' ? 640 : 800}" alt="${escapeServiceText(alt)}" decoding="async"${eager ? ' id="av-service-preview-artwork" fetchpriority="high"' : ' loading="lazy"'}>`;
+  };
   const badge = (text, icon = '') => `<span class="av-badge">${icon}${text}</span>`;
   const topics = entry => `<div class="av-tags av-service-topics">${badge(`<span data-service-cms-field="category">${groupName(entry)}</span>`, bag)}${badge(`<bdi data-service-cms-field="platform">${entry[5]}</bdi>`, tag)}</div>`;
   const output = entry => t(...serviceHighlights[entry[0]]);
@@ -592,8 +606,8 @@ function renderServicePage(slug) {
         <p class="av-service-lead"><span class="av-lead-ring"><img src="/sidefolio/dist/assets/yasin-sarveghad.webp" width="32" height="32" alt=""></span>${t('Yasin Sarveghad', 'یاسین سروقد')}</p>
       </aside>
       <div class="av-detail-content">
-        <button type="button" class="av-media av-feature av-enter" data-service-preview aria-label="${t('View full preview', 'مشاهدهٔ پیش‌نمایش کامل')}">
-          ${image(item, visual, true)}
+        <button type="button" class="av-media av-feature av-enter" data-service-preview aria-haspopup="dialog" aria-label="${t('View full preview', 'مشاهدهٔ پیش‌نمایش کامل')}" aria-describedby="av-service-preview-artwork">
+          ${image(item, visual, {informative: true, eager: true})}
         </button>
         ${renderServicePlans(item,t)}
         <section class="av-panel av-enter"><h2>${t('What you get', 'آنچه تحویل می‌گیرید')} <span class="av-section-icon">${check}</span></h2>
@@ -632,7 +646,7 @@ function renderServicePage(slug) {
         <button type="button" class="av-pill" data-av-slide="0" aria-pressed="true">${t('Overview', 'نمای اصلی')}</button>
         <button type="button" class="av-pill" data-av-slide="1" aria-pressed="false">${t('Detail', 'نمای جزئیات')}</button>
       </div>
-      <div class="av-dialog-image"><div data-av-image>${image(item, visual, false)}</div><div data-av-image hidden>${image(item, secondaryVisual, false)}</div></div>
+      <div class="av-dialog-image"><div data-av-image>${image(item, visual, {informative: true})}</div><div data-av-image hidden>${image(item, secondaryVisual, {informative: true})}</div></div>
     </dialog>
     <section class="av-intro" data-service-unavailable hidden>
       <a class="av-pill av-primary" href="${catalogHref('all')}">${t('All services', 'همهٔ خدمات')}</a>
@@ -693,6 +707,9 @@ function setServiceCmsCover(img, src, alt) {
   if (alt) {
     img.setAttribute('translate', 'no');
     img.alt = alt;
+  } else if (src) {
+    img.removeAttribute('translate');
+    img.alt = suppliedServiceArtworkAlt(src);
   }
 }
 
@@ -714,7 +731,9 @@ function updateServiceCmsCards(page) {
       preview.setAttribute('translate', 'no');
       preview.setAttribute('aria-label', serviceCmsLabel('Preview', 'پیش‌نمایش') + ' ' + title);
     }
-    setServiceCmsCover(preview?.querySelector('img'), serviceCmsImage(record.cover), serviceCmsText(record.coverAlt));
+    const thumbnail = preview?.querySelector('img');
+    const cover = serviceCmsImage(record.cover);
+    if (thumbnail && cover && thumbnail.getAttribute('src') !== cover) thumbnail.src = cover;
   }
 }
 
@@ -750,7 +769,7 @@ function updateServiceCmsGallery(page, cover, alt, pictures) {
     const image = document.createElement('img');
     image.loading = 'lazy';
     image.decoding = 'async';
-    setServiceCmsCover(image, url, labelText);
+    setServiceCmsCover(image, url, '');
     panel.append(image);
     galleryPanels.push(panel);
     galleryTabs.push(tab);

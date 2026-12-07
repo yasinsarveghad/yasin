@@ -147,9 +147,11 @@
           ['platform',t('Platform','پلتفرم'),product.platform],['format',t('Format','فرمت'),t('Digital','دیجیتال')]]
           .map(([key,label,value]) => `<div><dt>${label}</dt><dd data-ap-product-meta="${key}">${esc(value)}</dd></div>`).join('')}</dl></section>`;
   }
+  const frameAction = frame => t('Enlarge {name}','بزرگ‌نمایی {name}').replace('{name}', frame.label);
   function photo(i) {
-    return `<button type="button" class="ap-photo" data-gallery="${product.id}" data-frame="${i}" aria-haspopup="dialog" aria-label="${esc(frames[i].label)}">
-      <img src="${esc(frames[i].src)}" width="800" height="1200" alt="" decoding="async" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></button>`;
+    const frame = frames[i];
+    return `<button type="button" class="ap-photo" data-gallery="${product.id}" data-frame="${i}" aria-haspopup="dialog" aria-label="${esc(frameAction(frame))}">
+      <img src="${esc(frame.src)}" width="800" height="1200" alt="${esc(frame.alt)}" decoding="async" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></button>`;
   }
   const productSubtitle = () => product.summary || t('A {platform} website template.','قالب وب‌سایت برای {platform}.').replace('{platform}', product.platform);
   function markup(item, images, content) {
@@ -211,8 +213,10 @@
       notes.hidden = !product.planNotes;
       detail.querySelectorAll('[data-frame]').forEach(button => {
         const frame = frames[Number(button.dataset.frame)];
-        button.setAttribute('aria-label', frame.label);
-        button.querySelector('img').src = frame.src;
+        button.setAttribute('aria-label', frameAction(frame));
+        const image = button.querySelector('img');
+        image.alt = frame.alt;
+        image.src = frame.src;
       });
       detail.querySelectorAll('[name="license"]').forEach(input => {
         input.closest('label').querySelector('bdi').textContent = formatPrice(product.price + (input.value === 'studio' ? 40 : 0));
@@ -356,7 +360,7 @@
     target.style.fontFamily = state.font;
     const name = esc(state.name || product.name);
     target.innerHTML = `<div class="ap-mock-nav" translate="no">${state.logo ? `<img src="${state.logo}" alt="">` : ''}${name}</div>
-      <div class="ap-mock-hero"><div><strong translate="no">${esc(state.headline || state.name || product.name)}</strong><p>${t('Website template','قالب وب‌سایت')}</p><span translate="no">${esc(state.cta || t('Shop now','خرید'))}</span></div><img src="${esc(frames[0].src)}" alt=""></div>
+      <div class="ap-mock-hero"><div><strong translate="no">${esc(state.headline || state.name || product.name)}</strong><p>${t('Website template','قالب وب‌سایت')}</p><span translate="no">${esc(state.cta || t('Shop now','خرید'))}</span></div><img src="${esc(frames[0].src)}" alt="${esc(frames[0].alt)}"></div>
       ${state.showProducts ? `<div class="ap-mock-items" style="--count:${state.density}">${Array.from({length:Number(state.density)},(_,i)=>`<img src="${esc(frames[i%3+1].src)}" alt="">`).join('')}</div>` : ''}`;
   }
   function selfSetup() {

@@ -62,8 +62,38 @@ const formatPrice = value => regional?.price ? regional.price(value,'USD') : '$'
 const formatNumber = value => new Intl.NumberFormat(regional?.code || (fa() ? 'fa' : 'en')).format(value);
 const searchKey = value => value.normalize('NFKD').replace(/[\p{M}\u0640\u200c\u200d]/gu,'')
   .replace(/[يى]/g,'ی').replace(/ك/g,'ک').toLocaleLowerCase(regional?.code || (fa() ? 'fa' : 'en'));
+const artworkDescriptions = {
+  'aspectly-pro':['Orange phone mockup on a curved metal stand','ماکت گوشی نارنجی روی پایهٔ فلزی خمیده','Maqueta de un teléfono naranja sobre un soporte metálico curvo','Oranges Smartphone-Mockup auf einem gebogenen Metallständer','نموذج هاتف برتقالي على حامل معدني منحني','弧形金属支架上的橙色手机模型','弧形金屬支架上的橙色手機模型'],
+  'shoply-pro':['Side profile with sculptural silver earrings','نمای نیم‌رخ با گوشوارهٔ نقره‌ای حجمی','Retrato de perfil con pendientes plateados escultóricos','Profilporträt mit skulpturalen Silberohrringen','صورة جانبية بأقراط فضية منحوتة','佩戴雕塑感银色耳饰的侧脸','配戴雕塑感銀色耳飾的側臉'],
+  coachly:['Turquoise profile crossed by red horizontal streaks','نیم‌رخ فیروزه‌ای با رگه‌های افقی قرمز','Perfil turquesa atravesado por franjas rojas','Türkisfarbenes Profil mit roten horizontalen Streifen','صورة جانبية فيروزية تتقاطع معها خطوط حمراء أفقية','带红色横纹的青绿色侧脸','帶紅色橫紋的青綠色側臉'],
+  mindspring:['Hand using a stylus on a tablet stand','دستی در حال کار با قلم روی تبلت پایه‌دار','Una mano usa un lápiz en una tableta sobre un soporte','Eine Hand nutzt einen Eingabestift auf einem Tabletständer','يد تستخدم قلماً على جهاز لوحي مثبت على حامل','手持触控笔操作支架上的平板电脑','手持觸控筆操作支架上的平板電腦'],
+  eldaro:['Black figure wearing a glowing orange visor','پیکری سیاه با عینک محافظ نارنجی درخشان','Figura negra con un visor naranja brillante','Schwarze Figur mit leuchtend orangem Visier','شخصية سوداء ترتدي واقياً برتقالياً متوهجاً','佩戴发光橙色面罩的黑色人形','配戴發光橙色面罩的黑色人形'],
+  'storlypro-premium':['Cream canvas tote bag in sunlight','ساک پارچه‌ای کرم‌رنگ در نور خورشید','Bolsa de lona color crema iluminada por el sol','Cremefarbener Stoffbeutel im Sonnenlicht','حقيبة قماشية كريمية في ضوء الشمس','阳光下的米白色帆布手提袋','陽光下的米白色帆布提袋'],
+  'avelio-premium':['Laptop with an orange screen on a ribbed white plinth','لپ‌تاپ با نمایشگر نارنجی روی سکوی سفید شیاردار','Portátil con pantalla naranja sobre un pedestal blanco acanalado','Laptop mit orangefarbenem Display auf einem geriffelten weißen Sockel','حاسوب محمول بشاشة برتقالية على قاعدة بيضاء مخددة','白色条纹底座上摆着橙色屏幕的笔记本电脑','白色條紋底座上擺著橙色螢幕的筆記型電腦'],
+  avelio:['Person in a white turtleneck wearing a mirrored visor','فردی با یقه‌اسکی سفید و عینک آینه‌ای','Persona con jersey blanco de cuello alto y visor reflectante','Person im weißen Rollkragenpullover mit spiegelndem Visier','شخص يرتدي قميصاً أبيض بياقة عالية وواقياً عاكساً','穿白色高领衫、佩戴镜面护目镜的人','穿白色高領衫、配戴鏡面護目鏡的人'],
+  yogast:['Gloved hand holding a phone with a lime-green screen','دستکش مشکی و گوشی با نمایشگر سبز لیمویی','Mano enguantada que sostiene un teléfono con pantalla verde lima','Behandschuhte Hand hält ein Smartphone mit limettengrünem Display','يد بقفاز تمسك هاتفاً بشاشة خضراء ليمونية','戴手套的手拿着一部青柠绿色屏幕的手机','戴手套的手拿著一部萊姆綠色螢幕的手機'],
+  coachlypro:['Desktop monitor showing a red gradient','نمایشگر رومیزی با طیف قرمز','Monitor de escritorio con un degradado rojo','Desktopmonitor mit rotem Farbverlauf','شاشة حاسوب مكتبي تعرض تدرجاً أحمر','显示红色渐变的台式显示器','顯示紅色漸層的桌上型螢幕'],
+  storlypro:['Portrait in a white helmet with an orange visor','پرتره‌ای با کلاه سفید و محافظ نارنجی صورت','Retrato con casco blanco y visor naranja','Porträt mit weißem Helm und orangem Visier','صورة لشخص بخوذة بيضاء وواقٍ برتقالي','戴白色头盔和橙色面罩的肖像','戴白色頭盔和橙色面罩的肖像'],
+  marketlypro:['Hand holding a phone with an orange lock screen','دستی که گوشی با صفحهٔ قفل نارنجی را گرفته است','Mano que sostiene un teléfono con pantalla de bloqueo naranja','Hand hält ein Smartphone mit orangem Sperrbildschirm','يد تمسك هاتفاً بشاشة قفل برتقالية','一只手拿着橙色锁屏的手机','一隻手拿著橙色鎖定畫面的手機'],
+  'detail-gallery-1':['Hand holding an orange fitness watch','دستی که ساعت ورزشی نارنجی را گرفته است','Mano que sostiene un reloj deportivo naranja','Hand hält eine orangefarbene Sportuhr','يد تمسك ساعة رياضية برتقالية','一只手拿着橙色运动手表','一隻手拿著橙色運動手錶'],
+  'detail-gallery-2':['Translucent blue glass figure with an orange streak','پیکر شیشه‌ای آبی نیمه‌شفاف با رگهٔ نارنجی','Figura de vidrio azul translúcido con una franja naranja','Durchscheinende blaue Glasfigur mit orangem Streifen','مجسم زجاجي أزرق شبه شفاف بخط برتقالي','带橙色纹路的半透明蓝色玻璃人形','帶橙色紋路的半透明藍色玻璃人形'],
+};
+const artworkAliases = {'detail-gallery-3':'coachlypro','detail-study-1':'avelio','detail-study-2':'eldaro'};
+function artworkAlt(src) {
+  const prefix = root + 'store-assets/';
+  if (!src.startsWith(prefix)) return '';
+  const file = src.slice(prefix.length).split('?')[0].replace(/\.webp$/,'');
+  const words = artworkDescriptions[artworkAliases[file] || file];
+  const locale = (regional?.code || globalThis.document?.documentElement?.lang || 'en').toLowerCase();
+  const language = /^zh-(?:tw|hk|hant)(?:-|$)/.test(locale) ? 'zh-tw' : locale.split('-')[0];
+  const column = {en:0,fa:1,es:2,de:3,ar:4,zh:5,'zh-tw':6}[language] ?? 0;
+  return Array.isArray(words) ? words[column] : '';
+}
 const raw=[['aspectly-pro','Aspectly Pro',19,'Framer','E-Commerce'],['shoply-pro','Shoply Pro',19,'Webflow','E-Commerce'],['coachly','Coachly',19,'Framer','Service'],['mindspring','MindSpring',59,'Framer','SaaS'],['eldaro','Eldaro',59,'Figma','Service'],['storlypro-premium','StorlyPro Premium',59,'Framer','E-Commerce'],['avelio-premium','Avelio Premium',19,'Webflow','Service'],['avelio','Avelio',59,'Framer','SaaS'],['yogast','Yogast',59,'Framer','Service'],['coachlypro','CoachlyPro',59,'Figma','Service'],['storlypro','Storlypro',19,'Webflow','E-Commerce'],['marketlypro','MarketlyPro',0,'Framer','SaaS']];
-const catalog=raw.map(([id,name,price,platform,category],i)=>({id,name,price,platform,category,type:i===11?'Single page':'Multipage',image:root+'store-assets/'+id+'.webp'}));
+const catalog=raw.map(([id,name,price,platform,category],i)=>{
+  const image = root + 'store-assets/' + id + '.webp';
+  return {id,name,price,platform,category,type:i===11?'Single page':'Multipage',image,alt:artworkAlt(image)};
+});
 const productSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 let displayedCatalog = catalog;
 let activeItem, cmsDetail = false;
@@ -108,12 +138,22 @@ function publishedCatalog() {
     const name = plain(record.title) || stock?.name;
     if (!name) continue;
     const includes = Array.isArray(record.includes) ? record.includes.map(plain).filter(Boolean) : [];
-    const gallery = Array.isArray(record.gallery) ? record.gallery.map(publicImage).filter(Boolean) : [];
+    const gallery = [], galleryAlt = [];
+    const descriptions = Array.isArray(record.galleryAlt) ? record.galleryAlt : [];
+    if (Array.isArray(record.gallery)) record.gallery.forEach((candidate, index) => {
+      const src = publicImage(candidate);
+      if (!src) return;
+      gallery.push(src);
+      galleryAlt.push(typeof descriptions[index] === 'string' ? descriptions[index].trim() : null);
+    });
+    const cover = publicImage(record.cover);
+    const coverDecorative = Boolean(cover && record.coverDecorative === true);
     const category = plain(record.category);
     published.set(id, {
       ...stock, id, name, inquiry: !stock,
-      image: publicImage(record.cover) || stock?.image || '',
-      alt: plain(record.coverAlt), gallery,
+      image: cover || stock?.image || '',
+      alt: coverDecorative ? '' : cover ? plain(record.coverAlt) || artworkAlt(cover) : stock?.alt || '',
+      gallery, galleryAlt,
       summary: plain(record.summary), body: plain(record.body), includes, planNotes: plain(record.planNotes),
       seoTitle: plain(record.seoTitle), seoDescription: plain(record.seoDescription),
       category: stock?.category ?? (Object.keys(categoryDescriptions).find(value => value.toLowerCase() === category.toLowerCase()) ?? category),
@@ -744,12 +784,21 @@ const productContent = {
 };
 
 function productFrames(p) {
-  const gallery = p.gallery ?? [];
-  const sources = p.inquiry ? [p.image, ...gallery] : [p.image, ...gallery, ...detailAssets];
-  return [...new Set(sources.filter(Boolean))].map((src, i) => ({
-    src,
-    label: i === 0 ? p.alt || p.name : t('Visual study {number}', 'مطالعهٔ تصویری {number}').replace('{number}', formatNumber(i)),
-  }));
+  const sources = [
+    {src:p.image, alt:p.alt || ''},
+    ...(p.gallery ?? []).map((src, index) => ({src, alt:p.galleryAlt?.[index] ?? artworkAlt(src)})),
+    ...(p.inquiry ? [] : detailAssets.map(src => ({src, alt:artworkAlt(src)}))),
+  ];
+  const unique = new Map();
+  for (const frame of sources) {
+    if (frame.src && !unique.has(frame.src)) unique.set(frame.src, frame);
+  }
+  return [...unique.values()].map(({src,alt}, index) => {
+    const number = p.image ? index : index + 1;
+    const preview = src === p.image ? t('Design preview','پیش‌نمایش طراحی') :
+      t('Visual study {number}', 'مطالعهٔ تصویری {number}').replace('{number}', formatNumber(number));
+    return {src,alt,label:alt || `${preview} · ${p.name}`};
+  });
 }
 function stockContent(item) {
   const base = productContent[item.category];
@@ -777,8 +826,8 @@ function inquiryMarkup(item) {
     <a href="${esc(back)}">${t('Back to the collection', 'بازگشت به فروشگاه')} ↗</a></section>`;
   const inquiry = marketLink('contact', {product:item.id, intent:'collaboration'});
   const images = productFrames(item);
-  const photo = (frame, i) => `<button class="ap-photo" type="button" data-gallery="${item.id}" data-frame="${i}" aria-haspopup="dialog" aria-label="${esc(frame.label)}">
-      <img src="${esc(frame.src)}" alt="" width="800" height="1200" decoding="async" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></button>`;
+  const photo = (frame, i) => `<button class="ap-photo" type="button" data-gallery="${item.id}" data-frame="${i}" aria-haspopup="dialog" aria-label="${esc(t('Enlarge {name}','بزرگ‌نمایی {name}').replace('{name}', frame.label))}">
+      <img src="${esc(frame.src)}" alt="${esc(frame.alt)}" width="800" height="1200" decoding="async" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></button>`;
   return `<article class="ys-market ap-product market-published-product" dir="${rtl() ? 'rtl' : 'ltr'}">
     <header class="ap-product-head"><div><a href="${esc(back)}">${t('Store','فروشگاه')}</a>
       <h1>${esc(item.name)}</h1>${item.summary ? `<p>${esc(item.summary)}</p>` : ''}</div></header>
@@ -844,7 +893,7 @@ function productMarkup(id) {
   const frames = productFrames(p);
   const photo = i => `<button class="market-detail-photo${i ? ' ys-reveal' : ''}" type="button" data-gallery="${p.id}" data-frame="${i}"
       aria-haspopup="dialog" aria-label="${esc(t('Enlarge {name}', 'بزرگ‌نمایی {name}').replace('{name}', frames[i].label))}">
-      <img src="${frames[i].src}" alt="" width="800" height="1200" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async">
+      <img src="${esc(frames[i].src)}" alt="${esc(frames[i].alt)}" width="800" height="1200" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async">
       <span class="market-detail-photo-icon" aria-hidden="true">↗</span>
     </button>`;
   const offer = (license, label, hint) => `<button class="market-offer" type="button" data-order="${p.id}" data-license="${license}" aria-haspopup="dialog">
@@ -1091,7 +1140,7 @@ function moveGallery(step) {
   const frame = galleryFrames[galleryIndex];
   const image = gallery.querySelector('img');
   image.src = frame.src;
-  image.alt = frame.label;
+  image.alt = frame.alt;
   gallery.querySelector('[role="status"]').textContent = `${formatNumber(galleryIndex + 1)} / ${formatNumber(galleryFrames.length)} · ${frame.label}`;
 }
 

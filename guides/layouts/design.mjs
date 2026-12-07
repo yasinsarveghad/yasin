@@ -64,7 +64,7 @@ function bookingComparison({t,e}) {
 }
 
 const speclineLandscape = new Set(['account-dashboard', 'boarding-pass', 'card-security', 'sleep-onboarding', 'food-order', 'dispatch-dashboard']);
-const speclineShot = (name, eager = false) => `<img src="/guides/assets/specline/${name}.webp" width="768" height="${speclineLandscape.has(name) ? 576 : 768}" alt="" decoding="async" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}>`;
+const speclineShot = (name, eager = false, alt = '') => `<img src="/guides/assets/specline/${name}.webp" width="768" height="${speclineLandscape.has(name) ? 576 : 768}" alt="${alt}" decoding="async" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}>`;
 
 function speclineHero({d,lang,t,e,action,image,byline,serviceUrl}) {
   const columns = [
@@ -110,14 +110,14 @@ function speclineHero({d,lang,t,e,action,image,byline,serviceUrl}) {
 
 function speclinePlayground({t,e}) {
   const examples = [
-    ['app-icons', t('App icon family', 'خانوادهٔ آیکون اپ')],
-    ['control-icons', t('Interface icons', 'آیکون‌های رابط')],
-    ['component-states', t('Control states', 'وضعیت‌های کنترل‌ها')],
-    ['savings-goal', t('Savings progress', 'پیشرفت پس‌انداز')],
-    ['type-scale', t('Typography scale', 'مقیاس تایپوگرافی')],
-    ['notifications', t('Notification hierarchy', 'سلسله‌مراتب اعلان‌ها')],
-    ['color-palette', t('Color system', 'سیستم رنگ')],
-    ['handoff-spec', t('Interaction specifications', 'جزئیات اجرای تعامل')],
+    ['app-icons', t('App icon family', 'خانوادهٔ آیکون اپ'), t('Six app icons with the same shape and different symbols and colors', 'شش آیکون با شکل یکسان و نمادها و رنگ‌های متفاوت')],
+    ['control-icons', t('Interface icons', 'آیکون‌های رابط'), t('A grid of line icons with a clock highlighted in red', 'شبکه‌ای از آیکون‌های خطی که ساعت با رنگ قرمز برجسته شده است')],
+    ['component-states', t('Control states', 'وضعیت‌های کنترل‌ها'), t('Buttons, switches and a slider in active, inactive and disabled states', 'دکمه‌ها، سوییچ‌ها و نوار لغزنده در وضعیت‌های فعال، غیرفعال و غیرقابل انتخاب')],
+    ['savings-goal', t('Savings progress', 'پیشرفت پس‌انداز'), t('A savings card with the current balance above a green progress bar', 'کارت پس‌انداز با موجودی فعلی بالای نوار سبز پیشرفت')],
+    ['type-scale', t('Typography scale', 'مقیاس تایپوگرافی'), t('Display, heading, body and label text shown at different sizes', 'نمونهٔ عنوان بزرگ، تیتر، متن اصلی و برچسب در اندازه‌های متفاوت')],
+    ['notifications', t('Notification hierarchy', 'سلسله‌مراتب اعلان‌ها'), t('Three notifications stacked below the clock on a phone lock screen', 'سه اعلان زیر ساعت در صفحهٔ قفل گوشی')],
+    ['color-palette', t('Color system', 'سیستم رنگ'), t('Color swatches for the brand, status indicators and neutral surfaces', 'نمونه‌رنگ‌های برند، نشانگرهای وضعیت و سطوح خنثی')],
+    ['handoff-spec', t('Interaction specifications', 'جزئیات اجرای تعامل'), t('A wireframe beside the finished card settings screen', 'طرح اولیهٔ رابط در کنار صفحهٔ نهایی تنظیمات کارت')],
   ];
 
   return `<section class="gd-specline-playground" id="playground" aria-labelledby="gd-playground-title">
@@ -126,11 +126,11 @@ function speclinePlayground({t,e}) {
         <span class="ys-section-tag" data-section-icon="grid">${t('Playground', 'نمونه‌های طراحی')}</span>
         <h2 id="gd-playground-title">${t('Small decisions,', 'تصمیم‌های کوچک،')}<span>${t('clearer interfaces.', 'رابط‌های روشن‌تر.')}</span></h2>
       </div>
-      <p>${t('Explore eight studies from the Specline demo. Look at how icons, type and component states guide attention and help someone find the next action.', 'هشت نمونه از دموی Specline را ببینید و دقت کنید آیکون‌ها، تایپوگرافی و وضعیت‌های اجزا چطور توجه را هدایت می‌کنند و پیدا کردن قدم بعدی را آسان‌تر می‌کنند.')}</p>
+      <p>${t('Compare eight examples of icons, type and component states. Notice what draws your attention and how you find the next action.', 'هشت نمونه از آیکون‌ها، تایپوگرافی و وضعیت‌های اجزا را مقایسه کنید. ببینید چه چیزی توجه‌تان را جلب می‌کند و چگونه قدم بعدی را پیدا می‌کنید.')}</p>
     </header>
     <div class="gd-specline-shots">
-      ${examples.map(([name, label]) => `<figure data-reference-reveal="once">
-        ${speclineShot(name)}<figcaption class="guide-lens">${e(label)}</figcaption>
+      ${examples.map(([name, label, alt]) => `<figure data-reference-reveal="once">
+        ${speclineShot(name,false,e(alt))}<figcaption class="guide-lens">${e(label)}</figcaption>
       </figure>`).join('')}
     </div>
   </section>`;

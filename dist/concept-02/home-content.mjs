@@ -1,6 +1,6 @@
 import {mountClearGlass} from './clear-glass.mjs?v=3';
 import {whenHomeReady} from './home-ready.mjs?v=1';
-import {editorialImage, editorialText} from './cms-editorial.js?v=1';
+import {editorialImage, editorialText} from './cms-editorial.js?v=media-alt-1';
 
 const artwork = '/concept-02/work-assets/artwork/';
 const portfolio = route => '/' + route + '/';
@@ -280,9 +280,9 @@ function updateNote(anchor, [, href, cover, category, title, excerpt]) {
 
 function setCopy() {
   const avatar = main.querySelector('#contact .framer-o1hgic img');
+  if (avatar?.alt) avatar.alt = '';
   if (avatar && avatar.getAttribute('src') !== '/sidefolio/dist/assets/yasin-sarveghad.webp') {
     avatar.src = '/sidefolio/dist/assets/yasin-sarveghad.webp';
-    avatar.alt = 'Yasin Sarveghad';
     avatar.removeAttribute('srcset');
   }
   text(main.querySelector('#projects .framer-styles-preset-z1nl8f'), t('Selected work in AI, automation and digital design.', 'نمونه‌کارهای منتخب در هوش مصنوعی، اتوماسیون و طراحی دیجیتال.'));

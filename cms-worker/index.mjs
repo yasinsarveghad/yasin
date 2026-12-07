@@ -129,6 +129,13 @@ function cleanImage(value) {
   return parsed.href;
 }
 
+function cleanGalleryAlt(value, slots) {
+  if (value == null) return undefined;
+  if (!Array.isArray(value) || value.length > 8) throw new RequestError('Invalid image descriptions.');
+  const descriptions = value.map(alt => alt == null ? null : cleanText(alt, textLimits.coverAlt));
+  return slots.map(index => descriptions[index] ?? null);
+}
+
 function cleanDate(value) {
   const date = cleanText(value, 10);
   if (!date) return '';
@@ -163,7 +170,17 @@ function cleanData(input, kind) {
   data.price = price;
   data.enabled = input.enabled !== false;
   data.cover = cleanImage(input.cover);
-  data.gallery = cleanList(input.gallery, 8, cleanImage);
+  const gallery = input.gallery ?? [];
+  if (!Array.isArray(gallery) || gallery.length > 8) throw new RequestError('Invalid content list.');
+  const images = gallery.map(cleanImage);
+  const slots = images.flatMap((image, index) => image ? [index] : []);
+  data.gallery = slots.map(index => images[index]);
+  if (input.coverDecorative !== undefined) {
+    if (typeof input.coverDecorative !== 'boolean') throw new RequestError('Invalid image description preference.');
+    data.coverDecorative = input.coverDecorative;
+  }
+  const galleryAlt = cleanGalleryAlt(input.galleryAlt, slots);
+  if (galleryAlt?.some(alt => alt !== null)) data.galleryAlt = galleryAlt;
   const included = value => cleanList(value, 30, item => cleanText(item, 240));
   data.includes = included(input.includes);
   const editorial = editorialKinds.has(kind);
@@ -181,6 +198,8 @@ function cleanData(input, kind) {
     if (!record(localized)) throw new RequestError('Invalid translated content.');
     const sections = translatedFields.map(field => [field, cleanText(localized[field], textLimits[field])]);
     const translation = Object.fromEntries(sections.filter(([, value]) => value));
+    const localizedGalleryAlt = cleanGalleryAlt(localized.galleryAlt, slots);
+    if (localizedGalleryAlt?.some(alt => alt !== null)) translation.galleryAlt = localizedGalleryAlt;
     const extra = included(localized.includes);
     if (extra.length) translation.includes = extra;
     if (editorial) {

@@ -17,6 +17,6 @@ export function websiteMarquee({ e, t }) {
       </div>
       <img class="website-marquee__portrait" src="${assetBase}/portrait.webp" width="350" height="424" alt="${e(t('Portrait of a man on a terrace at sunset', 'پرترهٔ مردی در تراس هنگام غروب'))}" fetchpriority="high" decoding="async" draggable="false">
       <button class="website-marquee__pause guide-lens" type="button" aria-label="${pause}" data-marquee-pause data-pause-label="${pause}" data-resume-label="${resume}" hidden><span aria-hidden="true"></span></button>
-      <figcaption class="website-marquee__credit guide-lens">${e(t('Lucas Reed template', 'نمونهٔ طراحی لوکاس رید'))}</figcaption>
+      <figcaption class="website-marquee__credit guide-lens">${e(t('Portfolio layout example', 'نمونهٔ چیدمان صفحهٔ نمونه‌کار'))}</figcaption>
     </figure>`;
 }

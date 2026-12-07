@@ -108,7 +108,7 @@ document.addEventListener('pointerdown',e=>{if(expanded&&!dock.contains(e.target
 document.addEventListener('keydown',()=>{keyboard=true},true);
 document.addEventListener('pointerdown',()=>{keyboard=false},true);
 const hero=(eyebrow,title,description,aside='')=>`<section class="hero"><span class="eyebrow">${eyebrow}</span><h1>${title}</h1><p>${description}</p>${aside?`<span class="hero-aside">${aside}</span>`:''}</section>`;
-function productCard(p){return `<article class="product-card"><button class="product-photo" data-product="${p.id}" aria-label="Preview ${p.name}"><img src="${assets+p.image}" alt="${p.name} product preview" loading="lazy" width="1000" height="747"><span class="corner-arrow">↗</span></button><div class="product-caption"><div><h2><button data-product="${p.id}">${p.name}</button></h2><p>${p.type} &nbsp;·&nbsp; ${p.detail}</p></div><span class="price">$${p.price}</span></div></article>`}
+function productCard(p){return `<article class="product-card"><button class="product-photo" data-product="${p.id}" aria-label="Preview ${p.name}"><img src="${assets+p.image}" alt="" loading="lazy" width="1000" height="747"><span class="corner-arrow">↗</span></button><div class="product-caption"><div><h2><button data-product="${p.id}">${p.name}</button></h2><p>${p.type} &nbsp;·&nbsp; ${p.detail}</p></div><span class="price">$${p.price}</span></div></article>`}
 const contactStrip=()=>`<section class="contact-strip"><div><h2>Make the complex work simply.</h2><p>AI systems, connected workflows, and websites built around your business.</p></div><button class="simple-link" data-route="contact">Plan a project <span>↗</span></button></section>`;
 function contact(){return profileContact()}
 let disposeAboutStoryAction;

@@ -6,7 +6,7 @@ const author = 'Yasin Sarveghad';
 const portrait = '/sidefolio/dist/assets/yasin-sarveghad.webp';
 const posts = [
   {
-    slug: 'start-with-the-process', category: 'AI systems', image: 'ys-hero', alt: 'A blue display visualizing a connected system',
+    slug: 'start-with-the-process', category: 'AI systems', image: 'ys-hero', alt: 'Desktop monitor showing a blue dashboard with a network globe',
     title: 'Start with the process.',
     summary: 'A useful AI system begins with a defined need: what should improve, who will use it, and where human judgment belongs.',
     sections: [
@@ -16,7 +16,7 @@ const posts = [
     ],
   },
   {
-    slug: 'connect-with-intention', category: 'Automation', image: 'automation-hero', alt: 'A screen showing a connected automation workflow',
+    slug: 'connect-with-intention', category: 'Automation', image: 'automation-hero', alt: 'Tablet showing the steps of an automation as connected cards',
     title: 'Connect with intention.',
     summary: 'Mapping inputs, handoffs, and exceptions helps turn a collection of tools into a coherent workflow.',
     sections: [
@@ -26,7 +26,7 @@ const posts = [
     ],
   },
   {
-    slug: 'make-the-next-step-clear', category: 'Interface design', image: 'web-hero', alt: 'A website design displayed on a laptop',
+    slug: 'make-the-next-step-clear', category: 'Interface design', image: 'web-hero', alt: 'Landing page with an architectural photograph on a laptop',
     title: 'Make the next step clear.',
     summary: 'A website should help people understand the offer and take a useful next step. Design and automation should support that journey.',
     sections: [
@@ -48,8 +48,8 @@ const categoryPath = category => journal + 'topics/' + categoryKey(category) + '
 const topics = posts.map(post => post.category);
 const description = 'Field notes on AI systems, automation and digital design by Yasin Sarveghad.';
 
-function cover(post, eager = false) {
-  return `<div class="journal-cover"><img src="${imageFor(post)}" width="640" height="800" alt="${post.alt}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div>`;
+function cover(post, {eager = false, alt = ''} = {}) {
+  return `<div class="journal-cover"><img src="${imageFor(post)}" width="640" height="800" alt="${escape(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div>`;
 }
 
 function byline(post, article = false) {
@@ -62,7 +62,7 @@ function card(post, featured = false) {
       ${featured ? '' : cover(post)}
       <div class="journal-card-copy"><div class="journal-tags">${featured ? '<span>Featured</span>' : ''}<span data-cms-category-label>${post.category}</span><small>${timeFor(post)}</small></div>
       <h${featured ? 2 : 3}>${post.title}</h${featured ? 2 : 3}><p>${escape(post.summary)}</p>${byline(post)}</div>
-      ${featured ? cover(post, true) : ''}
+      ${featured ? cover(post, {eager: true}) : ''}
     </a></article>`;
 }
 
@@ -113,8 +113,8 @@ ${alternateTags(editorialAlternates(path.slice(1, -1), path))}
 <script defer src="/concept-02/route-wave.js?v=4"></script>
 <script defer src="/concept-02/shell-context.js"></script>
 <script defer src="/kaviyan-concept/portfolio-nav.js?v=mobile-ready-222"></script>
-<script defer src="/concept-02/cms-public.js?v=2"></script>
-${post ? '' : '<script type="module" src="/concept-02/cms-editorial.js?v=1"></script>\n'}<script type="module" src="/journal/journal.mjs?v=journal-actions-1"></script>
+<script defer src="/concept-02/cms-public.js?v=media-alt-1"></script>
+${post ? '' : '<script type="module" src="/concept-02/cms-editorial.js?v=media-alt-1"></script>\n'}<script type="module" src="/journal/journal.mjs?v=journal-actions-1"></script>
 <script type="module" src="/concept-02/site-footer.mjs?v=portfolio-routes-219"></script>
 </head>
 <body class="journal-page${path===journal?' journal-home':''}">
@@ -161,7 +161,7 @@ for (const post of posts) {
       <h1 data-enter style="--step:1">${post.title}</h1><p data-enter style="--step:2">${escape(post.summary)}</p>
       <div data-enter style="--step:3">${byline(post, true)}</div>
     </header>
-    <figure class="journal-post-image" data-enter style="--step:3">${cover(post, true)}</figure>
+    <figure class="journal-post-image" data-enter style="--step:3">${cover(post, {eager: true, alt: post.alt})}</figure>
     <div class="journal-prose">${post.sections.map(([heading, copy]) => `<section><h2>${heading}</h2><p>${copy}</p></section>`).join('')}</div>
   </article>${section('Keep reading.', 'More notes from the journal.', grid(posts.filter(entry => entry !== post)), explore)}`, post);
 }

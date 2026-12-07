@@ -8,10 +8,10 @@ const source = fs.readFileSync('concept-02/store.js', 'utf8').replace(
   'window.fixture={publishedCatalog,configuredCatalog,categoryChoices,inquiryMarkup,productFrames,card,publishedSpotlight};\nwindow.PortfolioStore=',
 );
 
-function open(records, config) {
+function open(records, config, code = 'ar-AE') {
   const href = (path, query) => '/ar-ae/' + path + '/' + (query ? '?' + new URLSearchParams(query) : '');
   const window = {
-    PortfolioRegional: {code: 'ar-AE', path: 'templates/product', t: text => text, href},
+    PortfolioRegional: {code, path: 'templates/product', t: text => text, href},
     addEventListener() {},
     ...(records && {YasinCMS: {list: kind => kind === 'products' ? records : []}}),
     ...(config && {YasinIntake: {configuration: () => config}}),
@@ -138,4 +138,42 @@ test('Store boot accepts managed category slugs alongside the established aliase
   assert.equal(selectedCategory('e-commerce'),'E-Commerce');
   assert.equal(selectedCategory('2'),'SaaS');
   assert.equal(selectedCategory('../invalid'),undefined);
+});
+
+test('Store mockups have distinct localized cover descriptions', () => {
+  const locales = ['en-US', 'fa-IR', 'es-ES', 'de-DE', 'ar-AE', 'zh-CN', 'zh-TW'];
+  const firstCoverDescriptions = locales.map(code => {
+    const {store, productFrames} = open(null, null, code);
+    assert.ok(store.catalog.every(product => product.alt));
+    const frames = productFrames(store.catalog[0]);
+    assert.ok(frames.every(frame => frame.alt));
+    assert.equal(frames[0].alt, store.catalog[0].alt);
+    return store.catalog[0].alt;
+  });
+  assert.equal(new Set(firstCoverDescriptions).size, locales.length);
+});
+
+test('CMS media descriptions stay with their assets through filtering, dedupe and decorative choices', () => {
+  const records = [
+    {slug:'aspectly-pro', cover:'javascript:invalid()', coverAlt:'Description of the rejected cover'},
+    {slug:'custom-cover', title:'Custom cover', cover:'/cms/media/cover.webp', coverAlt:'A & B',
+      gallery:['/cms/media/cover.webp','javascript:invalid()', '/cms/media/second.webp', '/cms/media/decorative.webp', '/cms/media/legacy.webp'],
+      galleryAlt:['Same asset should keep the cover description','Wrong image', 'Second <view>', '', null]},
+    {slug:'decorative-cover', title:'Decorative cover', cover:'/cms/media/decorative.webp', coverDecorative:true, coverAlt:'Ignore this description'},
+    {slug:'gallery-only', title:'Gallery only', coverAlt:'Unattached cover text',
+      gallery:['/cms/media/other.webp'], galleryAlt:['First gallery photo']},
+  ];
+  const {publishedCatalog, productFrames, inquiryMarkup} = open(records, null, 'en-US');
+  const products = new Map(publishedCatalog().map(product => [product.id, product]));
+  assert.match(products.get('aspectly-pro').alt, /Orange phone mockup/);
+  const item = products.get('custom-cover');
+  assert.deepEqual(Array.from(productFrames(item), frame => frame.alt), ['A & B','Second <view>','','']);
+  const markup = inquiryMarkup(item);
+  assert.match(markup, /aria-label="Enlarge Second &lt;view&gt;"/);
+  assert.match(markup, /alt="A &amp; B"/);
+  assert.match(markup, /decorative\.webp" alt=""/);
+  assert.deepEqual(Array.from(productFrames(products.get('gallery-only')), frame => frame.alt), ['First gallery photo']);
+  const decorative = productFrames(products.get('decorative-cover'))[0];
+  assert.equal(decorative.alt, '');
+  assert.match(decorative.label, /Design preview/);
 });

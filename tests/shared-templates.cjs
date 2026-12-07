@@ -136,17 +136,17 @@ test('initial substitutions escape translated markup and avoid scripts and unrel
 
 test('guide localization preserves demo artwork while translating the surrounding interface', async () => {
   const {html} = await render('es-ES', 'guides/mobile-app-development-guide', {strings: {
-    'Overview': 'Vista general', 'Welcome, Jeff': 'Hola, Jeff', '9:41': '09:41',
+    'Overview': 'Vista general', 'Welcome back': 'Bienvenido de nuevo', '9:41': '09:41',
     'What to plan before building a mobile app': 'Qué planificar antes de crear una app',
-    'Preview Glow': 'Vista previa de Glow',
+    'Preview the banking app': 'Ver la vista previa de la aplicación bancaria',
   }});
   const content = html.slice(html.indexOf('<body'));
-  assert.match(content, /<strong>Welcome, Jeff<\/strong>/);
+  assert.match(content, /<strong>Welcome back<\/strong>/);
   assert.match(content, /<time datetime="09:41">9:41<\/time>/);
   assert.equal((content.match(/>Overview<\/span>/g) ?? []).length, 6);
-  assert.doesNotMatch(content, /Vista general|Hola, Jeff/);
+  assert.doesNotMatch(content, /Vista general|Bienvenido de nuevo/);
   assert.match(content, /<h1 id="guide-title">Qué planificar antes de crear una app<\/h1>/);
-  assert.match(content, />Vista previa de Glow<\/button>/);
+  assert.match(content, />Ver la vista previa de la aplicación bancaria<\/button>/);
   assert.match(content, /href="\/es-es\/services\/mobile-apps\/"/);
 });
 

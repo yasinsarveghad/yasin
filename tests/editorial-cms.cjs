@@ -132,3 +132,36 @@ test('published articles render structured prose and safe media while preserving
   assert.doesNotMatch(html, /<iframe|href="(?:javascript:|\/\/)|src="http:/);
   assert.match(html, /class="entry-store market-glass-surface journal-action" data-journal-glass-action href="\/contact\/"/);
 });
+
+test('editorial image alternatives localize without copying filenames or overriding decorative intent', async () => {
+  const gallery = ['/journal/assets/example.webp', '/journal/assets/intentional.webp', '/journal/assets/fallback.webp'];
+  const data = {...live, title:'Workflow <overview>', coverAlt:'hero-v2.webp',
+    body:'![Photo](/journal/assets/filler.webp)\n\n![](/journal/assets/texture.webp)\n\n![Rows with "review" & <approval>](/journal/assets/rows.webp)',
+    gallery, galleryAlt:['Interface preview', '', 'Approval details'],
+    localizations:{fa:{title:'نمای کلی گردش‌کار', coverAlt:'صفحهٔ کنترل «درخواست‌ها»',
+      galleryAlt:['صفحهٔ اصلی', '', null]}}};
+  const {request} = await fixture([
+    {kind:'articles', slug:'alternatives', data},
+    {kind:'articles', slug:'decorative', data:{...data, coverDecorative:true}},
+    {kind:'articles', slug:'legacy-blank', data:{...data, coverAlt:''}},
+    {kind:'articles', slug:'informative', data:{...data, coverAlt:'', coverDecorative:false}},
+  ]);
+  const html = async path => (await request(path)).text();
+  const en = await html('/journal/alternatives/');
+  assert.match(en, /cms-editorial-cover"><img [^>]+alt="Workflow &lt;overview&gt;"/);
+  assert.doesNotMatch(en, /og:image:alt|hero-v2\.webp/);
+  assert.match(en, /filler\.webp" alt=""/);
+  assert.match(en, /texture\.webp" alt=""/);
+  assert.match(en, /rows\.webp" alt="Rows with &quot;review&quot; &amp; &lt;approval&gt;"/);
+  const fa = await html('/fa-ir/journal/alternatives/');
+  assert.match(fa, /og:image:alt" content="صفحهٔ کنترل «درخواست‌ها»"/);
+  assert.match(fa, /cms-editorial-cover"><img [^>]+alt="صفحهٔ کنترل «درخواست‌ها»"/);
+  assert.match(fa, /example\.webp" alt="صفحهٔ اصلی"/);
+  assert.match(fa, /intentional\.webp" alt=""/);
+  assert.match(fa, /fallback\.webp" alt="Approval details"/);
+  const decorative = await html('/fa-ir/journal/decorative/');
+  assert.match(decorative, /cms-editorial-cover"><img [^>]+alt=""/);
+  assert.doesNotMatch(decorative, /og:image:alt/);
+  assert.match(await html('/journal/legacy-blank/'), /cms-editorial-cover"><img [^>]+alt=""/);
+  assert.match(await html('/journal/informative/'), /cms-editorial-cover"><img [^>]+alt="Workflow &lt;overview&gt;"/);
+});

@@ -63,16 +63,16 @@ for (const lang of ['en', 'fa']) {
   <link rel="stylesheet" href="/concept-02/site-footer.css?v=text-fade">
   <link rel="stylesheet" href="/concept-02/section-tags.css?v=1">
   <style>html[data-theme=dark] body.services-active{--canvas:#1b1d21;color-scheme:dark}</style>
-  <script defer src="/concept-02/cms-public.js?v=2"></script>
+  <script defer src="/concept-02/cms-public.js?v=media-alt-1"></script>
   <script defer src="/concept-02/shell-context.js?v=guide-locale"></script>
   <script defer src="/concept-02/route-wave.js?v=4"></script>
   <script defer src="/kaviyan-concept/faq.js?v=2"></script>
   <script defer src="/kaviyan-concept/portfolio-nav.js?v=editorial-cms-1"></script>
-  <script defer src="/concept-02/service-catalog.js?v=offerings-2"></script>
+  <script defer src="/concept-02/service-catalog.js?v=media-alt-1"></script>
   <script defer src="/concept-02/service-guide-routes.js?v=1"></script>
-  <script defer src="/concept-02/services-page.js?v=cms-public-1"></script>
+  <script defer src="/concept-02/services-page.js?v=media-alt-1"></script>
   <script defer src="/design-system/cloud-companions/characters.js"></script>
-  <script defer src="/concept-02/companion.js?v=site-polish-223"></script>
+  <script defer src="/concept-02/companion.js?v=media-alt-1"></script>
   <script type="module" src="/concept-02/site-footer.mjs?v=portfolio-routes-219"></script>
   <script type="module" src="/concept-02/site-scroll.mjs?v=mobile-locale-221"></script>
   <script>

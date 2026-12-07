@@ -75,6 +75,8 @@
     scenes.forEach(scene => {
       const selected = scene.dataset.scene === active;
       scene.classList.toggle('is-active', selected);
+      if (selected) scene.removeAttribute('aria-hidden');
+      else scene.setAttribute('aria-hidden', 'true');
       if (!selected) return;
       const image = scene.querySelector('img[data-src]');
       if (image && !image.hasAttribute('src')) image.src = image.dataset.src;

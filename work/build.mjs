@@ -1,9 +1,12 @@
-import {mkdirSync, writeFileSync} from 'node:fs';
+import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
 import {projects} from './projects.mjs';
 import {details} from './project-details.mjs';
 
 import {alternateTags, editorialAlternates, origin} from '../locales/seo.mjs';
 const assets = '/concept-02/work-assets/artwork/';
+const serviceCatalogue = readFileSync(new URL('../concept-02/service-catalog.js', import.meta.url), 'utf8');
+const artworkText = runInNewContext(serviceCatalogue + '\n;serviceArtworkAlt');
 const escape = value => String(value).replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 }[char]));
@@ -41,7 +44,7 @@ function projectPage(project, related, lang) {
     strategy: ['Scope','محدودهٔ پروژه'],
     integrations: ['API','قرارداد داده'],
   }[project.id];
-  const artwork = (key, view, attrs = '') => `<img src="${assets}${key}-${view}.webp" alt="" width="640" height="${view === 'tool' ? 640 : 800}" ${attrs}>`;
+  const artwork = (key, view, attrs, alt = '') => `<img src="${assets}${key}-${view}.webp" alt="${escape(alt)}" width="640" height="${view === 'tool' ? 640 : 800}" ${attrs}>`;
   return `<a class="wk-skip" href="#work-main">${t('Skip to project','رفتن به محتوای پروژه')}</a>
 <main id="work-main" class="wk-main" dir="${t('ltr','rtl')}" lang="${lang}" tabindex="-1">
   <div class="wk-container wk-topline"><a class="wk-back entry-contact entry-contact--standalone" href="/work/?lang=${lang}">${back}${t('All work','همهٔ نمونه‌کارها')}</a></div>
@@ -74,8 +77,8 @@ function projectPage(project, related, lang) {
       ${[1,0,2].map((i,position) => {
         const view = ['hero','platform','tool'][i];
         return `<figure class="wk-view-panel${position === 0 ? ' wk-view-featured' : ''}" id="wk-panel-${i}" data-wk-reveal="screen">
-          <a class="wk-zoom" href="${assets}originals/${project.id}-${view}.png" aria-label="${escape(t('Open full-size view: ','باز کردن نمای بزرگ: ') + copy.views[i])}">
-            ${artwork(project.id,view,'loading="lazy" decoding="async"')}
+          <a class="wk-zoom" href="${assets}originals/${project.id}-${view}.png" aria-label="${escape(t('Open full-size view: ','باز کردن نمای بزرگ: ') + copy.views[i])}" aria-describedby="wk-artwork-${i}">
+            ${artwork(project.id,view,`id="wk-artwork-${i}" loading="lazy" decoding="async"`,artworkText(`${project.id}-${view}`,lang))}
           </a>
           <figcaption>${escape(copy.views[i])}</figcaption>
         </figure>`;
@@ -132,7 +135,7 @@ ${projectPage(project,related,'en')}
 <template id="wk-persian">${projectPage(project,related,'fa')}</template>
 <footer class="ys-footer" data-yasin-footer></footer>
 <script defer src="/kaviyan-concept/portfolio-nav.js?v=editorial-cms-1"></script>
-<script type="module" src="/work/project.mjs?v=regional-copy-217"></script>
+<script type="module" src="/work/project.mjs?v=media-alt-1"></script>
 <script type="module" src="/concept-02/site-footer.mjs?v=portfolio-routes-219"></script>
 </body>
 </html>

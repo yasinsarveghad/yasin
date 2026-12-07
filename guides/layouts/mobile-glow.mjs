@@ -3,7 +3,7 @@ const glowAsset = (name, width, height, attributes = 'loading="lazy"') =>
 
 function renderGlowVisaStack() {
   return `<div class="glow-card-stack glow-visa-stack" data-reference-reveal="replay" aria-hidden="true" lang="en" dir="ltr">
-    ${[['black','Glow Black'],['gold','Glow Gold'],['blue','Glow']].map(([color,label]) => `<div class="glow-pass glow-pass--${color}">
+    ${[['black','Black'],['gold','Gold'],['blue','Blue']].map(([color,label]) => `<div class="glow-pass glow-pass--${color}">
       ${glowAsset('card-texture.webp',404,229,'class="glow-visa-texture" loading="lazy"')}
       <small>One-time card</small>
       <div class="glow-visa-brand"><strong>${label}</strong>${glowAsset('visa.svg',77,25)}</div>
@@ -43,7 +43,7 @@ function renderGlowBankScreen(view) {
 
   return `<div class="glow-bank-screen" data-glow-bank-view="${enabledTab.toLowerCase()}" lang="en" dir="ltr" translate="no">
     <div class="glow-bank-status"><time datetime="09:41">9:41</time><span>▴ ▰ ▰</span></div>
-    <div class="glow-bank-navigation"><span class="glow-bank-avatar">JM</span><strong>Welcome, Jeff</strong><div>${asset('bank-bell.svg',24,24)}${asset('bank-settings.svg',24,24)}</div></div>
+    <div class="glow-bank-navigation"><span class="glow-bank-avatar" aria-hidden="true">A</span><strong>Welcome back</strong><div>${asset('bank-bell.svg',24,24)}${asset('bank-settings.svg',24,24)}</div></div>
     <div class="glow-bank-tabs">${['Overview','Cards','Stocks','Cryptos','Cashback'].map(tab => `<span${tab===enabledTab?' data-active':''}>${tab}</span>`).join('')}</div>
     ${view===0 ? `<div class="glow-bank-account"><small>Personal Account ⌄</small><strong><sup>$</sup> 467.20</strong></div>` : ''}
     ${balance}
@@ -85,7 +85,7 @@ export function renderMobileAppGlow({t, guide}) {
   const sectionHeader = (id, title, lead) => `<header class="glow-section-header"><h2 id="${id}">${title}</h2><p>${lead}</p></header>`;
   const preview = `<dialog class="glow-guide-preview" id="glow-app-preview" aria-labelledby="glow-app-preview-title">
     <div class="glow-guide-preview-header">
-      <h2 id="glow-app-preview-title">${t('Glow app preview','پیش‌نمایش اپ Glow')}</h2>
+      <h2 id="glow-app-preview-title">${t('Example banking app','نمونهٔ اپ بانکی')}</h2>
       <form method="dialog"><button type="submit" class="entry-contact entry-contact--standalone" autofocus>${t('Close','بستن')}</button></form>
     </div>
     <div class="glow-preview-switch" role="group" aria-label="${t('App screens','صفحه‌های اپ')}">
@@ -118,7 +118,7 @@ export function renderMobileAppGlow({t, guide}) {
     <figure class="glow-hero-device">
       ${renderGlowBankPhone(0)}
       <figcaption class="glow-guide-visual-caption">
-        <button class="entry-contact entry-contact--standalone glow-guide-preview-trigger" type="button" data-glow-preview-open aria-haspopup="dialog" aria-controls="glow-app-preview" hidden>${t('Preview Glow','پیش‌نمایش Glow')}</button>
+        <button class="entry-contact entry-contact--standalone glow-guide-preview-trigger" type="button" data-glow-preview-open aria-haspopup="dialog" aria-controls="glow-app-preview" hidden>${t('Preview the banking app','دیدن پیش‌نمایش اپ بانکی')}</button>
       </figcaption>
     </figure>
   </header>
@@ -150,7 +150,7 @@ export function renderMobileAppGlow({t, guide}) {
       <div class="glow-showcase-copy"><span class="ys-section-tag" data-section-icon="process">${label}</span><h2>${title}</h2><p>${copy}</p>
         <ul>${tags.map(tag => `<li class="glow-lens">${tag}</li>`).join('')}</ul>
         ${guide.jump(...showcaseLinks[i])}</div>
-      <div class="glow-showcase-device" data-reference-reveal="replay" data-reference-threshold="0">${renderGlowBankPhone(i+1)}<span class="glow-demo-label">${t('Glow app example','نمونهٔ اپ Glow')}</span></div>
+      <div class="glow-showcase-device" data-reference-reveal="replay" data-reference-threshold="0">${renderGlowBankPhone(i+1)}<span class="glow-demo-label">${t('Example banking screen','نمونه‌ای از صفحهٔ اپ بانکی')}</span></div>
     </article>`).join('')}
   </section>
 

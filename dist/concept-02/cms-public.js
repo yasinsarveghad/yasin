@@ -27,8 +27,14 @@
     const translation = data.localizations?.[code];
     const copy = {...data};
     if (translation) {
-      for (const field of localizedText) if (Object.hasOwn(translation, field)) copy[field] = translation[field];
+      for (const field of localizedText) {
+        if (Object.prototype.hasOwnProperty.call(translation, field)) copy[field] = translation[field];
+      }
+      if (Array.isArray(data.gallery) && Array.isArray(translation.galleryAlt)) {
+        copy.galleryAlt = data.gallery.map((_, index) => translation.galleryAlt[index] ?? data.galleryAlt?.[index] ?? null);
+      }
     }
+    if (copy.coverDecorative) copy.coverAlt = '';
     return copy;
   }
 
@@ -57,6 +63,18 @@
       ['meta[property="og:image"]', page.cover],
     ]) {
       if (value) document.querySelector(selector)?.setAttribute('content', value);
+    }
+    if (page.cover) {
+      const alt = typeof page.coverAlt === 'string' && page.coverAlt.trim();
+      const existing = document.querySelector('meta[property="og:image:alt"]');
+      if (!alt) existing?.remove();
+      else if (existing) existing.setAttribute('content', alt);
+      else if (document.querySelector('meta[property="og:image"]')) {
+        const description = document.createElement('meta');
+        description.setAttribute('property', 'og:image:alt');
+        description.setAttribute('content', alt);
+        document.head.append(description);
+      }
     }
   }
 
