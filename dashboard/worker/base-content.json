@@ -2018,7 +2018,7 @@
       "planNotes": "",
       "price": null,
       "enabled": true,
-      "cover": "https://yasin.titanaraino.chatgpt.site/kaviyan-concept/tecreate-assets/yasin-suit-cutout.webp",
+      "cover": "/kaviyan-concept/tecreate-assets/yasin-suit-cutout.webp",
       "gallery": [],
       "includes": [],
       "localizations": {
@@ -2076,11 +2076,11 @@
       "planNotes": "",
       "price": null,
       "enabled": true,
-      "cover": "https://yasin.titanaraino.chatgpt.site/kaviyan-concept/tecreate-assets/about-gray-blazer.webp",
+      "cover": "/kaviyan-concept/tecreate-assets/about-gray-blazer.webp",
       "gallery": [
-        "https://yasin.titanaraino.chatgpt.site/kaviyan-concept/tecreate-assets/about-navy-profile.webp",
-        "https://yasin.titanaraino.chatgpt.site/kaviyan-concept/tecreate-assets/about-brown-hoodie.webp",
-        "https://yasin.titanaraino.chatgpt.site/kaviyan-concept/tecreate-assets/about-mint-profile.webp"
+        "/kaviyan-concept/tecreate-assets/about-navy-profile.webp",
+        "/kaviyan-concept/tecreate-assets/about-brown-hoodie.webp",
+        "/kaviyan-concept/tecreate-assets/about-mint-profile.webp"
       ],
       "includes": [],
       "localizations": {

@@ -152,6 +152,7 @@ for (const base of ['', 'templates']) {
   const clean = original.replace(/\n?<!-- regional-alternates -->[\s\S]*?<!-- end regional-alternates -->\n?/g, '');
   const withAlternates = clean.replace('</head>', '\n<!-- regional-alternates -->\n'
     + alternateTags(regionalAlternates(base)) + '\n<!-- end regional-alternates -->\n</head>');
+  await mkdir(dirname(join(dist, file)), {recursive: true});
   await Promise.all([writeFile(join(root, file), withAlternates), writeFile(join(dist, file), withAlternates)]);
 }
 console.log(`${documents.size} localized documents · ${sitemapURLs.size} regional and language-master sitemap entries.`);

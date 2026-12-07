@@ -1,6 +1,6 @@
 import {markets, routeFor} from './markets.mjs';
-
-export const origin = 'https://yasin.titanaraino.chatgpt.site';
+import {siteOrigin as origin} from '../scripts/site-origin.mjs';
+export {origin};
 
 const languageDefaults = ['en-US', 'fa-IR', 'es-ES', 'de-DE', 'zh-CN', 'zh-TW', 'ar-AE'];
 const defaults = markets.filter(market => languageDefaults.includes(market.code));

@@ -3,12 +3,13 @@ import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {runInNewContext} from 'node:vm';
 import {cleanContent, validIdentity} from '../worker/content.mjs';
+import {getSiteOrigin, siteRelativeURL} from '../worker/site-origin.mjs';
 
-const source = process.argv[2] ? resolve(process.argv[2]) : fileURLToPath(new URL('../../yasin-maintenance/', import.meta.url));
+const source = process.argv[2] ? resolve(process.argv[2]) : fileURLToPath(new URL('../../', import.meta.url));
 const output = new URL('../worker/base-content.json', import.meta.url);
 const read = file => readFile(resolve(source, file), 'utf8');
 const editions = {en: 'en-us', fa: 'fa-ir', es: 'es-es', de: 'de-de', ar: 'ar-ae', 'zh-cn': 'zh-cn', 'zh-tw': 'zh-tw'};
-const site = 'https://yasin.titanaraino.chatgpt.site';
+const site = getSiteOrigin(process.env.SITE_ORIGIN);
 const entities = {amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' '};
 
 function decode(value = '') {
@@ -44,8 +45,7 @@ function images(html) {
 
 function imagePath(value) {
   if (!value) return '';
-  const url = new URL(value, site);
-  return url.origin === site && !url.pathname.startsWith('/kaviyan-concept/') ? url.pathname + url.search : url.href;
+  return siteRelativeURL(new URL(value, site).href, site);
 }
 
 async function publicDocument(language, path) {

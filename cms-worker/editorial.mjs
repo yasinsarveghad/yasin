@@ -1,4 +1,5 @@
-const publicOrigin = 'https://yasin.titanaraino.chatgpt.site';
+import {DEFAULT_SITE_ORIGIN, getSiteOrigin, isSiteOrigin} from './site-origin.mjs';
+
 const routes = {journal:'articles', work:'work', guides:'guides'};
 const laneFor = {articles:'journal', work:'work', guides:'guides'};
 const regions = {
@@ -14,7 +15,6 @@ const languages = Object.fromEntries(Object.entries(regions).flatMap(([lang, cod
 const slugPattern = /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/;
 const reserved = new Set(['all-posts', 'topics', 'assets', 'fonts', 'index', 'request', 'checkout', 'admin']);
 const cacheControl = 'public, max-age=30';
-const authorURL = publicOrigin + '/about/';
 const localUI = {
   en:['Home', 'Journal', 'Work', 'Guides', 'Services', 'Contact', 'Skip to content', 'Additional reading', 'Role', 'Client', 'Yasin Sarveghad', 'This page is unavailable.', 'Choose a language'],
   fa:['خانه', 'مجله', 'نمونه‌کارها', 'راهنماها', 'خدمات', 'تماس', 'رفتن به محتوا', 'برای مطالعهٔ بیشتر', 'نقش', 'کارفرما', 'یاسین سروقد', 'این صفحه در دسترس نیست.', 'انتخاب زبان'],
@@ -107,13 +107,14 @@ function safeLink(value, page) {
   if (!nonempty(value) || /[\u0000-\u001f\s<>"'\\]/u.test(value) || value.startsWith('//')) return '';
   if (value.startsWith('#')) return value;
   let url;
+  const origin = page.origin ?? DEFAULT_SITE_ORIGIN;
   try {
-    url = new URL(value, publicOrigin + page.path);
+    url = new URL(value, origin + page.path);
   } catch {
     return '';
   }
   if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) return '';
-  return url.origin === publicOrigin ? url.pathname + url.search + url.hash : url.href;
+  return isSiteOrigin(url.origin, origin) && !url.pathname.startsWith('//') ? url.pathname + url.search + url.hash : url.href;
 }
 
 function inline(value, page) {
@@ -134,7 +135,7 @@ const articleImage = /^!\[([^\]\n]*)\]\((\S+)\)$/;
 const articleFence = /^```([a-z0-9_+-]{1,24})?$/i;
 const mediaFile = '[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\\.(?:webp|png|jpg|gif|avif)';
 const localImageFile = new RegExp('^/(?:cms/)?media/(' + mediaFile + ')$');
-const approvedAsset = /^\/(?:concept-02|guides|work|journal|sidefolio|assets|templates|design-system)\//;
+const approvedAsset = /^\/(?:concept-02|guides|work|journal|sidefolio|assets|templates|design-system|kaviyan-concept\/tecreate-assets)\//;
 const tableLabel = {en:'Table', fa:'جدول', es:'Tabla', de:'Tabelle', ar:'جدول', 'zh-cn':'表格', 'zh-tw':'表格'};
 
 function articleInline(value, page) {
@@ -157,7 +158,7 @@ function inlineImageSource(source, page) {
   const href = safeLink(source, page);
   if (!href || href.startsWith('#') || !source.startsWith('/') && !/^https:\/\//i.test(source)) return '';
   if (/^https:\/\//i.test(href)) return href;
-  const path = new URL(href, publicOrigin).pathname;
+  const path = new URL(href, page.origin ?? DEFAULT_SITE_ORIGIN).pathname;
   const file = localImageFile.exec(path)?.[1];
   if (file) return '/cms/media/' + file;
   return approvedAsset.test(path) ? href : '';
@@ -437,7 +438,7 @@ function adjustSchema(rewriter, {title, description, cover}, page) {
           if (title && item.headline) item.headline = title;
           if (title && item.name) item.name = title;
           if (description && item.description) item.description = description;
-          if (cover && item.image) item.image = new URL(cover, publicOrigin + page.path).href;
+          if (cover && item.image) item.image = new URL(cover, page.origin + page.path).href;
         }
         output = safeJson(schema);
       } catch {
@@ -460,7 +461,7 @@ function rewriteExisting(asset, data, page, head) {
   const title = copy.seoTitle || (copy.title ? copy.title + ' · ' + ui[10] : '');
   const description = copy.seoDescription || copy.summary;
   const cover = safeLink(copy.cover, page);
-  const coverAbsolute = cover && !cover.startsWith('#') ? new URL(cover, publicOrigin + page.path).href : '';
+  const coverAbsolute = cover && !cover.startsWith('#') ? new URL(cover, page.origin + page.path).href : '';
   const authoredCover = coverDescription(copy, false);
   const managedCover = coverAbsolute || authoredCover || copy.coverDecorative === true;
   const pendingGallery = new Map(copy.gallery.map(item => [safeLink(item.source, page), item]));
@@ -598,7 +599,7 @@ function rewriteExisting(asset, data, page, head) {
 
 function languageAlternates(page, data) {
   return availableLanguages(data).map(lang => [
-    languageTag(regions[lang][0]), publicOrigin + editorialPath(page.lane, page.slug, lang), lang,
+    languageTag(regions[lang][0]), page.origin + editorialPath(page.lane, page.slug, lang), lang,
   ]);
 }
 
@@ -611,9 +612,9 @@ function newDocument(data, page, disabled = false) {
   const visibleTitle = disabled ? ui[11] : copies.title;
   const title = disabled ? ui[11] : (copies.seoTitle || visibleTitle + ' · ' + ui[10]);
   const description = disabled ? '' : (copies.seoDescription || copies.summary || '');
-  const canonical = publicOrigin + editorialPath(page.lane, page.slug, bodyLanguage);
+  const canonical = page.origin + editorialPath(page.lane, page.slug, bodyLanguage);
   const cover = disabled ? '' : safeLink(copies.cover, page);
-  const imageURL = cover && !cover.startsWith('#') ? new URL(cover, publicOrigin + page.path).href : '';
+  const imageURL = cover && !cover.startsWith('#') ? new URL(cover, page.origin + page.path).href : '';
   const socialAlt = coverDescription(copies, false);
   const alternate = links.map(([tag, url]) => '<link rel="alternate" hreflang="' + tag + '" href="' + escape(url) + '">').join('') +
     '<link rel="alternate" hreflang="x-default" href="' + escape(links[0][1]) + '">';
@@ -623,7 +624,7 @@ function newDocument(data, page, disabled = false) {
     tagsMarkup(copies.tags) + factsMarkup(copies, page);
   const schema = {'@context':'https://schema.org', '@type':page.kind === 'work' ? 'CreativeWork' : 'Article',
     name:visibleTitle, headline:visibleTitle, description, url:canonical, inLanguage:languageTag(regions[bodyLanguage][0]),
-    author:{'@type':'Person', name:'Yasin Sarveghad', url:authorURL}};
+    author:{'@type':'Person', name:'Yasin Sarveghad', url:page.origin + '/about/'}};
   if (imageURL) schema.image = imageURL;
   if (dateDisplay(copies.date, page)) schema.datePublished = copies.date;
   const nav = navKeys.slice(1).map((lane, i) => '<a href="' + escape(sectionPath(page, lane)) + '"' +
@@ -660,7 +661,7 @@ function newDocument(data, page, disabled = false) {
     '<footer class="cms-editorial-bottom">' + languageNav + '</footer></body></html>';
 }
 
-async function sitemapResponse(request, env) {
+async function sitemapResponse(request, env, origin) {
   const {results} = await env.DB.prepare('SELECT kind, slug, data FROM cms_editorial_published WHERE data IS NOT NULL').all();
   if (!results.length) return null;
   const asset = await env.ASSETS.fetch(new Request(request.url, {method:'GET'}));
@@ -670,8 +671,8 @@ async function sitemapResponse(request, env) {
   const indexed = new Set();
   let output = xml.replace(/<url>[\s\S]*?<\/url>/g, entry => {
     const href = /<loc>([^<]+)<\/loc>/.exec(entry)?.[1];
-    if (!href?.startsWith(publicOrigin + '/')) return entry;
-    const match = matchEditorialPath(href.slice(publicOrigin.length));
+    if (!href?.startsWith(origin + '/')) return entry;
+    const match = matchEditorialPath(href.slice(origin.length));
     if (!match) return entry;
     const key = rowKey(match.kind, match.slug);
     indexed.add(key);
@@ -681,7 +682,7 @@ async function sitemapResponse(request, env) {
   for (const [key, {data, row}] of byKey) {
     const lane = laneFor[row.kind];
     if (!lane || indexed.has(key) || data.enabled === false || !slugPattern.test(row.slug) || reserved.has(row.slug)) continue;
-    const variants = languageAlternates({lane, slug:row.slug}, data);
+    const variants = languageAlternates({lane, slug:row.slug, origin}, data);
     const alternates = variants.map(([tag, href]) => '<xhtml:link rel="alternate" hreflang="' + tag + '" href="' + escape(href) + '"/>').join('') +
       '<xhtml:link rel="alternate" hreflang="x-default" href="' + escape(variants[0][1]) + '"/>';
     for (const [, href] of variants) additions.push('  <url><loc>' + escape(href) + '</loc>' + alternates + '</url>');
@@ -695,15 +696,17 @@ async function sitemapResponse(request, env) {
 export async function editorialResponse(request, env, url = new URL(request.url)) {
   if (!['GET', 'HEAD'].includes(request.method)) return null;
   const head = request.method === 'HEAD';
+  const origin = getSiteOrigin(env.SITE_ORIGIN);
   if (url.pathname === '/sitemap.xml') {
     try {
-      return await sitemapResponse(request, env);
+      return await sitemapResponse(request, env, origin);
     } catch {
       return null;
     }
   }
   let page = matchEditorialPath(url.pathname);
   if (!page) return null;
+  page.origin = origin;
   try {
     const row = await env.DB.prepare('SELECT data FROM cms_editorial_published WHERE kind = ? AND slug = ?').bind(page.kind, page.slug).first();
     if (!row?.data) return null;
@@ -717,7 +720,7 @@ export async function editorialResponse(request, env, url = new URL(request.url)
     let lookup = request.url;
     if (!page.market && url.searchParams.get('lang') === 'fa') {
       const localized = editorialPath(page.lane, page.slug, 'fa');
-      page = matchEditorialPath(localized);
+      page = {...matchEditorialPath(localized), origin};
       lookup = new URL(localized, url).href;
     }
     const asset = await env.ASSETS.fetch(assetRequest(request, lookup));

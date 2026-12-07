@@ -255,6 +255,12 @@ export async function renderSharedPage({region, path, page, seoDocument, copy, s
     }))
     .replace(htmlToken, tag => regionalRoot(tag, region))
     .replace(head, source => sharedHead(source, seoDocument, context));
+  if (template.file === 'concept-02/portfolio-shell.html') {
+    // The base URL points at the shared assets directory, so a fragment-only
+    // skip link would leave the current page without the JavaScript handler.
+    document = document.replace('class="skip-link" href="#content"',
+      `class="skip-link" href="${escape(routeFor(region, path))}#content"`);
+  }
   if (path.startsWith('journal') || path.startsWith('work/')) {
     document = document.replace(/<main\b[^>]*>/i, tag => tag
       .replace(/\blang="[^"]*"/i, `lang="${escape(region.code)}"`)

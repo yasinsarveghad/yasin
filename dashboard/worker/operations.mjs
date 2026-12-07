@@ -1,6 +1,6 @@
 import {adminJson, ContentError, readAdminJson, sameOrigin} from './content.mjs';
+import {getSiteOrigin} from './site-origin.mjs';
 
-const site = 'https://yasin.titanaraino.chatgpt.site';
 const routePattern = /^\/api\/operations(?:\/(?:settings|[a-zA-Z0-9_-]{1,80}))?$/;
 const queryKeys = ['kind', 'status', 'q', 'cursor', 'limit'];
 
@@ -12,7 +12,7 @@ export async function operationsRoute(request, env, url) {
   if (request.method !== 'GET' && !sameOrigin(request, url)) throw new ContentError('This request must come from the dashboard.', 403);
   if (!env.CMS_PUBLISH_KEY) throw new ContentError('The operations connection is unavailable.', 503);
 
-  const destination = new URL(url.pathname.replace(/^\/api/, '/cms'), site);
+  const destination = new URL(url.pathname.replace(/^\/api/, '/cms'), getSiteOrigin(env.SITE_ORIGIN));
   for (const key of growth ? ['days'] : queryKeys) {
     const value = url.searchParams.get(key);
     if (value !== null) destination.searchParams.set(key, value.slice(0, 250));

@@ -1,3 +1,5 @@
+import {getSiteOrigin, portableContentURLs} from './site-origin.mjs';
+
 const editorialKinds = new Set(['articles', 'work', 'guides']);
 export const kinds = new Set(['products', 'services', 'pages', ...editorialKinds]);
 const locales = ['fa', 'es', 'de', 'ar', 'zh-cn', 'zh-tw'];
@@ -12,7 +14,7 @@ const editorialTextLimits = {role:160, client:160, actionLabel:80};
 // Seven languages can fill the editorial fields with over 512 KiB of UTF-8 text.
 const editorialJsonLimit = 768 * 1024;
 const idPattern = /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/;
-const siteOrigin = 'https://yasin.titanaraino.chatgpt.site';
+const relativeURLBase = 'https://cms.invalid';
 const articleFence = /^```(?:[a-z0-9_+-]{1,24})?$/i;
 const articleUpload = /^!\[[^\]\n]*\]\((\/media\/[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\.(?:webp|png|jpg|gif|avif))(?:[?#][^\s)]*)?\)$/;
 
@@ -78,8 +80,8 @@ export function safeImage(value) {
   if (!source) return '';
   if (/[\s<>"'\\\u0000-\u001f]/u.test(source) || source.startsWith('//')) throw new ContentError('Enter an HTTPS image URL or use an uploaded image.');
   if (source.startsWith('/')) {
-    const parsed = new URL(source, siteOrigin);
-    if (parsed.origin !== siteOrigin || !/^\/(?:media|cms\/media|concept-02|guides|work|journal|sidefolio|assets|templates|design-system)\//.test(parsed.pathname)) {
+    const parsed = new URL(source, relativeURLBase);
+    if (parsed.origin !== relativeURLBase || !/^\/(?:media|cms\/media|concept-02|guides|work|journal|sidefolio|assets|templates|design-system|kaviyan-concept\/tecreate-assets)\//.test(parsed.pathname)) {
       throw new ContentError('Choose an approved image or enter its HTTPS URL.');
     }
     if (/^\/(?:media|cms\/media)\//.test(parsed.pathname) && !/^\/(?:media|cms\/media)\/[a-f0-9-]{36}\.(?:webp|png|jpg|gif|avif)$/i.test(parsed.pathname)) {
@@ -110,7 +112,7 @@ function safeAction(value) {
     throw new ContentError('Enter an HTTPS link or a website path beginning with /.');
   }
   let url;
-  try { url = new URL(source, siteOrigin); }
+  try { url = new URL(source, relativeURLBase); }
   catch { throw new ContentError('Enter a valid link.'); }
   if (url.protocol !== 'https:' || url.username || url.password) throw new ContentError('Enter a valid HTTPS link.');
   return source.startsWith('/') ? url.pathname + url.search + url.hash : url.href;
@@ -201,11 +203,11 @@ export function sameOrigin(request, url) {
 const contentTable = kind => editorialKinds.has(kind) ? 'cms_editorial' : 'cms_records';
 const currentRow = (db, kind, slug) => db.prepare(`SELECT * FROM ${contentTable(kind)} WHERE kind = ? AND slug = ?`).bind(kind, slug).first();
 
-function toItem(row, base, kind, slug) {
+function toItem(row, base, kind, slug, siteOrigin) {
   return {
-    kind, slug, base: base?.data ?? null,
-    draft: row?.draft ? JSON.parse(row.draft) : null,
-    published: row?.published ? JSON.parse(row.published) : null,
+    kind, slug, base: portableContentURLs(base?.data ?? null, siteOrigin),
+    draft: row?.draft ? portableContentURLs(JSON.parse(row.draft), siteOrigin) : null,
+    published: row?.published ? portableContentURLs(JSON.parse(row.published), siteOrigin) : null,
     revision: row?.revision ?? 0, updatedAt: row?.updated_at ?? null,
     pending: row?.pending ?? null,
   };
@@ -242,6 +244,7 @@ export async function contentRoute(request, env, url, {baseContent, publish}) {
   const [,kind,slug,action] = match;
   const method = request.method;
   const db = env.DB;
+  const siteOrigin = getSiteOrigin(env.SITE_ORIGIN);
   if (method === 'GET' && !kind) {
     const active = 'WHERE draft IS NOT NULL OR published IS NOT NULL OR pending IS NOT NULL';
     const {results} = await db.prepare(`SELECT * FROM cms_records ${active} UNION ALL SELECT * FROM cms_editorial ${active}`).all();
@@ -250,19 +253,19 @@ export async function contentRoute(request, env, url, {baseContent, publish}) {
       const identity = `${base.kind}/${base.slug}`;
       const row = rows.get(identity);
       rows.delete(identity);
-      return toItem(row, base, base.kind, base.slug);
+      return toItem(row, base, base.kind, base.slug, siteOrigin);
     });
-    for (const row of rows.values()) items.push(toItem(row, null, row.kind, row.slug));
+    for (const row of rows.values()) items.push(toItem(row, null, row.kind, row.slug, siteOrigin));
     return adminJson({items, publicationAvailable: Boolean(env.CMS_PUBLISH_KEY)});
   }
   if (!kind || !validIdentity(kind, slug)) throw new ContentError('Content item was not found.', 404);
   const table = contentTable(kind);
   const base = baseContent.find(item => item.kind === kind && item.slug === slug);
   const row = await currentRow(db, kind, slug);
-  const item = () => currentRow(db, kind, slug).then(value => toItem(value, base, kind, slug));
+  const item = () => currentRow(db, kind, slug).then(value => toItem(value, base, kind, slug, siteOrigin));
   if (method === 'GET' && !action) {
     if (!base && !row) throw new ContentError('Content item was not found.', 404);
-    return adminJson({item: toItem(row, base, kind, slug)});
+    return adminJson({item: toItem(row, base, kind, slug, siteOrigin)});
   }
   if (!sameOrigin(request, url)) throw new ContentError('This request must come from the dashboard.', 403);
   if ((!action && !['PUT', 'DELETE'].includes(method)) || (action && method !== 'POST')) throw new ContentError('This action is unavailable.', 405);

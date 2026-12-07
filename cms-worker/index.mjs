@@ -1,6 +1,7 @@
 import {editorialResponse} from './editorial.mjs';
 import {growthRoute} from './growth.mjs';
 import {operationsRoute} from './operations.mjs';
+import {getSiteOrigin, portableContentURLs} from './site-origin.mjs';
 
 const editorialKinds = new Set(['articles', 'work', 'guides']);
 const kinds = new Set(['products', 'services', 'pages', ...editorialKinds]);
@@ -121,7 +122,7 @@ function cleanImage(value) {
     const path = parsed.pathname;
     const valid = path.startsWith('/cms/media/')
       ? mediaPattern.test(path.slice('/cms/media/'.length))
-      : /^\/(?:concept-02|guides|work|journal|sidefolio|assets|templates|design-system)\//.test(path);
+      : /^\/(?:concept-02|guides|work|journal|sidefolio|assets|templates|design-system|kaviyan-concept\/tecreate-assets)\//.test(path);
     if (!valid) throw new RequestError('Invalid public image address.');
     return url;
   }
@@ -149,7 +150,7 @@ function cleanAction(value) {
   if (!source) return '';
   if (/[\s<>"'\\\u0000-\u001f]/u.test(source) || source.startsWith('//') || !/^(?:\/|https:\/\/)/i.test(source)) throw new RequestError('Invalid action link.');
   let url;
-  try { url = new URL(source, 'https://yasin.titanaraino.chatgpt.site'); }
+  try { url = new URL(source, 'https://cms.invalid'); }
   catch { throw new RequestError('Invalid action link.'); }
   if (url.protocol !== 'https:' || url.username || url.password) throw new RequestError('Invalid action link.');
   return source.startsWith('/') ? url.pathname + url.search + url.hash : url.href;
@@ -220,7 +221,8 @@ async function contentRoute(request, env) {
     // Collection cards and search need summaries only. Keep full editorial bodies on their own pages.
     const {results} = await env.DB.prepare(`SELECT kind, slug, data, revision FROM cms_published WHERE data IS NOT NULL
       UNION ALL SELECT kind, slug, json_remove(data, ${editorialBodyPaths}) AS data, revision FROM cms_editorial_published WHERE data IS NOT NULL ORDER BY kind, slug`).all();
-    const items = results.map(row => ({kind:row.kind, slug:row.slug, data:JSON.parse(row.data), revision:row.revision}));
+    const siteOrigin = getSiteOrigin(env.SITE_ORIGIN);
+    const items = results.map(row => ({kind:row.kind, slug:row.slug, data:portableContentURLs(JSON.parse(row.data), siteOrigin), revision:row.revision}));
     return json({items}, 200, 'public, max-age=30');
   }
   if (request.method !== 'PUT') return json({error:'Method not allowed.'}, 405, noStore, {allow:'GET, PUT'});

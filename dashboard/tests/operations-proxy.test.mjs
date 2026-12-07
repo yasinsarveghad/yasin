@@ -32,6 +32,9 @@ test('private operations bridge scopes requests and preserves failures without e
   assert.equal(calls[1].url.href,publicSite+'/cms/operations/growth?days=90');
   await assert.rejects(call('/api/operations/growth',{method:'POST',headers:{origin:admin}}),{status:405});
   assert.equal(calls.length,2);
+  env.SITE_ORIGIN = 'https://portfolio.example';
+  assert.equal((await call('/api/operations')).status,200);
+  assert.equal(calls[2].url.href,env.SITE_ORIGIN+'/cms/operations');
   globalThis.fetch = async () => Response.json({error:'Conflict'},{status:409});
   const changed = await call('/api/operations/v1',{method:'PATCH',headers:{origin:admin,'content-type':'application/json'},body:'{"revision":1,"status":"reviewing"}'});
   assert.deepEqual(await changed.json(),{error:'Conflict'});

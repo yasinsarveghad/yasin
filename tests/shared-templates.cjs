@@ -83,6 +83,7 @@ test('services, work, about, and contact use the same approved dynamic shell', a
     const {html, context} = await render('ar-AE', path);
     assert.match(html, /<html lang="ar-AE" dir="rtl" data-market="ar-AE">/);
     assert.match(html, /<base href="\/concept-02\/">/);
+    assert.ok(html.includes(`class="skip-link" href="/ar-ae/${path}/#content"`), path);
     assert.match(html, /<noscript><section class="av-intro"><h1>Projekt &amp; Team<\/h1>/);
     assert.match(html, /services-page\.js/);
     assert.match(html, /shell-context\.js/);

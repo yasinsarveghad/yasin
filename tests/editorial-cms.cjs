@@ -14,12 +14,13 @@ const live = {
   localizations:{fa:{title:'یادداشت تازه', summary:'یک نمونهٔ کاربردی', body:'## گام اول\nاین راهنما را بخوانید.'}},
 };
 
-async function fixture(rows) {
+async function fixture(rows, siteOrigin = origin) {
   const {editorialResponse} = await modulePromise;
   const sitemap = '<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-    '<url><loc>' + origin + '/work/original/</loc></url><url><loc>' + origin + '/services/</loc></url></urlset>';
+    '<url><loc>' + siteOrigin + '/work/original/</loc></url><url><loc>' + siteOrigin + '/services/</loc></url></urlset>';
   let assetsRead = 0;
   const env = {
+    SITE_ORIGIN:siteOrigin,
     DB:{prepare(sql) {
       assert.match(sql,/cms_editorial_published/);
       return {
@@ -39,7 +40,7 @@ async function fixture(rows) {
     }},
   };
   return {
-    request(path, options) {return editorialResponse(new Request(origin + path, options),env);},
+    request(path, options) {return editorialResponse(new Request(siteOrigin + path, options),env);},
     assetsRead: () => assetsRead,
   };
 }
@@ -91,6 +92,23 @@ test('unpublished entries fall through and disabled detail and sitemap agree', a
   assert.ok(xml.includes('xmlns:xhtml='));
   assert.ok(!xml.includes('<loc>' + origin + '/work/original/</loc>'));
   assert.ok(xml.includes('<loc>' + origin + '/services/</loc>'));
+});
+
+test('a relocated Worker indexes published entries on its configured site origin', async () => {
+  const site = 'https://portfolio.example';
+  const {request} = await fixture([{kind:'articles', slug:'new-note', data:{
+    ...live, body:'Read [the guide](' + origin + '/guides/modern-business-websites/).',
+  }}], site);
+  const html = await (await request('/journal/new-note/')).text();
+  assert.ok(html.includes('<link rel="canonical" href="' + site + '/journal/new-note/">'));
+  assert.ok(html.includes('<meta property="og:url" content="' + site + '/journal/new-note/">'));
+  assert.ok(html.includes('<meta property="og:image" content="' + site + live.cover + '">'));
+  assert.ok(html.includes('<a href="/guides/modern-business-websites/">the guide</a>'));
+  assert.ok(!html.includes(origin));
+  const xml = await (await request('/sitemap.xml')).text();
+  assert.ok(xml.includes('<loc>' + site + '/journal/new-note/</loc>'));
+  assert.ok(xml.includes('<loc>' + site + '/fa-ir/journal/new-note/</loc>'));
+  assert.ok(!xml.includes(origin));
 });
 
 test('rich text escapes raw HTML and restricts link schemes', async () => {

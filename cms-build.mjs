@@ -1,10 +1,17 @@
 import {access, cp, mkdir, readdir, writeFile} from 'node:fs/promises';
-import {join, resolve} from 'node:path';
+import {isAbsolute, join, relative, resolve, sep} from 'node:path';
 import {markets} from './locales/markets.mjs';
+import {configureStaticOrigin, siteOrigin} from './scripts/site-origin.mjs';
 
 const output = process.argv[2] && resolve(process.argv[2]);
-if (!output || output === process.cwd()) throw new Error('Provide a separate directory for the hosted artifact.');
-await access('dist/index.html');
+const staticDirectory = resolve(process.argv[3] || 'dist');
+const outputRelativeToStatic = output && relative(staticDirectory, output);
+const separateOutput = outputRelativeToStatic === '..' || outputRelativeToStatic?.startsWith('..' + sep) ||
+  (outputRelativeToStatic && isAbsolute(outputRelativeToStatic));
+if (!output || output === process.cwd() || !separateOutput) {
+  throw new Error('Provide a separate output directory for the hosted artifact.');
+}
+await access(join(staticDirectory, 'index.html'));
 const server = join(output, 'dist/server');
 await Promise.all([
   mkdir(join(output, '.openai'), {recursive:true}),
@@ -14,13 +21,15 @@ await Promise.all([
 await Promise.all([
   cp('.openai/hosting.json', join(output, '.openai/hosting.json')),
   cp('.openai/hosting.json', join(output, 'dist/.openai/hosting.json')),
-  cp('dist', join(output, 'dist/client'), {recursive:true}),
+  cp(staticDirectory, join(output, 'dist/client'), {recursive:true}),
   cp('cms-worker/index.mjs', join(server, 'index.js')),
+  cp('dashboard/worker/site-origin.mjs', join(server, 'site-origin.mjs')),
   cp('cms-worker/editorial.mjs', join(server, 'editorial.mjs')),
   cp('cms-worker/operations.mjs', join(server, 'operations.mjs')),
   cp('cms-worker/growth.mjs', join(server, 'growth.mjs')),
   cp('cms-worker/drizzle', join(server, 'drizzle'), {recursive:true}),
 ]);
+await configureStaticOrigin(join(output, 'dist/client'));
 const entries = (await readdir('cms-worker/drizzle')).filter(name => /^\d{4}_.+\.sql$/.test(name)).sort();
 await writeFile(join(server,'drizzle/meta/_journal.json'), JSON.stringify({
   version:'7', dialect:'sqlite', entries:entries.map((name, idx) => ({idx, version:'6', when:1796515200000 + idx, tag:name.slice(0,-4), breakpoints:true})),
@@ -32,6 +41,7 @@ const assetPaths = editorialSections.map(section => `!/${section}/assets/*`);
 await writeFile(join(server, 'wrangler.json'), JSON.stringify({
   name:'yasin-portfolio', main:'index.js', compatibility_date:'2026-08-20',
   assets:{directory:'../client', binding:'ASSETS', html_handling:'auto-trailing-slash', not_found_handling:'none', run_worker_first:['/cms/*', '/sitemap.xml', ...editorialPaths, ...assetPaths]},
+  vars:{SITE_ORIGIN:siteOrigin},
   d1_databases:[{binding:'DB', database_name:'yasin-content', database_id:'00000000-0000-0000-0000-000000000000', migrations_dir:'drizzle'}],
 }, null, 2));
 console.log('Packaged existing public routes plus the published-content API.');

@@ -1,11 +1,10 @@
 import {articleUploads, ContentError} from './content.mjs';
 import {mediaId} from './media.mjs';
-
-const publishedOrigin = 'https://yasin.titanaraino.chatgpt.site';
+import {getSiteOrigin} from './site-origin.mjs';
 
 async function publicRequest(path, {body, type = 'application/json'}, env) {
   try {
-    const response = await fetch(publishedOrigin + path, {
+    const response = await fetch(getSiteOrigin(env.SITE_ORIGIN) + path, {
       method: 'PUT', redirect: 'error', body,
       headers: {'content-type': type, authorization: 'Bearer ' + env.CMS_PUBLISH_KEY},
       signal: AbortSignal.timeout(12000),
