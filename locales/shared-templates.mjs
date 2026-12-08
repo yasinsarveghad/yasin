@@ -138,7 +138,7 @@ function guideDirectory(region, copy) {
     const entry = copy.services[service.id];
     const title = escape(entry.guide.title);
     const url = escape(routeFor(region, 'guides/' + service.guide));
-    const cover = `<div class="journal-cover"><img src="${escape(service.image)}" alt="" ${first ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div>`;
+    const cover = `<div class="journal-cover"><img src="${escape(service.guideImage)}" alt="" ${first ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div>`;
     const heading = first ? 'h2' : 'h3';
     const body = `<div class="journal-card-copy"><div class="journal-tags"><span data-cms-category-label>${escape(entry.name)}</span></div>
       <${heading}>${title}</${heading}><p>${escape(entry.guide.description)}</p></div>`;

@@ -144,7 +144,7 @@ function card({title, description = '', href, src, label = '', price = '', attri
 function serviceCard(region, copy, service, guide = false) {
   const content = copy.services[service.id];
   return card({title: guide ? content.guide.title : content.name, description: guide ? content.guide.description : content.summary,
-    href: routeFor(region, guide ? 'guides/' + service.guide : 'services/' + service.id), src: service.image});
+    href: routeFor(region, guide ? 'guides/' + service.guide : 'services/' + service.id), src: guide ? service.guideImage : service.image});
 }
 
 function marketPanel(region, copy, service) {
@@ -194,7 +194,7 @@ function guide(region, copy, service) {
   return `<article>
     <header class="regional-hero regional-detail-hero">
       ${intro(ui.guide, text.title, text.description, action(ui.service, routeFor(region, 'services/' + service.id)))}
-      <figure class="regional-hero-art">${photo(service.image, '', true)}</figure>
+      <figure class="regional-hero-art">${photo(service.guideImage, '', true)}</figure>
     </header>
     <div class="regional-article-grid"><div class="regional-reading">
       ${text.sections.map(([title, ps], index) => `<section id="section-${index + 1}"><h2>${escape(title)}</h2>${paragraphs(ps)}</section>`).join('')}
@@ -344,7 +344,7 @@ export function pagesFor(region, copy) {
   const editorial = (title, description, cover, render, legacyPath) => ({title, description, cover, render, legacyPath});
   const pages = new Map([
     ['', regional(copy.home.title, copy.home.lead, portrait, () => home(region, copy))],
-    ['services', regional(ui.services, copy.home.detail, image('web-hero'), () => renderRegionalServiceIndex(region, copy))],
+    ['services', regional(ui.services, copy.home.detail, services[0].image, () => renderRegionalServiceIndex(region, copy))],
     ['guides', editorial(ui.guides, copy.services.websites.guide.description, image('web-hero'), () => intro('', ui.guides, copy.services.websites.guide.description)
       + section('', ui.readGuide, grid(services.map(service => serviceCard(region, copy, service, true)))))],
     ['templates', regional(copy.store.title, copy.store.lead, products[0].image, () => store(region, copy))],
@@ -356,7 +356,7 @@ export function pagesFor(region, copy) {
   for (const service of services) {
     const {name, summary, guide: article} = copy.services[service.id];
     pages.set('services/' + service.id, regional(name, summary, service.image, () => detail(region, copy, service)));
-    pages.set('guides/' + service.guide, editorial(article.title, article.description, service.image, () => guide(region, copy, service), '/guides/' + service.guide + '/'));
+    pages.set('guides/' + service.guide, editorial(article.title, article.description, service.guideImage, () => guide(region, copy, service), '/guides/' + service.guide + '/'));
   }
   for (const product of products) {
     const route = 'templates/' + product.id;

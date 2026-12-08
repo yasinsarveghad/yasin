@@ -870,6 +870,22 @@ body.dark .av-plan-pane[data-tier=custom] .av-plan-hero {background:radial-gradi
   box-shadow: 0 14px 24px -11px #25232f73;
 }
 .av-services .ys-offer-card .ys-offer-shot--front img { object-position: 50% 38%; }
+.av-services .ys-offer-card .ys-offer-art:has(img[data-service-illustration]) { width: min(84%, 300px); }
+.av-services .ys-offer-card .ys-offer-shot--front:has(img[data-service-illustration]) {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.av-services .ys-offer-card .ys-offer-shot--front img[data-service-illustration],
+.av-services .av-feature img[data-service-illustration] {
+  box-sizing: border-box;
+  padding: clamp(4px, 1.4vw, 14px);
+  object-fit: contain;
+  object-position: center;
+}
+.av-services .av-detail .av-feature:has(img[data-service-illustration]) { aspect-ratio: 1.55; }
+.av-services .av-detail .av-feature img[data-service-illustration] { padding: clamp(12px, 2.5vw, 36px); }
+.av-services .av-preview-tabs[hidden] { display: none; }
 .ys-offer-rear-lens {
   position: absolute;
   inset: 0;

@@ -15,7 +15,7 @@
     scene: video.closest('.te-scene')?.dataset.scene,
   }));
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
-  const compact = matchMedia('(pointer: coarse), (max-width: 809px)');
+  const compact = matchMedia('(pointer: coarse), (max-width: 1199.98px)');
   const connection = navigator.connection;
   const lightweight = () => compact.matches || connection?.saveData || /2g/.test(connection?.effectiveType || '');
   let playing = !preference.matches && !lightweight();

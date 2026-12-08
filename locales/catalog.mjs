@@ -25,7 +25,7 @@ export const categories = ['E-Commerce', 'Service', 'SaaS'];
 export const products = storeContext.window.PortfolioStore.catalog;
 export const productFrames = storeContext.window.PortfolioStore.productFrames;
 
-const serviceArtwork = {
+const guideArtwork = {
   websites: 'web-hero',
   'interface-design': 'web-platform',
   'ai-systems': 'ai-platform',
@@ -52,7 +52,8 @@ const relatedServices = {
 export const services = serviceCatalog.map(([id]) => ({
   id,
   guide: serviceGuideRoutes[id].split('/')[2],
-  image: image(serviceArtwork[id]),
+  image: '/concept-02/service-artwork/' + id + '.webp',
+  guideImage: image(guideArtwork[id]),
   related: relatedServices[id],
 }));
 

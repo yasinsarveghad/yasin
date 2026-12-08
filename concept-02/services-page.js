@@ -25,7 +25,7 @@ const serviceDetails = {
     ],
   },
   'interface-design': {
-    group: 'design', visual: 'platform', detail: 'tool',
+    group: 'design',
     intro: [
       'Start with a real task, like signing up or finding the right plan. We turn it into a clickable design so you can compare ideas, see where people pause and make decisions before development.',
       'با یک کار واقعی مثل ثبت‌نام یا پیدا کردن پلن مناسب شروع می‌کنیم. آن را به طرحی قابل‌کلیک تبدیل می‌کنیم تا ایده‌ها را مقایسه کنید، مکث کاربر را ببینید و پیش از توسعه تصمیم بگیرید.',
@@ -76,7 +76,7 @@ const serviceDetails = {
     ],
   },
   software: {
-    group: 'product', visual: 'platform', detail: 'tool',
+    group: 'product',
     intro: [
       'Walk me through one real case, from the first request to its completion. That gives us a way to define the first useful version, including what users can do, who can see each step and what the system needs to record.',
       'یک نمونهٔ واقعی از کار را از اولین درخواست تا پایان با هم مرور می‌کنیم. از روی آن مشخص می‌کنیم نسخهٔ اول چه امکاناتی لازم دارد، چه کسی هر مرحله را می‌بیند و سیستم چه اطلاعاتی را ثبت می‌کند.',
@@ -93,7 +93,7 @@ const serviceDetails = {
     ],
   },
   'mobile-apps': {
-    group: 'product', visual: 'tool', detail: 'hero',
+    group: 'product',
     intro: [
       'What should someone be able to do from their phone in a few taps? We start there, then shape the screens, navigation and connections around that task. An existing website or backend can be the starting point.',
       'کاربر باید بتواند چه کاری را با چند لمس روی گوشی انجام بدهد؟ از همان‌جا شروع می‌کنیم و صفحه‌ها، ناوبری و اتصال‌ها را دور آن می‌سازیم. سایت یا بک‌اند فعلی هم می‌تواند نقطهٔ شروع باشد.',
@@ -423,8 +423,9 @@ let serviceFilter = 'all';
 let serviceFilterObserver;
 let clearServiceLenses = [];
 
-function serviceArtwork(item, variant = 'hero') {
-  return '/concept-02/work-assets/artwork/' + item[6] + '-' + variant + '.webp';
+function builtInServiceIllustration(src) {
+  const match = /^\/concept-02\/service-artwork\/([a-z-]+)\.webp$/.exec(src);
+  return match && serviceCatalog.some(([slug]) => slug === match[1]) ? match[1] : '';
 }
 
 function serviceArtworkLocale() {
@@ -435,7 +436,7 @@ function suppliedServiceArtworkAlt(src) {
   const url = new URL(src, location.origin);
   if (url.origin !== location.origin) return '';
   const match = /^\/concept-02\/work-assets\/artwork\/(?:originals\/)?([a-z-]+)\.(?:webp|png)$/.exec(url.pathname);
-  return match ? serviceArtworkAlt(match[1], serviceArtworkLocale()) : '';
+  return serviceArtworkAlt(builtInServiceIllustration(url.pathname) || match?.[1], serviceArtworkLocale());
 }
 
 const escapeServiceText = text => String(text).replace(/[&<>"']/g, character =>
@@ -483,9 +484,11 @@ function renderServicePage(slug) {
   const check = serviceCheck;
   const tag = svg('<path d="M3 5a2 2 0 0 1 2-2h6l10 10-8 8L3 11Z"/><circle cx="7.5" cy="7.5" r="1"/>');
   const deliverable = svg('<path d="m4 7 8-4 8 4v10l-8 4-8-4Z"/><path d="m4 7 8 4 8-4m-8 4v10m-4-6 2 1"/>');
-  const image = (entry, variant, {informative = false, eager = false} = {}) => {
-    const alt = informative ? serviceArtworkAlt(`${entry[6]}-${variant}`, serviceArtworkLocale()) : '';
-    return `<img src="${serviceArtwork(entry, variant)}" width="640" height="${variant === 'tool' ? 640 : 800}" alt="${escapeServiceText(alt)}" decoding="async"${eager ? ' id="av-service-preview-artwork" fetchpriority="high"' : ' loading="lazy"'}>`;
+  const image = (entry, {informative = false, eager = false, card = false} = {}) => {
+    const slug = entry[0];
+    const alt = informative ? serviceArtworkAlt(slug, serviceArtworkLocale()) : '';
+    const sizes = card ? '180px' : '(max-width: 720px) 65vw, 480px';
+    return `<img data-service-illustration src="${serviceIllustration(slug)}" srcset="${serviceIllustration(slug, 480)} 480w, ${serviceIllustration(slug)} 960w" sizes="${sizes}" width="960" height="960" alt="${escapeServiceText(alt)}" decoding="async"${eager ? ' id="av-service-preview-artwork" fetchpriority="high"' : ' loading="lazy"'}>`;
   };
   const badge = (text, icon = '') => `<span class="av-badge">${icon}${text}</span>`;
   const topics = entry => `<div class="av-tags av-service-topics">${badge(`<span data-service-cms-field="category">${groupName(entry)}</span>`, bag)}${badge(`<bdi data-service-cms-field="platform">${entry[5]}</bdi>`, tag)}</div>`;
@@ -496,7 +499,6 @@ function renderServicePage(slug) {
   </ul>`;
   const card = (entry, index, compact = false) => {
     const href = pageHref('services/' + entry[0]);
-    const preview = serviceDetails[entry[0]].visual ?? 'hero';
     return `<article class="ys-offer-card${compact ? ' av-card-compact' : ' av-enter'}" ${compact ? '' : `data-service-group="${group(entry)[0]}"`} data-service-card="${entry[0]}" style="--delay:${Math.min(index, 5) * 45}ms">
       <header class="ys-offer-head"><h2 data-service-cms-field="title">${name(entry)}</h2><a class="entry-contact entry-contact--standalone ys-offer-action" href="${href}">${t('View service','مشاهدهٔ خدمت')}</a></header>
       <div class="ys-offer-media">
@@ -504,7 +506,7 @@ function renderServicePage(slug) {
         <a class="ys-offer-art ys-offer-stack" href="${href}" aria-label="${t('Preview', 'پیش‌نمایش')} ${name(entry)}">
           <span class="ys-offer-shot ys-offer-shot--left" aria-hidden="true"><span class="ys-offer-rear-lens"></span></span>
           <span class="ys-offer-shot ys-offer-shot--right" aria-hidden="true"><span class="ys-offer-rear-lens"></span></span>
-          <span class="ys-offer-shot ys-offer-shot--front">${image(entry, preview)}</span>
+          <span class="ys-offer-shot ys-offer-shot--front">${image(entry, {card: true})}</span>
         </a>
       </div>
       <dl class="ys-offer-facts">
@@ -563,14 +565,11 @@ function renderServicePage(slug) {
   const details = serviceDetails[item[0]];
   const deliverables = details.outputs.map(pair => t(...pair));
   const brief = details.brief.map(pair => t(...pair));
-  const isMobileApp = item[0] === 'mobile-apps';
   const contactHref = pageHref('contact', {service: item[0]});
   const related = [
     ...serviceCatalog.filter(entry => entry !== item && group(entry) === group(item)),
     ...serviceCatalog.filter(entry => group(entry) !== group(item)),
   ];
-  const visual = isMobileApp ? 'hero' : details.visual ?? 'hero';
-  const secondaryVisual = isMobileApp ? 'platform' : details.detail ?? 'platform';
   const guideHref = serviceGuideRoutes[item[0]] + (fa ? 'fa/' : '');
   const cast = window.CloudCompanions;
   const kai = cast?.cast.find(character => character.id === 'kai');
@@ -607,7 +606,7 @@ function renderServicePage(slug) {
       </aside>
       <div class="av-detail-content">
         <button type="button" class="av-media av-feature av-enter" data-service-preview aria-haspopup="dialog" aria-label="${t('View full preview', 'مشاهدهٔ پیش‌نمایش کامل')}" aria-describedby="av-service-preview-artwork">
-          ${image(item, visual, {informative: true, eager: true})}
+          ${image(item, {informative: true, eager: true})}
         </button>
         ${renderServicePlans(item,t)}
         <section class="av-panel av-enter"><h2>${t('What you get', 'آنچه تحویل می‌گیرید')} <span class="av-section-icon">${check}</span></h2>
@@ -642,11 +641,10 @@ function renderServicePage(slug) {
       <div class="av-dialog-bar"><h2 id="av-service-preview-title" data-service-cms-field="title">${name(item)}</h2>
         <form method="dialog"><button autofocus class="av-pill" aria-label="${t('Close preview', 'بستن پیش‌نمایش')}">${svg('<path d="m6 6 12 12M18 6 6 18"/>')}</button></form>
       </div>
-      <div class="av-preview-tabs" role="group" aria-label="${t('Preview images', 'تصاویر پیش‌نمایش')}">
+      <div class="av-preview-tabs" hidden role="group" aria-label="${t('Preview images', 'تصاویر پیش‌نمایش')}">
         <button type="button" class="av-pill" data-av-slide="0" aria-pressed="true">${t('Overview', 'نمای اصلی')}</button>
-        <button type="button" class="av-pill" data-av-slide="1" aria-pressed="false">${t('Detail', 'نمای جزئیات')}</button>
       </div>
-      <div class="av-dialog-image"><div data-av-image>${image(item, visual, {informative: true})}</div><div data-av-image hidden>${image(item, secondaryVisual, {informative: true})}</div></div>
+      <div class="av-dialog-image"><div data-av-image>${image(item, {informative: true})}</div></div>
     </dialog>
     <section class="av-intro" data-service-unavailable hidden>
       <a class="av-pill av-primary" href="${catalogHref('all')}">${t('All services', 'همهٔ خدمات')}</a>
@@ -703,7 +701,17 @@ function setServiceCmsFields(root, fields, prefix = '') {
 
 function setServiceCmsCover(img, src, alt) {
   if (!img) return;
-  if (src && img.getAttribute('src') !== src) img.src = src;
+  if (src && img.getAttribute('src') !== src) {
+    const slug = builtInServiceIllustration(src);
+    img.toggleAttribute('data-service-illustration', Boolean(slug));
+    if (slug) {
+      img.srcset = `${serviceIllustration(slug, 480)} 480w, ${serviceIllustration(slug)} 960w`;
+      if (!img.sizes) img.sizes = '(max-width: 720px) 65vw, 480px';
+    } else {
+      img.removeAttribute('srcset');
+    }
+    img.src = src;
+  }
   if (alt) {
     img.setAttribute('translate', 'no');
     img.alt = alt;
@@ -733,7 +741,10 @@ function updateServiceCmsCards(page) {
     }
     const thumbnail = preview?.querySelector('img');
     const cover = serviceCmsImage(record.cover);
-    if (thumbnail && cover && thumbnail.getAttribute('src') !== cover) thumbnail.src = cover;
+    if (thumbnail && cover) {
+      setServiceCmsCover(thumbnail, cover, '');
+      thumbnail.alt = '';
+    }
   }
 }
 
@@ -743,9 +754,8 @@ function updateServiceCmsGallery(page, cover, alt, pictures) {
   setServiceCmsCover(panels.querySelector('img'), cover, alt);
   const overviewUrl = panels.querySelector('img').getAttribute('src');
   const gallery = [...new Set(pictures.map(serviceCmsImage).filter(url => url && url !== overviewUrl))];
-  if (!gallery.length) return;
   const bar = dialog.querySelector('.av-preview-tabs');
-  const detail = bar.querySelector('[data-av-slide="1"]');
+  bar.hidden = !gallery.length;
   const selected = Math.min(Number(bar.querySelector('[aria-pressed="true"]').dataset.avSlide), gallery.length);
   const picturesKey = JSON.stringify(gallery);
   if (panels.dataset.cmsGallery === picturesKey) return;
@@ -758,7 +768,7 @@ function updateServiceCmsGallery(page, cover, alt, pictures) {
   overview.setAttribute('aria-pressed', String(selected === 0));
   const galleryPanels = [], galleryTabs = [];
   gallery.forEach((url, index) => {
-    const tab = detail.cloneNode(false);
+    const tab = overview.cloneNode(false);
     const labelText = gallery.length === 1 ? label : label + ' ' + number.format(index + 1);
     tab.dataset.avSlide = String(index + 1);
     tab.setAttribute('aria-pressed', String(selected === index + 1));

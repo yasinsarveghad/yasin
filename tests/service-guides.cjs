@@ -213,7 +213,8 @@ function assertMobileServiceLayout(html, lang, selectedPlan = 'professional') {
   assert.match(html, /data-ask-service="mobile-apps"/);
   assert.match(html, /data-service-request-action/);
   assert.ok(html.includes(`data-service-guide href="/guides/mobile-app-development-guide/${lang === 'fa' ? 'fa/' : ''}"`));
-  assert.equal((html.match(/data-av-image(?: hidden)?>/g) || []).length, 2);
+  assert.equal((html.match(/data-av-image(?: hidden)?>/g) || []).length, 1);
+  assert.match(html, /data-service-illustration src="\/concept-02\/service-artwork\/mobile-apps\.webp"/);
   assert.doesNotMatch(html, /glow-hero|data-mobile-editorial|data-exp-device-play|data-glow-bank-view/);
 }
 

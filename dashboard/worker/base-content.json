@@ -1118,10 +1118,8 @@
       "planNotes": "",
       "price": null,
       "enabled": true,
-      "cover": "/concept-02/work-assets/artwork/web-hero.webp",
-      "gallery": [
-        "/concept-02/work-assets/artwork/web-platform.webp"
-      ],
+      "cover": "/concept-02/service-artwork/websites.webp",
+      "gallery": [],
       "includes": [
         "A custom-coded, responsive site ready to launch",
         "Technical SEO setup with metadata, image text alternatives and page structure",
@@ -1218,10 +1216,8 @@
       "planNotes": "",
       "price": null,
       "enabled": true,
-      "cover": "/concept-02/work-assets/artwork/web-platform.webp",
-      "gallery": [
-        "/concept-02/work-assets/artwork/web-tool.webp"
-      ],
+      "cover": "/concept-02/service-artwork/interface-design.webp",
+      "gallery": [],
       "includes": [
         "A custom design, user journeys and key screens in Figma",
         "A clickable prototype for reviewing the experience before development",
@@ -1318,10 +1314,8 @@
       "planNotes": "",
       "price": null,
       "enabled": true,
-      "cover": "/concept-02/work-assets/artwork/ai-hero.webp",
-      "gallery": [
-        "/concept-02/work-assets/artwork/ai-platform.webp"
-      ],
+      "cover": "/concept-02/service-artwork/ai-systems.webp",
+      "gallery": [],
       "includes": [
         "A working assistant or agent for the agreed task",
         "Connections to approved sources and tools, with rules for access and handoff",
@@ -1418,10 +1412,8 @@
       "planNotes": "",
       "price": null,
       "enabled": true,
-      "cover": "/concept-02/work-assets/artwork/strategy-hero.webp",
-      "gallery": [
-        "/concept-02/work-assets/artwork/strategy-platform.webp"
-      ],
+      "cover": "/concept-02/service-artwork/dashboards.webp",
+      "gallery": [],
       "includes": [
         "A working dashboard with agreed indicators, filters and detail views",
         "Connections to the agreed sources and a clear definition of each metric",
@@ -1518,10 +1510,8 @@
       "planNotes": "",
       "price": null,
       "enabled": true,
-      "cover": "/concept-02/work-assets/artwork/ys-platform.webp",
-      "gallery": [
-        "/concept-02/work-assets/artwork/ys-tool.webp"
-      ],
+      "cover": "/concept-02/service-artwork/software.webp",
+      "gallery": [],
       "includes": [
         "A working internal tool or customer-facing application for the agreed scope",
         "The agreed workflows, roles and connections, tested with realistic scenarios",
@@ -1618,10 +1608,8 @@
       "planNotes": "",
       "price": null,
       "enabled": true,
-      "cover": "/concept-02/work-assets/artwork/ai-hero.webp",
-      "gallery": [
-        "/concept-02/work-assets/artwork/ai-platform.webp"
-      ],
+      "cover": "/concept-02/service-artwork/mobile-apps.webp",
+      "gallery": [],
       "includes": [
         "Mobile screens and navigation designed around the main tasks",
         "An installable build for the agreed platform with the required connections",
@@ -1718,10 +1706,8 @@
       "planNotes": "",
       "price": null,
       "enabled": true,
-      "cover": "/concept-02/work-assets/artwork/ys-hero.webp",
-      "gallery": [
-        "/concept-02/work-assets/artwork/ys-platform.webp"
-      ],
+      "cover": "/concept-02/service-artwork/motion.webp",
+      "gallery": [],
       "includes": [
         "A designed and implemented component, section or focused landing page",
         "Responsive interaction states for touch, hover and keyboard where relevant",
@@ -1818,10 +1804,8 @@
       "planNotes": "",
       "price": null,
       "enabled": true,
-      "cover": "/concept-02/work-assets/artwork/automation-hero.webp",
-      "gallery": [
-        "/concept-02/work-assets/artwork/automation-platform.webp"
-      ],
+      "cover": "/concept-02/service-artwork/automation.webp",
+      "gallery": [],
       "includes": [
         "A working workflow connecting the agreed tools, triggers and actions",
         "Validation, error alerts and human review where needed",
@@ -1918,10 +1902,8 @@
       "planNotes": "",
       "price": null,
       "enabled": true,
-      "cover": "/concept-02/work-assets/artwork/integrations-hero.webp",
-      "gallery": [
-        "/concept-02/work-assets/artwork/integrations-platform.webp"
-      ],
+      "cover": "/concept-02/service-artwork/technical-support.webp",
+      "gallery": [],
       "includes": [
         "A clear diagnosis of the issue and its impact",
         "A targeted fix and verification in the scenarios agreed on",

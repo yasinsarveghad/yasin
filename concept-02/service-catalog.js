@@ -48,8 +48,95 @@ const servicePlanNames = [
   ['custom','Custom','سفارشی'],
 ];
 
-// The same artwork is used in service previews and case-study galleries.
+const serviceIllustration = (slug, width = 960) =>
+  '/concept-02/service-artwork/' + slug + (width === 480 ? '-480' : '') + '.webp';
+
 // English, Persian, Spanish, German, Arabic, Simplified Chinese, Traditional Chinese.
+const serviceIllustrationAltRows = {
+  "websites": [
+    "Gradient globe with a pointer.",
+    "کرهٔ گرادیانی با نشانگر ماوس.",
+    "Globo con degradado y un puntero.",
+    "Farbverlauf auf einem Globus mit Mauszeiger.",
+    "كرة أرضية متدرجة الألوان مع مؤشر.",
+    "带指针的渐变地球图标。",
+    "帶游標的漸層地球圖示。"
+  ],
+  "interface-design": [
+    "Gradient interface window with a chart and controls.",
+    "پنجرهٔ رابط کاربری گرادیانی با نمودار و کنترل‌ها.",
+    "Ventana de interfaz con degradado, gráfico y controles.",
+    "Oberflächenfenster mit Farbverlauf, Diagramm und Steuerelementen.",
+    "نافذة واجهة متدرجة الألوان مع رسم بياني وعناصر تحكم.",
+    "包含图表和控件的渐变界面窗口。",
+    "包含圖表與控制項的漸層介面視窗。"
+  ],
+  "ai-systems": [
+    "Gradient speech bubble with a sparkle.",
+    "حباب گفت‌وگوی گرادیانی با یک درخشش ستاره‌ای.",
+    "Burbuja de diálogo con degradado y un destello.",
+    "Sprechblase mit Farbverlauf und einem Funkeln.",
+    "فقاعة محادثة متدرجة الألوان مع لمعة.",
+    "带星光的渐变对话气泡。",
+    "帶星光的漸層對話氣泡。"
+  ],
+  "dashboards": [
+    "Three rising bars with a looping gradient line.",
+    "سه ستون صعودی با یک خط گرادیانی حلقه‌دار.",
+    "Tres barras ascendentes con una línea curva en degradado.",
+    "Drei ansteigende Balken mit einer geschwungenen Farbverlaufslinie.",
+    "ثلاثة أعمدة متصاعدة يلتف حولها خط متدرج الألوان.",
+    "三根递增柱和一条渐变环绕曲线。",
+    "三根遞增柱與一條漸層環繞曲線。"
+  ],
+  "software": [
+    "Code brackets in a multicolor gradient.",
+    "علامت‌های کدنویسی با گرادیان رنگی.",
+    "Corchetes de código con un degradado multicolor.",
+    "Codeklammern mit mehrfarbigem Verlauf.",
+    "أقواس برمجية بتدرج متعدد الألوان.",
+    "多彩渐变代码符号。",
+    "多彩漸層程式碼符號。"
+  ],
+  "mobile-apps": [
+    "Gradient phone outline with an app icon.",
+    "طرح گرادیانی گوشی با آیکون اپلیکیشن.",
+    "Silueta de un teléfono con degradado y un icono de aplicación.",
+    "Telefonumriss mit Farbverlauf und App-Symbol.",
+    "مخطط هاتف متدرج الألوان مع أيقونة تطبيق.",
+    "带应用图标的渐变手机轮廓。",
+    "帶應用程式圖示的漸層手機輪廓。"
+  ],
+  "motion": [
+    "Play symbol with a sweeping gradient loop.",
+    "علامت پخش با یک حلقهٔ روان گرادیانی.",
+    "Símbolo de reproducción con un lazo en degradado.",
+    "Wiedergabesymbol mit geschwungener Farbverlaufsschleife.",
+    "رمز تشغيل تحيط به حلقة متدرجة الألوان.",
+    "带渐变环形曲线的播放符号。",
+    "帶漸層環形曲線的播放符號。"
+  ],
+  "automation": [
+    "Connected workflow nodes in a gradient.",
+    "گره‌های متصل گردش‌کار با گرادیان رنگی.",
+    "Nodos de flujo de trabajo conectados en degradado.",
+    "Verbundene Workflow-Knoten mit Farbverlauf.",
+    "عُقد سير عمل متصلة بتدرج لوني.",
+    "渐变的相连工作流节点。",
+    "漸層的相連工作流程節點。"
+  ],
+  "technical-support": [
+    "Gradient magnifying glass with a wrench.",
+    "ذره‌بین گرادیانی با یک آچار درون آن.",
+    "Lupa con degradado y una llave inglesa en su interior.",
+    "Lupe mit Farbverlauf und einem Schraubenschlüssel.",
+    "عدسة مكبرة متدرجة الألوان بداخلها مفتاح ربط.",
+    "内含扳手的渐变放大镜。",
+    "內含扳手的漸層放大鏡。"
+  ]
+};
+
+// Descriptions for existing work images that can still be selected in the CMS.
 const serviceArtworkAltRows = {
   'ys-hero': [
     'Operations dashboard concept with a globe, activity charts and a system map on a monitor.',
@@ -216,7 +303,7 @@ const serviceArtworkAltRows = {
 };
 
 function serviceArtworkAlt(key, locale = 'en') {
-  const row = serviceArtworkAltRows[key];
+  const row = serviceIllustrationAltRows[key] ?? serviceArtworkAltRows[key];
   if (!Array.isArray(row)) return '';
   const code = locale.toLowerCase();
   const language = /^zh-(tw|hant)/.test(code) ? 'zh-tw' : code.split('-')[0];

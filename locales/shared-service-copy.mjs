@@ -50,6 +50,7 @@ capturedService = new Set();
 catalogue.render('');
 captureByService.set('', capturedService);
 capturedService = undefined;
+collect('Detail', 'نمای جزئیات');
 
 const controlLabels = [
   'Breadcrumb', '2027 website guide', 'Ask Kai', 'Service overview', 'How this helps',

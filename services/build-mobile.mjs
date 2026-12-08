@@ -4,7 +4,7 @@ import {runInNewContext} from 'node:vm';
 const root = new URL('../', import.meta.url);
 import {origin} from '../locales/seo.mjs';
 const base = '/services/mobile-apps/';
-const cover = '/concept-02/work-assets/artwork/ai-hero.webp';
+const cover = '/concept-02/service-artwork/mobile-apps.webp';
 const escape = text => String(text).replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 }[char]));

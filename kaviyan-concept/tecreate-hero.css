@@ -143,13 +143,14 @@
   .te-preview:hover { transform: translateY(-3px); }
   .te-playback:hover { color: #30343b; }
 }
-@media (max-width: 1099px) {
+@media (max-width: 1199.98px) {
   .te-hero { display: grid; grid-template-rows: 1fr auto; block-size: auto; container-type: inline-size; }
   .te-stage {
     position: relative;
     inset: auto;
     display: grid;
-    grid-template-rows: auto minmax(clamp(270px, 78vw, 455px), 1fr);
+    grid-template-rows: auto clamp(225px, 77vw, 390px);
+    grid-template-rows: auto clamp(225px, min(77vw, 48svh), 390px);
   }
   .te-copy {
     box-sizing: border-box;
@@ -158,14 +159,23 @@
     grid-row: 1;
     justify-self: center;
     width: min(100%, 720px);
-    padding: calc(clamp(64px, 10vw, 90px) + env(safe-area-inset-top, 0px)) clamp(16px, 5vw, 42px) 20px;
-    transform: translateY(var(--te-copy-scroll, 0px));
+    padding: calc(clamp(64px, 9vw, 90px) + env(safe-area-inset-top, 0px)) clamp(16px, 5vw, 42px) 12px;
+    transform: none;
   }
   .te-word { margin-bottom: 12px; font-size: clamp(70px, 22vw, 126px); }
   .te-copy h1 { font-size: clamp(19px, 5.2vw, 32px); }
   .te-scene[data-scene='portraits'] { position: relative; inset: auto; grid-row: 2; }
   .te-person-left { display: none !important; }
-  .te-person-right { width: min(480px, 115vw); top: 0; bottom: auto; left: 50%; right: auto; transform: translateX(-62%); }
+  .te-scene .te-person-right {
+    box-sizing: border-box;
+    width: min(100%, 550px);
+    height: 100%;
+    inset: 0;
+    margin-inline: auto;
+    padding: 4px clamp(8px, 2vw, 20px) 12px;
+    object-fit: contain;
+    object-position: center bottom;
+  }
   .te-tray { position: relative; inset: auto; transform: none; justify-self: center; width: min(100% - 32px, 760px); gap: 18px; padding: 18px 24px; }
 }
 @media (max-width: 599px) {
