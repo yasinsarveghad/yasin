@@ -146,11 +146,12 @@
 @media (max-width: 1199.98px) {
   .te-hero { display: grid; grid-template-rows: 1fr auto; block-size: auto; container-type: inline-size; }
   .te-stage {
+    --te-portrait-overlap: clamp(2px, .55vw, 5px);
     position: relative;
     inset: auto;
     display: grid;
-    grid-template-rows: auto clamp(225px, 77vw, 390px);
-    grid-template-rows: auto clamp(225px, min(77vw, 48svh), 390px);
+    grid-template-rows: auto clamp(240px, 83vw, 440px);
+    grid-template-rows: auto clamp(240px, min(83vw, 53svh), 440px);
   }
   .te-copy {
     box-sizing: border-box;
@@ -165,14 +166,22 @@
   .te-word { margin-bottom: 12px; font-size: clamp(70px, 22vw, 126px); }
   .te-copy h1 { font-size: clamp(19px, 5.2vw, 32px); }
   .te-scene[data-scene='portraits'] { position: relative; inset: auto; grid-row: 2; }
+  .te-scene[data-scene='portraits']::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: clamp(10px, 2.4vw, 20px);
+    background: radial-gradient(ellipse at 30% 0, var(--te-portrait-shadow, #52617545), transparent 67%) center / min(100%, 580px) 100% no-repeat,
+      var(--te-portrait-surface, #fff);
+  }
+  html[data-theme='dark'] .te-stage { --te-portrait-surface: #111114; --te-portrait-shadow: #0008; }
   .te-person-left { display: none !important; }
   .te-scene .te-person-right {
     box-sizing: border-box;
-    width: min(100%, 550px);
-    height: 100%;
-    inset: 0;
+    width: min(calc(100% - 8px), 580px);
+    height: calc(100% + var(--te-portrait-overlap));
+    inset: auto 0 calc(-1 * var(--te-portrait-overlap));
     margin-inline: auto;
-    padding: 4px clamp(8px, 2vw, 20px) 12px;
     object-fit: contain;
     object-position: center bottom;
   }
