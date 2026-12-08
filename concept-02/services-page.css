@@ -873,8 +873,8 @@ body.dark .av-plan-pane[data-tier=custom] .av-plan-hero {background:radial-gradi
 .av-services .ys-offer-card .ys-offer-art:has(img[data-service-illustration]) { width: min(84%, 300px); }
 .av-services .ys-offer-card .ys-offer-shot--front:has(img[data-service-illustration]) {
   border: 0;
-  background: transparent;
-  box-shadow: none;
+  background: #fff;
+  box-shadow: 0 12px 24px -16px #25232f60;
 }
 .av-services .ys-offer-card .ys-offer-shot--front img[data-service-illustration],
 .av-services .av-feature img[data-service-illustration] {
