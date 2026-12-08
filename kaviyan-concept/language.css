@@ -16,7 +16,7 @@ html[lang=fa] [data-framer-component-type=RichTextContainer]{min-width:0}
 html[lang=fa] input[type=email],html[lang=fa] input[type=url],html[lang=fa] input[type=tel],html[lang=fa] pre,html[lang=fa] code{direction:ltr;text-align:left;unicode-bidi:isolate}
 html[lang=fa] textarea,html[lang=fa] input[type=text]{text-align:start}
 html[lang=fa] .concept-library,html[lang=fa] .concept-toast{direction:rtl;text-align:right}
-@media(max-width:599px){.language-toggle{top:14px;left:14px;width:144px;height:40px;padding:4px;gap:2px}.language-toggle button{width:66px;height:30px;gap:5px;font-size:11px}.language-toggle svg{width:24px;height:18px}.language-selection{left:4px;top:4px;width:66px;height:30px}.language-toggle[data-language=fa] .language-selection{transform:translateX(68px)}body>.concept-library-button{max-width:calc(100% - 180px);font-size:8px!important;padding:9px 10px!important}html[lang=fa] .te-scene[data-scene=portraits] .te-person-right{top:250px}}
+@media(max-width:599px){.language-toggle{top:14px;left:14px;width:144px;height:40px;padding:4px;gap:2px}.language-toggle button{width:66px;height:30px;gap:5px;font-size:11px}.language-toggle svg{width:24px;height:18px}.language-selection{left:4px;top:4px;width:66px;height:30px}.language-toggle[data-language=fa] .language-selection{transform:translateX(68px)}body>.concept-library-button{max-width:calc(100% - 180px);font-size:8px!important;padding:9px 10px!important}}
 @media(prefers-reduced-motion:reduce){.language-toggle button,.language-selection{transition:none}}
 /* Pre-rendered third-party regions retain their source text until hydration. */
 html[lang=fa] #main [data-fa-overlay]{font-size:0!important;line-height:0!important;color:transparent!important}
