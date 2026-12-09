@@ -20,7 +20,7 @@ runInNewContext(store, storeContext);
 export const image = name => '/concept-02/work-assets/artwork/' + name + '.webp';
 export const portrait = '/sidefolio/dist/assets/yasin-sarveghad.webp';
 export const logo = '/concept-02/favicon/favicon.svg?v=yasin-4';
-export const mailbox = 'viyako.designs@gmail.com';
+export const mailbox = 'connect@helloyasin.com';
 export const categories = ['E-Commerce', 'Service', 'SaaS'];
 export const products = storeContext.window.PortfolioStore.catalog;
 export const productFrames = storeContext.window.PortfolioStore.productFrames;

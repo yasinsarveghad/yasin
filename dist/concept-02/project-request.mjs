@@ -7,7 +7,7 @@ const params = new URLSearchParams(location.search);
 const selected = params.get('category');
 const category = Object.hasOwn(categories,selected) ? selected : null;
 const catalog = '/templates/#project-categories';
-const contact = 'viyako.designs@gmail.com';
+const contact = 'connect@helloyasin.com';
 const t = (en,fa) => document.documentElement.lang==='fa' ? fa : en;
 const escape = value => String(value ?? '').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
 const present = (question,values) => !question.when || question.when(values);

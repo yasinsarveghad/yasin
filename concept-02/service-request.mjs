@@ -23,7 +23,7 @@ const label = ([, en, per]) => t(en, per);
 const fill = (pattern, fields) => pattern.replace(/\{([a-z]+)\}/g, (token, key) => fields[key] ?? token);
 const root = document.querySelector('[data-service-request]');
 const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[char]));
-const mailbox = 'viyako.designs@gmail.com';
+const mailbox = 'connect@helloyasin.com';
 const svg = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>';
 const check = svg('<path d="m4 12 5 5L20 6"/>');
 const mail = svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/>');

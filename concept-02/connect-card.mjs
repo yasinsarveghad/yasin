@@ -2,7 +2,7 @@ import {mountConnectSwitchLens} from './connect-switch.mjs?v=stable-tabs';
 import {glassActionContent, mountGlassAction} from './glass-action.mjs?v=1';
 import {intakeFormText} from './intake-form-copy.mjs?v=1';
 
-const address = 'viyako.designs@gmail.com';
+const address = 'connect@helloyasin.com';
 const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 12h15m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const mail = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>';
 const send = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m21 3-5 18-4-9-9-4 18-5ZM12 12l9-9"/></svg>';
