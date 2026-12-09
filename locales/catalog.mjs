@@ -65,7 +65,7 @@ export const work = projects.map(({id, slug}) => ({
 }));
 
 export const posts = [
-  ['start-with-the-process', 'ys-hero', 'ai-systems'],
-  ['connect-with-intention', 'automation-hero', 'automation'],
-  ['make-the-next-step-clear', 'web-hero', 'interface-design'],
-].map(([slug, art, topic]) => ({slug, image: image(art), topic}));
+  ['start-with-the-process', 'ai-human-review', 'ai-systems'],
+  ['connect-with-intention', 'workflow-handoff', 'automation'],
+  ['make-the-next-step-clear', 'interface-next-step', 'interface-design'],
+].map(([slug, art, topic]) => ({slug, image: "/journal/assets/" + art + ".webp", topic}));

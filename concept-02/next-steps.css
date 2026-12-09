@@ -88,9 +88,9 @@
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
-  object-position: 50% 28%;
+  object-position: 50% 65%;
 }
-.ys-next-card + .ys-next-card .ys-next-media > img { object-position: 72% 16%; }
+.ys-next-card + .ys-next-card .ys-next-media > img { object-position: 50% 50%; }
 .ys-next-notch {
   position: absolute;
   inset-inline-end: calc(-1 * var(--next-corner-gap));

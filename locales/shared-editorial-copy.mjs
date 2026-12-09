@@ -493,7 +493,7 @@ export function journalSectionPages(region, copy) {
   return journalSections.map(([suffix, title, description, image]) => {
     const path = 'journal/' + suffix;
     return [path, {title: strings.get(title) ?? title, description: strings.get(description) ?? description,
-      cover: '/concept-02/work-assets/artwork/' + image + '.webp', legacyPath: '/' + path + '/'}];
+      cover: '/journal/assets/' + image + '.webp', legacyPath: '/' + path + '/'}];
   });
 }
 

@@ -6,7 +6,7 @@ const author = 'Yasin Sarveghad';
 const portrait = '/sidefolio/dist/assets/yasin-sarveghad.webp';
 const posts = [
   {
-    slug: 'start-with-the-process', category: 'AI systems', image: 'ys-hero', alt: 'Desktop monitor showing a blue dashboard with a network globe',
+    slug: 'start-with-the-process', category: 'AI systems', image: 'ai-human-review', alt: 'A robotic hand and a human hand shaking against a soft color gradient',
     title: 'Start with the process.',
     summary: 'A useful AI system begins with a defined need: what should improve, who will use it, and where human judgment belongs.',
     sections: [
@@ -16,7 +16,7 @@ const posts = [
     ],
   },
   {
-    slug: 'connect-with-intention', category: 'Automation', image: 'automation-hero', alt: 'Tablet showing the steps of an automation as connected cards',
+    slug: 'connect-with-intention', category: 'Automation', image: 'workflow-handoff', alt: 'Two people passing a box between them, seen from above',
     title: 'Connect with intention.',
     summary: 'Mapping inputs, handoffs, and exceptions helps turn a collection of tools into a coherent workflow.',
     sections: [
@@ -26,7 +26,7 @@ const posts = [
     ],
   },
   {
-    slug: 'make-the-next-step-clear', category: 'Interface design', image: 'web-hero', alt: 'Landing page with an architectural photograph on a laptop',
+    slug: 'make-the-next-step-clear', category: 'Interface design', image: 'interface-next-step', alt: 'A hand holding a clear sphere against a soft color gradient',
     title: 'Make the next step clear.',
     summary: 'A website should help people understand the offer and take a useful next step. Design and automation should support that journey.',
     sections: [
@@ -40,7 +40,7 @@ const posts = [
 const journal = '/journal/';
 const archive = journal + 'all-posts/';
 const pathFor = post => journal + post.slug + '/';
-const imageFor = post => '/concept-02/work-assets/artwork/' + post.image + '.webp';
+const imageFor = post => '/journal/assets/' + post.image + '.webp';
 const timeFor = post => Math.ceil((post.summary + ' ' + post.sections.flat().join(' ')).split(/\s+/).length / 200) + ' min read';
 const escape = value => value.replace(/[&<>"']/g, character => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[character]));
 const categoryKey = category => category.toLowerCase().replaceAll(' ', '-');
@@ -49,7 +49,7 @@ const topics = posts.map(post => post.category);
 const description = 'Field notes on AI systems, automation and digital design by Yasin Sarveghad.';
 
 function cover(post, {eager = false, alt = ''} = {}) {
-  return `<div class="journal-cover"><img src="${imageFor(post)}" width="640" height="800" alt="${escape(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div>`;
+  return `<div class="journal-cover"><img src="${imageFor(post)}" width="1672" height="941" alt="${escape(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div>`;
 }
 
 function byline(post, article = false) {

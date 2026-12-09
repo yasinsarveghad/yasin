@@ -2,10 +2,10 @@
 
 function portfolioNextSteps(t) {
   const cards = [
-    ['/templates/#market-catalog', '/concept-02/store-assets/product-overview.png', 1380, 720,
+    ['/templates/#market-catalog', '/concept-02/assets/services/next-step-template-store.webp', 1672, 941,
       t('Explore the template store', 'قالب‌های فروشگاه را ببینید'),
       t('Find a ready-made design you can adapt to your project.', 'یک طرح آماده پیدا کنید و آن را با پروژه‌تان تطبیق دهید.')],
-    ['/concept-02/?intent=collaboration' + t('', '&lang=fa') + '#/contact', '/concept-02/assets/audience/collaboration-portrait.webp', 1122, 1402,
+    ['/concept-02/?intent=collaboration' + t('', '&lang=fa') + '#/contact', '/concept-02/assets/services/next-step-collaboration.webp', 1672, 941,
       t('Work with me directly', 'درخواست همکاری مستقیم'),
       t('Already working on a project? Tell me where your team needs a hand with design, development or troubleshooting.', 'پروژه‌ای در حال اجرا دارید؟ بگویید تیم‌تان در کدام بخش طراحی، توسعه یا رفع مشکل به همراهی نیاز دارد.')],
   ];
