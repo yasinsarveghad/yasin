@@ -26,6 +26,7 @@ export async function mediaRoute(request, env, url) {
     }
     if (request.method !== 'POST') throw new ContentError('This action is unavailable.', 405);
     if (!sameOrigin(request, url)) throw new ContentError('This request must come from the dashboard.', 403);
+    if (!env.MEDIA) throw new ContentError('Image uploads need connected storage. Use an existing image URL for now.', 503);
     if (!request.headers.get('content-type')?.startsWith('multipart/form-data;')) throw new ContentError('Choose an image to upload.', 415);
     if (Number(request.headers.get('content-length')) > mediaLimit + 4096) throw new ContentError('Images can be up to 5 MB.', 413);
     const form = await request.formData();
@@ -50,7 +51,7 @@ export async function mediaRoute(request, env, url) {
   if (!['GET', 'HEAD'].includes(request.method)) throw new ContentError('This action is unavailable.', 405);
   const id = url.pathname.slice('/media/'.length);
   if (!mediaId.test(id)) throw new ContentError('Image not found.', 404);
-  const item = await env.MEDIA.get(id);
+  const item = await env.MEDIA?.get(id);
   if (!item) throw new ContentError('Image not found.', 404);
   return new Response(request.method === 'HEAD' ? null : item.body, {
     headers: {'cache-control': 'private, no-store', 'content-type': item.httpMetadata?.contentType ?? 'application/octet-stream', 'x-content-type-options': 'nosniff'},

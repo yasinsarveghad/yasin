@@ -29,15 +29,19 @@ export async function operationsRoute(request, env, url) {
   }
   let response;
   try {
-    response = await fetch(destination, {
+    const options = {
       method: request.method, redirect:'error', signal:AbortSignal.timeout(12000),
       headers,
       body: data === undefined ? undefined : JSON.stringify(data),
-    });
+    };
+    response = await (env.PORTFOLIO
+      ? env.PORTFOLIO.fetch(new Request(destination, {...options, redirect:'manual'}))
+      : fetch(destination, options));
   } catch {
     throw new ContentError('The site did not answer. Your changes can be retried.', 502);
   }
-  if (response.status >= 500 || response.status === 401 || !response.headers.get('content-type')?.includes('application/json')) {
+  if (response.status >= 500 || response.status === 401 || (response.status >= 300 && response.status < 400) ||
+      !response.headers.get('content-type')?.includes('application/json')) {
     throw new ContentError('The operations connection is unavailable. Try again.', 502);
   }
   try {

@@ -89,6 +89,7 @@ function focus(node) {
 
 function showAuthInputs(visible) {
   for (const id of ['auth-email','auth-password']) $(id).closest('label').hidden = !visible;
+  if (!visible) $('auth-setup-code').closest('label').hidden = true;
   $('auth-submit').hidden = !visible;
 }
 
@@ -108,6 +109,10 @@ function syncAuth(session, {preserveUnsaved = false} = {}) {
   $('auth-view').hidden = state.mode === 'admin';
   if ($('loading-view')) $('loading-view').hidden = true;
   showAuthInputs(true);
+  const setupCode = $('auth-setup-code');
+  setupCode.disabled = !(firstLogin && session.setupCodeRequired);
+  setupCode.required = !setupCode.disabled;
+  setupCode.closest('label').hidden = setupCode.disabled;
   status('auth-status');
   if (state.mode === 'admin') {
     $('admin-email').textContent = session.email || '';
@@ -200,7 +205,8 @@ $('auth-form').addEventListener('submit', async event => {
   status('auth-status');
   try {
     await request(state.mode === 'setup' ? '/setup' : '/login', {
-      method:'POST', body:{email:$('auth-email').value.trim(), password:$('auth-password').value},
+      method:'POST', body:{email:$('auth-email').value.trim(), password:$('auth-password').value,
+        ...($('auth-setup-code').disabled ? {} : {setupCode:$('auth-setup-code').value})},
     });
     syncAuth(await getSession());
   } catch (error) {

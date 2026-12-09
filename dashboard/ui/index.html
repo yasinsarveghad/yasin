@@ -87,6 +87,7 @@
       <form id="auth-form" method="post">
         <label class="field" for="auth-email"><span>Email</span><input id="auth-email" name="email" type="email" autocomplete="username" required></label>
         <label class="field" for="auth-password"><span>Password</span><input id="auth-password" name="password" type="password" autocomplete="current-password" required></label>
+        <label class="field" for="auth-setup-code" hidden><span>One-time setup code</span><input id="auth-setup-code" name="setupCode" type="password" autocomplete="off" maxlength="128" disabled></label>
         <p id="auth-status" class="form-status" role="status" aria-live="polite"></p>
         <button id="auth-submit" class="button button--primary" type="submit">Sign in</button>
       </form>

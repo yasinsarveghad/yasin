@@ -28,4 +28,12 @@ Configure these bindings in the private deployment and apply the SQL migrations 
 
 When the public portfolio moves to another host, set `SITE_ORIGIN` to its new HTTPS origin and use the same publishing key as the public Worker. Keep the dashboard behind its owner-only Sites gateway. See the [public CMS deployment guide](../docs/cms-deployment.md) for the independent public site and its storage.
 
+## Independent Cloudflare deployment
+
+Use a dedicated D1 database and a Worker custom domain for the dashboard. Build with `SITE_ORIGIN` set to the public website, then configure the generated `dist/server/wrangler.json` with the dedicated database ID, the custom domain, and `ADMIN_AUTH_MODE=standalone` in `vars`. Disable `workers_dev` and `preview_urls` to use only the custom domain. Apply the included migrations before deploying.
+
+Set `CMS_PUBLISH_KEY` as a Worker secret with the same value as the public site. For Workers on the same Cloudflare account, bind the public Worker to the dashboard as the `PORTFOLIO` service. Set `ADMIN_SETUP_CODE` as a separate Worker secret containing a random 32–128 character value. Use it to create the owner account on the dashboard and remove the setup secret after enrollment. An enrolled dashboard uses its own password and session cookie. The original Sites deployment uses its existing sign-in when `ADMIN_AUTH_MODE` is unset.
+
+The public site and dashboard can store requests and edits without R2. Direct uploads and the publication of newly uploaded files need a `MEDIA` binding on both Workers. Use an existing image URL or a checked-in asset until storage is configured. An independent dashboard starts with the built-in catalog. Drafts, private uploads and owner credentials from a previous dashboard require a separate migration.
+
 The initial content in `worker/base-content.json` comes from the public portfolio. To refresh it after rebuilding the portfolio, run `node scripts/seed.mjs ..` from this directory.

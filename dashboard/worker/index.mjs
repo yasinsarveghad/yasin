@@ -23,7 +23,7 @@ async function handle(request, env) {
   if (path === '/api/health' && request.method === 'GET') {
     const {results} = await env.DB.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('admin_owner','cms_records','cms_media','cms_editorial')").all();
     const names = new Set(results.map(row => row.name));
-    const ready = Boolean(env.ASSETS && env.MEDIA && names.size === 4);
+    const ready = Boolean(env.ASSETS && names.size === 4 && (env.MEDIA || env.ADMIN_AUTH_MODE === 'standalone'));
     return adminJson({ready, database: names.size === 4, media: Boolean(env.MEDIA)}, ready ? 200 : 503);
   }
   if (path.startsWith('/api/') || path.startsWith('/media/')) {

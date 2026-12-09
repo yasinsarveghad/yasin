@@ -137,3 +137,27 @@ test('rate limiting tracks owner identity across email changes and rejects incom
   assert.equal((await authRoute(request('/api/login', {body: 'a'.repeat(4097)}), env)).status, 413);
   assert.equal((await authRoute(request('/api/login', {body: {email, password}, 'Content-Type': 'text/plain'}), env)).status, 415);
 });
+
+test('standalone setup needs a private code and does not trust a gateway header', async t => {
+  const {db, env} = fixture(t);
+  env.ADMIN_AUTH_MODE = 'standalone';
+  env.ADMIN_SETUP_CODE = 'standalone-fixture-code-at-least-32-characters';
+  const anonymous = {id: ''};
+  assert.deepEqual(await (await authRoute(request('/api/session', anonymous),env)).json(),
+    {mode:'setup',setupCodeRequired:true});
+  const credentials = {email,password};
+  for (const setupCode of [undefined, 'incorrect-fixture-code-at-least-32-characters']) {
+    const response = await authRoute(request('/api/setup',{id:'spoofed',body:{...credentials,setupCode}}),env);
+    assert.equal(response.status,403);
+  }
+  assert.equal(db.prepare('SELECT count(*) AS total FROM admin_owner').get().total,0);
+  const setup = await authRoute(request('/api/setup',{...anonymous,body:{...credentials,setupCode:env.ADMIN_SETUP_CODE}}),env);
+  assert.equal(setup.status,200);
+  delete env.ADMIN_SETUP_CODE;
+  assert.equal((await authRoute(request('/api/setup',{...anonymous,body:credentials}),env)).status,409);
+  assert.equal(await requireAdmin(request('/api/operations',{id:'spoofed'}),env),null);
+  const loggedIn=await authRoute(request('/api/login',{...anonymous,body:credentials}),env);
+  assert.equal(loggedIn.status,200);
+  const session=await requireAdmin(request('/api/operations',{...anonymous,cookie:sessionCookie(loggedIn)}),env);
+  assert.equal(session.email,email);
+});

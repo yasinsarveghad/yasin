@@ -4,11 +4,15 @@ import {getSiteOrigin} from './site-origin.mjs';
 
 async function publicRequest(path, {body, type = 'application/json'}, env) {
   try {
-    const response = await fetch(getSiteOrigin(env.SITE_ORIGIN) + path, {
+    const destination = getSiteOrigin(env.SITE_ORIGIN) + path;
+    const options = {
       method: 'PUT', redirect: 'error', body,
       headers: {'content-type': type, authorization: 'Bearer ' + env.CMS_PUBLISH_KEY},
       signal: AbortSignal.timeout(12000),
-    });
+    };
+    const response = await (env.PORTFOLIO
+      ? env.PORTFOLIO.fetch(new Request(destination, {...options, redirect:'manual'}))
+      : fetch(destination, options));
     if (response.ok && response.headers.get('content-type')?.startsWith('application/json')) {
       const result = await response.json();
       if (result.ok === true) return;
@@ -23,7 +27,7 @@ async function releaseImage(source, env) {
   if (!source?.startsWith('/media/')) return source;
   const id = source.slice('/media/'.length);
   if (!mediaId.test(id)) throw new ContentError('One of these images has an invalid address.');
-  const object = await env.MEDIA.get(id);
+  const object = await env.MEDIA?.get(id);
   if (!object) throw new ContentError('One of these uploaded images is missing.', 409);
   await publicRequest('/cms/media/' + id, {type: object.httpMetadata?.contentType, body: await object.arrayBuffer()}, env);
   return '/cms/media/' + id;

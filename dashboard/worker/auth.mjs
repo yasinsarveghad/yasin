@@ -35,9 +35,17 @@ const expired = () => error('Sign in to continue.', 401);
 const forbidden = () => error('This panel is private.', 403);
 const unauthorized = () => error('Email or password is incorrect.', 401);
 
-function authenticatedOwner(request) {
+function authenticatedOwner(request, env) {
+  if (env.ADMIN_AUTH_MODE === 'standalone') return 'dashboard-owner';
   const id = request.headers.get('oai-authenticated-user-id');
   return id && id.length <= 512 && !/[,\s]/.test(id) ? id : null;
+}
+
+async function validSetupCode(expected, submitted) {
+  if (typeof expected !== 'string' || expected.length < 32 || expected.length > 128 ||
+      typeof submitted !== 'string' || submitted.length < 32 || submitted.length > 128) return false;
+  const hashes = await Promise.all([digestToken(expected), digestToken(submitted)]);
+  return timingSafeEqual(fromHex(hashes[0]), fromHex(hashes[1]));
 }
 
 function tokenFromCookie(request) {
@@ -102,7 +110,7 @@ function signedIn(session) {
 }
 
 async function sessionFor(request, env) {
-  const ownerId = authenticatedOwner(request);
+  const ownerId = authenticatedOwner(request, env);
   const token = tokenFromCookie(request);
   if (!ownerId || !token) return null;
   const tokenHash = await digestToken(token);
@@ -201,8 +209,8 @@ async function setup(db, ownerId, email, password) {
     ? signedIn(session) : error('The panel has already been set up.', 409);
 }
 
-async function login(db, owner, email, password) {
-  const limited = await allowAttempt(db, owner.owner_id, 'login');
+async function login(db, owner, email, password, attemptKey = owner.owner_id) {
+  const limited = await allowAttempt(db, attemptKey, 'login');
   if (limited) return limited;
   const passwordMatches = await verifyPassword(password, owner);
   if (!passwordMatches || email !== owner.email) return unauthorized();
@@ -252,14 +260,15 @@ export async function authRoute(request, env, url = new URL(request.url)) {
   const method = methods.get(url.pathname);
   if (!method) return null;
   if (request.method !== method) return error('Method not allowed.', 405, {Allow: method});
-  const ownerId = authenticatedOwner(request);
+  const standalone = env.ADMIN_AUTH_MODE === 'standalone';
+  const ownerId = authenticatedOwner(request, env);
   if (!ownerId) return expired();
   if (method === 'POST' && !sameOrigin(request, url)) return forbidden();
   const owner = await env.DB.prepare(selectOwner).first();
   if (owner && owner.owner_id !== ownerId) return forbidden();
 
   if (url.pathname === '/api/session') {
-    if (!owner) return json({mode: 'setup'});
+    if (!owner) return json(standalone ? {mode: 'setup', setupCodeRequired: true} : {mode: 'setup'});
     const session = await requireAdmin(request, env);
     return json({mode: session ? 'admin' : 'login', email: owner.email});
   }
@@ -277,8 +286,12 @@ export async function authRoute(request, env, url = new URL(request.url)) {
   if (body instanceof Response) return body;
   const email = emailValue(body.email);
   const isSetup = url.pathname === '/api/setup';
+  if (isSetup && standalone && !await validSetupCode(env.ADMIN_SETUP_CODE, body.setupCode)) return forbidden();
   if (!email || !validPassword(body.password, isSetup ? 12 : 1)) {
     return error(isSetup ? 'Enter a valid email and a password with 12 to 128 characters.' : 'Enter a valid email and password.', 422);
   }
-  return isSetup ? setup(env.DB, ownerId, email, body.password) : login(env.DB, owner, email, body.password);
+  if (isSetup) return setup(env.DB, ownerId, email, body.password);
+  const ip = standalone && request.headers.get('CF-Connecting-IP');
+  const attemptKey = ip ? ownerId + ':' + await digestToken(ip) : ownerId;
+  return login(env.DB, owner, email, body.password, attemptKey);
 }
