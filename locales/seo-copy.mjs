@@ -190,18 +190,20 @@ export const iranSearchCopy = {
     'یاسین سروقد در طراحی سایت اختصاصی، ساخت اپلیکیشن، طراحی رابط کاربری و توسعهٔ سیستم‌های هوش مصنوعی به کسب‌وکارها کمک می‌کند. نمونه‌کارها و خدمات را ببینید.'],
   about: ['یاسین سروقد، طراح و توسعه‌دهندهٔ محصول دیجیتال',
     'با یاسین سروقد (Yasin Sarveghad)، طراح و توسعه‌دهندهٔ مستقل، آشنا شوید و نمونه‌کارهای طراحی وب، هوش مصنوعی و اتوماسیون را ببینید.'],
+  services: ['خدمات طراحی سایت، ساخت اپلیکیشن و هوش مصنوعی',
+    'خدمات طراحی سایت فارسی، طراحی UI/UX، ساخت اپلیکیشن، اتوماسیون و توسعهٔ نرم‌افزار برای تیم‌ها و کسب‌وکارهای ایرانی.'],
   'services/websites': ['طراحی و ساخت سایت اختصاصی برای کسب‌وکار',
-    'طراحی و ساخت سایت اختصاصی برای معرفی خدمات، جذب مشتری و فروش. مسیر سفارش، مدیریت محتوا و امکان توسعهٔ وب‌سایت را قبل از اجرا مشخص کنید.'],
+    'طراحی و ساخت سایت اختصاصی برای معرفی خدمات، جذب مشتری و فروش. صفحه‌های خدمات و فروش، فرم فارسی، تجربهٔ موبایل و مدیریت محتوا را بر اساس نیاز کسب‌وکارتان طراحی کنید.'],
   'services/interface-design': ['طراحی UI/UX و تجربهٔ کاربری',
-    'طراحی رابط و تجربهٔ کاربری برای سایت و اپلیکیشن. مسیر کاربر، وایرفریم و نمونهٔ تعاملی را پیش از توسعه بررسی کنید.'],
+    'طراحی رابط و تجربهٔ کاربری برای سایت و اپلیکیشن فارسی. وایرفریم، راست‌چین و مسیرهای مهم کاربر را پیش از توسعه روی موبایل بررسی کنید.'],
   'services/mobile-apps': ['طراحی و ساخت اپلیکیشن موبایل',
     'طراحی و ساخت اپلیکیشن موبایل از تعریف قابلیت‌های نسخهٔ اول تا تست روی گوشی، آماده‌سازی انتشار و تعیین نیازهای پشتیبانی.'],
   'services/ai-systems': ['ساخت دستیار هوش مصنوعی برای کسب‌وکار',
-    'دستیار هوش مصنوعی اختصاصی برای پاسخ به پرسش‌های پرتکرار، دسته‌بندی درخواست‌ها و تدوین پیش‌نویس با منابع مشخص و امکان ارجاع به تیم.'],
+    'دستیار هوش مصنوعی فارسی برای پاسخ به سؤال‌های پرتکرار و دسته‌بندی درخواست‌ها، با منابع مشخص و امکان ارجاع به تیم.'],
   'services/dashboards': ['طراحی داشبورد مدیریتی و پنل ادمین',
     'ساخت پنل ادمین و داشبورد مدیریتی برای دیدن وضعیت سفارش‌ها، گزارش‌ها و فعالیت تیم در یک جا، با دسترسی مناسب برای هر نقش.'],
   'services/automation': ['اتوماسیون کسب‌وکار و گردش‌کار',
-    'فرایندهای تکراری را با اتصال ابزارها، همگام‌سازی داده‌ها و ارسال اعلان خودکار ساده‌تر کنید. یک گردش‌کار مشخص را برای شروع انتخاب کنید.'],
+    'فرایندهای تکراری را با اتصال ابزارها، فرم فارسی و اعلان خودکار ساده‌تر کنید. یک گردش‌کار مشخص را برای شروع انتخاب کنید.'],
   'services/software': ['طراحی و توسعهٔ نرم‌افزار اختصاصی',
     'توسعهٔ نرم‌افزار اختصاصی برای فرایندهای داخلی کسب‌وکار. نقش‌ها، داده‌ها و مراحل کار را پیش از پیاده‌سازی روشن کنید.'],
   'services/motion': ['طراحی موشن رابط کاربری و تعاملات',
@@ -209,7 +211,7 @@ export const iranSearchCopy = {
   'services/technical-support': ['پشتیبانی فنی و رفع باگ سایت',
     'عیب‌یابی و رفع باگ وب‌سایت در موبایل و دسکتاپ. مشکلات لود، خطاهای فرم، چیدمان و اتصال ابزارها را بازتولید و بررسی کنید.'],
   templates: ['خرید قالب سایت و فایل طراحی رابط کاربری',
-    'قالب آمادهٔ وب‌سایت و فایل طراحی برای فروشگاه، سایت خدماتی و محصولات دیجیتال. پیش‌نمایش قالب‌های Framer، Figma و Webflow را ببینید.'],
+    'قالب‌های Framer، Figma و Webflow را برای سایت خدماتی و فروشگاهی ببینید. پیش‌نمایش را بررسی کنید تا نیازهای فارسی‌سازی و راست‌چین‌کردن مشخص شود.'],
 };
 
 // One commercial search topic per landing page. Language order matches inLanguage.
@@ -250,17 +252,87 @@ const commercialSearchTitles = {
 };
 
 const marketSearchCopy = {
+  'en-US': {
+    '': ['Custom websites, apps and AI for small businesses',
+      'Yasin Sarveghad designs and builds custom websites, mobile apps and AI assistants for small businesses and product teams in the US.'],
+    services: ['Web design, app development and AI services',
+      'Compare custom web design, UX, mobile app development, workflow automation and AI services for businesses and product teams in the US.'],
+    'services/websites': ['Custom web design for small businesses',
+      'Build a fast, mobile-friendly business website with clear service pages and a contact form that sends leads to the right team.'],
+    'services/interface-design': ['UI/UX design for web and mobile products',
+      'Prototype your web app or mobile product before development. Test onboarding, navigation and key tasks with users early.'],
+    'services/mobile-apps': ['Mobile app development for iOS and Android',
+      'Scope your first mobile app with a clear feature list, device testing needs and a plan for app store release and post-launch updates.'],
+    'services/ai-systems': ['AI assistants for customer support',
+      'Build an AI assistant that handles routine customer questions from approved resources and hands complex requests to your team.'],
+    'services/automation': ['Workflow automation for small businesses',
+      'Connect your forms, CRM and notifications so leads move to the right owner and staff spend less time re-entering data.'],
+    'services/dashboards': ['Custom operations dashboards and admin panels',
+      'Track leads, orders and exceptions in a dashboard that gives each role the information and actions it needs.'],
+    'services/software': ['Custom business software development',
+      'Replace spreadsheet-based work with custom software built around one well-defined business process and your existing tools.'],
+    'services/motion': ['Motion design for websites and apps',
+      'Use interface animation to clarify loading, progress and changes of state. Plan motion that also respects reduced-motion preferences.'],
+    'services/technical-support': ['Website troubleshooting and bug fixes',
+      'Investigate broken forms, mobile layout issues and slow pages. Reproduce the issue, fix the cause and verify the result.'],
+    templates: ['Framer, Webflow and Figma website templates',
+      'Browse website templates for US service businesses, startups and online stores. Compare the platform, included layouts and setup options.'],
+  },
+  'en-AE': {
+    '': ['Bilingual web design, apps and AI',
+      'Yasin Sarveghad designs bilingual websites, apps and AI tools for businesses serving Arabic- and English-speaking customers in the UAE.'],
+    services: ['Bilingual website, app and AI development',
+      'Explore web design, mobile app development, customer support assistants and workflow automation for UAE businesses serving customers in Arabic and English.'],
+    'services/websites': ['Bilingual website design and development',
+      'Plan an Arabic–English business website for the UAE. Design mobile navigation, enquiry forms and right-to-left layouts for both language journeys.'],
+    'services/interface-design': ['Arabic–English UI/UX design',
+      'Design and test bilingual interfaces with right-to-left layouts, mixed-language forms and key customer journeys across mobile and desktop.'],
+    'services/mobile-apps': ['Bilingual mobile app development',
+      'Plan an Arabic–English mobile app for customers in the UAE. Define the first release, language switching, device testing and store submission.'],
+    'services/ai-systems': ['Bilingual AI assistants for customer support',
+      'Plan an Arabic–English assistant for routine enquiries, backed by your own support content, with a handover to your team for complex cases.'],
+    'services/automation': ['Business workflow and enquiry automation',
+      'Route Arabic and English enquiries from forms into the right workflow. Connect intake and follow-up with the tools your team uses.'],
+    'services/dashboards': ['Custom business dashboards and admin panels',
+      'Give your team a shared view of enquiries, orders and follow-up across channels, with access suited to each operational role.'],
+    'services/software': ['Custom software for business operations',
+      'Build an internal tool for a specific process, with workflows, roles and language requirements defined before development.'],
+    'services/motion': ['UI motion design for bilingual products',
+      'Design transitions and feedback that communicate state clearly in both left-to-right and right-to-left interfaces.'],
+    'services/technical-support': ['Bilingual website troubleshooting',
+      'Diagnose mobile layout, right-to-left rendering and enquiry form issues in Arabic–English websites and check the fix in both versions.'],
+    templates: ['Website templates for UAE businesses',
+      'Compare Framer, Webflow and Figma templates for service websites, online stores and digital products. Review the included screens and localisation needs.'],
+  },
+  'ar-AE': {
+    '': ['تصميم مواقع ثنائية اللغة وتطوير تطبيقات',
+      'يصمّم ياسين سروقد مواقع وتطبيقات وأدوات ذكاء اصطناعي للشركات التي تخدم العملاء بالعربية والإنجليزية في الإمارات.'],
+    services: ['خدمات تصميم المواقع والتطبيقات والذكاء الاصطناعي',
+      'استكشف خدمات تطوير المواقع الثنائية اللغة وتصميم التطبيقات ومساعدي خدمة العملاء وأتمتة العمل للشركات في الإمارات.'],
+    'services/websites': ['تصميم وتطوير مواقع عربية وإنجليزية',
+      'خطّط لموقع أعمال باللغتين العربية والإنجليزية في الإمارات، مع تجربة واضحة على الهاتف ونماذج للاستفسار وتصميم يدعم اتجاه النص في اللغتين.'],
+    'services/interface-design': ['تصميم واجهات وتجربة مستخدم بالعربية والإنجليزية',
+      'اختبر التنقّل والنماذج ومسارات العملاء في واجهات عربية وإنجليزية، مع مراعاة اتجاه الكتابة على الهاتف والحاسوب.'],
+    'services/mobile-apps': ['تصميم وتطوير تطبيقات جوال ثنائية اللغة',
+      'خطّط لتطبيق يخدم عملاءك بالعربية والإنجليزية. حدّد ميزات الإصدار الأول وتبديل اللغة والاختبار على الأجهزة قبل النشر.'],
+    'services/ai-systems': ['مساعد ذكاء اصطناعي عربي وإنجليزي لخدمة العملاء',
+      'صمّم مساعدًا يجيب عن الاستفسارات المعتادة من محتوى الدعم المعتمد، ويحوّل الحالات المعقّدة إلى فريقك.'],
+    'services/automation': ['أتمتة سير العمل واستفسارات العملاء',
+      'وجّه الاستفسارات العربية والإنجليزية إلى الفريق المناسب واربط النماذج والمتابعة بالأدوات التي تستخدمها شركتك.'],
+    'services/dashboards': ['تطوير لوحات بيانات وإدارة مخصصة للشركات',
+      'تابع الاستفسارات والطلبات والحالات التي تحتاج متابعة في مكان واحد، مع صلاحيات تناسب دور كل عضو في الفريق.'],
+    'services/software': ['تطوير برمجيات مخصصة للعمليات الداخلية',
+      'طوّر أداة داخلية لعملية محددة، وحدّد الأدوار والبيانات واللغات التي يحتاجها فريقك قبل التنفيذ.'],
+    'services/motion': ['تصميم حركة الواجهات للتطبيقات الثنائية اللغة',
+      'صمّم انتقالات وتغذية راجعة توضّح تغيّر الحالة في الواجهات العربية والإنجليزية، مع احترام إعدادات تقليل الحركة.'],
+    'services/technical-support': ['دعم المواقع العربية والإنجليزية وإصلاح المشكلات',
+      'شخّص مشكلات نماذج التواصل وعرض الهاتف واتجاه النص، وتحقّق من الحل في النسختين العربية والإنجليزية.'],
+    templates: ['قوالب مواقع للشركات في الإمارات',
+      'قارن قوالب Framer وWebflow وFigma للمواقع الخدمية والمتاجر والمنتجات الرقمية، وراجع الصفحات المضمّنة ومتطلبات التعريب.'],
+  },
   'en-GB': {'services/websites': [
     'Bespoke website design and development',
     'Plan a bespoke website for your business, from content and mobile layout to the enquiry form and how your team follows up.',
-  ]},
-  'en-AE': {'services/websites': [
-    'Bilingual website design and development',
-    'Plan an Arabic–English website for your business in the UAE. Design navigation, mobile layouts and contact forms for both languages.',
-  ]},
-  'ar-AE': {'services/websites': [
-    'تصميم وتطوير مواقع عربية وإنجليزية',
-    'خطّط لموقع أعمال باللغتين العربية والإنجليزية في الإمارات، مع تنقّل واضح ونماذج تواصل وتجربة متوافقة مع الهواتف في اللغتين.',
   ]},
   'es-MX': {'services/websites': [
     'Diseño de sitios web a medida para negocios',
@@ -272,8 +344,9 @@ const shortMarketNames = {'en-US':'US', 'en-GB':'UK', 'en-AE':'UAE'};
 
 export function commercialSearchCopy(region, path) {
   if (region.code === 'fa-IR' && Object.hasOwn(iranSearchCopy, path)) return iranSearchCopy[path];
-  if (!Object.hasOwn(commercialSearchTitles, path)) return [];
-  const [marketTitle, description] = marketSearchCopy[region.code]?.[path] ?? [];
-  const title = marketTitle ?? inLanguage(region, commercialSearchTitles[path]);
-  return [title + ' — ' + (shortMarketNames[region.code] ?? region.nativeName), description];
+  const marketCopy = marketSearchCopy[region.code]?.[path];
+  const terms = Object.hasOwn(commercialSearchTitles, path) ? commercialSearchTitles[path] : null;
+  const title = marketCopy?.[0] ?? (terms && inLanguage(region, terms));
+  if (!title) return [];
+  return [title + ' — ' + (shortMarketNames[region.code] ?? region.nativeName), marketCopy?.[1]];
 }

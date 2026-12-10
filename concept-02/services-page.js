@@ -597,7 +597,8 @@ function renderServicePage(slug) {
     <div class="av-detail">
       <aside class="av-panel av-summary av-enter" aria-label="${t('Service overview', 'معرفی خدمت')}">
         <h2>${t('How this helps', 'این خدمت چطور کمک می‌کند؟')}</h2>
-        <p data-service-cms-field="summary">${description(item)}</p>
+        <p data-service-cms-field="summary">${regional?.path === 'services/' + item[0] && regional.serviceSummary
+          ? escapeServiceText(regional.serviceSummary) : description(item)}</p>
         <p data-service-cms-field="body">${t(...details.intro)}</p>
         <hr><h2>${t('At a glance', 'در یک نگاه')}</h2>${facts(item)}
         <hr><h2>${t('Topics', 'موضوع‌ها')}</h2>${topics(item)}

@@ -88,7 +88,8 @@ for (const region of markets) {
       pack = dictionaries.get(id);
       pack.references += 1;
     }
-    pageJobs.push({region, path, page, seoDocument, copy, strings, pack});
+    const serviceSummary = path.startsWith('services/') && !page.noindex ? searchDescription : undefined;
+    pageJobs.push({region, path, page, seoDocument, copy, strings, pack, serviceSummary});
   }
 }
 const knownPaths = new Set(paths);

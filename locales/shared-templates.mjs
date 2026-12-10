@@ -234,9 +234,10 @@ function localizeMarkup(content, strings, region, path, base, knownPaths) {
   });
 }
 
-export async function renderSharedPage({region, path, page, seoDocument, copy, strings, stringsAsset, knownPaths}) {
+export async function renderSharedPage({region, path, page, seoDocument, copy, strings, stringsAsset, knownPaths, serviceSummary}) {
   const template = templateFor(path, region.language);
   const context = {code: region.code, language: region.language, dir: region.dir, path, route: template.route, template: '/' + template.file};
+  if (serviceSummary) context.serviceSummary = serviceSummary;
   if (!path && strings) {
     const alternatives = Object.entries(strings).filter(([english]) => english.startsWith('Character illustrating '));
     if (alternatives.length) context.imageAlternatives = Object.fromEntries(alternatives);
@@ -249,7 +250,7 @@ export async function renderSharedPage({region, path, page, seoDocument, copy, s
     (source, quote, asset) => {
       const script = asset.split('/').at(-1);
       if (!sharedScripts.has(script) && !releaseScripts.has(script) && !responsiveScripts.has(script) && !mediaAltScripts.has(script) && !homeAltScripts.has(script)) return source;
-      const version = homeAltScripts.has(script) ? 'home-alt-1' : mediaAltScripts.has(script) ? 'media-alt-1'
+      const version = script === 'services-page.js' ? 'regional-service-2' : homeAltScripts.has(script) ? 'home-alt-1' : mediaAltScripts.has(script) ? 'media-alt-1'
         : operationScripts.has(script) ? 'operations-4' : editorialScripts.has(script) ? 'editorial-cms-1' : cmsScripts.has(script) ? 'cms-public-1' : currentScripts.has(script) ? 'site-polish-223' : responsiveScripts.has(script) ? 'mobile-ready-222'
         : releaseScripts.has(script) ? 'mobile-locale-221' : routeScripts.has(script) ? 'portfolio-routes-219' : 'regional-copy-217';
       return `src=${quote}${asset}?v=${version}${quote}`;
@@ -288,7 +289,7 @@ export async function renderSharedPage({region, path, page, seoDocument, copy, s
   if (path === 'guides') document = document.replace(main, () => guideDirectory(region, copy, page.description));
   if (path === 'markets') document = document.replace(main, page.render);
   if (template.dynamic) {
-    const fallback = fallbackContent(region, path, page, copy);
+    const fallback = fallbackContent(region, path, serviceSummary ? {...page, description:serviceSummary} : page, copy);
     document = document.replace(path === 'services/request' ? body : main, (_, opening, content, closing) =>
       opening + content.replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>/gi, '') + fallback + closing);
   }
