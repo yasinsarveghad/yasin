@@ -98,8 +98,8 @@ body.dark .entry-navigation {
   border-radius: 24px;
   background: var(--dock-lens-fill);
   box-shadow: var(--dock-lens-shadow);
-  -webkit-backdrop-filter: var(--dock-lens-filter);
-  backdrop-filter: var(--clear-glass-refraction,) var(--dock-lens-filter);
+  -webkit-backdrop-filter: var(--entry-language-filter, var(--dock-lens-filter));
+  backdrop-filter: var(--clear-glass-refraction,) var(--entry-language-filter, var(--dock-lens-filter));
   pointer-events: none;
   transition: block-size 270ms var(--entry-language-close-ease),
     border-radius 270ms var(--entry-language-close-ease);
@@ -124,6 +124,7 @@ body.dark .entry-navigation {
   box-shadow: var(--dock-lens-dark-shadow);
 }
 .entry-navigation .entry-language[data-open] .entry-language-lens {
+  --entry-language-filter: blur(8px) var(--dock-lens-filter);
   block-size: calc(100% + 2px + var(--entry-language-extension));
   border-radius: 20px;
   transition: block-size 420ms var(--entry-language-open-ease),
