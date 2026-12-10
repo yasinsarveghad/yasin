@@ -161,9 +161,15 @@ renderFooter();
 void fetch('/cms/footer-socials', {credentials:'omit',signal:AbortSignal.timeout(3000)})
   .then(response => response.ok ? response.json() : null)
   .then(data => {
-    if (!data?.links) return;
+    if (!data?.links || !socialRow) return;
+    const previous = socialLinks;
     socialLinks = data.links;
-    renderFooter();
+    for (const [network, , path] of socials) {
+      const id = network.toLowerCase();
+      if (previous[id] === socialLinks[id]) continue;
+      const icon = socialRow.querySelector(`[data-network="${id}"]`);
+      if (icon) icon.outerHTML = socialItem(network, escapeFooter(icon.getAttribute('aria-label')), path);
+    }
   }).catch(() => {});
 footer.addEventListener('pointerover', handleSocialPointer);
 footer.addEventListener('pointermove', handleSocialPointer);
