@@ -1088,7 +1088,7 @@
   "journal/assets/workflow-handoff.webp": "f112b8896d06915a3666c59d23fd1371b77bef3ae448410ac612d6dd21ac5ac9",
   "cms-worker/telegram.mjs": "29660334c0ab3c5e0bb2b7df4c9df6939247f49b98effe7ff22fc538466d6287",
   "cms-worker/drizzle/0004_telegram.sql": "dac5087be0a08511629adf7fc7ef630fbdc171663c04421f2d396dd272b70a39",
-  "locales/seo-copy.mjs": "0ed01bcfbb4b1d02dd4d6b32f385d5f2b371366d9419cb11552233f1c16e8877",
+  "locales/seo-copy.mjs": "4c45fd9e22924f6e4fa5af70683cd27ff607156465e1ffd6724a818c46dc8c7f",
   "concept-02/home-faq-copy.mjs": "f2d027d50ba582602935db1f17775b134577f91a48d9af5f5df0825789216adf",
   "privacy/index.html": "e18adc3b441f849701a5cde4c54ab20c5bbfda2556384adcdb7afdfccaefc11e",
   "hosting/cloudflare/redirect.mjs": "fddee1fb3221780cd29579632bd25cdbaf4c8cc3b1aa3bc9eda0e81b0ad52d59",
