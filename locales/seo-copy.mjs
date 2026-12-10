@@ -211,3 +211,72 @@ export const iranSearchCopy = {
   templates: ['خرید قالب سایت و فایل طراحی رابط کاربری',
     'قالب آمادهٔ وب‌سایت و فایل طراحی برای فروشگاه، سایت خدماتی و محصولات دیجیتال. پیش‌نمایش قالب‌های Framer، Figma و Webflow را ببینید.'],
 };
+
+// One commercial search topic per landing page. Language order matches inLanguage.
+const commercialSearchTitles = {
+  'services': ['Web, UI/UX and AI development services', null,
+    'Servicios de desarrollo web, diseño UX/UI e IA', 'Leistungen für Webentwicklung, UI/UX und KI',
+    'خدمات تطوير المواقع وتصميم UX/UI والذكاء الاصطناعي', '网站开发、UI/UX 设计与 AI 开发服务', '網站開發、UI/UX 設計與 AI 開發服務'],
+  'services/websites': ['Custom website design and development', null,
+    'Diseño y desarrollo web a medida', 'Individuelles Webdesign und Webentwicklung',
+    'تصميم وتطوير مواقع إلكترونية مخصصة', '定制网站设计与开发', '客製網站設計與開發'],
+  'services/interface-design': ['UI/UX design for websites and apps', null,
+    'Diseño UX/UI para sitios web y aplicaciones', 'UI/UX-Design für Websites und Apps',
+    'تصميم تجربة المستخدم وواجهات المواقع والتطبيقات', '网站与应用 UI/UX 设计', '網站與 App UI/UX 設計'],
+  'services/mobile-apps': ['Mobile app design and development', null,
+    'Diseño y desarrollo de aplicaciones móviles', 'Design und Entwicklung mobiler Apps',
+    'تصميم وتطوير تطبيقات الجوال', '移动应用设计与开发', '手機 App 設計與開發'],
+  'services/ai-systems': ['AI assistant development for businesses', null,
+    'Desarrollo de asistentes de IA para empresas', 'KI-Assistenten für Unternehmen entwickeln',
+    'تطوير مساعدي الذكاء الاصطناعي للأعمال', '企业 AI 助手开发', '企業 AI 助理開發'],
+  'services/dashboards': ['Custom dashboards and admin panels', null,
+    'Paneles de control y administración a medida', 'Individuelle Dashboards und Admin-Oberflächen',
+    'تطوير لوحات البيانات ولوحات الإدارة المخصصة', '定制数据仪表盘与管理后台', '客製資料儀表板與管理後台'],
+  'services/automation': ['Workflow automation for businesses', null,
+    'Automatización de flujos de trabajo para empresas', 'Workflow-Automatisierung für Unternehmen',
+    'أتمتة سير العمل للشركات', '企业工作流程自动化', '企業工作流程自動化'],
+  'services/software': ['Custom software development for businesses', null,
+    'Desarrollo de software a medida para empresas', 'Individuelle Softwareentwicklung für Unternehmen',
+    'تطوير برمجيات مخصصة للشركات', '企业定制软件开发', '企業客製軟體開發'],
+  'services/motion': ['UI motion design and microinteractions', null,
+    'Diseño de animación y microinteracciones para interfaces', 'UI-Motion-Design und Mikrointeraktionen',
+    'تصميم حركة الواجهات والتفاعلات الدقيقة', '界面动效与微交互设计', '介面動態與微互動設計'],
+  'services/technical-support': ['Website troubleshooting and technical support', null,
+    'Soporte técnico y solución de errores web', 'Technischer Website-Support und Fehlerbehebung',
+    'دعم المواقع وإصلاح المشكلات التقنية', '网站故障排查与技术支持', '網站疑難排解與技術支援'],
+  'services/consulting': ['Digital product and systems consulting', 'مشاورهٔ محصول دیجیتال و سیستم‌های کسب‌وکار',
+    'Consultoría de productos digitales y sistemas', 'Beratung für digitale Produkte und Systeme',
+    'استشارات المنتجات الرقمية وأنظمة الأعمال', '数字产品与业务系统咨询', '數位產品與企業系統顧問服務'],
+  'templates': ['Website templates for Framer, Webflow and Figma', null,
+    'Plantillas web para Framer, Webflow y Figma', 'Website-Vorlagen für Framer, Webflow und Figma',
+    'قوالب مواقع Framer وWebflow وFigma', 'Framer、Webflow 与 Figma 网站模板', 'Framer、Webflow 與 Figma 網站版型'],
+};
+
+const marketSearchCopy = {
+  'en-GB': {'services/websites': [
+    'Bespoke website design and development',
+    'Plan a bespoke website for your business, from content and mobile layout to the enquiry form and how your team follows up.',
+  ]},
+  'en-AE': {'services/websites': [
+    'Bilingual website design and development',
+    'Plan an Arabic–English website for your business in the UAE. Design navigation, mobile layouts and contact forms for both languages.',
+  ]},
+  'ar-AE': {'services/websites': [
+    'تصميم وتطوير مواقع عربية وإنجليزية',
+    'خطّط لموقع أعمال باللغتين العربية والإنجليزية في الإمارات، مع تنقّل واضح ونماذج تواصل وتجربة متوافقة مع الهواتف في اللغتين.',
+  ]},
+  'es-MX': {'services/websites': [
+    'Diseño de sitios web a medida para negocios',
+    'Planea un sitio web para tu negocio en México, con contenido claro, navegación móvil y un formulario que ayude a captar y atender solicitudes.',
+  ]},
+};
+
+const shortMarketNames = {'en-US':'US', 'en-GB':'UK', 'en-AE':'UAE'};
+
+export function commercialSearchCopy(region, path) {
+  if (region.code === 'fa-IR' && Object.hasOwn(iranSearchCopy, path)) return iranSearchCopy[path];
+  if (!Object.hasOwn(commercialSearchTitles, path)) return [];
+  const [marketTitle, description] = marketSearchCopy[region.code]?.[path] ?? [];
+  const title = marketTitle ?? inLanguage(region, commercialSearchTitles[path]);
+  return [title + ' — ' + (shortMarketNames[region.code] ?? region.nativeName), description];
+}
