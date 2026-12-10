@@ -12,6 +12,7 @@ import {renderApprovedDock} from './approved-dock.mjs';
 import {renderApprovedHome} from './approved-home.mjs';
 import {regionalServiceIndexHead, renderRegionalServiceIndex} from './service-index.mjs';
 import {renderSharedPage} from './shared-templates.mjs';
+import {aboutTitle, directoryDescription, guidesDescription, productSEO, servicesDescription} from './seo-copy.mjs';
 
 const author = 'Yasin Sarveghad';
 const svg = path => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
@@ -344,11 +345,11 @@ export function pagesFor(region, copy) {
   const editorial = (title, description, cover, render, legacyPath) => ({title, description, cover, render, legacyPath});
   const pages = new Map([
     ['', regional(copy.home.title, copy.home.lead, portrait, () => home(region, copy))],
-    ['services', regional(ui.services, copy.home.detail, services[0].image, () => renderRegionalServiceIndex(region, copy))],
-    ['guides', editorial(ui.guides, copy.services.websites.guide.description, image('web-hero'), () => intro('', ui.guides, copy.services.websites.guide.description)
+    ['services', regional(ui.services, servicesDescription(region), services[0].image, () => renderRegionalServiceIndex(region, copy))],
+    ['guides', editorial(ui.guides, guidesDescription(region), image('web-hero'), () => intro('', ui.guides, guidesDescription(region))
       + section('', ui.readGuide, grid(services.map(service => serviceCard(region, copy, service, true)))))],
     ['templates', regional(copy.store.title, copy.store.lead, products[0].image, () => store(region, copy))],
-    ['about', editorial(copy.about.title, copy.about.lead, portrait, () => `<section class="regional-hero regional-detail-hero">${intro('', copy.about.title, copy.about.lead, action(ui.contact, routeFor(region, 'contact')))}<figure class="regional-hero-art regional-about-art">${photo(portrait, author, true)}</figure></section><div class="regional-reading">${paragraphs(copy.about.paragraphs)}</div>`)],
+    ['about', {...editorial(copy.about.title, copy.about.lead, portrait, () => `<section class="regional-hero regional-detail-hero">${intro('', copy.about.title, copy.about.lead, action(ui.contact, routeFor(region, 'contact')))}<figure class="regional-hero-art regional-about-art">${photo(portrait, author, true)}</figure></section><div class="regional-reading">${paragraphs(copy.about.paragraphs)}</div>`), seoTitle:aboutTitle(region)}],
     ['contact', regional(copy.request.title, copy.request.lead, portrait, () => contact(region, copy))],
     ['journal', editorial(copy.journal.title, copy.journal.lead, postItems[0].image, () => library(region, copy, copy.journal, postItems, 'journal'), '/journal/')],
     ['work', editorial(copy.work.title, copy.work.lead, workItems[0].image, () => library(region, copy, copy.work, workItems, 'work'))],
@@ -360,7 +361,8 @@ export function pagesFor(region, copy) {
   }
   for (const product of products) {
     const route = 'templates/' + product.id;
-    pages.set(route, editorial(product.name, productDescription(region, product), product.image, () => productPage(region, copy, product)));
+    const seo = productSEO(region, product);
+    pages.set(route, {...editorial(product.name, seo.description, product.image, () => productPage(region, copy, product)), seoTitle:seo.title});
     pages.set(route + '/checkout', {title: catalogue(region).preview + ' · ' + product.name, description: catalogue(region).disclosure,
       cover: product.image, render: () => checkout(region, copy, product), noindex: true});
   }
@@ -400,7 +402,7 @@ export function directory(region, copy, origin, knownPaths, strings) {
   ]);
   alternateLinks.push(['x-default', origin + '/markets/']);
   const path = 'markets';
-  const page = {title: text.fromLanguage, description: copy.ui.marketSelect, render: () => content};
+  const page = {title: text.fromLanguage, description: directoryDescription(region), render: () => content};
   const seoDocument = pageDocument({region, copy, path, title: page.title, description: page.description, canonical: origin + directoryPath(region.language),
     origin, cover: portrait, isDirectory: true, alternateLinks});
   return renderSharedPage({region, path, page, seoDocument, copy, strings, knownPaths});

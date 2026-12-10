@@ -1,0 +1,186 @@
+const languages = ['en', 'fa', 'es', 'de', 'ar', 'zh-cn', 'zh-tw'];
+const inLanguage = (region, values) => values[languages.indexOf(region.language)] ?? values[0];
+
+export const guidesDescription = region => inLanguage(region, [
+  'Practical guides to planning websites, testing prototypes and building AI assistants, dashboards and automated workflows.',
+  'راهنماهای عملی برای برنامه‌ریزی وب‌سایت، آزمایش نمونهٔ اولیه و ساخت دستیار هوش مصنوعی، داشبورد و گردش‌کار خودکار.',
+  'Guías para planificar sitios web, probar prototipos y crear asistentes de IA, paneles y flujos automatizados.',
+  'Praxisleitfäden zur Website-Planung, zu Prototypentests und zur Entwicklung von KI-Assistenten, Dashboards und automatisierten Abläufen.',
+  'أدلة عملية لتخطيط المواقع واختبار النماذج الأولية وبناء مساعدي الذكاء الاصطناعي ولوحات التحكم وسير العمل الآلي.',
+  '从规划网站和测试原型入手，了解如何构建 AI 助手、运营仪表盘和自动化工作流。',
+  '從規劃網站與測試原型著手，了解如何建立 AI 助理、營運儀表板與自動化工作流程。',
+]);
+
+export const servicesDescription = region => inLanguage(region, [
+  'Explore custom websites, UI/UX design, mobile apps, AI assistants, dashboards and workflow automation by Yasin Sarveghad.',
+  'خدمات طراحی سایت اختصاصی، طراحی UI/UX، ساخت اپ موبایل، دستیار هوش مصنوعی، داشبورد و اتوماسیون یاسین سروقد را ببینید.',
+  'Explora los servicios de Yasin Sarveghad en desarrollo web, diseño UI/UX, aplicaciones móviles, asistentes de IA y automatización.',
+  'Entdecken Sie individuelle Websites, UI/UX-Design, mobile Apps, KI-Assistenten, Dashboards und Automatisierung von Yasin Sarveghad.',
+  'استكشف خدمات ياسين في تطوير المواقع وتطبيقات الهاتف وتصميم الواجهات ومساعدي الذكاء الاصطناعي وأتمتة سير العمل.',
+  '浏览 Yasin 的定制网站、UI/UX 设计、移动应用、AI 助手、仪表盘和工作流自动化服务。',
+  '瀏覽 Yasin 的客製網站、UI/UX 設計、行動應用程式、AI 助理、儀表板與工作流程自動化服務。',
+]);
+
+export const archiveDescription = region => inLanguage(region, [
+  'Browse all articles by Yasin Sarveghad on workflow handoffs, the role of human review in AI and clearer next steps in website design.',
+  'همهٔ نوشته‌های یاسین سروقد دربارهٔ تحویل کار بین ابزارها، نقش بازبینی انسانی در هوش مصنوعی و طراحی مسیر روشن برای کاربران سایت.',
+  'Explora todos los artículos de Yasin Sarveghad sobre traspasos entre herramientas, revisión humana en IA y recorridos web más claros.',
+  'Alle Artikel von Yasin Sarveghad über Übergaben zwischen Tools, menschliche Prüfung bei KI und klare nächste Schritte auf Websites.',
+  'تصفّح جميع مقالات ياسين عن تسليم المهام بين الأدوات، والمراجعة البشرية لأنظمة الذكاء الاصطناعي، وتصميم خطوات واضحة لزوار المواقع.',
+  '浏览 Yasin 的全部文章，了解工具之间的交接、AI 流程中的人工审核，以及如何让网页上的下一步更明确。',
+  '瀏覽 Yasin 的所有文章，了解工具之間的交接、AI 流程中的人工審查，以及如何讓網頁上的下一步更明確。',
+]);
+
+export const directoryDescription = region => inLanguage(region, [
+  'Choose your language and region to browse Yasin Sarveghad’s services, work, guides and website templates.',
+  'زبان و منطقهٔ خود را انتخاب کنید و خدمات، نمونه‌کارها، راهنماها و قالب‌های وب‌سایت یاسین سروقد را ببینید.',
+  'Elige tu idioma y región para explorar los servicios, proyectos, guías y plantillas web de Yasin Sarveghad.',
+  'Wählen Sie Sprache und Region, um Leistungen, Projekte, Leitfäden und Website-Vorlagen von Yasin Sarveghad zu entdecken.',
+  'اختر لغتك ومنطقتك لتصفح خدمات ياسين وأعماله وأدلته وقوالب المواقع.',
+  '选择语言和地区，浏览 Yasin 的数字服务、案例、指南和网站模板。',
+  '選擇語言與地區，瀏覽 Yasin 的數位服務、案例、指南與網站版型。',
+]);
+
+export const aboutTitle = region => inLanguage(region, [
+  'About the designer and developer', 'دربارهٔ طراح و توسعه‌دهنده', 'Sobre el diseñador y desarrollador',
+  'Über den Designer und Entwickler', 'عن المصمم والمطوّر', '关于这位设计师与开发者', '關於這位設計師與開發者',
+]);
+
+export function regionalDescription(region, path, description) {
+  if (path !== 'services' && !path.startsWith('services/') && path !== 'contact' && path !== 'templates') return description;
+  // Name the targeted market briefly and keep sales-intake prompts out of snippets.
+  return description + ' ' + inLanguage(region, [
+    'For ' + ({US:'the United States',GB:'the United Kingdom',AE:'the UAE'}[region.region] ?? region.nativeName) + '.',
+    'ویژهٔ مخاطبان ' + region.nativeName + '.',
+    'Para ' + region.nativeName + '.',
+    'Für ' + region.nativeName + '.',
+    'للزوار في ' + region.nativeName + '.',
+    '适用于' + region.nativeName + '市场。',
+    '適用於' + region.nativeName + '市場。',
+  ]);
+}
+
+// These summaries describe each catalog listing and its demonstrated layout.
+const productSummaries = {
+  'aspectly-pro': [
+    'Preview a Framer storefront with collection browsing and individual product pages. Review the design before adapting it to your catalog.',
+    'قالب فروشگاه Framer با مسیر مرور مجموعه‌ها و صفحهٔ مستقل هر محصول. طرح را پیش از تطبیق با کاتالوگ خود ببینید.',
+    'Previsualiza una tienda en Framer con navegación por colecciones y fichas individuales antes de adaptarla a tu catálogo.',
+    'Sehen Sie sich einen Framer-Shop mit Kollektionen und einzelnen Produktseiten an, bevor Sie ihn an Ihr Sortiment anpassen.',
+    'عاين قالب متجر Framer يتيح تصفح المجموعات وعرض صفحات مستقلة للمنتجات قبل تكييفه مع كتالوجك.',
+    '预览 Framer 网店的系列浏览和独立商品页，了解布局是否适合你的商品目录。',
+    '預覽 Framer 商店的系列瀏覽與獨立商品頁，了解版面是否適合你的商品目錄。',
+  ],
+  'shoply-pro': [
+    'Explore a Webflow store design for grouping merchandise into collections and giving shoppers a clear route from browsing to product details.',
+    'طرح فروشگاهی Webflow برای دسته‌بندی کالاها و ساخت یک مسیر روشن از مرور مجموعه تا دیدن جزئیات محصول.',
+    'Explora un diseño de tienda Webflow que agrupa productos por colecciones y facilita pasar del catálogo a cada ficha.',
+    'Ein Webflow-Shopdesign mit Produktkollektionen und einem klaren Weg vom Stöbern zu den Produktdetails.',
+    'استكشف تصميم متجر Webflow يجمع السلع في مجموعات ويوضح المسار من تصفح الكتالوج إلى تفاصيل المنتج.',
+    '查看 Webflow 商店设计，按系列组织商品，并让顾客顺畅地从目录进入商品详情。',
+    '查看 Webflow 商店設計，依系列整理商品，讓顧客從目錄順暢地前往商品詳情。',
+  ],
+  coachly: [
+    'Preview a Framer site for introducing coaching services and showing selected work before a prospective client gets in touch.',
+    'پیش‌نمایش قالب Framer برای معرفی خدمات کوچینگ و نمایش نمونه‌کارهای منتخب پیش از تماس مشتری.',
+    'Previsualiza un sitio Framer para presentar servicios de coaching, mostrar trabajos y guiar a los clientes hasta el contacto.',
+    'Eine Framer-Vorlage, um Coaching-Angebote und ausgewählte Projekte vor der ersten Kontaktaufnahme vorzustellen.',
+    'عاين موقع Framer لعرض خدمات التدريب والأعمال المختارة قبل أن يتواصل العميل المحتمل.',
+    '预览面向教练服务的 Framer 网站，集中介绍服务与精选案例，方便潜在客户联系。',
+    '預覽教練服務的 Framer 網站，集中介紹服務與精選案例，方便潛在客戶聯絡。',
+  ],
+  mindspring: [
+    'See how a Framer software site can introduce the product, explain its role and lead visitors toward a trial or enquiry.',
+    'قالب Framer برای معرفی نرم‌افزار، توضیح کاربرد محصول و هدایت بازدیدکننده به امتحان محصول یا ارسال درخواست.',
+    'Ve cómo un sitio Framer presenta un software, explica su utilidad y orienta al visitante hacia una prueba o una consulta.',
+    'Eine Framer-Seite für Software, die den Nutzen erklärt und zur Testversion oder zur Kontaktaufnahme führt.',
+    'تعرّف على تصميم Framer الذي يشرح وظيفة منتج برمجي ويوجّه الزائر نحو تجربته أو الاستفسار عنه.',
+    '查看 Framer 软件网站如何介绍产品用途，并引导访客试用或咨询。',
+    '查看 Framer 軟體網站如何介紹產品用途，並引導訪客試用或洽詢。',
+  ],
+  eldaro: [
+    'Inspect a Figma website layout for service businesses, with space for selected projects and a clear route to an enquiry.',
+    'طرح وب‌سایت Figma برای کسب‌وکارهای خدماتی با جای مشخص برای پروژه‌های منتخب و مسیری روشن برای درخواست همکاری.',
+    'Revisa un diseño de sitio en Figma para empresas de servicios, con espacio para proyectos destacados y un acceso claro a consultas.',
+    'Ein Figma-Layout für Dienstleistungsunternehmen mit Platz für ausgewählte Projekte und einem klaren Einstieg zur Anfrage.',
+    'راجع مخطط موقع في Figma لشركات الخدمات، مع مساحة لمشاريع مختارة وطريق واضح لإرسال استفسار.',
+    '查看面向服务企业的 Figma 网站设计，展示重点项目，并为咨询留出清晰入口。',
+    '查看服務企業的 Figma 網站設計，展示重點專案，並提供清楚的洽詢入口。',
+  ],
+  'storlypro-premium': [
+    'Preview a multipage Framer shop design with a storefront, collection layouts and space to present a broader product range.',
+    'پیش‌نمایش قالب فروشگاه چندصفحه‌ای Framer با صفحهٔ فروشگاه و چیدمان مجموعه‌ها برای معرفی طیف گسترده‌تری از کالاها.',
+    'Previsualiza una tienda Framer multipágina con portada y colecciones para presentar un catálogo más amplio.',
+    'Eine mehrseitige Framer-Shopvorlage mit Startseite und Kollektionslayouts für ein breiteres Sortiment.',
+    'عاين تصميم متجر Framer متعدد الصفحات يضم واجهة المتجر وتخطيطات مجموعات لعرض تشكيلة واسعة من المنتجات.',
+    '预览多页 Framer 店铺设计，通过店铺首页和商品系列布局展示更多商品。',
+    '預覽多頁 Framer 商店設計，透過商店首頁與商品系列配置展示更多商品。',
+  ],
+  'avelio-premium': [
+    'Preview a Webflow design that brings service pages, selected work and enquiry paths together in one portfolio site.',
+    'پیش‌نمایش طرح Webflow که صفحات خدمات، نمونه‌کارها و مسیر درخواست پروژه را در یک سایت گرد هم می‌آورد.',
+    'Previsualiza un diseño Webflow que reúne páginas de servicios, proyectos seleccionados y acceso a consultas en un mismo portafolio.',
+    'Ein Webflow-Design, das Leistungsseiten, ausgewählte Arbeiten und Anfragen in einem Portfolio bündelt.',
+    'عاين تصميم Webflow يجمع صفحات الخدمات والأعمال المختارة ومسارات الاستفسار في موقع أعمال واحد.',
+    '预览 Webflow 作品网站如何整合服务介绍、精选案例和咨询入口。',
+    '預覽 Webflow 作品網站如何整合服務介紹、精選案例與洽詢入口。',
+  ],
+  avelio: [
+    'Explore a Framer design for a software marketing site, with product landing pages that explain what the tool does and invite visitors to try it.',
+    'طرح Framer برای سایت بازاریابی نرم‌افزار با صفحات فرود برای توضیح کاربرد ابزار و دعوت به امتحان محصول.',
+    'Explora un sitio de marketing de software en Framer con páginas de producto que explican la herramienta e invitan a probarla.',
+    'Ein Framer-Design für Software-Marketing mit Produktseiten, die die Anwendung erklären und zum Ausprobieren einladen.',
+    'استكشف تصميم Framer لتسويق البرمجيات بصفحات تشرح وظيفة الأداة وتدعو الزوار إلى تجربتها.',
+    '查看 Framer 软件营销网站，通过产品落地页说明工具用途，并邀请访客试用。',
+    '查看 Framer 軟體行銷網站，透過產品登陸頁說明工具用途，並邀請訪客試用。',
+  ],
+  yogast: [
+    'Preview a Framer service website with room to introduce your offering, show relevant work and invite prospective clients to get in touch.',
+    'پیش‌نمایش سایت خدماتی Framer با فضا برای توضیح پیشنهاد، نمایش کارهای مرتبط و دعوت مشتری به تماس.',
+    'Previsualiza un sitio de servicios en Framer con espacio para explicar tu oferta, mostrar trabajos y facilitar el contacto.',
+    'Eine Framer-Vorlage für einen Dienstleistungsauftritt, der Angebot, Arbeitsbeispiele und Kontakt auf einer Website zusammenführt.',
+    'عاين موقع خدمات بتصميم Framer يتيح شرح العرض وإظهار نماذج العمل ودعوة العملاء إلى التواصل.',
+    '预览 Framer 服务网站布局，向访客介绍服务、展示相关作品并提供联系入口。',
+    '預覽 Framer 服務網站配置，向訪客介紹服務、展示相關作品並提供聯絡入口。',
+  ],
+  coachlypro: [
+    'Review a Figma design for a coaching or service website, with layouts for explaining an offer and giving prospective clients a path to enquire.',
+    'طرح Figma برای سایت کوچینگ یا خدمات با چیدمان معرفی پیشنهاد و مسیری برای ارسال درخواست همکاری.',
+    'Revisa un diseño en Figma para un sitio de coaching o servicios con secciones para explicar la oferta y recibir consultas.',
+    'Ein Figma-Entwurf für eine Coaching- oder Dienstleistungsseite mit Platz für das Angebot und einem klaren Weg zur Anfrage.',
+    'راجع تصميم Figma لموقع تدريب أو خدمات، مع أقسام لشرح العرض وتسهيل الاستفسار.',
+    '查看教练或服务网站的 Figma 设计，利用清晰的布局说明服务并引导潜在客户咨询。',
+    '查看教練或服務網站的 Figma 設計，以清楚的版面說明服務並引導潛在客戶洽詢。',
+  ],
+  storlypro: [
+    'Review a multipage Webflow shop layout with separate product pages and a storefront that can be adapted to your merchandise.',
+    'طرح فروشگاه چندصفحه‌ای Webflow با صفحهٔ جدا برای محصول‌ها و نمای فروشگاهی قابل تطبیق با کالاهای شما.',
+    'Revisa una tienda Webflow multipágina con fichas independientes y una portada que puedes adaptar a tu catálogo.',
+    'Ein mehrseitiges Webflow-Shoplayout mit eigenen Produktseiten und einem Schaufenster für Ihr Sortiment.',
+    'راجع تخطيط متجر Webflow متعدد الصفحات مع صفحات مستقلة لكل منتج وواجهة قابلة للتكييف مع بضائعك.',
+    '查看带独立商品页的多页 Webflow 商店设计，以及可按商品调整的店铺首页。',
+    '查看具獨立商品頁的多頁 Webflow 商店設計，以及可依商品調整的商店首頁。',
+  ],
+  marketlypro: [
+    'Preview a single-page Framer site for a software product. Explain the offer and guide visitors toward one next step on the same page.',
+    'پیش‌نمایش سایت تک‌صفحه‌ای Framer برای معرفی نرم‌افزار و هدایت بازدیدکننده به یک اقدام مشخص در همان صفحه.',
+    'Previsualiza una página única en Framer para explicar un producto de software y llevar al visitante a un siguiente paso.',
+    'Eine einseitige Framer-Vorlage, die ein Softwareprodukt erklärt und direkt zum nächsten Schritt führt.',
+    'عاين صفحة Framer واحدة لشرح منتج برمجي وتوجيه الزائر إلى خطوة واضحة على الصفحة نفسها.',
+    '预览单页 Framer 软件网站，在同一页面介绍产品并引导访客完成下一步。',
+    '預覽單頁 Framer 軟體網站，在同一頁介紹產品並引導訪客採取下一步。',
+  ],
+};
+
+export function productSEO(region, product) {
+  const descriptor = inLanguage(region, [
+    product.platform + ' Website Template', 'قالب وب‌سایت ' + product.platform, 'Plantilla web para ' + product.platform,
+    'Website-Vorlage für ' + product.platform, 'قالب موقع لـ ' + product.platform,
+    product.platform + ' 网站模板', product.platform + ' 網站版型',
+  ]);
+  const summary = inLanguage(region, productSummaries[product.id]);
+  return {
+    title: product.name + ' — ' + descriptor,
+    description: product.name + ' — ' + summary,
+  };
+}

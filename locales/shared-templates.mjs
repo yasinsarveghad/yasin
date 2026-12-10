@@ -130,7 +130,7 @@ function regionalRoot(tag, region) {
   return traits.replace(/^<html/i, `<html lang="${escape(region.code)}" dir="${region.dir}" data-market="${escape(region.code)}"`);
 }
 
-function guideDirectory(region, copy) {
+function guideDirectory(region, copy, description) {
   const [featured, ...others] = services;
   const label = escape(copy.ui.guides);
   const feature = copy.services[featured.id].guide;
@@ -147,7 +147,7 @@ function guideDirectory(region, copy) {
   };
   return `<main id="journal-main" class="journal-main" lang="${escape(region.code)}" dir="${region.dir}" data-cms-library="guides">
     <header class="journal-hero"><span class="journal-badge" data-enter><img src="/concept-02/favicon/favicon.svg" width="18" height="18" alt="">${label}</span>
-      <h1><span data-enter style="--step:1">${label}</span></h1><p data-enter style="--step:2">${escape(feature.description)}</p></header>
+      <h1><span data-enter style="--step:1">${label}</span></h1><p data-enter style="--step:2">${escape(description)}</p></header>
     ${material(featured, true)}
     <section class="journal-section"><div class="journal-section-heading" data-reveal><h2>${escape(copy.ui.related)}</h2></div>
       <div class="journal-grid" data-cms-grid>${others.map(service => material(service)).join('')}</div></section></main>`;
@@ -280,7 +280,7 @@ export async function renderSharedPage({region, path, page, seoDocument, copy, s
         (_, before, label, after) => before + localizeText(label, context.imageAlternatives ?? {}) + after);
     }
   }
-  if (path === 'guides') document = document.replace(main, () => guideDirectory(region, copy));
+  if (path === 'guides') document = document.replace(main, () => guideDirectory(region, copy, page.description));
   if (path === 'markets') document = document.replace(main, page.render);
   if (template.dynamic) {
     const fallback = fallbackContent(region, path, page, copy);

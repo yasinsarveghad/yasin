@@ -9,6 +9,7 @@ import {details} from '../work/project-details.mjs';
 import {workIndexCopy} from './content/work-index-copy.mjs';
 import {catalogueCopy} from './commerce.mjs';
 import {editorialCaptions} from './content/editorial-captions.mjs';
+import {archiveDescription} from './seo-copy.mjs';
 
 const originalGuides = {websites: {slug: 'modern-business-websites', ...websiteGuide}, ...guideSetA, ...guideSetB};
 const guideBySlug = new Map(Object.entries(originalGuides).map(([id, entry]) => [entry.slug, id]));
@@ -492,7 +493,9 @@ export function journalSectionPages(region, copy) {
   const strings = new Map(sharedEditorialCopy({region, copy, path: 'journal'}));
   return journalSections.map(([suffix, title, description, image]) => {
     const path = 'journal/' + suffix;
-    return [path, {title: strings.get(title) ?? title, description: strings.get(description) ?? description,
+    const heading = strings.get(title) ?? title;
+    return [path, {title: heading, seoTitle: heading + ' · ' + copy.ui.journal,
+      description: suffix === 'all-posts' ? archiveDescription(region) : strings.get(description) ?? description,
       cover: '/journal/assets/' + image + '.webp', legacyPath: '/' + path + '/'}];
   });
 }

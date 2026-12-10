@@ -14,6 +14,7 @@ import {marketFlagFiles} from './locale-flags.mjs';
 import {directory, pageDocument, pagesFor} from './render.mjs';
 import {alternateTags, editorialAlternates, editorialCanonical, origin, regionalAlternates} from './seo.mjs';
 import {renderSharedPage} from './shared-templates.mjs';
+import {regionalDescription} from './seo-copy.mjs';
 import {portrait} from './catalog.mjs';
 import {sharedCommonCopy} from './shared-common-copy.mjs';
 import {sharedProfileCopy} from './shared-profile-copy.mjs';
@@ -69,9 +70,9 @@ for (const region of markets) {
     const href = origin + routeFor(region, path);
     const canonical = page.regional || page.noindex ? href : editorialCanonical(region, path, page.legacyPath);
     const alternateLinks = page.noindex ? [] : page.regional ? regionalAlternates(path) : editorialAlternates(path, page.legacyPath);
-    const title = page.regional ? (path ? page.title + ' — ' + region.nativeName : region.headline) : page.title;
+    const title = page.regional ? (path ? page.title + ' — ' + region.nativeName : region.headline) : page.seoTitle ?? page.title;
     const description = page.regional
-      ? (path ? page.description + ' ' + region.projectHint : region.description)
+      ? (path ? regionalDescription(region, path, page.description) : region.description)
       : page.description;
     if (!page.noindex && canonical === href) sitemapURLs.add(href);
     const seoDocument = pageDocument({
