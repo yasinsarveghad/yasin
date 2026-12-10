@@ -1,3 +1,4 @@
+import {mountSiteSettings} from './site-settings.js?v=1';
 import {articleComposer, articleImageMarkdown, renderArticleMarkdown} from './articles.js?v=3';
 
 const $ = id => document.getElementById(id);
@@ -22,6 +23,7 @@ const statusLabels = {published:'Published', drafted:'Published · Draft', draft
 const state = {mode:null, ownerEmail:'', screen:'overview', kind:'products', items:null, media:null, editor:null, epoch:0, contentLoad:0, mediaLoad:0, publicationAvailable:true};
 const publicOrigin = new URL($('view-site').href).origin;
 const editorialMenu = $('editorial-menu');
+const siteSettings = mountSiteSettings({social:$('site-social-form'),kai:$('kai-settings-form'),request,confirmChange});
 const operationsRoutes = {inbox:'Inbox',orders:'Orders','catalog-settings':'Catalog & Forms'};
 let operations;
 let storeGrowth;
@@ -130,6 +132,7 @@ function syncAuth(session, {preserveUnsaved = false} = {}) {
     void refreshContent();
     return;
   }
+  siteSettings.hide();
   state.epoch++;
   state.items = null;
   state.media = null;
@@ -321,6 +324,7 @@ function openScreen(screen, moveFocus = true) {
   const moreLabel = moreTitle ? 'More, current section ' + moreTitle : 'More sections';
   editorialMenu.querySelector('summary').setAttribute('aria-label',moreLabel);
   if (screen !== 'growth') storeGrowth?.hide();
+  if (screen !== 'settings') siteSettings.hide();
   if (operationsRoute) {
     $('operations-title').textContent = operationsRoutes[screen];
     if (moveFocus) focus($('operations-title'));
@@ -338,6 +342,7 @@ function openScreen(screen, moveFocus = true) {
     paintOverview();
     if (moveFocus) focus($('overview-title'));
   } else if (screen === 'settings') {
+    void siteSettings.show();
     if (moveFocus) focus($('settings-title'));
   }
 }

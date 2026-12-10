@@ -1,3 +1,4 @@
+import {siteSettingsRoute} from './site-settings.mjs';
 import {editorialResponse} from './editorial.mjs';
 import {growthRoute} from './growth.mjs';
 import {operationsRoute} from './operations.mjs';
@@ -78,11 +79,11 @@ async function readBytes(request, limit) {
   return bytes;
 }
 
-async function readJson(request) {
+async function readJson(request, maxBytes = editorialJsonLimit) {
   if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type') ?? '')) {
     throw new RequestError('Expected JSON content.', 415);
   }
-  const bytes = await readBytes(request, editorialJsonLimit);
+  const bytes = await readBytes(request, maxBytes);
   let input;
   try {
     input = JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(bytes));
@@ -330,6 +331,9 @@ export default {
   async fetch(request, env, context) {
     const url = new URL(request.url);
     const {pathname} = url;
+    if (pathname === '/cms/footer-socials' || pathname.startsWith('/cms/kai/') || pathname.startsWith('/cms/site-settings/')) {
+      return await siteSettingsRoute(request, env, url, {authorized, readJson, json}) ?? json({error:'Not found.'},404);
+    }
     if (pathname === '/cms/operations/telegram-pairing') {
       if (request.method !== 'POST') return json({error:'Method not allowed.'}, 405, noStore, {allow:'POST'});
       if (!await authorized(request, env)) return json({error:'Authorization required.'}, 401, noStore);

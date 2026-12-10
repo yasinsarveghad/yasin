@@ -7,8 +7,8 @@
   <meta name="theme-color" content="#f1f1f4">
   <title>Yasin · Website admin</title>
   <link rel="icon" type="image/svg+xml" href="/assets/yasin.svg">
-  <link rel="stylesheet" href="/admin.css?v=store-growth-1">
-  <script type="module" src="/admin.js?v=acquisition-1"></script>
+  <link rel="stylesheet" href="/admin.css?v=site-settings-1">
+  <script type="module" src="/admin.js?v=site-settings-1"></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -274,6 +274,39 @@
             <label class="field" for="confirm-password"><span>Confirm new password</span><input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" required></label>
             <p id="password-status" class="form-status" role="status" aria-live="polite"></p>
             <button class="button button--primary" type="submit">Change password</button>
+          </form>
+        </section>
+        <section class="surface settings-panel site-settings-panel" aria-labelledby="social-title">
+          <h2 id="social-title">Footer social links</h2>
+          <p>Enter the public profile link for each icon. An empty field leaves its icon unlinked.</p>
+          <form id="site-social-form">
+            <fieldset disabled>
+              <label class="field"><span>Instagram</span><input name="instagram" type="url" maxlength="512" placeholder="https://www.instagram.com/your-profile/"></label>
+              <label class="field"><span>X</span><input name="x" type="url" maxlength="512" placeholder="https://x.com/your-profile"></label>
+              <label class="field"><span>LinkedIn</span><input name="linkedin" type="url" maxlength="512" placeholder="https://www.linkedin.com/in/your-profile/"></label>
+              <label class="field"><span>GitHub</span><input name="github" type="url" maxlength="512" placeholder="https://github.com/your-profile"></label>
+              <label class="field"><span>WhatsApp</span><input name="whatsapp" type="url" maxlength="512" placeholder="https://wa.me/number"></label>
+              <label class="field"><span>Telegram</span><input name="telegram" type="url" maxlength="512" placeholder="https://t.me/your-profile"></label>
+              <button class="button button--primary" type="submit">Publish social links</button>
+            </fieldset>
+            <p class="form-status" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+        <section class="surface settings-panel site-settings-panel" aria-labelledby="kai-settings-title">
+          <h2 id="kai-settings-title">Kai chat assistant</h2>
+          <p>Connect an OpenAI API key for live replies. Create the key in your OpenAI account.</p>
+          <p><a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">OpenAI API keys</a></p>
+          <form id="kai-settings-form">
+            <fieldset disabled>
+              <p id="kai-key-state" class="settings-email"></p>
+              <label class="field"><span>OpenAI API key</span><input name="apiKey" type="password" maxlength="253" autocomplete="new-password" spellcheck="false"></label>
+              <label class="site-settings-option"><input name="enabled" type="checkbox"> Enable live replies</label>
+              <div class="record-actions">
+                <button class="button button--primary" type="submit">Save Kai settings</button>
+                <button class="button button--quiet button--danger" type="button" data-remove-kai-key disabled>Remove key</button>
+              </div>
+            </fieldset>
+            <p class="form-status" role="status" aria-live="polite"></p>
           </form>
         </section>
       </section>

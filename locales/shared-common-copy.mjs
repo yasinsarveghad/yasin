@@ -11,6 +11,7 @@ const aliases = {
   'All languages and regions': 'marketSelect',
   'Select language': 'marketSelect',
   'Contact': 'contact',
+  'Privacy': 'privacy',
   'Contact Yasin': 'contact',
   'Selected work': 'work',
   'Case studies': 'work',

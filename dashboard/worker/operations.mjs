@@ -5,7 +5,9 @@ const routePattern = /^\/api\/operations(?:\/(?:settings|[a-zA-Z0-9_-]{1,80}))?$
 const queryKeys = ['kind', 'status', 'q', 'cursor', 'limit'];
 
 export async function operationsRoute(request, env, url) {
-  if (!routePattern.test(url.pathname)) return null;
+  const siteSettings = /^\/api\/site-settings\/(?:socials|kai)$/.test(url.pathname);
+  if (!siteSettings && !routePattern.test(url.pathname)) return null;
+  if (siteSettings && !['GET','PUT'].includes(request.method)) throw new ContentError('This action is unavailable.', 405);
   const growth = url.pathname === '/api/operations/growth';
   if (growth && request.method !== 'GET') throw new ContentError('This action is unavailable.', 405);
   if (!['GET', 'POST', 'PATCH', 'PUT'].includes(request.method)) throw new ContentError('This action is unavailable.', 405);
@@ -17,7 +19,7 @@ export async function operationsRoute(request, env, url) {
     const value = url.searchParams.get(key);
     if (value !== null) destination.searchParams.set(key, value.slice(0, 250));
   }
-  const maximumBytes = url.pathname === '/api/operations/settings' ? 768 * 1024 : 160 * 1024;
+  const maximumBytes = siteSettings ? 8192 : url.pathname === '/api/operations/settings' ? 768 * 1024 : 160 * 1024;
   const data = request.method === 'GET' ? undefined : await readAdminJson(request, maximumBytes);
   const headers = {authorization:'Bearer ' + env.CMS_PUBLISH_KEY, 'content-type':'application/json', accept:'application/json'};
   if (request.method === 'POST' && url.pathname === '/api/operations') {
