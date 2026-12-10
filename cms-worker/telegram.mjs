@@ -1,4 +1,5 @@
 const kinds = {message:'پیام تماس', product:'درخواست محصول', service:'درخواست سرویس'};
+const icons = {message:'✉️', product:'🛍️', service:'🛠️'};
 const fields = {
   intent:'موضوع', goal:'هدف', scope:'دامنهٔ پروژه', plan:'پلن', budget:'بودجه',
   timeline:'زمان‌بندی', company:'شرکت', reference:'لینک نمونه', license:'لایسنس',
@@ -67,8 +68,10 @@ function display(value) {
   return String(value);
 }
 
+const escapeHTML = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+
 function notification(row, chatId, dashboardOrigin) {
-  const heading = kinds[row.kind] + (row.slug ? ' · ' + row.slug : '');
+  const heading = icons[row.kind] + ' ' + kinds[row.kind] + (row.slug ? ' · ' + row.slug : '');
   const details = Object.entries(JSON.parse(row.details))
     .filter(([name]) => name !== 'growthSource' && name !== 'growthDevice')
     .map(([name,value]) => (fields[name] ?? name) + ': ' + display(value));
@@ -76,17 +79,28 @@ function notification(row, chatId, dashboardOrigin) {
     (answer.label ?? answer.id) + ': ' + display(answer.display ?? answer.value));
   const link = new URL('/', dashboardOrigin);
   link.searchParams.set('section', row.kind === 'message' ? 'inbox' : 'orders');
-  const summary = [heading, 'شماره پیگیری: ' + row.reference, 'نام: ' + row.name, 'ایمیل: ' + row.email];
-  const full = [...summary, ...(row.source_path ? ['صفحه: ' + row.source_path] : []),
-    '', row.message, ...details, ...answers, '', 'داشبورد: ' + link.href].join('\n');
-  // Plain text prevents user-supplied markup from changing the notification or its controls.
+  const button = {inline_keyboard:[[{text:'مشاهده در داشبورد', url:link.href}]]};
+  const sections = [
+    [heading, ['شمارهٔ پیگیری: ' + row.reference]],
+    ['👤 فرستنده', ['نام: ' + row.name, 'ایمیل: ' + row.email]],
+    ['📝 متن درخواست', [row.message]],
+  ];
+  if (details.length) sections.push(['جزئیات درخواست', details]);
+  if (answers.length) sections.push(['پاسخ‌های فرم', answers]);
+  if (row.source_path) sections.push(['صفحهٔ ارسال', [row.source_path]]);
+  const full = sections.map(([title,lines]) => [title, ...lines].join('\n')).join('\n\n');
+  const formatted = blocks => blocks.map(([title,lines]) =>
+    ['<b>' + escapeHTML(title) + '</b>', ...lines.map(escapeHTML)].join('\n')).join('\n\n');
   if (full.length <= 4000) return ['sendMessage', {
-    chat_id:chatId, text:full, link_preview_options:{is_disabled:true},
+    chat_id:chatId, text:formatted(sections), parse_mode:'HTML',
+    link_preview_options:{is_disabled:true}, reply_markup:button,
   }];
   const form = new FormData();
   form.set('chat_id', chatId);
-  form.set('caption', [...summary, 'جزئیات کامل در فایل پیوست', link.href].join('\n'));
-  form.set('document', new Blob([full], {type:'text/plain;charset=UTF-8'}), row.reference + '.txt');
+  form.set('parse_mode', 'HTML');
+  form.set('reply_markup', JSON.stringify(button));
+  form.set('caption', formatted([...sections.slice(0, 2), ['📝 متن درخواست', ['متن و جزئیات کامل در فایل پیوست.']]]));
+  form.set('document', new Blob([full + '\n\nداشبورد: ' + link.href], {type:'text/plain;charset=UTF-8'}), row.reference + '.txt');
   return ['sendDocument', form];
 }
 

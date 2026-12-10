@@ -48,7 +48,8 @@ test('Telegram pairs privately, queues each public intake once, retries and deli
   assert.equal(db.prepare('SELECT chat_id FROM cms_telegram_recipient').get().chat_id,'734');
   for (const [i,kind] of ['message','product','service'].entries()) {
     const id = randomUUID();
-    create.run(id,'YS-'+i,'public:'+id,kind,kind==='message'?'':'example-item',i===1?'بلند '.repeat(1450):'شرح درخواست');
+    create.run(id,'YS-'+i,'public:'+id,kind,kind==='message'?'':'example-item',
+      i===1?'بلند '.repeat(1450):'شرح درخواست <b> &');
   }
   create.run('manual','YS-Manual','admin:manual','message','','Manual entry');
   assert.equal(db.prepare('SELECT COUNT(*) AS count FROM cms_telegram_outbox').get().count,3);
@@ -58,8 +59,17 @@ test('Telegram pairs privately, queues each public intake once, retries and deli
   assert.equal(send.length,4);
   assert.ok(send.some(body => body.text?.includes('پیام تماس')));
   assert.ok(send.some(body => body.text?.includes('درخواست سرویس') && body.text.includes('Usage: Studio')));
+  const contact = send.find(body => body.text?.includes('پیام تماس'));
+  assert.equal(contact.parse_mode,'HTML');
+  assert.match(contact.text, /^<b>✉️ پیام تماس<\/b>\nشمارهٔ پیگیری: YS-0\n\n<b>👤 فرستنده<\/b>/);
+  assert.ok(contact.text.includes('شرح درخواست &lt;b&gt; &amp;'));
+  assert.equal(contact.reply_markup.inline_keyboard[0][0].url,'https://admin.helloyasin.com/?section=inbox');
   const document = send.find(body => body instanceof FormData);
   assert.equal(document.get('chat_id'),'734');
+  assert.match(document.get('caption'),/^<b>🛍️ درخواست محصول/);
+  assert.ok(document.get('caption').includes('<b>📝 متن درخواست</b>'));
+  assert.equal(JSON.parse(document.get('reply_markup')).inline_keyboard[0][0].url,
+    'https://admin.helloyasin.com/?section=orders');
   assert.ok((await document.get('document').text()).includes('بلند '.repeat(1450)));
   const remaining = db.prepare('SELECT available_at, attempts FROM cms_telegram_outbox').get();
   assert.equal(remaining.attempts,1);
