@@ -16,7 +16,7 @@ async function telegram(token, method, payload) {
     const body = await response.json();
     if (response.ok && body.ok) return {result:body.result};
     const seconds = body.parameters?.retry_after;
-    return {retryAfter:Number.isSafeInteger(seconds) ? Math.min(86_400, Math.max(0, seconds)) : 0};
+    return {status:response.status, retryAfter:Number.isSafeInteger(seconds) ? Math.min(86_400, Math.max(0, seconds)) : 0};
   } catch {
     return {};
   }
@@ -24,19 +24,22 @@ async function telegram(token, method, payload) {
 
 async function pairRecipient(env, botId) {
   if (!/^[A-Za-z0-9_-]{32,64}$/.test(env.TELEGRAM_PAIR_CODE ?? '') ||
-      !env.TELEGRAM_BOT_USERNAME) return;
-  const identity = (await telegram(env.TELEGRAM_BOT_TOKEN, 'getMe', {})).result;
+      !env.TELEGRAM_BOT_USERNAME) return {state:'pairing_not_configured'};
+  const checked = await telegram(env.TELEGRAM_BOT_TOKEN, 'getMe', {});
+  const identity = checked.result;
+  if (!identity) return {state:'bot_unreachable', telegramStatus:checked.status ?? null};
   if (String(identity?.id) !== botId ||
-      identity.username?.toLowerCase() !== env.TELEGRAM_BOT_USERNAME.toLowerCase()) return;
-  const updates = (await telegram(env.TELEGRAM_BOT_TOKEN, 'getUpdates', {
+      identity.username?.toLowerCase() !== env.TELEGRAM_BOT_USERNAME.toLowerCase()) return {state:'wrong_bot'};
+  const checkedUpdates = await telegram(env.TELEGRAM_BOT_TOKEN, 'getUpdates', {
     offset:-100, limit:100, timeout:0, allowed_updates:['message'],
-  })).result;
-  if (!Array.isArray(updates)) return;
+  });
+  const updates = checkedUpdates.result;
+  if (!Array.isArray(updates)) return {state:'updates_unavailable', telegramStatus:checkedUpdates.status ?? null};
   const command = '/start ' + env.TELEGRAM_PAIR_CODE;
   // Bind only the first eligible personal chat and never accept reassignment via chat.
   const message = updates.find(({message:m}) => m?.text === command && m.chat?.type === 'private' &&
     m.from?.is_bot === false && Number.isSafeInteger(m.chat.id) && m.chat.id > 0 && m.from.id === m.chat.id)?.message;
-  if (!message) return;
+  if (!message) return {state:'awaiting_private_start'};
   const saved = await env.DB.prepare('INSERT OR IGNORE INTO cms_telegram_recipient (singleton, bot_id, chat_id) VALUES (1, ?, ?)')
     .bind(botId, String(message.chat.id)).run();
   if (saved.meta.changes) {
@@ -45,6 +48,16 @@ async function pairRecipient(env, botId) {
       text:'ربات به چت خصوصی شما وصل شد. درخواست‌های جدید تماس، سرویس و محصول اینجا نمایش داده می‌شوند.',
     });
   }
+  return {state:'paired'};
+}
+
+export async function checkTelegramPairing(env) {
+  const token = env.TELEGRAM_BOT_TOKEN;
+  if (!/^\d+:[A-Za-z0-9_-]{25,}$/.test(token ?? '')) return {state:'invalid_token_format'};
+  const botId = token.split(':', 1)[0];
+  const recipient = await env.DB.prepare('SELECT bot_id FROM cms_telegram_recipient WHERE singleton = 1').first();
+  if (recipient) return {state:recipient.bot_id === botId ? 'paired' : 'wrong_bot'};
+  return pairRecipient(env, botId);
 }
 
 function display(value) {

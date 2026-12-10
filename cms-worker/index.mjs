@@ -1,7 +1,7 @@
 import {editorialResponse} from './editorial.mjs';
 import {growthRoute} from './growth.mjs';
 import {operationsRoute} from './operations.mjs';
-import {deliverTelegram} from './telegram.mjs';
+import {checkTelegramPairing, deliverTelegram} from './telegram.mjs';
 import {getSiteOrigin, portableContentURLs} from './site-origin.mjs';
 
 const editorialKinds = new Set(['articles', 'work', 'guides']);
@@ -330,6 +330,15 @@ export default {
   async fetch(request, env, context) {
     const url = new URL(request.url);
     const {pathname} = url;
+    if (pathname === '/cms/operations/telegram-pairing') {
+      if (request.method !== 'POST') return json({error:'Method not allowed.'}, 405, noStore, {allow:'POST'});
+      if (!await authorized(request, env)) return json({error:'Authorization required.'}, 401, noStore);
+      try {
+        return json(await checkTelegramPairing(env), 200, noStore);
+      } catch {
+        return json({error:'Telegram setup status unavailable.'}, 503, noStore);
+      }
+    }
     if (pathname === '/cms/growth' || pathname === '/cms/operations/growth') {
       return growthRoute(request, env, url, {authorized});
     }

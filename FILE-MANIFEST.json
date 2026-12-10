@@ -1035,7 +1035,7 @@
   "tests/home-process.cjs": "f57f81c221d6ce14f0e7dab50fd744bf1f1e4d53273dfb613511dbd799c1f5dd",
   "cms-build.mjs": "43abe9561f55c96e36370bd3468497e4c742fe4890104c7346266230c36c6833",
   "cms-worker/drizzle/0000_published.sql": "9418897474a49aaec3b1a641eb9916a3b0df49eb5ee9e7775e3ae73a3a165411",
-  "cms-worker/index.mjs": "1326708b933a36f30453f782ffeab043a6472e7081e86668dc450c600836b258",
+  "cms-worker/index.mjs": "42c6ca775a4e4b7371be549de2de0a0e97d14fb9d3c5bf9b77e22292c93a934c",
   "concept-02/cms-public.js": "761d581452bd00cb24026705dc90051cb85249aef76ed7517e7f634c0e73c4de",
   "templates/product/index.html": "05dedb91b44a4df57b2e3b776f0e00ff46677607f9a5b31db24b6293b0e1da6e",
   "tests/cms-store.cjs": "9453d946a0c13d65e3ecc37bc816cf8abb62d458ffecd7a15f3d2ea2c967ebed",
@@ -1086,6 +1086,6 @@
   "journal/assets/ai-human-review.webp": "bd22c4070dca03af975ecad3d87265d5969c4f5b945c45061003c51bb2d8f57a",
   "journal/assets/interface-next-step.webp": "4765e70b231e53aff117f052e9998cfa73c053ca8cc6f4b669508504965e9806",
   "journal/assets/workflow-handoff.webp": "f112b8896d06915a3666c59d23fd1371b77bef3ae448410ac612d6dd21ac5ac9",
-  "cms-worker/telegram.mjs": "e4f99dd40854bbdde80be0df1eb63b17a2b1aebc52cf699bec88391af04c6f7e",
+  "cms-worker/telegram.mjs": "323b30ab73b472dcb41068b107eece68f4a2b49b89d5f84444ee4afe880a3d49",
   "cms-worker/drizzle/0004_telegram.sql": "dac5087be0a08511629adf7fc7ef630fbdc171663c04421f2d396dd272b70a39"
 }
