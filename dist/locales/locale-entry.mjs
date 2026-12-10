@@ -1,3 +1,4 @@
+import {rememberStoreArrival} from '../concept-02/store-growth.mjs?v=1';
 import {detectMarket, detectedCountry} from './locale-detection.mjs?v=2';
 import {preferredLocale, rememberSessionLocale, sessionLocale} from './locale-preference.mjs?v=2';
 import {directoryLanguages, getMarket, routeFor} from './markets.mjs?v=2';
@@ -74,6 +75,7 @@ function legacyFallback(url) {
 export async function entryDestination(view) {
   const initial = new URL(view.location.href);
   if (!isPortfolioEntry(initial)) return;
+  rememberStoreArrival();
   const destination = portfolioLocation(initial);
   if (!destination || isLegacyOrderPreview(initial, destination)) return legacyFallback(initial);
   const locale = destination.market?.code ?? explicitLocale(initial) ?? await chooseEntryLocale(view);

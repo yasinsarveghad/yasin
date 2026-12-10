@@ -43,10 +43,9 @@ function actionFor(legacy) {
   }
   if (href?.startsWith('mailto:')) {
     return legacy.closest('section[data-framer-name="FAQ"]')
-      ? ['Contact support', 'تماس با پشتیبانی', portfolio('contact')]
+      ? ['Contact Yasin', 'تماس با یاسین', portfolio('contact')]
       : ['Discuss your project', 'گفت‌وگو دربارهٔ پروژه', portfolio('contact')];
   }
-  if (href === './contact' && legacy.closest('#pricing')) return actions['./pricing'];
   if (href === './contact') return ['Get in touch', 'در تماس باشیم', portfolio('contact')];
   return actions[href];
 }

@@ -70,6 +70,9 @@ const detailLimits = {
   storeName:40, themeColor:7, themeFont:20,
 };
 export const growthSources = new Set(['google','search','guide','social','campaign','direct','referral','site']);
+export function growthLanding(value) {
+  return typeof value === 'string' && value.length <= 300 && /^\/(?:[a-z0-9-]+\/)*[a-z0-9-]*$/i.test(value) ? value : '';
+}
 export const growthDevices = new Set(['mobile','tablet','desktop']);
 export const growthOutcomeReasons = new Set(['','budget','timing','scope','unresponsive','chose-other','other']);
 const bodyLimit = 160 * 1024;
@@ -569,11 +572,7 @@ async function recordIntake(request, env, url) {
       throw new OperationsError('The product category changed. Review the form and try again.', 409, 'configuration_changed');
     }
     intake.answers = answersFor(intake.answers, snapshot.settings, intake, true, category?.id);
-    if (intake.kind === 'product') {
-      addProductContext(intake, available, category);
-      if (growthSources.has(input.details?.growthSource)) intake.details.growthSource = input.details.growthSource;
-      if (growthDevices.has(input.details?.growthDevice)) intake.details.growthDevice = input.details.growthDevice;
-    }
+    if (intake.kind === 'product') addProductContext(intake, available, category);
     revision = snapshot.revision;
   } else if (intake.answers.length) {
     invalid('additional answers');
@@ -588,6 +587,10 @@ async function recordIntake(request, env, url) {
     }
     throw error;
   }
+  if (growthSources.has(input.details?.growthSource)) intake.details.growthSource = input.details.growthSource;
+  if (growthDevices.has(input.details?.growthDevice)) intake.details.growthDevice = input.details.growthDevice;
+  const landing = growthLanding(input.details?.growthLanding);
+  if (landing) intake.details.growthLanding = landing;
   const result = await addItem(env.DB, intake, workflow({}), key, fingerprint, revision);
   return json(acknowledgement(result.row), result.created ? 201 : 200);
 }
@@ -681,7 +684,7 @@ async function singleItem(request, db, id) {
   const address = Object.hasOwn(input, 'email') ? email(input.email) : item.email;
   const message = Object.hasOwn(input, 'message') ? text(input.message, 6000, 'message', {required:true, multiline:true}) : item.message;
   const details = Object.hasOwn(input, 'details') ? cleanDetails(input.details) : item.details;
-  for (const key of ['productCategory','priceAtRequest','growthSource','growthDevice']) {
+  for (const key of ['productCategory','priceAtRequest','growthSource','growthDevice','growthLanding']) {
     if (Object.hasOwn(item.details,key)) details[key] = item.details[key];
   }
   const result = await db.prepare(

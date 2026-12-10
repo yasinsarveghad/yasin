@@ -1,3 +1,5 @@
+import {intakeGrowthDetails} from './store-growth.mjs?v=1';
+
 const fallback = Object.freeze({revision:0, settings:{categories:[], assignments:{}, forms:{}, productCategories:{}}});
 const labels = {
   en:['A few details about your request','Choose an option','Please answer the required questions.','The request was not confirmed. Try again, or use the email option if available.','The form has changed. Review the questions and try again.','Too many requests. Try again in a few minutes.','Check the details below and try again.'],
@@ -197,12 +199,15 @@ async function sendIntake(body, intentBody, language) {
 }
 
 export function submitIntake(payload) {
-  const input = {...payload, sourcePath:payload.sourcePath ?? location.pathname};
+  const tracking = intakeGrowthDetails();
+  const input = {...payload, sourcePath:payload.sourcePath ?? location.pathname,
+    details:{...tracking, ...payload.details},
+  };
   const body = JSON.stringify(stable(input));
   if (!submissions.has(body)) {
     const {configurationRevision, categoryId, ...intent} = input;
     if (intent.details) {
-      const {growthSource,growthDevice,...requestDetails} = intent.details;
+      const {growthSource,growthDevice,growthLanding,...requestDetails} = intent.details;
       intent.details = requestDetails;
     }
     submissions.set(body, sendIntake(body, JSON.stringify(stable(intent)), payload.locale).finally(() => submissions.delete(body)));

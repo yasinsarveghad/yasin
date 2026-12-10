@@ -2,6 +2,8 @@ const storageKey = 'yasin-store-growth';
 const slugPattern = /^[a-z0-9][a-z0-9-]{0,62}$/;
 const uuidPattern = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 const sources = new Set(['google','search','guide','social','campaign','direct','referral','site']);
+const landingPattern = /^\/(?:[a-z0-9-]+\/)*[a-z0-9-]*$/i;
+const landingPath = value => typeof value === 'string' && value.length <= 300 && landingPattern.test(value) ? value : '';
 const devices = new Set(['mobile','tablet','desktop']);
 const topics = [
   ['resume', /\b(?:r[eé]sum[eé]|cv|curr[ií]culum|lebenslauf)\b|رزومه|سيرة ذاتية|简历|履歷/iu],
@@ -39,7 +41,7 @@ function deviceFrom(page) {
 
 function state() {
   const page = globalThis.window;
-  if (!page) return null;
+  if (!page?.navigator || !page.document || !page.location) return null;
   const privacy = [page.navigator.doNotTrack, page.doNotTrack, page.navigator.msDoNotTrack];
   if (page.navigator.globalPrivacyControl === true || privacy.some(value => value === '1' || value === 'yes')) return null;
   if (current) return current;
@@ -47,7 +49,10 @@ function state() {
   let saved;
   try { saved = JSON.parse(page.sessionStorage.getItem(storageKey)); } catch {}
   const incoming = sourceFrom(page);
-  const source = incoming === 'site' && sources.has(saved?.source) ? saved.source : incoming;
+  const internal = incoming === 'site' || incoming === 'guide';
+  const returning = (internal || incoming === 'direct') && sources.has(saved?.source);
+  const source = returning ? saved.source : incoming;
+  const landing = (returning && landingPath(saved.landing)) || landingPath(page.location.pathname);
   const events = new Set(Array.isArray(saved?.events) ? saved.events.filter(key => typeof key === 'string').slice(-256) : []);
   const products = new Map();
   if (saved?.products && typeof saved.products === 'object') {
@@ -56,14 +61,14 @@ function state() {
     }
   }
   const session = uuidPattern.test(saved?.session ?? '') ? saved.session : page.crypto.randomUUID();
-  current = {page, session, source, device:deviceFrom(page), events, products};
+  current = {page, session, source, landing, device:deviceFrom(page), events, products};
   return current;
 }
 
 function remember(store) {
   try {
     store.page.sessionStorage.setItem(storageKey, JSON.stringify({
-      session:store.session, source:store.source, events:[...store.events].slice(-256),
+      session:store.session, source:store.source, landing:store.landing, events:[...store.events].slice(-256),
       products:Object.fromEntries([...store.products].slice(-256)),
     }));
   } catch {}
@@ -108,6 +113,13 @@ function send(event, identity) {
 export function rememberStoreArrival() {
   const store = state();
   if (store) remember(store);
+}
+
+export function intakeGrowthDetails() {
+  const store = state();
+  if (!store) return {};
+  remember(store);
+  return {growthSource:store.source, growthDevice:store.device, ...(store.landing ? {growthLanding:store.landing} : {})};
 }
 
 export function recordProductGrowth(event, slug) {

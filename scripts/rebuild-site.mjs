@@ -14,7 +14,7 @@ if ((await readdir(output)).length) throw new Error(`Output directory must be em
 const publicFiles = ['.nojekyll', '404.html', 'favicon.ico', 'index.html', 'robots.txt', 'sitemap.xml'];
 const publicDirectories = [
   'cloud-companions', 'concept-01', 'concept-02', 'design-system', 'guides', 'journal',
-  'kaviyan-concept', 'services', 'sidefolio', 'templates', 'work',
+  'kaviyan-concept', 'privacy', 'services', 'sidefolio', 'templates', 'work',
 ];
 const generators = ['work/build.mjs', 'guides/build.mjs', 'journal/build.mjs', 'services/build-mobile.mjs', 'locales/build.mjs'];
 const renderModules = new Set([

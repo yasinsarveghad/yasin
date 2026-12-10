@@ -1,4 +1,4 @@
-import {growthDevices, growthOutcomeReasons, growthSources, isAvailableProduct} from './operations.mjs';
+import {growthDevices, growthLanding, growthOutcomeReasons, growthSources, isAvailableProduct} from './operations.mjs';
 
 const dayMs = 86400000;
 const eventLimit = 4096;
@@ -111,6 +111,34 @@ const websiteRequests = [
   "UNION ALL SELECT 'locales', locale, 'request', COUNT(*) FROM requests GROUP BY locale",
 ].join(' ');
 
+const acquisition = [
+  "WITH submissions AS (SELECT kind, json_extract(details, '$.growthSource') AS source,",
+  "NULLIF(json_extract(details, '$.growthLanding'), '') AS landing, status, payment_status",
+  "FROM cms_operations WHERE idempotency_key LIKE 'public:%' AND lower(email) NOT LIKE '%.invalid'",
+  "AND created_at >= ?1 AND created_at < ?2),",
+  "counts AS (SELECT *, CASE WHEN kind != 'message' AND status IN ('confirmed', 'in-progress', 'completed')",
+  "THEN 1 ELSE 0 END AS confirmed, CASE WHEN kind != 'message' AND payment_status = 'paid'",
+  "THEN 1 ELSE 0 END AS paid FROM submissions),",
+  "landings AS (SELECT kind, landing, COUNT(*) AS requests, SUM(confirmed) AS confirmed, SUM(paid) AS paid",
+  "FROM counts GROUP BY kind, landing ORDER BY requests DESC, kind, landing LIMIT 20)",
+  "SELECT 'kind' AS dimension, kind, NULL AS label, COUNT(*) AS requests, SUM(confirmed) AS confirmed,",
+  "SUM(paid) AS paid FROM counts GROUP BY kind",
+  "UNION ALL SELECT 'source', kind, source, COUNT(*), SUM(confirmed), SUM(paid) FROM counts GROUP BY kind, source",
+  "UNION ALL SELECT 'landing', kind, landing, requests, confirmed, paid FROM landings",
+  "ORDER BY dimension, requests DESC, kind, label",
+].join(' ');
+
+function acquisitionFor(rows) {
+  const result = {kinds:[], sources:[], landings:[]};
+  for (const {dimension, kind, label, ...counts} of rows) {
+    const row = {kind, ...counts};
+    if (dimension === 'kind') result.kinds.push(row);
+    if (dimension === 'source') result.sources.push({...row, source:growthSources.has(label) ? label : 'unknown'});
+    if (dimension === 'landing') result.landings.push({...row, path:growthLanding(label) || null});
+  }
+  return result;
+}
+
 const eventBreakdowns = [
   'WITH metrics AS (SELECT event, target, source, device, locale, total FROM cms_growth_daily WHERE day BETWEEN ?1 AND ?2)',
   "SELECT 'products' AS dimension, target AS label, event, SUM(total) AS total FROM metrics WHERE event != 'zero-search' GROUP BY target, event",
@@ -203,15 +231,17 @@ async function report(request, env, url, authorized) {
   const from = dayAt(now - (days - 1) * dayMs), to = dayAt(now);
   const start = from + 'T00:00:00.000Z', end = dayAt(now + dayMs) + 'T00:00:00.000Z';
   const db = env.DB;
-  const [telemetry, requests, payments, outcomes, queue, tracking] = await Promise.all([
+  const [telemetry, requests, payments, outcomes, queue, tracking, attributed] = await Promise.all([
     db.prepare(eventBreakdowns).bind(from, to).all(),
     db.prepare(websiteRequests).bind(start, end).all(),
     db.prepare(receivedPayments).bind(from, to).all(),
     db.prepare(cancellationOutcomes).bind(start, end).all(),
     db.prepare(currentQueue).bind(to).first(),
     db.prepare('SELECT MIN(day) AS first_day FROM cms_growth_volume WHERE day <= ?').bind(to).first(),
+    db.prepare(acquisition).bind(start, end).all(),
   ]);
   return json({days, from, to, trackingSince:tracking?.first_day ?? null,
+    acquisition:acquisitionFor(attributed.results),
     ...breakdownsFor(telemetry.results, requests.results, payments.results),
     outcomes:outcomes.results.filter(row => growthOutcomeReasons.has(row.reason))
       .sort((a,b) => b.count - a.count || a.reason.localeCompare(b.reason)),

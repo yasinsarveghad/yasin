@@ -73,7 +73,7 @@ const escapeHTML = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;
 function notification(row, chatId, dashboardOrigin) {
   const heading = icons[row.kind] + ' ' + kinds[row.kind] + (row.slug ? ' · ' + row.slug : '');
   const details = Object.entries(JSON.parse(row.details))
-    .filter(([name]) => name !== 'growthSource' && name !== 'growthDevice')
+    .filter(([name]) => !['growthSource','growthDevice','growthLanding'].includes(name))
     .map(([name,value]) => (fields[name] ?? name) + ': ' + display(value));
   const answers = JSON.parse(row.answers).map(answer =>
     (answer.label ?? answer.id) + ': ' + display(answer.display ?? answer.value));

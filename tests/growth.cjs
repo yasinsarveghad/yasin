@@ -199,3 +199,30 @@ test('rotation prunes hash history and old aggregates while a full day respects 
   assert.equal(data.products[0].views,3);
   assert.equal(sqlite.prepare('SELECT COUNT(*) AS count FROM cms_growth_dedupe').get().count,2);
 });
+
+
+test('acquisition counts every submitted request once and reports confirmation and payment by entry page', async t => {
+  const {sqlite,request,report} = await fixture(t);
+  const details = {growthSource:'google',growthDevice:'mobile',growthLanding:'/fa-ir/guides/'};
+  const key = randomUUID();
+  const payload = {kind:'message',name:'Example',email:'audience@example.test',message:'Test of sourcing',
+    locale:'fa-IR',sourcePath:'/fa-ir/contact/',details};
+  const post = body => request('/cms/intake',{method:'POST',body:JSON.stringify(body),
+    headers:{origin,'content-type':'application/json','idempotency-key':key}});
+  assert.equal((await post(payload)).status, 201);
+  assert.equal((await post({...payload,details:{...details,growthSource:'social'}})).status, 200);
+  const row = sqlite.prepare("SELECT id,details FROM cms_operations WHERE kind = 'message'").get();
+  assert.deepEqual(JSON.parse(row.details), details);
+  sqlite.prepare('UPDATE cms_operations SET created_at = ? WHERE id = ?').run('2027-01-05T12:00:00.000Z', row.id);
+  order(sqlite,{date:'2027-01-05T10:00:00.000Z',public:true,kind:'service',status:'confirmed',details});
+  order(sqlite,{date:'2027-01-05T10:00:00.000Z',public:true,status:'completed',paymentStatus:'paid',details});
+  order(sqlite,{date:'2027-01-05T10:00:00.000Z',public:true,email:'fixture@example.invalid',details});
+  const {acquisition} = await (await report()).json();
+  assert.deepEqual(acquisition.kinds, [
+    {kind:'message',requests:1,confirmed:0,paid:0},
+    {kind:'product',requests:1,confirmed:1,paid:1},
+    {kind:'service',requests:1,confirmed:1,paid:0},
+  ]);
+  assert.deepEqual(acquisition.sources.map(item => item.source), ['google','google','google']);
+  assert.deepEqual(acquisition.landings.map(item => item.path), Array(3).fill('/fa-ir/guides/'));
+});

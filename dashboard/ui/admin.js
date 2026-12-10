@@ -316,7 +316,7 @@ function openScreen(screen, moveFocus = true) {
     else control.removeAttribute('aria-current');
   }
   editorialMenu.open = false;
-  const moreTitle = operationsRoute ? operationsRoutes[route] : screen === 'growth' ? 'Store growth' : isEditorial(route) ? kinds[route].label : '';
+  const moreTitle = operationsRoute ? operationsRoutes[route] : screen === 'growth' ? 'Growth' : isEditorial(route) ? kinds[route].label : '';
   editorialMenu.toggleAttribute('data-current',Boolean(moreTitle));
   const moreLabel = moreTitle ? 'More, current section ' + moreTitle : 'More sections';
   editorialMenu.querySelector('summary').setAttribute('aria-label',moreLabel);
@@ -347,7 +347,7 @@ async function openOperations(screen) {
   if (operations) { operations.show(screen); return; }
   root.replaceChildren(create('p',{className:'ops-muted',text:'Loading…',attrs:{role:'status'}}));
   try {
-    const {mountOperations} = await import('/operations.js?v=4');
+    const {mountOperations} = await import('/operations.js?v=5');
     if (state.mode !== 'admin' || state.screen !== screen) return;
     operations ??= mountOperations({
       root,request,create,focus,confirmChange,requireSession:error=>requireSession(error,'admin-status'),catalogItems:()=>state.items,
@@ -366,13 +366,13 @@ async function openStoreGrowth() {
   const root = $('growth-root');
   root.replaceChildren(create('p',{className:'ops-muted',text:'Loading store activity…',attrs:{role:'status'}}));
   try {
-    const {mountGrowth} = await import('/growth.js?v=1');
+    const {mountGrowth} = await import('/growth.js?v=2');
     if (state.mode !== 'admin' || state.screen !== 'growth') return;
     storeGrowth ??= mountGrowth({root,request,catalogItems:()=>state.items,requireSession:error=>requireSession(error,'admin-status')});
     storeGrowth.show();
   } catch {
     if (state.mode !== 'admin' || state.screen !== 'growth') return;
-    root.replaceChildren(message('Store growth could not be loaded.',() => void openStoreGrowth()));
+    root.replaceChildren(message('Growth could not be loaded.',() => void openStoreGrowth()));
   }
 }
 

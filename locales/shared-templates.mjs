@@ -1,3 +1,4 @@
+import {homeFaq} from '../concept-02/home-faq-copy.mjs';
 import {readFile} from 'node:fs/promises';
 import {mailbox, services} from './catalog.mjs';
 import {routeFor} from './markets.mjs';
@@ -108,7 +109,7 @@ function sharedHead(original, seoDocument, context) {
   const tags = [...generatedHead.matchAll(headTokens)].map(([tag]) => tag).filter(seoKey);
   const replaced = new Set(tags.map(seoKey));
   if (!replaced.has('title') || !replaced.has('canonical')) throw new Error('Regional SEO document has no title or canonical for ' + context.path);
-  for (const key of ['alternate', 'schema', 'twitter:title', 'twitter:description', 'twitter:image']) replaced.add(key);
+  for (const key of ['alternate', 'schema', 'twitter:card', 'twitter:title', 'twitter:description', 'twitter:image']) replaced.add(key);
   const originalHead = original.replace(headTokens, tag =>
     replaced.has(seoKey(tag)) || (/^<meta\b/i.test(tag) && attribute(tag, 'charset')) ? '' : tag);
   const title = tags.find(tag => seoKey(tag) === 'title');
@@ -278,6 +279,10 @@ export async function renderSharedPage({region, path, page, seoDocument, copy, s
       document = localizeHomeLinks(document, region).replace(homeHero, markup => localize(markup));
       document = document.replace(/(<img\b[^>]*?\salt=")(Character illustrating [^"]+)(")/gi,
         (_, before, label, after) => before + localizeText(label, context.imageAlternatives ?? {}) + after);
+      const translate = ([english, persian]) => escape(strings[english] ?? (region.language === 'fa' ? persian : english));
+      const answers = homeFaq.map(([question, answer]) =>
+        `<details><summary>${translate(question)}</summary><p>${translate(answer)}</p></details>`).join('');
+      document = document.replace('</body>', `<noscript><section aria-label="FAQ">${answers}</section></noscript></body>`);
     }
   }
   if (path === 'guides') document = document.replace(main, () => guideDirectory(region, copy, page.description));

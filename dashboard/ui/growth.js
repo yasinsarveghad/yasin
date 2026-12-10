@@ -9,6 +9,7 @@ const sourceNames = new Map(Object.entries({
   google: 'Google', search: 'Other search', guide: 'Guides', social: 'Social', campaign: 'Campaign',
   direct: 'Direct', referral: 'Referral', site: 'Other site pages', unknown: 'Unknown'
 }));
+const requestNames = {message:'Connect', service:'Service', product:'Product'};
 const topicNames = new Map(Object.entries({
   resume: 'Résumé or CV', blog: 'Blog', storefront: 'Online store', software: 'Software', other: 'Other searches'
 }));
@@ -139,6 +140,27 @@ export function mountGrowth({root, request, catalogItems, requireSession}) {
     return section;
   }
 
+  function acquisitionPanels({kinds, sources, landings}) {
+    const summary = panel('growth-acquisition', 'Website requests',
+      'Requests submitted in this period. Confirmed and paid show their current status.');
+    const segments = [
+      [summary, 'Form', kinds, row => requestNames[row.kind] || name(row.kind)],
+      [panel('growth-request-sources', 'Requests by source'), 'Source', sources,
+        row => `${sourceNames.get(row.source) || name(row.source)} · ${requestNames[row.kind]}`],
+      [panel('growth-request-landings', 'Top landing pages'), 'First page', landings,
+        row => `${row.path || 'Unknown'} · ${requestNames[row.kind]}`],
+    ];
+    for (const [section, column, rows, label] of segments) {
+      if (!rows.length) appendEmpty(section, 'No website requests were recorded for this period.');
+      else table(section, [column, 'Submitted', 'Confirmed', 'Paid'], rows.map(row => [
+        label(row), counts.format(row.requests),
+        row.kind === 'message' ? '—' : counts.format(row.confirmed),
+        row.kind === 'message' ? '—' : counts.format(row.paid),
+      ]), true);
+    }
+    return segments.map(([section]) => section);
+  }
+
   function render(data, products) {
     const productNames = new Map(products.filter(record => record.kind === 'products').map(record => [
       record.slug, (record.published || record.base || record.draft)?.title
@@ -203,7 +225,8 @@ export function mountGrowth({root, request, catalogItems, requireSession}) {
     openOrders.dataset.adminNav = 'orders';
     queue.append(openOrders);
     followUp.append(demand, outcomes, queue);
-    view.results.replaceChildren(summary, productTable, traffic, followUp);
+    const acquisition = data.acquisition ? acquisitionPanels(data.acquisition) : [];
+    view.results.replaceChildren(...acquisition, summary, productTable, traffic, followUp);
   }
 
   async function load() {

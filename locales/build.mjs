@@ -14,7 +14,7 @@ import {marketFlagFiles} from './locale-flags.mjs';
 import {directory, pageDocument, pagesFor} from './render.mjs';
 import {alternateTags, editorialAlternates, editorialCanonical, origin, regionalAlternates} from './seo.mjs';
 import {renderSharedPage} from './shared-templates.mjs';
-import {regionalDescription} from './seo-copy.mjs';
+import {iranSearchCopy, regionalDescription} from './seo-copy.mjs';
 import {portrait} from './catalog.mjs';
 import {sharedCommonCopy} from './shared-common-copy.mjs';
 import {sharedProfileCopy} from './shared-profile-copy.mjs';
@@ -70,10 +70,11 @@ for (const region of markets) {
     const href = origin + routeFor(region, path);
     const canonical = page.regional || page.noindex ? href : editorialCanonical(region, path, page.legacyPath);
     const alternateLinks = page.noindex ? [] : page.regional ? regionalAlternates(path) : editorialAlternates(path, page.legacyPath);
-    const title = page.regional ? (path ? page.title + ' — ' + region.nativeName : region.headline) : page.seoTitle ?? page.title;
-    const description = page.regional
+    const iran = region.code === 'fa-IR' && Object.hasOwn(iranSearchCopy, path) ? iranSearchCopy[path] : [];
+    const title = iran[0] ?? (page.regional ? (path ? page.title + ' — ' + region.nativeName : region.headline) : page.seoTitle ?? page.title);
+    const description = iran[1] ?? (page.regional
       ? (path ? regionalDescription(region, path, page.description) : region.description)
-      : page.description;
+      : page.description);
     if (!page.noindex && canonical === href) sitemapURLs.add(href);
     const seoDocument = pageDocument({
       region, copy, path, title, description, canonical, origin, cover: page.cover, content: '', alternateLinks, noindex: page.noindex,

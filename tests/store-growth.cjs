@@ -4,7 +4,7 @@ const {test} = require('node:test');
 const vm = require('node:vm');
 
 const source = readFileSync('concept-02/store-growth.mjs', 'utf8').replace(/^export /gm, '') +
-  '\nwindow.growth = {rememberStoreArrival, recordProductGrowth, recordZeroSearch, productGrowthDetails};';
+  '\nwindow.growth = {rememberStoreArrival, recordProductGrowth, recordZeroSearch, productGrowthDetails, intakeGrowthDetails};';
 const uuid = '7be22df0-82d9-4ebf-bd14-d9bb9c80c7a9';
 const origin = 'https://store.example';
 
@@ -81,4 +81,16 @@ test('Growth dedupe follows UTC days and permits a fresh event after an unsucces
   clock.iso = '2026-12-07T00:00:01.000Z';
   await visitor.api.recordProductGrowth('view','aspectly-pro');
   assert.equal(visitor.requests.length,3);
+});
+
+
+test('intake attribution keeps the landing page across locale and service navigation without query text', () => {
+  const entry = browse({path:'/fa-ir/guides/?utm_source=example&private=value',device:'mobile'});
+  entry.api.rememberStoreArrival();
+  const form = browse({path:'/fa-ir/contact/',referrer:origin+'/fa-ir/guides/',storage:entry.storage,device:'mobile'});
+  assert.deepEqual({...form.api.intakeGrowthDetails()}, {
+    growthSource:'campaign',growthDevice:'mobile',growthLanding:'/fa-ir/guides/',
+  });
+  assert.ok(![...entry.storage.values()].join().includes('private'));
+  assert.deepEqual({...browse({privacy:{globalPrivacyControl:true}}).api.intakeGrowthDetails()}, {});
 });

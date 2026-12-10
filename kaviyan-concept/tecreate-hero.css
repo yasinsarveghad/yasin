@@ -180,23 +180,24 @@
     position: relative;
     inset: auto;
     grid-row: 2;
-    background: linear-gradient(to bottom, transparent 91%, var(--te-portrait-surface) 91.5%, var(--te-gallery-surface));
+    padding-block-end: 5px;
+    background: linear-gradient(to bottom, transparent 86%, var(--te-portrait-surface) 96%, var(--te-gallery-surface));
   }
   .te-scene[data-scene='portraits']::before {
     content: '';
     position: absolute;
-    inset: auto 0 0;
-    height: 7%;
+    inset: auto 0 1px;
+    height: 9%;
     width: min(100%, 600px);
     margin-inline: auto;
-    background: radial-gradient(ellipse at 38% 30%, var(--te-portrait-shadow), transparent 67%);
+    background: radial-gradient(ellipse at 46% 58%, var(--te-portrait-shadow), transparent 67%);
   }
   .te-person-left { display: none !important; }
   .te-scene[data-scene='portraits'] > picture {
     position: relative;
     display: block;
     width: min(calc(100% - 24px), clamp(330px, 85vw, 600px));
-    width: min(calc(100% - 24px), clamp(330px, min(85vw, 68svh), 600px));
+    width: min(calc(100% - 20px), clamp(340px, min(94vw, 72svh), 620px));
     margin-inline: auto;
   }
   .te-scene .te-person-right {
@@ -204,7 +205,7 @@
     inset: auto;
     width: 100%;
     aspect-ratio: 1359 / 1158;
-    mask-image: linear-gradient(#000 97%, transparent);
+
   }
   .te-tray {
     position: relative;

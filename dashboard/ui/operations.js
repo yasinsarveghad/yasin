@@ -473,7 +473,8 @@ export function mountOperations({root, request, create, focus, confirmChange, re
 
   function detailEntries(record) {
     const details = record.details && typeof record.details === 'object' ? Object.entries(record.details) : [];
-    return details.map(([key,value])=>[label(key),detailValue(key,value,record)]);
+    return details.filter(([key])=>!['growthSource','growthLanding','growthDevice'].includes(key))
+      .map(([key,value])=>[label(key),detailValue(key,value,record)]);
   }
 
   function paintRecord(record,activity) {
@@ -486,7 +487,9 @@ export function mountOperations({root, request, create, focus, confirmChange, re
     const paidOn = receiptDate(record.paymentReceived?.date);
     const context = keyValues([
       ['Email',record.email],['Received',dateText(record.createdAt)],['Updated',dateText(record.updatedAt)],
-      ['Locale',record.locale],['Source',record.sourcePath],
+      ['Locale',record.locale],['Submitted from',record.sourcePath],
+      ['Landing page',record.details?.growthLanding],['Acquisition source',record.details?.growthSource ? label(record.details.growthSource) : ''],
+      ['Device',record.details?.growthDevice ? label(record.details.growthDevice) : ''],
       [record.kind === 'product' ? 'Product' : 'Service',record.slug ? catalogName(record.kind,record.slug) : ''],
       ['Payment status',record.kind !== 'message' && record.paymentStatus ? paymentLabels[record.paymentStatus] || valueText(record.paymentStatus) : ''],
       ...(record.kind === 'message' ? [] : [

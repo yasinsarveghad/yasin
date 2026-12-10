@@ -1,0 +1,16 @@
+name = "helloyasin-redirects"
+main = "redirect.mjs"
+compatibility_date = "2026-08-20"
+workers_dev = false
+preview_urls = false
+
+[vars]
+SITE_ORIGIN = "https://helloyasin.com"
+
+[[routes]]
+pattern = "http://helloyasin.com/*"
+zone_name = "helloyasin.com"
+
+[[routes]]
+pattern = "www.helloyasin.com"
+custom_domain = true

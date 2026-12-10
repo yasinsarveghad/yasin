@@ -439,6 +439,10 @@ ${alternatives}
 <meta property="og:url" content="${escape(canonical)}">
 <meta property="og:locale" content="${escape(region.code.replace('-', '_'))}">
 <meta property="og:image" content="${escape(origin + cover)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${escape(formatted)}">
+<meta name="twitter:description" content="${escape(description)}">
+<meta name="twitter:image" content="${escape(origin + cover)}">
 <meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="/locales/regional.css?v=5">
 <link rel="stylesheet" href="/locales/approved-dock.css?v=1">

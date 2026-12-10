@@ -1,6 +1,7 @@
 (() => {
   const regional = window.PortfolioRegional;
   if (!regional) return;
+  void import('/concept-02/store-growth.mjs?v=1').then(({rememberStoreArrival}) => rememberStoreArrival()).catch(() => {});
   const root = document.documentElement;
   const base = '/' + regional.code.toLowerCase() + '/';
   const strings = regional.strings || {};
