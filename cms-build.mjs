@@ -27,6 +27,7 @@ await Promise.all([
   cp('cms-worker/editorial.mjs', join(server, 'editorial.mjs')),
   cp('cms-worker/operations.mjs', join(server, 'operations.mjs')),
   cp('cms-worker/growth.mjs', join(server, 'growth.mjs')),
+  cp('cms-worker/telegram.mjs', join(server, 'telegram.mjs')),
   cp('cms-worker/drizzle', join(server, 'drizzle'), {recursive:true}),
 ]);
 await configureStaticOrigin(join(output, 'dist/client'));

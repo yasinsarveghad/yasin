@@ -1,6 +1,7 @@
 import {editorialResponse} from './editorial.mjs';
 import {growthRoute} from './growth.mjs';
 import {operationsRoute} from './operations.mjs';
+import {deliverTelegram} from './telegram.mjs';
 import {getSiteOrigin, portableContentURLs} from './site-origin.mjs';
 
 const editorialKinds = new Set(['articles', 'work', 'guides']);
@@ -318,8 +319,15 @@ async function staticResponse(request, assets, url) {
   }});
 }
 
+function runTelegram(env, operationId) {
+  return deliverTelegram(env, operationId).catch(() => console.error('Telegram notification unavailable'));
+}
+
 export default {
-  async fetch(request, env) {
+  scheduled(_event, env, context) {
+    context.waitUntil(runTelegram(env));
+  },
+  async fetch(request, env, context) {
     const url = new URL(request.url);
     const {pathname} = url;
     if (pathname === '/cms/growth' || pathname === '/cms/operations/growth') {
@@ -327,7 +335,12 @@ export default {
     }
     if (pathname === '/cms/intake' || pathname.startsWith('/cms/intake/') || pathname === '/cms/operations' || pathname.startsWith('/cms/operations/')) {
       try {
-        return await operationsRoute(request, env, url, {authorized}) ?? json({error:'Not found.'},404);
+        const response = await operationsRoute(request, env, url, {authorized});
+        if (pathname === '/cms/intake' && response?.status === 201 && context && env.TELEGRAM_BOT_TOKEN) {
+          context.waitUntil(response.clone().json().then(({id}) => runTelegram(env, id))
+            .catch(() => console.error('Telegram notification could not start')));
+        }
+        return response ?? json({error:'Not found.'},404);
       } catch {
         console.error('Operations endpoint unavailable', request.method);
         return json({error:'Requests are temporarily unavailable.'},503);
