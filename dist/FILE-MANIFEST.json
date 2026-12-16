@@ -112,7 +112,7 @@
   "concept-02/home-process-contact.css": "a3fd8f38b4a74af202a21fc6342ee791d1b1fdefa540330b8d56fba4d19196a5",
   "concept-02/home-studio.css": "6d432bb77755e04f629af53d69d66791cf9fce9e847d5de520beaf851e3026e1",
   "concept-02/home-studio.mjs": "5b8471c31f0fbe1d4a6bd9391a334967e34075876ee0a499f75197d9f132a6b6",
-  "concept-02/home.html": "445cacb5364fa461e1bd9820191eb484dd83af8766d552fe48cf8de81bed0a5f",
+  "concept-02/home.html": "e3d57875f422e0af5149d07f9d9ca52793d4b5ed43b498129881c550a8ab3e9f",
   "concept-02/index.html": "5e1b13fe3e6d457d225156ec3a47f117654171304bab6c80f6968e96940ae9fd",
   "concept-02/market-reference.js": "f31b21d21c40589f29c94ddc5bdc1d2a827200b538d601c2064d859c578f2406",
   "concept-02/market-store-page.js": "3fccf676915a821ff8c665938fef95dbc28c11ed481177599358e37d34b46fea",
@@ -1097,5 +1097,7 @@
   "cms-worker/drizzle/0005_site_settings.sql": "39f97255ca12c44deea3b60559ca86469666244e5f1733f6aa5c935e3eb9ce8f",
   "cms-worker/site-settings.mjs": "b980611dcf05d3aa90e2750204b7e684d7b3fbb80072d574f27d05c762203265",
   "dashboard/ui/site-settings.js": "e0862bb43f1be8e0fafc500b697233d251ed890e5be41dd6cc6e1881545155af",
-  "tests/site-settings.cjs": "48cb27ee8fe9d6258c49c1eb4a7d4dd03182b626ade876321fc39cce6b5ac5c4"
+  "tests/site-settings.cjs": "48cb27ee8fe9d6258c49c1eb4a7d4dd03182b626ade876321fc39cce6b5ac5c4",
+  "kaviyan-concept/tecreate-assets/helloyasin-mobile-hero-480.webp": "94accf6328d8da6e0e5a197376945c81c8b0c722553bbeb0aef8e81dc5227f85",
+  "kaviyan-concept/tecreate-assets/helloyasin-mobile-hero-768.webp": "47ec9d19290b0fb98253e3af4cb99ed424b9674e96e42a822368a3b5f34ae50e"
 }
