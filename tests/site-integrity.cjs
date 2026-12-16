@@ -32,6 +32,12 @@ test('public routes use the same favicon and touch icon', () => {
     const links = [...head.matchAll(/<link\b[^>]*>/gi)].map(match => match[0]);
     for (const [rel, expected] of [['icon', icon], ['apple-touch-icon', touchIcon]]) {
       const candidates = links.filter(link => link.includes('rel="' + rel + '"'));
+      if (page === 'index.html' && rel === 'icon') {
+        const raster = '/concept-02/favicon/ys-192.png';
+        assert.ok(candidates.shift()?.includes('type="image/png" sizes="192x192" href="' + raster + '"'));
+        const png = read(raster.slice(1));
+        assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [192, 192]);
+      }
       assert.equal(candidates.length, 1, page + ' ' + rel);
       assert.ok(candidates[0].includes('href="' + expected + '"'), page);
       assert.ok(fs.existsSync(path.join(root, expected.slice(1).split('?')[0])), expected);
