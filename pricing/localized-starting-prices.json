@@ -1,0 +1,2494 @@
+{
+  "schemaVersion": 1,
+  "markets": {
+    "US": {
+      "currency": "USD",
+      "services": {
+        "websites": {
+          "essential": {
+            "type": "from",
+            "amount": 1500
+          },
+          "professional": {
+            "type": "from",
+            "amount": 3500
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "interface-design": {
+          "essential": {
+            "type": "from",
+            "amount": 1000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 2400
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "ai-systems": {
+          "essential": {
+            "type": "from",
+            "amount": 1900
+          },
+          "professional": {
+            "type": "from",
+            "amount": 4600
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "dashboards": {
+          "essential": {
+            "type": "from",
+            "amount": 2100
+          },
+          "professional": {
+            "type": "from",
+            "amount": 5500
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "software": {
+          "essential": {
+            "type": "from",
+            "amount": 4200
+          },
+          "professional": {
+            "type": "from",
+            "amount": 9500
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "mobile-apps": {
+          "essential": {
+            "type": "from",
+            "amount": 6500
+          },
+          "professional": {
+            "type": "from",
+            "amount": 13500
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "motion": {
+          "essential": {
+            "type": "from",
+            "amount": 600
+          },
+          "professional": {
+            "type": "from",
+            "amount": 1900
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "automation": {
+          "essential": {
+            "type": "from",
+            "amount": 1000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 2600
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "technical-support": {
+          "essential": {
+            "type": "from",
+            "amount": 300
+          },
+          "professional": {
+            "type": "from",
+            "amount": 850
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        }
+      }
+    },
+    "GB": {
+      "currency": "GBP",
+      "services": {
+        "websites": {
+          "essential": {
+            "type": "from",
+            "amount": 950
+          },
+          "professional": {
+            "type": "from",
+            "amount": 2500
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "interface-design": {
+          "essential": {
+            "type": "from",
+            "amount": 750
+          },
+          "professional": {
+            "type": "from",
+            "amount": 1900
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "ai-systems": {
+          "essential": {
+            "type": "from",
+            "amount": 1450
+          },
+          "professional": {
+            "type": "from",
+            "amount": 3500
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "dashboards": {
+          "essential": {
+            "type": "from",
+            "amount": 1700
+          },
+          "professional": {
+            "type": "from",
+            "amount": 4200
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "software": {
+          "essential": {
+            "type": "from",
+            "amount": 3400
+          },
+          "professional": {
+            "type": "from",
+            "amount": 7500
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "mobile-apps": {
+          "essential": {
+            "type": "from",
+            "amount": 5200
+          },
+          "professional": {
+            "type": "from",
+            "amount": 11000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "motion": {
+          "essential": {
+            "type": "from",
+            "amount": 400
+          },
+          "professional": {
+            "type": "from",
+            "amount": 1250
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "automation": {
+          "essential": {
+            "type": "from",
+            "amount": 750
+          },
+          "professional": {
+            "type": "from",
+            "amount": 2000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "technical-support": {
+          "essential": {
+            "type": "from",
+            "amount": 250
+          },
+          "professional": {
+            "type": "from",
+            "amount": 650
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        }
+      }
+    },
+    "CA": {
+      "currency": "CAD",
+      "services": {
+        "websites": {
+          "essential": {
+            "type": "from",
+            "amount": 1650
+          },
+          "professional": {
+            "type": "from",
+            "amount": 4300
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "interface-design": {
+          "essential": {
+            "type": "from",
+            "amount": 1300
+          },
+          "professional": {
+            "type": "from",
+            "amount": 3200
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "ai-systems": {
+          "essential": {
+            "type": "from",
+            "amount": 2450
+          },
+          "professional": {
+            "type": "from",
+            "amount": 6000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "dashboards": {
+          "essential": {
+            "type": "from",
+            "amount": 2900
+          },
+          "professional": {
+            "type": "from",
+            "amount": 7500
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "software": {
+          "essential": {
+            "type": "from",
+            "amount": 5800
+          },
+          "professional": {
+            "type": "from",
+            "amount": 13000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "mobile-apps": {
+          "essential": {
+            "type": "from",
+            "amount": 8900
+          },
+          "professional": {
+            "type": "from",
+            "amount": 18500
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "motion": {
+          "essential": {
+            "type": "from",
+            "amount": 700
+          },
+          "professional": {
+            "type": "from",
+            "amount": 2200
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "automation": {
+          "essential": {
+            "type": "from",
+            "amount": 1300
+          },
+          "professional": {
+            "type": "from",
+            "amount": 3500
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "technical-support": {
+          "essential": {
+            "type": "from",
+            "amount": 400
+          },
+          "professional": {
+            "type": "from",
+            "amount": 1150
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        }
+      }
+    },
+    "AU": {
+      "currency": "AUD",
+      "services": {
+        "websites": {
+          "essential": {
+            "type": "from",
+            "amount": 1800
+          },
+          "professional": {
+            "type": "from",
+            "amount": 4600
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "interface-design": {
+          "essential": {
+            "type": "from",
+            "amount": 1400
+          },
+          "professional": {
+            "type": "from",
+            "amount": 3500
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "ai-systems": {
+          "essential": {
+            "type": "from",
+            "amount": 2700
+          },
+          "professional": {
+            "type": "from",
+            "amount": 6600
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "dashboards": {
+          "essential": {
+            "type": "from",
+            "amount": 3200
+          },
+          "professional": {
+            "type": "from",
+            "amount": 8000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "software": {
+          "essential": {
+            "type": "from",
+            "amount": 6300
+          },
+          "professional": {
+            "type": "from",
+            "amount": 14000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "mobile-apps": {
+          "essential": {
+            "type": "from",
+            "amount": 9800
+          },
+          "professional": {
+            "type": "from",
+            "amount": 20500
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "motion": {
+          "essential": {
+            "type": "from",
+            "amount": 750
+          },
+          "professional": {
+            "type": "from",
+            "amount": 2400
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "automation": {
+          "essential": {
+            "type": "from",
+            "amount": 1450
+          },
+          "professional": {
+            "type": "from",
+            "amount": 3800
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "technical-support": {
+          "essential": {
+            "type": "from",
+            "amount": 450
+          },
+          "professional": {
+            "type": "from",
+            "amount": 1250
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        }
+      }
+    },
+    "AE": {
+      "currency": "AED",
+      "services": {
+        "websites": {
+          "essential": {
+            "type": "from",
+            "amount": 4000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 11000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "interface-design": {
+          "essential": {
+            "type": "from",
+            "amount": 3600
+          },
+          "professional": {
+            "type": "from",
+            "amount": 9000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "ai-systems": {
+          "essential": {
+            "type": "from",
+            "amount": 6900
+          },
+          "professional": {
+            "type": "from",
+            "amount": 17000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "dashboards": {
+          "essential": {
+            "type": "from",
+            "amount": 7500
+          },
+          "professional": {
+            "type": "from",
+            "amount": 19000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "software": {
+          "essential": {
+            "type": "from",
+            "amount": 15000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 34000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "mobile-apps": {
+          "essential": {
+            "type": "from",
+            "amount": 22000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 48000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "motion": {
+          "essential": {
+            "type": "from",
+            "amount": 2000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 7000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "automation": {
+          "essential": {
+            "type": "from",
+            "amount": 3600
+          },
+          "professional": {
+            "type": "from",
+            "amount": 9500
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "technical-support": {
+          "essential": {
+            "type": "from",
+            "amount": 950
+          },
+          "professional": {
+            "type": "from",
+            "amount": 2600
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        }
+      }
+    },
+    "ES": {
+      "currency": "EUR",
+      "services": {
+        "websites": {
+          "essential": {
+            "type": "from",
+            "amount": 950
+          },
+          "professional": {
+            "type": "from",
+            "amount": 2400
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "interface-design": {
+          "essential": {
+            "type": "from",
+            "amount": 750
+          },
+          "professional": {
+            "type": "from",
+            "amount": 1900
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "ai-systems": {
+          "essential": {
+            "type": "from",
+            "amount": 1400
+          },
+          "professional": {
+            "type": "from",
+            "amount": 3400
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "dashboards": {
+          "essential": {
+            "type": "from",
+            "amount": 1600
+          },
+          "professional": {
+            "type": "from",
+            "amount": 4100
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "software": {
+          "essential": {
+            "type": "from",
+            "amount": 3300
+          },
+          "professional": {
+            "type": "from",
+            "amount": 7300
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "mobile-apps": {
+          "essential": {
+            "type": "from",
+            "amount": 5100
+          },
+          "professional": {
+            "type": "from",
+            "amount": 10500
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "motion": {
+          "essential": {
+            "type": "from",
+            "amount": 400
+          },
+          "professional": {
+            "type": "from",
+            "amount": 1250
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "automation": {
+          "essential": {
+            "type": "from",
+            "amount": 750
+          },
+          "professional": {
+            "type": "from",
+            "amount": 1950
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "technical-support": {
+          "essential": {
+            "type": "from",
+            "amount": 250
+          },
+          "professional": {
+            "type": "from",
+            "amount": 650
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        }
+      }
+    },
+    "MX": {
+      "currency": "MXN",
+      "services": {
+        "websites": {
+          "essential": {
+            "type": "from",
+            "amount": 17000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 45000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "interface-design": {
+          "essential": {
+            "type": "from",
+            "amount": 14000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 35000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "ai-systems": {
+          "essential": {
+            "type": "from",
+            "amount": 27000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 66000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "dashboards": {
+          "essential": {
+            "type": "from",
+            "amount": 32000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 80000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "software": {
+          "essential": {
+            "type": "from",
+            "amount": 65000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 145000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "mobile-apps": {
+          "essential": {
+            "type": "from",
+            "amount": 100000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 210000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "motion": {
+          "essential": {
+            "type": "from",
+            "amount": 8000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 24000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "automation": {
+          "essential": {
+            "type": "from",
+            "amount": 14500
+          },
+          "professional": {
+            "type": "from",
+            "amount": 39000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "technical-support": {
+          "essential": {
+            "type": "from",
+            "amount": 4500
+          },
+          "professional": {
+            "type": "from",
+            "amount": 12500
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        }
+      }
+    },
+    "CO": {
+      "currency": "COP",
+      "services": {
+        "websites": {
+          "essential": {
+            "type": "from",
+            "amount": 4000000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 10500000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "interface-design": {
+          "essential": {
+            "type": "from",
+            "amount": 3200000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 8000000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "ai-systems": {
+          "essential": {
+            "type": "from",
+            "amount": 6200000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 15000000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "dashboards": {
+          "essential": {
+            "type": "from",
+            "amount": 7500000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 18500000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "software": {
+          "essential": {
+            "type": "from",
+            "amount": 15500000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 33000000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "mobile-apps": {
+          "essential": {
+            "type": "from",
+            "amount": 24000000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 48000000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "motion": {
+          "essential": {
+            "type": "from",
+            "amount": 1800000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 5500000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "automation": {
+          "essential": {
+            "type": "from",
+            "amount": 3400000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 9000000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "technical-support": {
+          "essential": {
+            "type": "from",
+            "amount": 1000000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 2800000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        }
+      }
+    },
+    "CL": {
+      "currency": "CLP",
+      "services": {
+        "websites": {
+          "essential": {
+            "type": "from",
+            "amount": 950000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 2500000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "interface-design": {
+          "essential": {
+            "type": "from",
+            "amount": 750000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 1900000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "ai-systems": {
+          "essential": {
+            "type": "from",
+            "amount": 1450000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 3500000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "dashboards": {
+          "essential": {
+            "type": "from",
+            "amount": 1750000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 4300000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "software": {
+          "essential": {
+            "type": "from",
+            "amount": 3500000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 7800000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "mobile-apps": {
+          "essential": {
+            "type": "from",
+            "amount": 5500000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 11000000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "motion": {
+          "essential": {
+            "type": "from",
+            "amount": 420000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 1300000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "automation": {
+          "essential": {
+            "type": "from",
+            "amount": 800000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 2100000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "technical-support": {
+          "essential": {
+            "type": "from",
+            "amount": 260000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 700000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        }
+      }
+    },
+    "AR": {
+      "currency": "ARS",
+      "services": {
+        "websites": {
+          "essential": {
+            "type": "from",
+            "amount": 1600000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 4200000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "interface-design": {
+          "essential": {
+            "type": "from",
+            "amount": 1300000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 3200000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "ai-systems": {
+          "essential": {
+            "type": "from",
+            "amount": 2500000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 6200000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "dashboards": {
+          "essential": {
+            "type": "from",
+            "amount": 3000000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 7500000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "software": {
+          "essential": {
+            "type": "from",
+            "amount": 6200000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 13500000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "mobile-apps": {
+          "essential": {
+            "type": "from",
+            "amount": 9600000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 19500000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "motion": {
+          "essential": {
+            "type": "from",
+            "amount": 700000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 2200000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "automation": {
+          "essential": {
+            "type": "from",
+            "amount": 1400000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 3600000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "technical-support": {
+          "essential": {
+            "type": "from",
+            "amount": 450000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 1200000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        }
+      }
+    },
+    "DE": {
+      "currency": "EUR",
+      "services": {
+        "websites": {
+          "essential": {
+            "type": "from",
+            "amount": 1150
+          },
+          "professional": {
+            "type": "from",
+            "amount": 3100
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "interface-design": {
+          "essential": {
+            "type": "from",
+            "amount": 900
+          },
+          "professional": {
+            "type": "from",
+            "amount": 2400
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "ai-systems": {
+          "essential": {
+            "type": "from",
+            "amount": 1750
+          },
+          "professional": {
+            "type": "from",
+            "amount": 4300
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "dashboards": {
+          "essential": {
+            "type": "from",
+            "amount": 2100
+          },
+          "professional": {
+            "type": "from",
+            "amount": 5400
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "software": {
+          "essential": {
+            "type": "from",
+            "amount": 4200
+          },
+          "professional": {
+            "type": "from",
+            "amount": 9500
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "mobile-apps": {
+          "essential": {
+            "type": "from",
+            "amount": 6500
+          },
+          "professional": {
+            "type": "from",
+            "amount": 13500
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "motion": {
+          "essential": {
+            "type": "from",
+            "amount": 500
+          },
+          "professional": {
+            "type": "from",
+            "amount": 1600
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "automation": {
+          "essential": {
+            "type": "from",
+            "amount": 950
+          },
+          "professional": {
+            "type": "from",
+            "amount": 2500
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "technical-support": {
+          "essential": {
+            "type": "from",
+            "amount": 300
+          },
+          "professional": {
+            "type": "from",
+            "amount": 850
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        }
+      }
+    },
+    "AT": {
+      "currency": "EUR",
+      "services": {
+        "websites": {
+          "essential": {
+            "type": "from",
+            "amount": 1100
+          },
+          "professional": {
+            "type": "from",
+            "amount": 2900
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "interface-design": {
+          "essential": {
+            "type": "from",
+            "amount": 850
+          },
+          "professional": {
+            "type": "from",
+            "amount": 2200
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "ai-systems": {
+          "essential": {
+            "type": "from",
+            "amount": 1650
+          },
+          "professional": {
+            "type": "from",
+            "amount": 4000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "dashboards": {
+          "essential": {
+            "type": "from",
+            "amount": 1950
+          },
+          "professional": {
+            "type": "from",
+            "amount": 5000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "software": {
+          "essential": {
+            "type": "from",
+            "amount": 3900
+          },
+          "professional": {
+            "type": "from",
+            "amount": 8800
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "mobile-apps": {
+          "essential": {
+            "type": "from",
+            "amount": 6000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 12500
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "motion": {
+          "essential": {
+            "type": "from",
+            "amount": 450
+          },
+          "professional": {
+            "type": "from",
+            "amount": 1450
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "automation": {
+          "essential": {
+            "type": "from",
+            "amount": 900
+          },
+          "professional": {
+            "type": "from",
+            "amount": 2350
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "technical-support": {
+          "essential": {
+            "type": "from",
+            "amount": 280
+          },
+          "professional": {
+            "type": "from",
+            "amount": 800
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        }
+      }
+    },
+    "CH": {
+      "currency": "CHF",
+      "services": {
+        "websites": {
+          "essential": {
+            "type": "from",
+            "amount": 1500
+          },
+          "professional": {
+            "type": "from",
+            "amount": 3900
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "interface-design": {
+          "essential": {
+            "type": "from",
+            "amount": 1200
+          },
+          "professional": {
+            "type": "from",
+            "amount": 3000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "ai-systems": {
+          "essential": {
+            "type": "from",
+            "amount": 2200
+          },
+          "professional": {
+            "type": "from",
+            "amount": 5500
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "dashboards": {
+          "essential": {
+            "type": "from",
+            "amount": 2700
+          },
+          "professional": {
+            "type": "from",
+            "amount": 6800
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "software": {
+          "essential": {
+            "type": "from",
+            "amount": 5400
+          },
+          "professional": {
+            "type": "from",
+            "amount": 12000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "mobile-apps": {
+          "essential": {
+            "type": "from",
+            "amount": 8500
+          },
+          "professional": {
+            "type": "from",
+            "amount": 17500
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "motion": {
+          "essential": {
+            "type": "from",
+            "amount": 650
+          },
+          "professional": {
+            "type": "from",
+            "amount": 2000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "automation": {
+          "essential": {
+            "type": "from",
+            "amount": 1200
+          },
+          "professional": {
+            "type": "from",
+            "amount": 3200
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "technical-support": {
+          "essential": {
+            "type": "from",
+            "amount": 350
+          },
+          "professional": {
+            "type": "from",
+            "amount": 1050
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        }
+      }
+    },
+    "CN": {
+      "currency": "CNY",
+      "services": {
+        "websites": {
+          "essential": {
+            "type": "from",
+            "amount": 6500
+          },
+          "professional": {
+            "type": "from",
+            "amount": 17000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "interface-design": {
+          "essential": {
+            "type": "from",
+            "amount": 5500
+          },
+          "professional": {
+            "type": "from",
+            "amount": 14500
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "ai-systems": {
+          "essential": {
+            "type": "from",
+            "amount": 12000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 29000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "dashboards": {
+          "essential": {
+            "type": "from",
+            "amount": 14000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 35000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "software": {
+          "essential": {
+            "type": "from",
+            "amount": 28000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 65000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "mobile-apps": {
+          "essential": {
+            "type": "from",
+            "amount": 43000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 95000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "motion": {
+          "essential": {
+            "type": "from",
+            "amount": 3000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 10000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "automation": {
+          "essential": {
+            "type": "from",
+            "amount": 6000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 17000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "technical-support": {
+          "essential": {
+            "type": "from",
+            "amount": 2000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 5500
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        }
+      }
+    },
+    "TW": {
+      "currency": "TWD",
+      "services": {
+        "websites": {
+          "essential": {
+            "type": "from",
+            "amount": 35000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 95000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "interface-design": {
+          "essential": {
+            "type": "from",
+            "amount": 28000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 72000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "ai-systems": {
+          "essential": {
+            "type": "from",
+            "amount": 55000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 135000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "dashboards": {
+          "essential": {
+            "type": "from",
+            "amount": 65000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 165000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "software": {
+          "essential": {
+            "type": "from",
+            "amount": 130000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 290000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "mobile-apps": {
+          "essential": {
+            "type": "from",
+            "amount": 200000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 420000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "motion": {
+          "essential": {
+            "type": "from",
+            "amount": 15000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 48000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "automation": {
+          "essential": {
+            "type": "from",
+            "amount": 30000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 78000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "technical-support": {
+          "essential": {
+            "type": "from",
+            "amount": 9000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 25000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        }
+      }
+    },
+    "IR": {
+      "currency": "IRR",
+      "services": {
+        "websites": {
+          "essential": {
+            "type": "from",
+            "amount": 500000000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 1050000000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "interface-design": {
+          "essential": {
+            "type": "from",
+            "amount": 250000000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 650000000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "ai-systems": {
+          "essential": {
+            "type": "from",
+            "amount": 450000000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 1100000000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "dashboards": {
+          "essential": {
+            "type": "from",
+            "amount": 650000000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 1550000000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "software": {
+          "essential": {
+            "type": "from",
+            "amount": 1250000000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 2900000000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "mobile-apps": {
+          "essential": {
+            "type": "from",
+            "amount": 1800000000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 3900000000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "motion": {
+          "essential": {
+            "type": "from",
+            "amount": 150000000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 450000000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "automation": {
+          "essential": {
+            "type": "from",
+            "amount": 280000000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 750000000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "technical-support": {
+          "essential": {
+            "type": "from",
+            "amount": 80000000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 220000000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        }
+      }
+    },
+    "SA": {
+      "currency": "SAR",
+      "services": {
+        "websites": {
+          "essential": {
+            "type": "from",
+            "amount": 3900
+          },
+          "professional": {
+            "type": "from",
+            "amount": 10500
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "interface-design": {
+          "essential": {
+            "type": "from",
+            "amount": 3200
+          },
+          "professional": {
+            "type": "from",
+            "amount": 8500
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "ai-systems": {
+          "essential": {
+            "type": "from",
+            "amount": 6500
+          },
+          "professional": {
+            "type": "from",
+            "amount": 16000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "dashboards": {
+          "essential": {
+            "type": "from",
+            "amount": 7500
+          },
+          "professional": {
+            "type": "from",
+            "amount": 19500
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "software": {
+          "essential": {
+            "type": "from",
+            "amount": 15000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 34000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "mobile-apps": {
+          "essential": {
+            "type": "from",
+            "amount": 24000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 50000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "motion": {
+          "essential": {
+            "type": "from",
+            "amount": 1800
+          },
+          "professional": {
+            "type": "from",
+            "amount": 5500
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "automation": {
+          "essential": {
+            "type": "from",
+            "amount": 3500
+          },
+          "professional": {
+            "type": "from",
+            "amount": 9000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "technical-support": {
+          "essential": {
+            "type": "from",
+            "amount": 1100
+          },
+          "professional": {
+            "type": "from",
+            "amount": 3000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        }
+      }
+    },
+    "QA": {
+      "currency": "QAR",
+      "services": {
+        "websites": {
+          "essential": {
+            "type": "from",
+            "amount": 3800
+          },
+          "professional": {
+            "type": "from",
+            "amount": 10000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "interface-design": {
+          "essential": {
+            "type": "from",
+            "amount": 3100
+          },
+          "professional": {
+            "type": "from",
+            "amount": 8000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "ai-systems": {
+          "essential": {
+            "type": "from",
+            "amount": 6000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 15000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "dashboards": {
+          "essential": {
+            "type": "from",
+            "amount": 7200
+          },
+          "professional": {
+            "type": "from",
+            "amount": 18500
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "software": {
+          "essential": {
+            "type": "from",
+            "amount": 14500
+          },
+          "professional": {
+            "type": "from",
+            "amount": 32000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "mobile-apps": {
+          "essential": {
+            "type": "from",
+            "amount": 22000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 47000
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "motion": {
+          "essential": {
+            "type": "from",
+            "amount": 1700
+          },
+          "professional": {
+            "type": "from",
+            "amount": 5200
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "automation": {
+          "essential": {
+            "type": "from",
+            "amount": 3300
+          },
+          "professional": {
+            "type": "from",
+            "amount": 8500
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "technical-support": {
+          "essential": {
+            "type": "from",
+            "amount": 1000
+          },
+          "professional": {
+            "type": "from",
+            "amount": 2800
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        }
+      }
+    },
+    "KW": {
+      "currency": "KWD",
+      "services": {
+        "websites": {
+          "essential": {
+            "type": "from",
+            "amount": 320
+          },
+          "professional": {
+            "type": "from",
+            "amount": 850
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "interface-design": {
+          "essential": {
+            "type": "from",
+            "amount": 260
+          },
+          "professional": {
+            "type": "from",
+            "amount": 670
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "ai-systems": {
+          "essential": {
+            "type": "from",
+            "amount": 500
+          },
+          "professional": {
+            "type": "from",
+            "amount": 1250
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "dashboards": {
+          "essential": {
+            "type": "from",
+            "amount": 600
+          },
+          "professional": {
+            "type": "from",
+            "amount": 1550
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "software": {
+          "essential": {
+            "type": "from",
+            "amount": 1200
+          },
+          "professional": {
+            "type": "from",
+            "amount": 2700
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "mobile-apps": {
+          "essential": {
+            "type": "from",
+            "amount": 1850
+          },
+          "professional": {
+            "type": "from",
+            "amount": 3900
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "motion": {
+          "essential": {
+            "type": "from",
+            "amount": 145
+          },
+          "professional": {
+            "type": "from",
+            "amount": 440
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "automation": {
+          "essential": {
+            "type": "from",
+            "amount": 280
+          },
+          "professional": {
+            "type": "from",
+            "amount": 720
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        },
+        "technical-support": {
+          "essential": {
+            "type": "from",
+            "amount": 85
+          },
+          "professional": {
+            "type": "from",
+            "amount": 235
+          },
+          "custom": {
+            "type": "quote",
+            "amount": null
+          }
+        }
+      }
+    }
+  }
+}
