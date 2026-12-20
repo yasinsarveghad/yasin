@@ -1,0 +1,618 @@
+diff --git a/cms-worker/editorial.mjs b/cms-worker/editorial.mjs
+index 561bcf41..aa196da0 100644
+--- a/cms-worker/editorial.mjs
++++ b/cms-worker/editorial.mjs
+@@ -334,3 +334,3 @@ const extraStyles = '.cms-editorial-extra{max-inline-size:min(100%,75rem);margin
+ 
+-const articleStyles = '.ys-chart-row{display:grid;grid-template-columns:minmax(4rem,1fr) 3fr auto;gap:.6rem;align-items:center}.ys-chart-row meter{inline-size:100%}.ys-flow-diagram{display:flex;flex-wrap:wrap;gap:1rem;list-style:decimal;padding:1rem 2rem}.ys-flow-diagram li{padding:.5rem;border:1px solid currentColor;border-radius:.5rem}' +
++const articleStyles = '.cms-editorial-copy .ys-layout-card{margin-block:clamp(1.5rem,4vw,3rem);padding:clamp(1.2rem,3vw,2rem);border:1px solid var(--journal-line,#e8ebed);border-radius:1.25rem;background:var(--journal-card,Canvas);color:var(--journal-ink,CanvasText)}.cms-editorial-copy .ys-tone-soft{background:var(--journal-soft,Canvas)}.cms-editorial-copy .ys-tone-plain{background:transparent}.cms-editorial-copy .ys-layout-card>.ys-article-block{margin-block:1rem;padding:0;border:0;border-radius:0;background:transparent}.cms-editorial-copy .ys-layout-card>.ys-article-block:first-child{margin-block-start:0}.cms-editorial-copy .ys-layout-card>.ys-article-block:last-child{margin-block-end:0}.cms-editorial-copy .ys-article-block{margin-block:clamp(1.5rem,4vw,3rem)}.cms-editorial-copy :is(.ys-block-callout,.ys-block-metric,.ys-block-beforeAfter,.ys-block-steps,.ys-block-chart){padding:clamp(1rem,3vw,1.8rem);border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:1.25rem;background:color-mix(in srgb,currentColor 4%,transparent)}.cms-editorial-copy .ys-block-metric h3{font-size:clamp(1.6rem,4vw,2.3rem)}[data-chart-controls] label{display:inline-grid;gap:.25rem;margin:.4rem;max-width:100%}[data-chart-controls] input{width:9rem;max-width:100%;padding:.45rem}[data-chart-controls] button{padding:.5rem .9rem}.ys-chart-row{display:grid;grid-template-columns:minmax(4rem,1fr) 3fr auto;gap:.6rem;align-items:center}.ys-chart-row meter{inline-size:100%;min-inline-size:0}@media(max-width:480px){.ys-chart-row{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) auto;gap:.45rem}}.ys-flow-diagram{display:flex;flex-wrap:wrap;gap:1rem;list-style:decimal;padding:1rem 2rem}.ys-flow-diagram li{padding:.5rem;border:1px solid currentColor;border-radius:.5rem}' +
+   '.cms-editorial-copy ol{padding-inline-start:1.45em}.cms-editorial-copy li+li{margin-block-start:.3em}' +
+@@ -556,2 +556,3 @@ function rewriteExisting(asset, data, page, head) {
+   }
++  if (journal && copy.structuredBody?.blocks?.some(block=>block.type==='chart')) rewriter.on('head',{element(element){element.append('<script defer src="/cms/article-interactions.js"></script>',publicHead);}});
+   if (!guide && (nonempty(copy.body) || journal && copy.structuredBody?.blocks?.length)) {
+@@ -651,3 +652,3 @@ function newDocument(data, page, disabled = false) {
+     (journal ? '<link rel="stylesheet" href="/journal/journal.css?v=journal-actions-1"><script type="module" src="/journal/journal.mjs?v=journal-actions-1"></script>' : '') +
+-    '<style>' + extraStyles + fullStyles + (journal ? articleStyles : '') + '</style><script defer src="/kaviyan-concept/appearance.js?v=mobile-ready-222"></script>' +
++    '<style>' + extraStyles + fullStyles + (journal ? articleStyles : '') + '</style>' + (journal ? '<script defer src="/cms/article-interactions.js"></script>' : '') + '<script defer src="/kaviyan-concept/appearance.js?v=mobile-ready-222"></script>' +
+     '</head><body class="cms-editorial-page"><a class="cms-editorial-skip" href="#cms-editorial-main">' + escape(ui[6]) + '</a>' +
+@@ -666,2 +667,52 @@ function newDocument(data, page, disabled = false) {
+ 
++const readingLabels = {
++ en:['Written by','Read time','min read'],fa:['نویسنده','زمان مطالعه','دقیقه مطالعه'],
++ es:['Escrito por','Tiempo de lectura','min de lectura'],de:['Geschrieben von','Lesezeit','Min. Lesezeit'],
++ ar:['بقلم','وقت القراءة','دقيقة قراءة'],'zh-cn':['作者','阅读时间','分钟阅读'],'zh-tw':['作者','閱讀時間','分鐘閱讀'],
++};
++function journalArticle(data,page) {
++ const copy=copyFor(data,page.lang,false), bodyLanguage=availableLanguages(data).includes(page.lang)?page.lang:'en';
++ const labels=readingLabels[page.lang]||readingLabels.en;
++ const source=[copy.title,copy.summary,copy.body,...(copy.structuredBody?.blocks||[]).flatMap(block=>[block.title,block.text,block.caption,block.alt])].filter(nonempty).join(' ');
++ const cjk=(source.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu)||[]).length;
++ const words=(source.replace(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu,' ').match(/[\p{L}\p{N}]+/gu)||[]).length;
++ const minutes=Math.max(1,Math.ceil(words/200+cjk/400));
++ const breadcrumb='<nav class="journal-breadcrumb" aria-label="Breadcrumb"><a href="'+escape(sectionPath(page))+'">'+escape(localUI[page.lang][1])+'</a>'+(Array.isArray(copy.tags)&&nonempty(copy.tags[0])?' <span aria-hidden="true">/</span> <span>'+escape(copy.tags[0])+'</span>':'')+'</nav>';
++ const byline='<div><div class="journal-byline"><div><img src="/sidefolio/dist/assets/yasin-sarveghad.webp" alt="" width="38" height="38" loading="lazy"><span><small>'+escape(labels[0])+'</small>Yasin Sarveghad</span></div><span><small>'+escape(labels[1])+'</small>'+minutes+' '+escape(labels[2])+'</span></div></div>';
++ const src=inlineImageSource(copy.cover,page);
++ const cover=src?'<figure class="journal-post-image"><div class="journal-cover"><img src="'+escape(src)+'" alt="'+escape(coverDescription(copy,true))+'" fetchpriority="high" decoding="async"></div></figure>':'';
++ const prose=editorialRichText(copy.body,{...page,lang:bodyLanguage})+renderArticleBlocks(copy.structuredBody,{origin:page.origin,lang:bodyLanguage})+actionMarkup(copy,page);
++ return '<article class="journal-post" lang="'+escape(languageTag(regions[bodyLanguage][0]))+'" dir="'+direction(bodyLanguage)+'"><header class="journal-post-intro">'+breadcrumb+'<h1>'+escape(copy.title||'')+'</h1>'+(nonempty(copy.summary)?'<p>'+escape(copy.summary)+'</p>':'')+byline+'</header>'+cover+'<div class="journal-prose"><div class="cms-editorial-copy">'+prose+galleryMarkup(copy.gallery,page)+'</div></div></article>';
++}
++
++// Compose CMS-created articles into the same trusted static shell used by the Journal.
++// Metadata and article content come exclusively from the new record, never the template.
++export function journalShell(template, data, page, related=[]) {
++ const fresh=newDocument(data,page);
++ const head=/<head>([\s\S]*?)<\/head>/.exec(fresh)?.[1];
++ const article=journalArticle(data,page);
++ if(!head||!/<article class="journal-post">/.test(template)||!/<footer class="ys-footer"/.test(template))return '';
++ const extras=[...template.matchAll(/<(?:link\s+rel="stylesheet"[^>]*|script\s+[^>]*src="[^"]+"[^>]*><\/script)>/g)].map(m=>m[0]).filter(x=>/\/(?:sidefolio\/dist\/fonts|concept-02\/(?:route-wave|shell-context|site-footer|cms-public)|kaviyan-concept\/portfolio-nav)/.test(x)).join('');
++ const tags=(Array.isArray(data.tags)?data.tags:[]).map(t=>String(t).trim().toLocaleLowerCase()).filter(Boolean);
++ const cards=related.filter(r=>r.kind==='articles'&&r.slug!==page.slug&&slugPattern.test(r.slug)&&r.data&&r.data.enabled!==false)
++  .map(r=>{const copy=copyFor(r.data,page.lang,true);if(page.lang!=='en'&&!nonempty(r.data.localizations?.[page.lang]?.title))return null;
++   const other=(Array.isArray(r.data.tags)?r.data.tags:[]).map(t=>String(t).trim().toLocaleLowerCase());
++   const score=tags.filter(t=>other.includes(t)).length;return score&&nonempty(copy.title)?{slug:r.slug,copy,score}:null;})
++  .filter(Boolean).sort((a,b)=>b.score-a.score||a.slug.localeCompare(b.slug)).slice(0,3);
++ const more=cards.length?'<section class="journal-section"><div class="journal-section-heading"><h2>'+escape(localUI[page.lang][7])+'</h2></div><div class="journal-grid">'+cards.map(({slug,copy})=>{const image=inlineImageSource(copy.cover,page);return '<article class="journal-card"><a href="'+escape(sectionPath(page)+slug+'/')+'">'+(image?'<img src="'+escape(image)+'" alt="'+escape(coverDescription(copy,true))+'" loading="lazy" decoding="async">':'')+'<div class="journal-card-copy"><h3>'+escape(copy.title)+'</h3>'+(nonempty(copy.summary)?'<p>'+escape(copy.summary)+'</p>':'')+'</div></a></article>';}).join('')+'</div></section>':'';
++ let result=template.replace(/<head>[\s\S]*?<\/head>/,()=>'<head>'+head+extras+'<style>.journal-prose .cms-editorial-copy{font:inherit;max-inline-size:none}.journal-prose .cms-editorial-copy a{text-decoration:underline;text-underline-offset:.18em}</style></head>');
++ result=result.replace(/<html\b[^>]*>/,'<html lang="'+escape(languageTag(page.market||regions[page.lang][0]))+'" dir="'+direction(page.lang)+'">');
++ result=result.replace(/<main id="journal-main"[^>]*>/,'<main id="journal-main" class="journal-main" lang="'+escape(languageTag(page.market||regions[page.lang][0]))+'" dir="'+direction(page.lang)+'">');
++ const bodyPattern=/<article class="journal-post">[\s\S]*?<\/article>[\s\S]*?<\/main>/;
++ if(!bodyPattern.test(result))return '';
++ result=result.replace(bodyPattern,()=>article+more+'</main>');
++ return result;
++}
++
++async function journalRelated(env,page) {
++ try {const {results}=await env.DB.prepare("SELECT kind, slug, data FROM cms_editorial_published WHERE kind = 'articles' AND data IS NOT NULL").all();
++  return results.flatMap(row=>{try{return [{...row,data:JSON.parse(row.data)}]}catch{return []}});
++ } catch {return []}
++}
++
+ async function sitemapResponse(request, env, origin) {
+@@ -731,2 +782,10 @@ export async function editorialResponse(request, env, url = new URL(request.url)
+     if (asset.status !== 404) return asset;
++    if (page.kind==='articles') {
++      const shellURL=new URL('/journal/start-with-the-process/',url);
++      const shell=await env.ASSETS.fetch(assetRequest(request,shellURL.href));
++      if (shell.ok && shell.headers.get('content-type')?.includes('text/html')) {
++        const markup=journalShell(await shell.text(),data,page,await journalRelated(env,page));
++        if(markup)return htmlResponse(markup,head);
++      }
++    }
+     return htmlResponse(newDocument(data, page), head);
+diff --git a/dashboard/tests/publishing-flow.test.mjs b/dashboard/tests/publishing-flow.test.mjs
+index 47260d0e..333073c6 100644
+--- a/dashboard/tests/publishing-flow.test.mjs
++++ b/dashboard/tests/publishing-flow.test.mjs
+@@ -12,3 +12,3 @@ test('authenticated admin drafts and publications reach public GET with privacy
+  const key='fixture-publish-key-0123456789-abcdefghijkl',setup='fixture-setup-code-0123456789-abcdefghijkl';
+- const publicEnv={DB:d1(p),CMS_PUBLISH_KEY:key,SITE_ORIGIN:'https://site.example',ASSETS:{async fetch(){return new Response(null,{status:404})}}};
++ const publicEnv={DB:d1(p),CMS_PUBLISH_KEY:key,SITE_ORIGIN:'https://site.example',ASSETS:{async fetch(req){return new URL(req.url).pathname==='/journal/start-with-the-process/'?new Response(fs.readFileSync(path.join(__dirname,'../journal/start-with-the-process/index.html'),'utf8'),{headers:{'content-type':'text/html'}}):new Response(null,{status:404})}}};
+  const env={DB:d1(a),ADMIN_AUTH_MODE:'standalone',ADMIN_SETUP_CODE:setup,CMS_PUBLISH_KEY:key,SITE_ORIGIN:'https://site.example',PORTFOLIO:{fetch:req=>publicWorker.fetch(req,publicEnv)},ASSETS:{async fetch(){return new Response(null,{status:404})}}};
+@@ -31,3 +31,3 @@ test('authenticated admin drafts and publications reach public GET with privacy
+  publicEnv.MEDIA={async get(key){return objects.get(key)},async head(key){return objects.get(key)},async put(key,data,options){if(objects.has(key))return null;const value={body:data,size:data.byteLength,httpEtag:'fixture',httpMetadata:options.httpMetadata,customMetadata:options.customMetadata};objects.set(key,value);return value}};
+- const url='/api/content/articles/structured-fixture';const data={title:'Synthetic article',body:'Legacy markdown',localizations:{fa:{title:'مقاله آزمایشی',body:'متن قدیمی',structuredBody:{version:1,blocks:[{id:'fa-image',type:'image',url:'/media/'+id,alt:'تصویر آزمایشی',caption:'نمونه'}]}}}};
++ const url='/api/content/articles/structured-fixture';const data={title:'Synthetic article',body:'Legacy markdown',localizations:{fa:{title:'مقاله آزمایشی',body:'متن قدیمی',structuredBody:{version:1,blocks:[{id:'fa-image',type:'image',url:'/media/'+id,alt:'تصویر آزمایشی',caption:'نمونه'},{id:'fa-intro',type:'text',text:'مقایسه',card:{id:'fa-card',preset:'comparison',tint:'soft'}},{id:'fa-chart',type:'chart',title:'زمان',text:'دستی: 12\nخودکار: 8',points:[{label:'دستی',value:12},{label:'خودکار',value:8}],card:{id:'fa-card',preset:'comparison',tint:'soft'}},{id:'fa-table',type:'table',text:'نام | زمان\nدستی | 12',card:{id:'fa-card',preset:'comparison',tint:'soft'}}]}}}};
+  assert.equal((await call(url,{method:'PUT',cookie,body:{revision:0,data}})).status,200);
+@@ -38,5 +38,5 @@ test('authenticated admin drafts and publications reach public GET with privacy
+  const image=await publicWorker.fetch(new Request('https://site.example/cms/media/'+id),publicEnv);assert.equal(image.status,200);assert.equal(image.headers.get('content-type'),'image/png');assert.deepEqual(new Uint8Array(await image.arrayBuffer()),bytes);
+- const listing=await (await publicGet()).json();const item=listing.items.find(x=>x.slug==='structured-fixture');assert.equal(item.data.localizations.fa.structuredBody,undefined,'collection keeps article body private to detail');const stored=JSON.parse(p.prepare("SELECT data FROM cms_editorial_published WHERE slug = ?").get('structured-fixture').data);assert.equal(stored.localizations.fa.structuredBody.blocks[0].url,'/cms/media/'+id);assert.equal(stored.localizations.fa.structuredBody.blocks[0].alt,'تصویر آزمایشی');assert.equal(stored.body,'Legacy markdown');
++ const listing=await (await publicGet()).json();const item=listing.items.find(x=>x.slug==='structured-fixture');assert.equal(item.data.localizations.fa.structuredBody,undefined,'collection keeps article body private to detail');const stored=JSON.parse(p.prepare("SELECT data FROM cms_editorial_published WHERE slug = ?").get('structured-fixture').data);assert.equal(stored.localizations.fa.structuredBody.blocks[0].url,'/cms/media/'+id);assert.equal(stored.localizations.fa.structuredBody.blocks[0].alt,'تصویر آزمایشی');assert.deepEqual(stored.localizations.fa.structuredBody.blocks[2].points,[{label:'دستی',value:12},{label:'خودکار',value:8}]);assert.equal(stored.localizations.fa.structuredBody.blocks[2].card.tint,'soft');assert.equal(stored.body,'Legacy markdown');
+  const original=await (await call(url,{cookie})).json();assert.equal(original.item.draft.localizations.fa.structuredBody.blocks[0].url,'/media/'+id);
+- const page=await publicWorker.fetch(new Request('https://site.example/fa-ir/journal/structured-fixture/'),publicEnv);assert.equal(page.status,200);const html=await page.text();assert.match(html,/تصویر آزمایشی/);assert.match(html,new RegExp('/cms/media/'+id));
++ const page=await publicWorker.fetch(new Request('https://site.example/fa-ir/journal/structured-fixture/'),publicEnv);assert.equal(page.status,200);const html=await page.text();assert.match(html,/تصویر آزمایشی/);assert.match(html,new RegExp('/cms/media/'+id));assert.match(html,/class="journal-post-intro"/);assert.match(html,/class="journal-byline"/);assert.match(html,/Yasin Sarveghad/);assert.match(html,/class="ys-footer"/);assert.match(html,/ys-layout-comparison ys-tone-soft/);assert.match(html,/data-ys-chart/);assert.doesNotMatch(html,/class="journal-post-image"/);
+ 
+diff --git a/dashboard/ui/admin.css b/dashboard/ui/admin.css
+index 6fb78398..9aea4984 100644
+--- a/dashboard/ui/admin.css
++++ b/dashboard/ui/admin.css
+@@ -924 +924,12 @@ input::file-selector-button {
+ .ys-chart-row{display:grid;grid-template-columns:minmax(4rem,1fr) 3fr auto;gap:.6rem;align-items:center}.ys-chart-row meter{inline-size:100%}.ys-flow-diagram{display:flex;flex-wrap:wrap;gap:1rem;list-style:decimal;padding:1rem 2rem}.ys-flow-diagram li{padding:.5rem;border:1px solid var(--line);border-radius:.5rem}
++
++/* Article authoring outline uses the dashboard's existing theme tokens. */
++.article-card-toolbar,.article-card-actions,.article-card-heading,.article-chart-row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
++.article-card-outline{display:grid;gap:.75rem;list-style:none;padding:0;margin:1rem 0}
++.article-card-outline-item{min-width:0;padding:.8rem;border:1px solid var(--line);border-radius:14px;background:var(--field)}
++.article-card-heading{justify-content:space-between}.article-card-outline-item .article-block{margin-top:.65rem}
++.article-card-outline-item summary{cursor:pointer;font-weight:600}.article-chart-row .field{flex:1 1 8rem;min-width:0}
++.preview-article-body .ys-layout-card{margin-block:1.5rem;padding:clamp(1.2rem,3vw,2rem);border:1px solid var(--line);border-radius:1.25rem;background:var(--field);color:var(--ink)}
++.preview-article-body .ys-tone-soft{background:var(--track)}.preview-article-body .ys-tone-plain{background:transparent}
++.preview-article-body .ys-layout-card>.ys-article-block{margin-block:1rem;padding:0;border:0;border-radius:0;background:transparent}
++.preview-article-body .ys-layout-card>.ys-article-block:first-child{margin-block-start:0}.preview-article-body .ys-layout-card>.ys-article-block:last-child{margin-block-end:0}
+diff --git a/dashboard/ui/admin.js b/dashboard/ui/admin.js
+index 22119d3a..38311b6f 100644
+--- a/dashboard/ui/admin.js
++++ b/dashboard/ui/admin.js
+@@ -4,3 +4,3 @@ import {mountSiteSettings} from './site-settings.js?v=1';
+ import {articleComposer, articleImageMarkdown, renderArticleMarkdown, articleBlockEditor} from './articles.js?v=3';
+-import {BLOCK_TYPES, renderArticleBlocks} from './article-blocks.js';
++import {BLOCK_TYPES, renderArticleBlocks, mountArticleCharts} from './article-blocks.js';
+ 
+@@ -1099,2 +1099,3 @@ function previewEditorial(copy, data, lang, articleCover) {
+     blocks.innerHTML=renderArticleBlocks(data.structuredBody,{origin:publicOrigin,previewMediaOrigin:location.origin,lang});
++    mountArticleCharts(blocks);
+     copy.append(blocks);
+diff --git a/dashboard/ui/article-blocks.js b/dashboard/ui/article-blocks.js
+index 2e5377ea..7e3245dd 100644
+--- a/dashboard/ui/article-blocks.js
++++ b/dashboard/ui/article-blocks.js
+@@ -11,2 +11,9 @@ export const BLOCK_TYPES = Object.freeze({
+ });
++// Presets compose existing block types; named tones use the existing Journal palette.
++export const CARD_PRESETS=Object.freeze({
++ guide:{label:'Guide',blocks:['text','steps','callout']},
++ comparison:{label:'Comparison',blocks:['text','chart','table']},
++ caseStudy:{label:'Case study',blocks:['text','beforeAfter','metric']},
++});
++export const CARD_TINTS=Object.freeze({plain:'Plain',paper:'Paper',soft:'Soft'});
+ export function cleanArticleBlocks(value) {
+@@ -14,3 +21,3 @@ export function cleanArticleBlocks(value) {
+  if(!value || value.version!==1 || !Array.isArray(value.blocks) || value.blocks.length>100) throw new Error('Invalid article blocks.');
+- const ids=new Set();
++ const ids=new Set(),closedCards=new Set(),cards=new Map();let lastCard="";
+  return {version:1,blocks:value.blocks.map(block=>{
+@@ -19,2 +26,13 @@ export function cleanArticleBlocks(value) {
+   for(const key of BLOCK_TYPES[block.type].fields) { const v=block[key]??'';if(typeof v!=='string'||v.length>(key==='text'?16000:2048)) throw new Error('Invalid article block field.');result[key]=v; }
++  const card=block.card;
++  if(card!==undefined){
++   if(!card||typeof card.id!=='string'||!/^[a-zA-Z0-9-]{1,80}$/.test(card.id)||!Object.hasOwn(CARD_PRESETS,card.preset)||!Object.hasOwn(CARD_TINTS,card.tint))throw new Error('Invalid article card.');
++   if(card.id!==lastCard){if(lastCard)closedCards.add(lastCard);if(closedCards.has(card.id))throw new Error('Article card blocks must be adjacent.');lastCard=card.id;}
++   const signature=card.preset+':'+card.tint;if(cards.has(card.id)&&cards.get(card.id)!==signature)throw new Error('Inconsistent article card.');cards.set(card.id,signature);
++   result.card={id:card.id,preset:card.preset,tint:card.tint};
++  }else if(lastCard){closedCards.add(lastCard);lastCard='';}
++  if(block.type==='chart' && block.points!==undefined) {
++   if(!Array.isArray(block.points)||block.points.length<1||block.points.length>12||block.points.some(p=>!p||typeof p.label!=='string'||!p.label.trim()||p.label.length>120||typeof p.value!=='number'||!Number.isFinite(p.value)||p.value<0||p.value>1e12)) throw new Error('Invalid chart points.');
++   result.points=block.points.map(p=>({label:p.label.trim(),value:p.value}));
++  }
+   return result;
+@@ -66,8 +84,34 @@ function table(text,origin,label){const rows=lines(text).map(line=>line.replace(
+ }
+-function chartVisual(text) {
+- const rows=lines(text).map(line=>line.replace(/^\||\|$/g,'').split('|').map(x=>x.trim())).slice(1)
+-  .filter(row=>!row.every(cell=>/^:?-{3,}:?$/.test(cell)));
+- if(!rows.length||rows.length>12||rows.some(row=>row.length!==2||!row[0]||!/^\d+(?:\.\d+)?$/.test(row[1])||Number(row[1])>1e12))return '';
+- const max=Math.max(...rows.map(row=>Number(row[1])));if(!max)return '';
+- return '<div class="ys-chart-visual" aria-hidden="true">'+rows.map(row=>'<div class="ys-chart-row"><span>'+escapeHTML(row[0])+'</span><meter min="0" max="'+max+'" value="'+Number(row[1])+'"></meter><span>'+escapeHTML(row[1])+'</span></div>').join('')+'</div>';
++// Accept older colon and table charts without changing the stored article.
++export function chartPoints(block) {
++ if(block.points?.length)return block.points;
++ const source=lines(block.text);let rows;
++ if(source.some(line=>line.includes('|'))) rows=source.slice(1).map(line=>line.replace(/^\||\|$/g,'').split('|').map(x=>x.trim())).filter(row=>!row.every(x=>/^:?-{3,}:?$/.test(x)));
++ else rows=source.map(line=>{const m=/^(.+?):\s*(\d+(?:\.\d+)?)\s*$/.exec(line);return m?[m[1].trim(),m[2]]:[]});
++ if(!rows.length||rows.length>12||rows.some(r=>r.length!==2||!r[0]||r[0].length>120||!/^\d+(?:\.\d+)?$/.test(r[1])||Number(r[1])>1e12))return [];
++ return rows.map(([label,value])=>({label,value:Number(value)}));
++}
++function chartVisual(block,lang) {
++ const points=chartPoints(block);if(!points.length)return '';
++ const max=Math.max(1,...points.map(p=>p.value));const fa=lang==='fa';
++ const rows=points.map(p=>'<div class="ys-chart-row"><span>'+escapeHTML(p.label)+'</span><meter min="0" max="'+max+'" value="'+p.value+'"></meter><span data-chart-value>'+p.value+'</span></div>').join('');
++ const inputs=points.map(p=>'<label><span>'+escapeHTML(p.label)+'</span> <input type="number" min="0" max="1000000000000" step="any" value="'+p.value+'"></label>').join('');
++ const data=points.map(p=>'<tr><th scope="row">'+escapeHTML(p.label)+'</th><td data-chart-cell>'+p.value+'</td></tr>').join('');
++ return '<div data-ys-chart><div class="ys-chart-visual" aria-hidden="true">'+rows+'</div><div class="cms-article-table" role="region" tabindex="0" aria-label="'+(fa?'داده‌های نمودار':'Chart data')+'"><table><thead><tr><th scope="col">'+(fa?'عنوان':'Label')+'</th><th scope="col">'+(fa?'مقدار':'Value')+'</th></tr></thead><tbody>'+data+'</tbody></table></div><div data-chart-controls hidden><p>'+(fa?'برای مقایسه، مقدارها را تغییر دهید؛ تغییرات فقط روی دستگاه شما هستند.':'Change values to compare; changes stay on your device.')+'</p>'+inputs+' <button type="button" data-chart-reset>'+(fa?'بازنشانی':'Reset')+'</button></div></div>';
++}
++// Self-contained so the same function runs in the dashboard and public page.
++export function mountArticleCharts(root) {
++ for(const chart of root.querySelectorAll('[data-ys-chart]')) {
++  if(chart.dataset.chartMounted)continue;chart.dataset.chartMounted='1';
++  const inputs=[...chart.querySelectorAll('input[type=number]')],meters=[...chart.querySelectorAll('meter')],values=[...chart.querySelectorAll('[data-chart-value]')],cells=[...chart.querySelectorAll('[data-chart-cell]')];
++  const controls=chart.querySelector('[data-chart-controls]');if(!controls||!inputs.length)continue;
++  const update=()=>{const nums=inputs.map(input=>input.value.trim()===''?NaN:Number(input.value));
++   inputs.forEach((input,i)=>input.setAttribute('aria-invalid',String(!Number.isFinite(nums[i])||nums[i]<0||nums[i]>1e12)));
++   if(nums.some(n=>!Number.isFinite(n)||n<0||n>1e12))return;
++   const max=Math.max(1,...nums);nums.forEach((n,i)=>{meters[i].max=max;meters[i].value=n;values[i].textContent=String(n);cells[i].textContent=String(n)});
++  };
++  for(const input of inputs)input.addEventListener('input',update);
++  chart.querySelector('[data-chart-reset]').addEventListener('click',()=>{for(const input of inputs)input.value=input.defaultValue;update()});
++  controls.hidden=false;
++ }
+ }
+@@ -84,3 +128,3 @@ export function renderArticleBlocks(value,{origin='https://helloyasin.com',previ
+  const ordered=(text,tag)=>'<'+tag+'>'+lines(text).map(line=>'<li>'+rt(line.replace(/^(?:[-*]|\d+[.)])\s*/,''))+'</li>').join('')+'</'+tag+'>';
+- return model.blocks.map(b=>{let body='';switch(b.type){
++ const rendered=model.blocks.map(b=>{let body='';switch(b.type){
+   case 'text': body=lines(b.text).map(line=>{const h=/^(#{2,3})\s+(.+)$/.exec(line);return h?'<h'+h[1].length+'>'+rt(h[2])+'</h'+h[1].length+'>':'<p>'+rt(line)+'</p>'}).join('');break;
+@@ -91,3 +135,3 @@ export function renderArticleBlocks(value,{origin='https://helloyasin.com',previ
+   case 'table':body=table(b.text,origin,lang==='fa'?'جدول':'Table');break;
+-  case 'chart':body='<figure>'+heading(b)+chartVisual(b.text)+table(b.text,origin,lang==='fa'?'داده‌های نمودار':'Chart data')+'</figure>';break;
++  case 'chart':body='<figure>'+heading(b)+(chartVisual(b,lang)||table(b.text,origin,lang==='fa'?'داده‌های نمودار':'Chart data'))+'</figure>';break;
+   case 'diagram':body=heading(b)+diagramVisual(b.text);break;
+@@ -102,3 +146,6 @@ export function renderArticleBlocks(value,{origin='https://helloyasin.com',previ
+  return '<div class="ys-article-block ys-block-'+escapeHTML(b.type)+'" id="block-'+escapeHTML(b.id)+'">'+body+'</div>';
+- }).join('\n');
++ });
++ let output='',active='';
++ for(let i=0;i<rendered.length;i++){const card=model.blocks[i].card;const id=card?.id||'';if(id!==active){if(active)output+='</section>';if(card)output+='<section class="ys-layout-card ys-layout-'+escapeHTML(card.preset)+' ys-tone-'+escapeHTML(card.tint)+'">';active=id;}output+=rendered[i]+'\n';}
++ if(active)output+='</section>';return output;
+ }
+diff --git a/dashboard/ui/articles.js b/dashboard/ui/articles.js
+index 6bd6ab81..aaaf7197 100644
+--- a/dashboard/ui/articles.js
++++ b/dashboard/ui/articles.js
+@@ -1 +1,2 @@
++import {CARD_PRESETS,CARD_TINTS,chartPoints} from './article-blocks.js';
+ const fence = String.fromCharCode(96).repeat(3);
+@@ -352,34 +353,49 @@ export function articleComposer(field, origin) {
+ 
+-// Isolated structured draft editor. The original Markdown remains untouched.
++// Structured cards reuse the existing block schema and leave Markdown intact.
+ export function articleBlockEditor(doc,registry,initial,onChange,lang='en') {
+- const wrapper=element(doc,'section','','article-block-editor');
+- wrapper.setAttribute('aria-label','Structured article blocks');
+- wrapper.lang=lang;wrapper.dir=['fa','ar'].includes(lang)?'rtl':'ltr';
+- wrapper.append(element(doc,'h3','Structured blocks (draft preview)'));
+- wrapper.append(element(doc,'p','Existing Markdown is preserved. Publishing depends on the connected site.'));
+- const controls=element(doc,'div');const picker=doc.createElement('select');picker.setAttribute('aria-label','Block type');
+- for(const [type,definition] of Object.entries(registry)){const option=element(doc,'option',definition.label);option.value=type;picker.append(option);}
+- const add=element(doc,'button','Add block','button button--quiet');add.type='button';controls.append(picker,add);wrapper.append(controls);
+- const list=element(doc,'div');wrapper.append(list);
++ const fa=lang==='fa',tr=(en,faText)=>fa?faText:en;
++ const wrapper=element(doc,'section','','article-block-editor');wrapper.lang=lang;wrapper.dir=['fa','ar'].includes(lang)?'rtl':'ltr';
++ wrapper.setAttribute('aria-label',tr('Article cards','کارت‌های مقاله'));
++ wrapper.append(element(doc,'h3',tr('Article cards','کارت‌های مقاله')),element(doc,'p',tr('Cards use existing article blocks. Existing Markdown stays unchanged.','کارت‌ها از بلوک‌های موجود استفاده می‌کنند. متن Markdown دست‌نخورده می‌ماند.')));
+  const data=initial?JSON.parse(JSON.stringify(initial)):{version:1,blocks:[]};
+  const save=()=>onChange(JSON.parse(JSON.stringify(data)));
+- function render(){
+-  list.replaceChildren();
+-  data.blocks.forEach((block,index)=>{
+-   const group=element(doc,'fieldset','','article-block');const legend=element(doc,'legend',`${index+1}. ${registry[block.type].label}`);group.append(legend);
+-   for(const key of registry[block.type].fields){
+-    const label=element(doc,'label','','field');label.append(element(doc,'span',key==='url'?'Image or link URL':key[0].toUpperCase()+key.slice(1)));
+-    const input=doc.createElement(key==='text'?'textarea':'input');input.value=block[key]||'';input.maxLength=key==='text'?16000:2048;
+-    input.addEventListener('input',()=>{block[key]=input.value;save()});label.append(input);group.append(label);
+-   }
+-   const actions=element(doc,'div');
+-   for(const [label,fn,disabled] of [
+-    ['Move up',()=>{[data.blocks[index-1],data.blocks[index]]=[data.blocks[index],data.blocks[index-1]]},index===0],
+-    ['Move down',()=>{[data.blocks[index+1],data.blocks[index]]=[data.blocks[index],data.blocks[index+1]]},index===data.blocks.length-1],
+-    ['Duplicate',()=>data.blocks.splice(index+1,0,{...block,id:crypto.randomUUID()}),data.blocks.length>=100],
+-    ['Remove',()=>data.blocks.splice(index,1),false],
+-   ]){const b=element(doc,'button',label,'button button--quiet');b.type='button';b.disabled=disabled;b.addEventListener('click',()=>{fn();save();render()});actions.append(b)}
+-   group.append(actions);list.append(group);
+-  });
++ const controls=element(doc,'div','','article-card-toolbar');
++ const presets=doc.createElement('select');presets.setAttribute('aria-label',tr('Card layout','طرح کارت'));
++ const presetNames={guide:tr('Guide','راهنما'),comparison:tr('Comparison','مقایسه'),caseStudy:tr('Case study','مطالعهٔ موردی')};
++ for(const [key,def] of Object.entries(CARD_PRESETS)){const option=element(doc,'option',presetNames[key]||def.label);option.value=key;presets.append(option)}
++ const addPreset=element(doc,'button',tr('Add card','افزودن کارت'),'button button--quiet');addPreset.type='button';
++ const picker=doc.createElement('select');picker.setAttribute('aria-label',tr('Block type','نوع بلوک'));
++ for(const [type,def] of Object.entries(registry)){const option=element(doc,'option',def.label);option.value=type;picker.append(option)}
++ const add=element(doc,'button',tr('Add block','افزودن بلوک'),'button button--quiet');add.type='button';controls.append(presets,addPreset,picker,add);wrapper.append(controls);
++ const list=element(doc,'ol','','article-card-outline');wrapper.append(list);
++ function groups(){const out=[];for(let i=0;i<data.blocks.length;){const start=i,id=data.blocks[i].card?.id;if(id){while(i<data.blocks.length&&data.blocks[i].card?.id===id)i++}else i++;out.push({start,end:i,card:data.blocks[start].card})}return out;}
++ function button(label,action,disabled=false){const b=element(doc,'button',label,'button button--quiet');b.type='button';b.disabled=disabled;b.addEventListener('click',action);return b;}
++ function chartInspector(block,group){
++  const holder=element(doc,'div','','article-chart-editor'),status=element(doc,'p','');status.setAttribute('role','status');
++  let rows=chartPoints(block).map(point=>({label:point.label,value:String(point.value)}));if(!rows.length)rows=[{label:'',value:''}];
++  const listRows=element(doc,'div');const apply=()=>{if(rows.length&&rows.every(r=>r.label.trim().length>0&&r.label.trim().length<=120&&r.value!==''&&Number.isFinite(Number(r.value))&&Number(r.value)>=0&&Number(r.value)<=1e12)){
++    block.points=rows.map(r=>({label:r.label.trim(),value:Number(r.value)}));block.text=block.points.map(p=>p.label+': '+p.value).join('\n');status.textContent='';save();
++   }else status.textContent=tr('Complete every label and use a non-negative number; incomplete edits are not saved.','برای ذخیره، همهٔ عنوان‌ها و عددهای نامنفی را کامل کنید.');};
++  function draw(){listRows.replaceChildren();rows.forEach((row,index)=>{const line=element(doc,'div','','article-chart-row');const label=element(doc,'label','','field');label.append(element(doc,'span',tr('Label','عنوان')+' '+(index+1)));const a=doc.createElement('input');a.value=row.label;a.maxLength=120;a.addEventListener('input',()=>{row.label=a.value;apply()});label.append(a);
++   const amount=element(doc,'label','','field');amount.append(element(doc,'span',tr('Value','مقدار')+' '+(index+1)));const n=doc.createElement('input');n.type='number';n.min='0';n.max='1000000000000';n.step='any';n.value=row.value;n.addEventListener('input',()=>{row.value=n.value;apply()});amount.append(n);
++   line.append(label,amount,button(tr('Remove row','حذف ردیف'),()=>{rows.splice(index,1);if(!rows.length){delete block.points;block.text='';save()}else apply();draw()}));listRows.append(line)});}
++  draw();holder.append(element(doc,'p',tr('Chart values (up to 12). Readers may change a local copy.','مقادیر نمودار (حداکثر ۱۲ ردیف). تغییر خواننده فقط محلی است.')),listRows,button(tr('Add row','افزودن ردیف'),()=>{if(rows.length<12){rows.push({label:'',value:''});draw();apply()}}),status);group.append(holder);
+  }
++ function render(){list.replaceChildren();const cards=groups();cards.forEach((card,cardIndex)=>{
++  const section=element(doc,'li','','article-card-outline-item');const title=card.card?(presetNames[card.card.preset]||card.card.preset):tr('Single block','بلوک مستقل');
++  const heading=element(doc,'div','','article-card-heading');heading.append(element(doc,'strong',`${cardIndex+1}. ${title}`));
++  const actions=element(doc,'div','','article-card-actions');
++  for(const [label,delta,disabled] of [[tr('Move card up','انتقال کارت به بالا'),-1,cardIndex===0],[tr('Move card down','انتقال کارت به پایین'),1,cardIndex===cards.length-1]])actions.append(button(label,()=>{const pieces=cards.map(c=>data.blocks.slice(c.start,c.end));[pieces[cardIndex],pieces[cardIndex+delta]]=[pieces[cardIndex+delta],pieces[cardIndex]];data.blocks=pieces.flat();save();render()},disabled));
++  actions.append(button(tr('Duplicate card','تکثیر کارت'),()=>{const copy=JSON.parse(JSON.stringify(data.blocks.slice(card.start,card.end)));const newCard=crypto.randomUUID();for(const b of copy){b.id=crypto.randomUUID();if(b.card)b.card.id=newCard}data.blocks.splice(card.end,0,...copy);save();render()},data.blocks.length+(card.end-card.start)>100));
++  actions.append(button(tr('Remove card','حذف کارت'),()=>{data.blocks.splice(card.start,card.end-card.start);save();render()}));heading.append(actions);section.append(heading);
++  if(card.card){const tone=element(doc,'label','','field');tone.append(element(doc,'span',tr('Card tone','رنگ کارت')));const select=doc.createElement('select');for(const [key,label] of Object.entries(CARD_TINTS)){const opt=element(doc,'option',fa?({plain:'بدون رنگ',paper:'کاغذی',soft:'ملایم'}[key]):label);opt.value=key;select.append(opt)}select.value=card.card.tint;select.addEventListener('change',()=>{for(let i=card.start;i<card.end;i++)data.blocks[i].card.tint=select.value;save()});tone.append(select);section.append(tone);}
++  for(let index=card.start;index<card.end;index++){const block=data.blocks[index],details=doc.createElement('details');details.className='article-block';const summary=element(doc,'summary',registry[block.type]?.label||block.type);details.append(summary);
++   for(const key of registry[block.type].fields){const label=element(doc,'label','','field');label.append(element(doc,'span',key==='url'?tr('Image or link URL','نشانی تصویر یا پیوند'):key==='text'&&block.type==='chart'?tr('Chart text (legacy)','متن قبلی نمودار'):key[0].toUpperCase()+key.slice(1)));const input=doc.createElement(key==='text'?'textarea':'input');input.value=(block.type==='chart'&&key==='text'&&block.points?.length)?block.points.map(p=>p.label+': '+p.value).join('\n'):(block[key]||'');input.maxLength=key==='text'?16000:2048;input.addEventListener('input',()=>{block[key]=input.value;if(block.type==='chart'&&key==='text')delete block.points;save()});if(block.type==='chart'&&key==='text')input.addEventListener('change',render);label.append(input);details.append(label)}
++   if(block.type==='chart')chartInspector(block,details);
++   const blockActions=element(doc,'div','','article-card-actions');for(const [label,delta,disabled] of [[tr('Move block up','انتقال بلوک به بالا'),-1,index===card.start],[tr('Move block down','انتقال بلوک به پایین'),1,index===card.end-1]])blockActions.append(button(label,()=>{[data.blocks[index],data.blocks[index+delta]]=[data.blocks[index+delta],data.blocks[index]];save();render()},disabled));
++   blockActions.append(button(tr('Duplicate block','تکثیر بلوک'),()=>{const clone=JSON.parse(JSON.stringify(block));clone.id=crypto.randomUUID();data.blocks.splice(index+1,0,clone);save();render()},data.blocks.length>=100));
++   blockActions.append(button(tr('Remove block','حذف بلوک'),()=>{data.blocks.splice(index,1);save();render()}));details.append(blockActions);section.append(details);
++  }list.append(section);
++ });}
++ addPreset.addEventListener('click',()=>{const preset=CARD_PRESETS[presets.value];if(!preset||data.blocks.length+preset.blocks.length>100)return;const id=crypto.randomUUID();for(const type of preset.blocks)data.blocks.push({id:crypto.randomUUID(),type,card:{id,preset:presets.value,tint:'paper'}});save();render()});
+  add.addEventListener('click',()=>{if(data.blocks.length>=100)return;data.blocks.push({id:crypto.randomUUID(),type:picker.value});save();render()});
+diff --git a/staging-overlay/build-journal-release.mjs b/staging-overlay/build-journal-release.mjs
+new file mode 100644
+index 00000000..8b224882
+--- /dev/null
++++ b/staging-overlay/build-journal-release.mjs
+@@ -0,0 +1,32 @@
++import {createRequire} from 'node:module';
++import {createHash} from 'node:crypto';
++import {copyFile, mkdir, readFile} from 'node:fs/promises';
++import {join, resolve} from 'node:path';
++const require = createRequire(import.meta.url);
++const {build} = require('../dashboard/node_modules/esbuild');
++const [sourceDir, outputDir] = process.argv.slice(2);
++if (!sourceDir || !outputDir) throw Error('Pass the private baseline directory and a fresh output directory.');
++const root = resolve(new URL('..',import.meta.url).pathname);
++const hashes = {
++  public:'b14e36f8e2f40937f0bf175a95f073c686166a19a6b209399bc72875f17be740',
++  admin:'76301f1be923a00acfff91f0312ba9c0e7f1a1a520f4477db16ddf890ec8a8e8',
++};
++const editorFiles = {};
++for (const file of ['admin.js','admin.css','articles.js','article-blocks.js']) {
++  editorFiles[file] = await readFile(join(root,'dashboard/ui',file),'utf8');
++}
++for (const name of ['public','admin']) {
++  const source = join(sourceDir,name+'-current.mjs');
++  const hash = createHash('sha256').update(await readFile(source)).digest('hex');
++  if (hash !== hashes[name]) throw Error('Unexpected live baseline module hash for '+name);
++}
++await mkdir(outputDir,{recursive:false,mode:0o700});
++for (const name of ['public','admin']) {
++  const dest = join(outputDir,name);
++  await mkdir(dest,{mode:0o700});
++  await copyFile(join(sourceDir,name+'-current.mjs'),join(dest,'baseline.mjs'));
++  const imports = name === 'public'
++    ? "import worker from '../cms-worker/index.mjs';import {journalPatch} from './journal-patch.mjs';export default journalPatch(original,worker);"
++    : "import worker from '../dashboard/worker/index.mjs';import {journalAdminPatch} from './journal-admin-patch.mjs';export default journalAdminPatch(original,worker,"+JSON.stringify(editorFiles)+");";
++  await build({stdin:{contents:"import original from './baseline.mjs';"+imports,resolveDir:join(root,'staging-overlay')},outfile:join(dest,'worker.mjs'),bundle:true,external:['./baseline.mjs','node:*'],format:'esm',platform:'browser',conditions:['workerd','worker','browser'],logLevel:'silent'});
++}
+diff --git a/staging-overlay/journal-admin-patch.mjs b/staging-overlay/journal-admin-patch.mjs
+new file mode 100644
+index 00000000..d3ff2a9e
+--- /dev/null
++++ b/staging-overlay/journal-admin-patch.mjs
+@@ -0,0 +1,29 @@
++const adminOrigin = 'https://admin.helloyasin.com';
++const siteOrigin = 'https://helloyasin.com';
++const allowedEditorFiles = new Set(['admin.js', 'admin.css', 'articles.js', 'article-blocks.js']);
++
++// Article writes use the same admin entry point and session validation as before.
++// The existing Worker still serves the editor shell and every unrelated route.
++export function journalAdminPatch(original, articleWorker, editorFiles) {
++  return {...original, async fetch(request, env, context) {
++    const url = new URL(request.url);
++    if (url.origin !== adminOrigin) return original.fetch(request, env, context);
++    if (/^\/api\/content\/articles\//.test(url.pathname) && env.SITE_ORIGIN === siteOrigin) {
++      return articleWorker.fetch(request, {
++        ...env, STUDIO_ROLE: 'admin', STUDIO_PUBLIC_ORIGIN: siteOrigin,
++        STUDIO_STRUCTURED_RELEASE: 'production',
++      }, context);
++    }
++    const prefix = '/__studio/assets/';
++    const file = url.pathname.startsWith(prefix) && url.pathname.slice(prefix.length);
++    if (request.method === 'GET' && allowedEditorFiles.has(file) && Object.hasOwn(editorFiles, file)) {
++      const baseline = await original.fetch(request, env, context);
++      if (!baseline.ok) return baseline;
++      const headers = new Headers(baseline.headers);
++      for (const name of ['etag', 'content-length', 'content-encoding', 'last-modified']) headers.delete(name);
++      headers.set('cache-control','private, no-store');
++      return new Response(editorFiles[file], {status:baseline.status, headers});
++    }
++    return original.fetch(request, env, context);
++  }};
++}
+diff --git a/staging-overlay/journal-patch.mjs b/staging-overlay/journal-patch.mjs
+new file mode 100644
+index 00000000..1835884b
+--- /dev/null
++++ b/staging-overlay/journal-patch.mjs
+@@ -0,0 +1,20 @@
++// Narrow public-only overlay: keep the currently deployed handler and every
++// non-Journal request, binding and non-fetch handler delegated unchanged.
++import {editorialResponse,matchEditorialPath} from '../cms-worker/editorial.mjs';
++import {articlePublication} from './studio.mjs';
++import {mountArticleCharts} from '../dashboard/ui/article-blocks.js';
++export function journalPatch(original, publication) {
++ return {...original,async fetch(request,env,ctx){
++  const url=new URL(request.url);
++  if(url.pathname==='/cms/article-interactions.js' && request.method==='GET')
++   return new Response('('+mountArticleCharts.toString()+')(document);',{headers:{'content-type':'text/javascript; charset=utf-8','cache-control':'public, max-age=300','x-content-type-options':'nosniff'}});
++  if(publication && url.pathname==='/cms/content' && request.method==='PUT' && await articlePublication(request))
++   return publication.fetch(request,env,ctx);
++  const page=matchEditorialPath(url.pathname);
++  if(page?.kind==='articles' && (request.method==='GET'||request.method==='HEAD')) {
++   const response=await editorialResponse(request,env,url);
++   if(response)return response;
++  }
++  return original.fetch(request,env,ctx);
++ }};
++}
+diff --git a/staging-overlay/journal-patch.test.mjs b/staging-overlay/journal-patch.test.mjs
+new file mode 100644
+index 00000000..a08c4728
+--- /dev/null
++++ b/staging-overlay/journal-patch.test.mjs
+@@ -0,0 +1,22 @@
++import {test} from 'node:test';import assert from 'node:assert/strict';
++import {readFileSync} from 'node:fs';import {journalPatch} from './journal-patch.mjs';
++const template=readFileSync(new URL('../journal/start-with-the-process/index.html',import.meta.url),'utf8');
++const record={title:'Fixture',body:'Sample',tags:['AI'],structuredBody:{version:1,blocks:[{id:'c',type:'chart',title:'Comparison',text:'Manual: 12\nAI: 8'}]}};
++const env={SITE_ORIGIN:'https://helloyasin.com',ASSETS:{async fetch(req){return new URL(req.url).pathname==='/journal/start-with-the-process/'?new Response(template,{headers:{'content-type':'text/html'}}):new Response(null,{status:404})}},DB:{prepare(){return {bind(_kind,slug){return {first:async()=>slug==='fixture'?{data:JSON.stringify(record)}:null}},all:async()=>({results:[]})}}}};
++test('only published Journal pages and chart script are intercepted',async()=>{
++ const calls=[];const scheduled=()=>{};const base={scheduled,async fetch(req){calls.push(new URL(req.url).pathname);return new Response('baseline')}};const patch=journalPatch(base);
++ assert.equal(patch.scheduled,scheduled);
++ for(const [path,method] of [['/en-us/','GET'],['/en-us/services/','GET'],['/cms/content','GET'],['/cms/content','PUT'],['/journal/unknown/','GET']]){const res=await patch.fetch(new Request('https://helloyasin.com'+path,{method}),env,{});assert.equal(await res.text(),'baseline');}
++ assert.deepEqual(calls,['/en-us/','/en-us/services/','/cms/content','/cms/content','/journal/unknown/']);
++ const html=await (await patch.fetch(new Request('https://helloyasin.com/journal/fixture/'),env,{})).text();assert.match(html,/<footer class="ys-footer"/);assert.match(html,/data-ys-chart/);assert.doesNotMatch(html,/Start with the process\./);
++ const script=await patch.fetch(new Request('https://helloyasin.com/cms/article-interactions.js'),env,{});assert.match(script.headers.get('content-type'),/javascript/);assert.match(await script.text(),/mountArticleCharts/);
++});
++
++test('article writes use the coordinated publication validator; other writes stay on the live handler',async()=>{
++ const seen=[];
++ const worker=journalPatch({fetch(){seen.push('live');return new Response('live')}},{async fetch(req){seen.push((await req.json()).kind);return new Response('studio')}});
++ for(const kind of ['articles','services']){
++  await worker.fetch(new Request('https://helloyasin.com/cms/content',{method:'PUT',body:JSON.stringify({kind})}),env,{});
++ }
++ assert.deepEqual(seen,['articles','live']);
++});
+diff --git a/staging-overlay/journal-release.test.mjs b/staging-overlay/journal-release.test.mjs
+new file mode 100644
+index 00000000..eb8d295c
+--- /dev/null
++++ b/staging-overlay/journal-release.test.mjs
+@@ -0,0 +1,37 @@
++import {test} from 'node:test';import assert from 'node:assert/strict';import {DatabaseSync} from 'node:sqlite';import {readFileSync,mkdtempSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';import {timingSafeEqual} from 'node:crypto';import {pathToFileURL} from 'node:url';import {execFileSync} from 'node:child_process';import {BLOCK_TYPES} from '../dashboard/ui/article-blocks.js';
++if(!crypto.subtle.timingSafeEqual)Object.defineProperty(crypto.subtle,'timingSafeEqual',{value:(a,b)=>timingSafeEqual(Buffer.from(a),Buffer.from(b))});
++function d1(db){return {prepare(sql){const s=db.prepare(sql);function b(args){return {bind(...v){return b(v)},async first(){return s.get(...args)??null},async all(){return {results:s.all(...args)}},async run(){return {meta:{changes:Number(s.run(...args).changes)}}}}}return b([])},async batch(q){db.exec('BEGIN');try{const out=[];for(const s of q)out.push(await s.run());db.exec('COMMIT');return out}catch(e){db.exec('ROLLBACK');throw e}}}}
++function schema(db,dir,files){for(const f of files)db.exec(readFileSync(new URL('../'+dir+'/'+f,import.meta.url),'utf8'))}
++test('production-origin panel candidate preserves both exact baselines and publishes 15 synthetic blocks with cards and chart points',async t=>{
++ const tmp=mkdtempSync(join(tmpdir(),'ys-journal-prod-'));t.after(()=>rmSync(tmp,{recursive:true,force:true}));const dest=join(tmp,'release');
++ const baselineDir=process.env.YS_PRIVATE_BASELINES;if(!baselineDir)throw Error('YS_PRIVATE_BASELINES is required');
++ execFileSync(process.execPath,['staging-overlay/build-journal-release.mjs',baselineDir,dest],{stdio:'pipe'});
++ const load=async(path)=>(await import(pathToFileURL(path).href)).default;
++ const admin=await load(join(dest,'admin','worker.mjs')),pub=await load(join(dest,'public','worker.mjs')),liveAdmin=await load(join(dest,'admin','baseline.mjs')),livePublic=await load(join(dest,'public','baseline.mjs'));
++ const a=new DatabaseSync(':memory:'),p=new DatabaseSync(':memory:');t.after(()=>{a.close();p.close()});schema(a,'dashboard/drizzle',['0000_admin_auth.sql','0001_admin_content.sql','0002_admin_editorial.sql']);schema(p,'cms-worker/drizzle',['0000_published.sql','0001_editorial.sql','0002_operations.sql']);const site='https://helloyasin.com',base='https://admin.helloyasin.com',key='fixture-publish-key-0123456789-abcdefghijkl',setup='fixture-setup-code-0123456789-abcdefghijkl';const legacy=readFileSync('journal/start-with-the-process/index.html','utf8');const assets={async fetch(req){const path=new URL(req.url).pathname;if(path==='/journal/start-with-the-process/')return new Response(legacy,{headers:{'content-type':'text/html'}});if(['/en-us/','/en-us/services/','/fa-ir/services/','/journal/'].includes(path))return new Response('Unchanged asset '+path,{headers:{'content-type':'text/html'}});return new Response(null,{status:404})}};
++ const publicEnv={DB:d1(p),CMS_PUBLISH_KEY:key,SITE_ORIGIN:site,ASSETS:assets};const env={DB:d1(a),ADMIN_AUTH_MODE:'standalone',ADMIN_SETUP_CODE:setup,CMS_PUBLISH_KEY:key,SITE_ORIGIN:site,PORTFOLIO:{fetch:req=>pub.fetch(req,publicEnv,{})},ASSETS:assets};
++ const call=(path,{method='GET',body,cookie}={})=>admin.fetch(new Request(base+path,{method,headers:{...(body?{origin:base,'content-type':'application/json'}:{}),...(cookie?{cookie}:{})},...(body?{body:JSON.stringify(body)}:{})}),env,{});
++ assert.equal((await call('/api/content/articles/panel-fixture')).status,401);const shell=await call('/__studio/');assert.equal(shell.status,200);assert.match(await shell.text(),/__studio\/assets\/admin\.js/);
++ const login=await call('/api/setup',{method:'POST',body:{email:'fixture@example.test',password:'Synthetic-password-123!',setupCode:setup}});assert.equal(login.status,200,await login.clone().text());const cookie=login.headers.get('set-cookie').split(';')[0];const orig=await liveAdmin.fetch(new Request(base+'/api/content',{headers:{cookie}}),env,{});const oldData=await orig.json();const listing=await call('/api/content',{cookie});const newData=await listing.json();assert.deepEqual(newData,oldData,'original admin catalog preserved');
++ for(const file of ['admin.js','admin.css','articles.js','article-blocks.js']) {
++  const req=new Request(base+'/__studio/assets/'+file);const originalResponse=await liveAdmin.fetch(req,env,{});
++  assert.equal(originalResponse.status,200,file);
++  assert.equal(await originalResponse.text(),execFileSync('git',['show','dbbcaed3:dashboard/ui/'+file],{encoding:'utf8'}),'Live embedded source drift: '+file);
++  assert.equal(await (await call('/__studio/assets/'+file)).text(),readFileSync('dashboard/ui/'+file,'utf8'));
++ }
++ for(const path of ['/en-us/','/en-us/services/','/fa-ir/services/','/journal/','/journal/start-with-the-process/','/cms/content']){
++  const request=new Request(site+path);const old=await livePublic.fetch(request,publicEnv,{}),next=await pub.fetch(request,publicEnv,{});
++  assert.equal(next.status,old.status,path);assert.deepEqual([...next.headers],[...old.headers],path);assert.equal(await next.text(),await old.text(),path);
++ }
++ for(const path of ['/api/session','/api/content','/api/health']){
++  const request=new Request(base+path,{headers:{cookie}});const old=await liveAdmin.fetch(request,env,{}),next=await call(path,{cookie});
++  assert.equal(next.status,old.status,path);assert.deepEqual(await next.json(),await old.json(),path);
++ }
++ const noKey=await pub.fetch(new Request(site+'/cms/content',{method:'PUT',body:JSON.stringify({kind:'articles'})}),publicEnv,{});
++ assert.equal(noKey.status,401,'article publishing still requires the CMS binding secret');
++ const blocks=Object.entries(BLOCK_TYPES).map(([type,def])=>({id:'fa-'+type,type,...Object.fromEntries(def.fields.map(f=>[f,f==='url'?(type==='image'?'https://images.example.test/sample.png':'/contact/'):f==='alt'?'تصویر نمونه':f==='title'?'عنوان نمونه':'متن نمونه']))}));const chart=blocks.find(x=>x.type==='chart');chart.card={id:'comparison',preset:'comparison',tint:'soft'};chart.points=[{label:'دستی',value:12},{label:'خودکار',value:8}];const data={title:'Synthetic article',body:'Legacy',localizations:{fa:{title:'مقاله نمونه',structuredBody:{version:1,blocks}}}};
++ const url='/api/content/articles/panel-fixture';const save=await call(url,{method:'PUT',cookie,body:{revision:0,data}});assert.equal(save.status,200,await save.clone().text());const editedList=await (await call('/api/content',{cookie})).json();assert.equal(editedList.items.find(x=>x.slug==='panel-fixture').draft.localizations.fa.structuredBody.blocks.length,15);assert.equal((await call(url)).status,401);assert.equal((await pub.fetch(new Request(site+'/fa-ir/journal/panel-fixture/'),publicEnv,{})).status,404);
++ const publish=await call(url+'/publish',{method:'POST',cookie,body:{revision:1}});assert.equal(publish.status,200,await publish.clone().text());const page=await pub.fetch(new Request(site+'/fa-ir/journal/panel-fixture/'),publicEnv,{});assert.equal(page.status,200);const html=await page.text();assert.match(html,/مقاله نمونه/);assert.match(html,/ys-layout-comparison ys-tone-soft/);assert.match(html,/data-ys-chart/);assert.match(html,/journal-byline/);assert.match(html,/images\.example\.test\/sample\.png/);for(const type of Object.keys(BLOCK_TYPES))assert.ok(html.includes('id="block-fa-'+type+'"'),type);
++ const collection=await (await pub.fetch(new Request(site+'/cms/content'),publicEnv,{})).json();const article=collection.items.find(x=>x.slug==='panel-fixture');assert.ok(article);assert.equal(article.data.localizations.fa.structuredBody,undefined);
++ const unpublish=await call(url+'/unpublish',{method:'POST',cookie,body:{revision:2}});assert.equal(unpublish.status,200);assert.equal((await pub.fetch(new Request(site+'/fa-ir/journal/panel-fixture/'),publicEnv,{})).status,404);assert.equal(typeof pub.scheduled,'function');
++});
+diff --git a/staging-overlay/studio.mjs b/staging-overlay/studio.mjs
+index a4f10060..868faa49 100644
+--- a/staging-overlay/studio.mjs
++++ b/staging-overlay/studio.mjs
+@@ -1 +1,2 @@
++import {mountArticleCharts} from '../dashboard/ui/article-blocks.js';
+ import {matchEditorialPath} from '../cms-worker/editorial.mjs';
+@@ -13,3 +14,3 @@ function enabled(request, env) {
+ // Inspect only bounded publication bodies before deciding which existing handler owns them.
+-async function articlePublication(request) {
++export async function articlePublication(request) {
+   const limit=768*1024;
+@@ -55,2 +56,3 @@ export function studioPublicOverlay(original,studio) {
+     const url=new URL(request.url), path=url.pathname;
++    if (path==='/cms/article-interactions.js' && request.method==='GET') return new Response('('+mountArticleCharts.toString()+')(document);',{headers:{'content-type':'text/javascript; charset=utf-8','cache-control':'public, max-age=300','x-content-type-options':'nosniff'}});
+     if (env.STUDIO_OVERLAY==='staging' && path.startsWith('/cms/media/')) return studio.fetch(request,env,ctx);
+diff --git a/tests/article-blocks.cjs b/tests/article-blocks.cjs
+index a0c63551..805efe1b 100644
+--- a/tests/article-blocks.cjs
++++ b/tests/article-blocks.cjs
+@@ -14 +14,23 @@ test('simple flow is an ordered list and complex or unsafe source remains inert'
+ });
++
++test('legacy colon values and structured points render safely with accessible controls',async()=>{
++ const {renderArticleBlocks,cleanArticleBlocks}=await shared;
++ const render=block=>renderArticleBlocks({version:1,blocks:[{id:'chart',type:'chart',title:'Pilot',text:'',...block}]});
++ const html=render({text:'Manual baseline: 12\nAI-assisted pilot, including review: 8'});
++ assert.match(html,/value="12"/);assert.match(html,/value="8"/);assert.match(html,/<table>/);assert.match(html,/data-chart-controls hidden/);
++ assert.match(render({points:[{label:'<unsafe>',value:5}]}),/&lt;unsafe&gt;/);
++ assert.throws(()=>cleanArticleBlocks({version:1,blocks:[{id:'a',type:'chart',points:[{label:'x',value:-1}]}]}));
++ assert.doesNotMatch(render({text:'Manual: 12\nBad: <script>'}),/<script>|data-ys-chart/);
++});
++test('card model groups approved presets and rejects unsafe or inconsistent metadata',async()=>{
++ const {cleanArticleBlocks,renderArticleBlocks,CARD_PRESETS}=await shared;
++ assert.deepEqual(Object.keys(CARD_PRESETS),['guide','comparison','caseStudy']);
++ const card={id:'card-1',preset:'comparison',tint:'soft'};
++ const blocks=[{id:'a',type:'text',text:'Intro',card},{id:'b',type:'chart',title:'Chart',text:'A: 12\nB: 8',card},{id:'c',type:'table',text:'Item | Value\nA | 12',card}];
++ const clean=cleanArticleBlocks({version:1,blocks});assert.deepEqual(clean.blocks[0].card,card);
++ const html=renderArticleBlocks(clean);assert.match(html,/<section class="ys-layout-card ys-layout-comparison ys-tone-soft">/);assert.match(html,/data-ys-chart/);assert.equal((html.match(/ys-layout-card/g)||[]).length,1);
++ assert.throws(()=>cleanArticleBlocks({version:1,blocks:[{...blocks[0],card:{...card,tint:'red;script'}}]}));
++ assert.throws(()=>cleanArticleBlocks({version:1,blocks:[blocks[0],{id:'x',type:'text',text:'outside'},blocks[1]]}));
++ assert.throws(()=>cleanArticleBlocks({version:1,blocks:[blocks[0],{...blocks[1],card:{...card,tint:'plain'}}]}));
++ const old=renderArticleBlocks({version:1,blocks:[{id:'old',type:'text',text:'Legacy'}]});assert.doesNotMatch(old,/ys-layout-card/);assert.match(old,/Legacy/);
++});
+diff --git a/tests/article-card-editor.test.mjs b/tests/article-card-editor.test.mjs
+new file mode 100644
+index 00000000..19856538
+--- /dev/null
++++ b/tests/article-card-editor.test.mjs
+@@ -0,0 +1,21 @@
++import {test} from 'node:test';import assert from 'node:assert/strict';
++import {articleBlockEditor} from '../dashboard/ui/articles.js';import {BLOCK_TYPES,cleanArticleBlocks,renderArticleBlocks} from '../dashboard/ui/article-blocks.js';
++let parseHTML;try{({parseHTML}=await import('../../ys-dom/node_modules/linkedom/worker.js'))}catch{}
++test('card authoring, reorder, tones and chart data update the shared model',{skip:!parseHTML},()=>{
++ const {document,Event}=parseHTML('<html><body></body></html>');const create=document.createElement.bind(document);
++ // linkedom does not implement HTMLSelectElement.value as a writable property.
++ document.createElement=(tag,...rest)=>{const el=create(tag,...rest);if(tag==='select')Object.defineProperty(el,'value',{value:'guide',writable:true,configurable:true});return el};
++ let state;const view=articleBlockEditor(document,BLOCK_TYPES,{version:1,blocks:[]},x=>{state=x},'en');document.body.append(view);
++ const click=name=>{const b=[...view.querySelectorAll('button')].find(x=>x.textContent===name&&!x.disabled);assert.ok(b,name);b.dispatchEvent(new Event('click'))};
++ view.querySelector('select[aria-label="Card layout"]').value='comparison';click('Add card');assert.deepEqual(state.blocks.map(x=>x.type),['text','chart','table']);
++ assert.equal(new Set(state.blocks.map(x=>x.card.id)).size,1);cleanArticleBlocks(state);
++ const chart=view.querySelector('.article-chart-editor');const fields=[...chart.querySelectorAll('input')];assert.equal(fields.length,2);
++ fields[0].value='Manual';fields[0].dispatchEvent(new Event('input'));fields[1].value='12';fields[1].dispatchEvent(new Event('input'));assert.deepEqual(state.blocks[1].points,[{label:'Manual',value:12}]);
++ click('Add row');const more=[...view.querySelectorAll('.article-chart-editor input')];more[2].value='AI';more[2].dispatchEvent(new Event('input'));more[3].value='8';more[3].dispatchEvent(new Event('input'));
++ assert.deepEqual(state.blocks[1].points,[{label:'Manual',value:12},{label:'AI',value:8}]);more[3].value='-1';more[3].dispatchEvent(new Event('input'));assert.equal(state.blocks[1].points[1].value,8,'invalid input does not overwrite valid chart');more[3].value='8';more[3].dispatchEvent(new Event('input'));assert.match(renderArticleBlocks(state),/ys-layout-comparison/);
++ const tint=[...view.querySelectorAll('select')].find(s=>s.parentElement?.textContent.includes('Card tone'));tint.value='soft';tint.dispatchEvent(new Event('change'));assert.ok(state.blocks.every(x=>x.card.tint==='soft'));
++ click('Duplicate card');assert.equal(state.blocks.length,6);assert.notEqual(state.blocks[0].card.id,state.blocks[3].card.id);assert.notEqual(state.blocks[0].id,state.blocks[3].id);cleanArticleBlocks(state);
++ click('Move card down');assert.equal(state.blocks.length,6);cleanArticleBlocks(state);click('Remove card');assert.equal(state.blocks.length,3);cleanArticleBlocks(state);
++ view.querySelector('select[aria-label="Card layout"]').value='guide';click('Add card');assert.deepEqual(state.blocks.slice(3).map(x=>x.type),['text','steps','callout']);view.querySelector('select[aria-label="Card layout"]').value='caseStudy';click('Add card');assert.deepEqual(state.blocks.slice(6).map(x=>x.type),['text','beforeAfter','metric']);cleanArticleBlocks(state);
++ const fa=articleBlockEditor(document,BLOCK_TYPES,{version:1,blocks:[]},()=>{},'fa');assert.equal(fa.dir,'rtl');assert.match(fa.textContent,/افزودن کارت/);
++});
+diff --git a/tests/editorial-cms.cjs b/tests/editorial-cms.cjs
+index 5833d78d..c8d62de5 100644
+--- a/tests/editorial-cms.cjs
++++ b/tests/editorial-cms.cjs
+@@ -185 +185,23 @@ test('editorial image alternatives localize without copying filenames or overrid
+ });
++
++test('new published article uses trusted Journal shell and only relevant published localized cards',async()=>{
++ const {readFileSync}=require('node:fs');const {journalShell,matchEditorialPath}=await modulePromise;
++ const template=readFileSync(require('node:path').join(__dirname,'../journal/start-with-the-process/index.html'),'utf8');
++ const record={...live,title:'Pilot $& test',tags:['automation'],localizations:{fa:{title:'یادداشت فارسی',summary:'خلاصه',body:'متن'}}};
++ const page={...matchEditorialPath('/fa-ir/journal/pilot/'),origin:'https://helloyasin.com'};
++ const rows=[{kind:'articles',slug:'pilot',data:record},{kind:'articles',slug:'related',data:{...record,localizations:{fa:{title:'مقاله مرتبط'}},tags:['automation']}},{kind:'articles',slug:'draft',data:null},{kind:'articles',slug:'disabled',data:{...record,enabled:false}},{kind:'articles',slug:'english-only',data:{title:'English only',tags:['automation']}},{kind:'articles',slug:'unrelated',data:{...record,tags:['other']}}];
++ const html=journalShell(template,record,page,rows);
++ assert.match(html,/<footer class="ys-footer"/);assert.match(html,/portfolio-nav\.js/);assert.match(html,/<h1>یادداشت فارسی<\/h1>/);
++ assert.match(html,/href="\/fa-ir\/journal\/related\/"/);assert.doesNotMatch(html,/journal\/(?:draft|disabled|english-only|unrelated|start-with-the-process)\//);
++ assert.match(html,/rel="canonical" href="https:\/\/helloyasin\.com\/fa-ir\/journal\/pilot\/"/);assert.equal((html.match(/<h1(?:\s|>)/g)||[]).length,1);
++ const en=journalShell(template,record,{...matchEditorialPath('/journal/pilot/'),origin:'https://helloyasin.com'},[]);assert.match(en,/<h1>Pilot \$&amp; test<\/h1>/);assert.doesNotMatch(en,/journal-section/);
++});
++
++test('public request renders published CMS article inside legacy shell without revealing drafts',async()=>{
++ const {editorialResponse}=await modulePromise;const {readFileSync}=require('node:fs');const template=readFileSync(require('node:path').join(__dirname,'../journal/start-with-the-process/index.html'),'utf8');
++ const published={...live,title:'Public fixture',tags:['AI'],structuredBody:{version:1,blocks:[{id:'x',type:'chart',title:'Example',text:'Manual: 12\nAI: 8'}]}};
++ const env={SITE_ORIGIN:'https://helloyasin.com',DB:{prepare(){return {bind(kind,slug){return {first:async()=>slug==='public-fixture'?{data:JSON.stringify(published)}:null}},all:async()=>({results:[{kind:'articles',slug:'public-fixture',data:JSON.stringify(published)},{kind:'articles',slug:'private-draft',data:null}]})}}},ASSETS:{fetch:async req=>new URL(req.url).pathname==='/journal/start-with-the-process/'?new Response(template,{headers:{'content-type':'text/html'}}):new Response(null,{status:404})}};
++ const response=await editorialResponse(new Request('https://helloyasin.com/journal/public-fixture/'),env);const html=await response.text();
++ assert.match(html,/<h1>Public fixture<\/h1>/);assert.match(html,/<footer class="ys-footer"/);assert.match(html,/data-ys-chart/);assert.doesNotMatch(html,/private-draft|Start with the process\./);
++ assert.equal(await editorialResponse(new Request('https://helloyasin.com/journal/private-draft/'),env),null);
++});
+diff --git a/tests/journal-shell-dom.py b/tests/journal-shell-dom.py
+new file mode 100644
+index 00000000..ef9b36d5
+--- /dev/null
++++ b/tests/journal-shell-dom.py
+@@ -0,0 +1,32 @@
++# Offline DOM shape checks against the three checked-in legacy article shells.
++from html.parser import HTMLParser
++from pathlib import Path
++import json, subprocess
++root=Path(__file__).resolve().parent.parent
++class Shape(HTMLParser):
++ def __init__(self): super().__init__(); self.stack=[]; self.found=set(); self.images=[]; self.title_count=0
++ def handle_starttag(self,tag,attrs):
++  attrs=dict(attrs); classes=attrs.get('class','').split()
++  for name in ('journal-post','journal-post-intro','journal-breadcrumb','journal-byline','journal-post-image','journal-cover','journal-prose','ys-footer'):
++   if name in classes: self.found.add(name)
++  if tag=='h1': self.title_count+=1
++  if tag=='img': self.images.append(attrs)
++  if tag not in ('img','meta','link','input','br','hr','source','area','wbr','embed','param','track','base','col'): self.stack.append(tag)
++ def handle_endtag(self,tag):
++  if tag in self.stack:
++   while self.stack:
++    if self.stack.pop()==tag:break
++script='''import {journalShell,matchEditorialPath} from './cms-worker/editorial.mjs';import {readFileSync} from 'node:fs';const t=readFileSync('journal/start-with-the-process/index.html','utf8');const data={title:'Fixture',summary:'Summary',body:'## Body\\nContent',cover:'/journal/assets/ai-human-review.webp',coverAlt:'Two hands',tags:['AI'],localizations:{fa:{title:'نمونه',summary:'خلاصه',body:'## متن'}}};const p={...matchEditorialPath('/journal/fixture/'),origin:'https://helloyasin.com'};console.log(JSON.stringify({en:journalShell(t,data,p,[]),fa:journalShell(t,data,{...matchEditorialPath('/fa-ir/journal/fixture/'),origin:p.origin},[]),noCover:journalShell(t,{...data,cover:''},p,[])}));'''
++output=subprocess.run(['node','--input-type=module','-e',script],cwd=root,text=True,capture_output=True,check=True)
++fixture=json.loads(output.stdout)
++required={'journal-post','journal-post-intro','journal-breadcrumb','journal-byline','journal-post-image','journal-cover','journal-prose','ys-footer'}
++for slug in ('start-with-the-process','connect-with-intention','make-the-next-step-clear'):
++ x=Shape();x.feed((root/'journal'/slug/'index.html').read_text());assert required<=x.found,(slug,required-x.found);assert x.title_count==1
++for lang in ('en','fa'):
++ x=Shape();x.feed(fixture[lang]);assert required<=x.found,(lang,required-x.found);assert x.title_count==1
++ assert any(i.get('src')=='/sidefolio/dist/assets/yasin-sarveghad.webp' for i in x.images)
++ assert any(i.get('src')=='/journal/assets/ai-human-review.webp' and i.get('alt')=='Two hands' for i in x.images)
++ assert 'Yasin Sarveghad' in fixture[lang] and ('زمان مطالعه' if lang=='fa' else 'Read time') in fixture[lang]
++x=Shape();x.feed(fixture['noCover']);assert 'journal-post-image' not in x.found and not any('ai-human-review' in i.get('src','') for i in x.images)
++assert 'dir="rtl"' in fixture['fa']
++print('PASS: three legacy shell structures, English/Persian fixture, author/cover and no-cover fallback')
