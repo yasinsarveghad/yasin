@@ -1,3 +1,5 @@
+import {validatePlanPrices} from './service-prices.mjs';
+import {cleanArticleBlocks} from './article-blocks.mjs';
 import {siteSettingsRoute} from './site-settings.mjs';
 import {editorialResponse} from './editorial.mjs';
 import {growthRoute} from './growth.mjs';
@@ -10,7 +12,7 @@ const kinds = new Set(['products', 'services', 'pages', ...editorialKinds]);
 const reserved = new Set(['product', 'request', 'checkout', 'index', 'admin']);
 const editorialReserved = new Set(['all-posts', 'topics', 'fa', 'assets', 'fonts']);
 const locales = ['fa', 'es', 'de', 'ar', 'zh-cn', 'zh-tw'];
-const editorialBodyPaths = ['$.body', ...locales.map(locale => `$.localizations."${locale}".body`)].map(path => `'${path}'`).join(',');
+const editorialBodyPaths = ['$.body','$.structuredBody', ...locales.flatMap(locale => [`$.localizations."${locale}".body`,`$.localizations."${locale}".structuredBody`])].map(path => `'${path}'`).join(',');
 const slugPattern = /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/;
 const mediaPattern = /^([a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})\.(webp|png|jpg|gif|avif)$/;
 const imageFormats = {webp:'image/webp', png:'image/png', jpg:'image/jpeg', gif:'image/gif', avif:'image/avif'};
@@ -171,8 +173,10 @@ function cleanData(input, kind) {
   }
   if (input.enabled !== undefined && typeof input.enabled !== 'boolean') throw new RequestError('Invalid publication visibility.');
   data.price = price;
+  if (kind === 'services' && input.planPrices != null) data.planPrices=validatePlanPrices(input.planPrices,RequestError);
   data.enabled = input.enabled !== false;
   data.cover = cleanImage(input.cover);
+  if (kind === 'articles' && input.byline) data.byline = cleanText(input.byline, 120);
   const gallery = input.gallery ?? [];
   if (!Array.isArray(gallery) || gallery.length > 8) throw new RequestError('Invalid content list.');
   const images = gallery.map(cleanImage);
@@ -193,6 +197,10 @@ function cleanData(input, kind) {
     data.tags = tags(input.tags);
     data.actionUrl = cleanAction(input.actionUrl);
   }
+  if (kind === 'articles' && input.structuredBody != null) {
+    try { data.structuredBody = cleanArticleBlocks(input.structuredBody); } catch { throw new RequestError('Invalid article blocks.'); }
+    for (const block of data.structuredBody.blocks) if (block.type === 'image') block.url = cleanImage(block.url);
+  }
   data.localizations = {};
   if (input.localizations != null && !record(input.localizations)) throw new RequestError('Invalid translated content.');
   for (const locale of locales) {
@@ -201,6 +209,14 @@ function cleanData(input, kind) {
     if (!record(localized)) throw new RequestError('Invalid translated content.');
     const sections = translatedFields.map(field => [field, cleanText(localized[field], textLimits[field])]);
     const translation = Object.fromEntries(sections.filter(([, value]) => value));
+    if (kind === 'articles') {
+      if (localized.byline) translation.byline = cleanText(localized.byline, 120);
+      if (localized.cover) translation.cover = cleanImage(localized.cover);
+    }
+    if (kind === 'articles' && localized.structuredBody != null) {
+      try { translation.structuredBody = cleanArticleBlocks(localized.structuredBody); } catch { throw new RequestError('Invalid article blocks.'); }
+      for (const block of translation.structuredBody.blocks) if (block.type === 'image') block.url = cleanImage(block.url);
+    }
     const localizedGalleryAlt = cleanGalleryAlt(localized.galleryAlt, slots);
     if (localizedGalleryAlt?.some(alt => alt !== null)) translation.galleryAlt = localizedGalleryAlt;
     const extra = included(localized.includes);

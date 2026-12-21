@@ -1,3 +1,4 @@
+import {CARD_PRESETS,CARD_TINTS,chartPoints} from './article-blocks.js';
 const fence = String.fromCharCode(96).repeat(3);
 const securityCharacters = /[\s<>"'\\\u0000-\u001f]/u;
 const uploadPath = /^\/(?:media|cms\/media)\/[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\.(?:webp|png|jpg|gif|avif)$/i;
@@ -348,4 +349,55 @@ export function articleComposer(field, origin) {
   updateCount();
   composer.append(tools,insert,field,feedback,count,hint);
   return composer;
+}
+
+// Structured cards reuse the existing block schema and leave Markdown intact.
+export function articleBlockEditor(doc,registry,initial,onChange,lang='en') {
+ const fa=lang==='fa',tr=(en,faText)=>fa?faText:en;
+ const wrapper=element(doc,'section','','article-block-editor');wrapper.lang=lang;wrapper.dir=['fa','ar'].includes(lang)?'rtl':'ltr';
+ wrapper.setAttribute('aria-label',tr('Article cards','کارت‌های مقاله'));
+ wrapper.append(element(doc,'h3',tr('Article cards','کارت‌های مقاله')),element(doc,'p',tr('Cards use existing article blocks. Existing Markdown stays unchanged.','کارت‌ها از بلوک‌های موجود استفاده می‌کنند. متن Markdown دست‌نخورده می‌ماند.')));
+ const data=initial?JSON.parse(JSON.stringify(initial)):{version:1,blocks:[]};
+ const save=()=>onChange(JSON.parse(JSON.stringify(data)));
+ const controls=element(doc,'div','','article-card-toolbar');
+ const presets=doc.createElement('select');presets.setAttribute('aria-label',tr('Card layout','طرح کارت'));
+ const presetNames={guide:tr('Guide','راهنما'),comparison:tr('Comparison','مقایسه'),caseStudy:tr('Case study','مطالعهٔ موردی')};
+ for(const [key,def] of Object.entries(CARD_PRESETS)){const option=element(doc,'option',presetNames[key]||def.label);option.value=key;presets.append(option)}
+ const addPreset=element(doc,'button',tr('Add card','افزودن کارت'),'button button--quiet');addPreset.type='button';
+ const picker=doc.createElement('select');picker.setAttribute('aria-label',tr('Block type','نوع بلوک'));
+ for(const [type,def] of Object.entries(registry)){const option=element(doc,'option',def.label);option.value=type;picker.append(option)}
+ const add=element(doc,'button',tr('Add block','افزودن بلوک'),'button button--quiet');add.type='button';controls.append(presets,addPreset,picker,add);wrapper.append(controls);
+ const list=element(doc,'ol','','article-card-outline');wrapper.append(list);
+ function groups(){const out=[];for(let i=0;i<data.blocks.length;){const start=i,id=data.blocks[i].card?.id;if(id){while(i<data.blocks.length&&data.blocks[i].card?.id===id)i++}else i++;out.push({start,end:i,card:data.blocks[start].card})}return out;}
+ function button(label,action,disabled=false){const b=element(doc,'button',label,'button button--quiet');b.type='button';b.disabled=disabled;b.addEventListener('click',action);return b;}
+ function chartInspector(block,group){
+  const holder=element(doc,'div','','article-chart-editor'),status=element(doc,'p','');status.setAttribute('role','status');
+  let rows=chartPoints(block).map(point=>({label:point.label,value:String(point.value)}));if(!rows.length)rows=[{label:'',value:''}];
+  const listRows=element(doc,'div');const apply=()=>{if(rows.length&&rows.every(r=>r.label.trim().length>0&&r.label.trim().length<=120&&r.value!==''&&Number.isFinite(Number(r.value))&&Number(r.value)>=0&&Number(r.value)<=1e12)){
+    block.points=rows.map(r=>({label:r.label.trim(),value:Number(r.value)}));block.text=block.points.map(p=>p.label+': '+p.value).join('\n');status.textContent='';save();
+   }else status.textContent=tr('Complete every label and use a non-negative number; incomplete edits are not saved.','برای ذخیره، همهٔ عنوان‌ها و عددهای نامنفی را کامل کنید.');};
+  function draw(){listRows.replaceChildren();rows.forEach((row,index)=>{const line=element(doc,'div','','article-chart-row');const label=element(doc,'label','','field');label.append(element(doc,'span',tr('Label','عنوان')+' '+(index+1)));const a=doc.createElement('input');a.value=row.label;a.maxLength=120;a.addEventListener('input',()=>{row.label=a.value;apply()});label.append(a);
+   const amount=element(doc,'label','','field');amount.append(element(doc,'span',tr('Value','مقدار')+' '+(index+1)));const n=doc.createElement('input');n.type='number';n.min='0';n.max='1000000000000';n.step='any';n.value=row.value;n.addEventListener('input',()=>{row.value=n.value;apply()});amount.append(n);
+   line.append(label,amount,button(tr('Remove row','حذف ردیف'),()=>{rows.splice(index,1);if(!rows.length){delete block.points;block.text='';save()}else apply();draw()}));listRows.append(line)});}
+  draw();holder.append(element(doc,'p',tr('Chart values (up to 12). Readers may change a local copy.','مقادیر نمودار (حداکثر ۱۲ ردیف). تغییر خواننده فقط محلی است.')),listRows,button(tr('Add row','افزودن ردیف'),()=>{if(rows.length<12){rows.push({label:'',value:''});draw();apply()}}),status);group.append(holder);
+ }
+ function render(){list.replaceChildren();const cards=groups();cards.forEach((card,cardIndex)=>{
+  const section=element(doc,'li','','article-card-outline-item');const title=card.card?(presetNames[card.card.preset]||card.card.preset):tr('Single block','بلوک مستقل');
+  const heading=element(doc,'div','','article-card-heading');heading.append(element(doc,'strong',`${cardIndex+1}. ${title}`));
+  const actions=element(doc,'div','','article-card-actions');
+  for(const [label,delta,disabled] of [[tr('Move card up','انتقال کارت به بالا'),-1,cardIndex===0],[tr('Move card down','انتقال کارت به پایین'),1,cardIndex===cards.length-1]])actions.append(button(label,()=>{const pieces=cards.map(c=>data.blocks.slice(c.start,c.end));[pieces[cardIndex],pieces[cardIndex+delta]]=[pieces[cardIndex+delta],pieces[cardIndex]];data.blocks=pieces.flat();save();render()},disabled));
+  actions.append(button(tr('Duplicate card','تکثیر کارت'),()=>{const copy=JSON.parse(JSON.stringify(data.blocks.slice(card.start,card.end)));const newCard=crypto.randomUUID();for(const b of copy){b.id=crypto.randomUUID();if(b.card)b.card.id=newCard}data.blocks.splice(card.end,0,...copy);save();render()},data.blocks.length+(card.end-card.start)>100));
+  actions.append(button(tr('Remove card','حذف کارت'),()=>{data.blocks.splice(card.start,card.end-card.start);save();render()}));heading.append(actions);section.append(heading);
+  if(card.card){const tone=element(doc,'label','','field');tone.append(element(doc,'span',tr('Card tone','رنگ کارت')));const select=doc.createElement('select');for(const [key,label] of Object.entries(CARD_TINTS)){const opt=element(doc,'option',fa?({plain:'بدون رنگ',paper:'کاغذی',soft:'ملایم'}[key]):label);opt.value=key;select.append(opt)}select.value=card.card.tint;select.addEventListener('change',()=>{for(let i=card.start;i<card.end;i++)data.blocks[i].card.tint=select.value;save()});tone.append(select);section.append(tone);}
+  for(let index=card.start;index<card.end;index++){const block=data.blocks[index],details=doc.createElement('details');details.className='article-block';const summary=element(doc,'summary',registry[block.type]?.label||block.type);details.append(summary);
+   for(const key of registry[block.type].fields){const label=element(doc,'label','','field');label.append(element(doc,'span',key==='url'?tr('Image or link URL','نشانی تصویر یا پیوند'):key==='text'&&block.type==='chart'?tr('Chart text (legacy)','متن قبلی نمودار'):key[0].toUpperCase()+key.slice(1)));const input=doc.createElement(key==='text'?'textarea':'input');input.value=(block.type==='chart'&&key==='text'&&block.points?.length)?block.points.map(p=>p.label+': '+p.value).join('\n'):(block[key]||'');input.maxLength=key==='text'?16000:2048;input.addEventListener('input',()=>{block[key]=input.value;if(block.type==='chart'&&key==='text')delete block.points;save()});if(block.type==='chart'&&key==='text')input.addEventListener('change',render);label.append(input);details.append(label)}
+   if(block.type==='chart')chartInspector(block,details);
+   const blockActions=element(doc,'div','','article-card-actions');for(const [label,delta,disabled] of [[tr('Move block up','انتقال بلوک به بالا'),-1,index===card.start],[tr('Move block down','انتقال بلوک به پایین'),1,index===card.end-1]])blockActions.append(button(label,()=>{[data.blocks[index],data.blocks[index+delta]]=[data.blocks[index+delta],data.blocks[index]];save();render()},disabled));
+   blockActions.append(button(tr('Duplicate block','تکثیر بلوک'),()=>{const clone=JSON.parse(JSON.stringify(block));clone.id=crypto.randomUUID();data.blocks.splice(index+1,0,clone);save();render()},data.blocks.length>=100));
+   blockActions.append(button(tr('Remove block','حذف بلوک'),()=>{data.blocks.splice(index,1);save();render()}));details.append(blockActions);section.append(details);
+  }list.append(section);
+ });}
+ addPreset.addEventListener('click',()=>{const preset=CARD_PRESETS[presets.value];if(!preset||data.blocks.length+preset.blocks.length>100)return;const id=crypto.randomUUID();for(const type of preset.blocks)data.blocks.push({id:crypto.randomUUID(),type,card:{id,preset:presets.value,tint:'paper'}});save();render()});
+ add.addEventListener('click',()=>{if(data.blocks.length>=100)return;data.blocks.push({id:crypto.randomUUID(),type:picker.value});save();render()});
+ render();return wrapper;
 }

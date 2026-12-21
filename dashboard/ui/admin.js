@@ -1,5 +1,8 @@
+import priceSeed from './service-price-seed.mjs';
+import {servicePriceEditor} from './service-price-editor.mjs';
 import {mountSiteSettings} from './site-settings.js?v=1';
-import {articleComposer, articleImageMarkdown, renderArticleMarkdown} from './articles.js?v=3';
+import {articleComposer, articleImageMarkdown, renderArticleMarkdown, articleBlockEditor} from './articles.js?v=3';
+import {BLOCK_TYPES, renderArticleBlocks, mountArticleCharts} from './article-blocks.js';
 
 const $ = id => document.getElementById(id);
 const hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
@@ -20,7 +23,7 @@ const fieldLimits = {title:160,summary:600,body:16000,cover:2048,coverAlt:240,ca
 const reservedSlugs = new Set(['product','request','checkout','index','admin']);
 const mediaTypes = ['image/avif','image/gif','image/jpeg','image/png','image/webp'];
 const statusLabels = {published:'Published', drafted:'Published · Draft', draft:'Draft', existing:'Site content', changed:'Site content · Draft', publishing:'Publish pending', withdrawing:'Unpublish pending'};
-const state = {mode:null, ownerEmail:'', screen:'overview', kind:'products', items:null, media:null, editor:null, epoch:0, contentLoad:0, mediaLoad:0, publicationAvailable:true};
+const state = {mode:null, ownerEmail:'', screen:'overview', kind:'products', items:null, media:null, editor:null, epoch:0, contentLoad:0, mediaLoad:0, structuredPublicationAvailable:false, publicationAvailable:true};
 const publicOrigin = new URL($('view-site').href).origin;
 const editorialMenu = $('editorial-menu');
 const siteSettings = mountSiteSettings({social:$('site-social-form'),kai:$('kai-settings-form'),request,confirmChange});
@@ -530,10 +533,11 @@ async function refreshContent({quiet = false} = {}) {
   const epoch = state.epoch;
   const load = ++state.contentLoad;
   try {
-    const {items,publicationAvailable} = await request('/content');
+    const {items,publicationAvailable,structuredPublicationAvailable} = await request('/content');
     if (state.epoch !== epoch || load !== state.contentLoad) return false;
     if (!Array.isArray(items)) throw new ApiError('The content list could not be read.');
     state.publicationAvailable = publicationAvailable !== false;
+    state.structuredPublicationAvailable = structuredPublicationAvailable === true;
     state.items = items.filter(item => hasOwn(kinds,item.kind) && typeof item.slug === 'string');
     if (state.screen === 'overview') paintOverview();
     if (state.screen === 'catalog') paintCatalog();
@@ -566,6 +570,9 @@ function blankFields(data = {}, kind = state.kind) {
     for (const key of [...editorialText,'date','actionUrl']) copy[key] = typeof data[key] === 'string' ? data[key] : '';
     copy.tags = Array.isArray(data.tags) ? [...data.tags] : [];
   }
+  if (kind === 'services' && data.planPrices && typeof data.planPrices === 'object') copy.planPrices=JSON.parse(JSON.stringify(data.planPrices));
+  if (kind === 'articles' && data.byline) copy.byline = data.byline;
+  if (kind === 'articles' && data.structuredBody) copy.structuredBody = JSON.parse(JSON.stringify(data.structuredBody));
   copy.enabled = data.enabled !== false;
   copy.price = typeof data.price === 'number' ? data.price : null;
   if (typeof data.coverDecorative === 'boolean') copy.coverDecorative = data.coverDecorative;
@@ -577,10 +584,10 @@ function blankFields(data = {}, kind = state.kind) {
     const translation = data.localizations?.[locale];
     if (!translation || typeof translation !== 'object') continue;
     const allowed = editorial
-      ? [...textFields.filter(key => key !== 'planNotes'),...editorialText,'tags','galleryAlt']
+      ? [...textFields.filter(key => key !== 'planNotes'),...editorialText,'tags','galleryAlt',...(kind === 'articles' ? ['structuredBody','cover','byline'] : [])]
       : [...textFields,'includes','galleryAlt'];
     const fields = Object.fromEntries(allowed.filter(key => hasOwn(translation,key))
-      .map(key => [key,Array.isArray(translation[key]) ? [...translation[key]] : translation[key]]));
+      .map(key => [key,translation[key] && typeof translation[key] === 'object' ? JSON.parse(JSON.stringify(translation[key])) : translation[key]]));
     if (Object.keys(fields).length) copy.localizations[locale] = fields;
   }
   return copy;
@@ -625,7 +632,7 @@ function paintEditorActions() {
   save.disabled = blocked || Boolean(pending) || Boolean(record && !editor.dirty);
   $('editor-back').disabled = editor.busy;
   const actions = [
-    ['editor-publish',Boolean(record) && pending !== 'unpublish', !state.publicationAvailable || editor.dirty || !record?.draft || entryStatus(record) === 'published'],
+    ['editor-publish',Boolean(record) && pending !== 'unpublish', !state.publicationAvailable || editor.dirty || !record?.draft || entryStatus(record) === 'published' || state.kind === 'articles' && !state.structuredPublicationAvailable && [editor.data,...Object.values(editor.data.localizations)].some(copy => copy.structuredBody?.blocks?.length)],
     ['editor-unpublish',Boolean(record?.published) && pending !== 'publish', !state.publicationAvailable || editor.dirty],
     ['editor-restore',Boolean(record?.published && record?.draft && !identical(record.draft,record.published)) && !pending, editor.dirty],
     ['editor-delete',Boolean(record?.draft && !record?.base && !record?.published) && !pending, editor.dirty],
@@ -770,6 +777,7 @@ function fieldsForTab() {
   const originalProduct = product && state.editor.record?.base;
   if (tab === 'media') {
     return [
+      ...(article && !english ? [field('cover','Translated cover image URL',{...local,help:'Leave blank to use the original cover.'})] : []),
       ...(english ? [
         field('cover',page ? 'Social sharing image URL' : 'Cover image URL',{help:'Use an uploaded image, a site-relative path, or an https URL.'}),
         ...(page ? [] : [field('gallery','Gallery image URLs',{type:'textarea',lines:true,help:'One image URL or site-relative path per line. Up to 8 images.'})]),
@@ -791,6 +799,7 @@ function fieldsForTab() {
       field('actionLabel',article ? 'Button text' : 'Action label',{...local,help:article ? 'Optional action shown after the article.' : ''}),
       ...(english ? [field('actionUrl',article ? 'Button destination' : 'Action destination',{help:'Use a site-relative path starting with / or an HTTPS URL.'})] : []),
     ];
+    if (state.kind === 'services') return english ? [servicePriceEditor(document,state.editor,priceSeed,updateDirty),field('planNotes','Plan notes',{type:'textarea',max:3000})] : [field('planNotes','Plan notes',{...local,type:'textarea',max:3000})];
     return [
       ...(english ? [field('price','Price in USD',{type:'number',help:originalProduct ? 'Clear the amount to use the original catalog price. Enter 0 for “Free”.' : 'Clear the amount for “By quote”. Enter 0 for “Free”.'})] : []),
       field('planNotes','Plan notes',{...local,type:'textarea',max:3000}),
@@ -804,10 +813,15 @@ function fieldsForTab() {
     help:editorial && !article ? 'Use blank lines between paragraphs, # for headings, and - or 1. for lists.' : ''});
   return [
     field('title','Title',{...local,required:english,max:160}),
+    ...(article ? [field('byline','Author display name',{...local,max:120,help:'Use the author’s name in this language.'})] : []),
     ...(english ? [field('slug','Slug',{required:true,max:64,help:'The stable URL identifier. Use lowercase letters, digits and hyphens.'})] : []),
     ...(product ? [productCategoryField(state.editor)] : []),
     field('summary','Summary',{...local,type:'textarea',max:600,help:article ? 'A short introduction for the Journal and article header.' : ''}),
     article ? articleComposer(body,publicOrigin) : body,
+    ...(article ? [articleBlockEditor(document,BLOCK_TYPES,(english ? state.editor.data : state.editor.data.localizations[lang])?.structuredBody,value => {
+      const target=english ? state.editor.data : (state.editor.data.localizations[lang] ??= {});
+      target.structuredBody=value;updateDirty();paintPreview();
+    },lang)] : []),
     ...(page || editorial ? [] : [field('includes','What’s included',{...local,type:'textarea',lines:true,help:'One item per line.'})]),
     ...(english && !product && !page && !editorial ? [field('category','Category',{max:72})] : []),
     ...(english && !page && !editorial && !originalProduct ? [field('platform','Platform',{max:48})] : []),
@@ -981,7 +995,7 @@ function editField(event) {
     if (input.type === 'checkbox') value = input.checked;
     if (input.type === 'number') value = input.value === '' ? null : input.valueAsNumber;
     if (key === 'gallery') updateGallery(editor,value);
-    else if (key === 'cover') updateCover(editor,value.trim());
+    else if (key === 'cover' && input.dataset.localized === undefined) updateCover(editor,value.trim());
     else if (input.dataset.localized !== undefined) {
       const override = editor.data.localizations[editor.lang] ??= {};
       if (!value || Array.isArray(value) && !value.length) delete override[key];
@@ -1083,6 +1097,12 @@ function previewEditorial(copy, data, lang, articleCover) {
   if (data.tags.length) copy.append(create('ul',{className:'preview-tags',attrs:{'aria-label':'Topics',role:'list'}},data.tags.map(tag => create('li',{text:tag}))));
   if (articleCover) copy.append(articleCover);
   if (data.body) copy.append(article ? renderArticleMarkdown(document,data.body,publicOrigin) : editorialBody(data.body));
+  if (article && data.structuredBody?.blocks?.length) {
+    const blocks=create('div',{className:'preview-article-body'});
+    blocks.innerHTML=renderArticleBlocks(data.structuredBody,{origin:publicOrigin,previewMediaOrigin:location.origin,lang});
+    mountArticleCharts(blocks);
+    copy.append(blocks);
+  }
   const href = actionHref(data.actionUrl);
   if (href && data.actionLabel) copy.append(create('a',{className:'button button--primary',text:data.actionLabel,attrs:{href,target:'_blank',rel:'noopener noreferrer'}}));
 }
@@ -1103,6 +1123,7 @@ function paintPreview() {
   const article = state.kind === 'articles';
   const copy = create('div',{className:'preview-copy',attrs:{lang:editor.lang,dir:rtlLocales.has(editor.lang) ? 'rtl' : 'ltr'}},[title]);
   const category = state.kind === 'products' ? productCategorySelection(editor).category?.label ?? data.category : data.category;
+  if (article) copy.append(create('p',{text:data.byline || 'Yasin Sarveghad'}));
   if (category || data.platform) copy.append(create('span',{className:'chip',text:[category,data.platform].filter(Boolean).join(' · ')}));
   if (data.summary) copy.append(description);
   if (editorial) previewEditorial(copy,data,editor.lang,article && cover ? art : null);
@@ -1274,6 +1295,7 @@ async function uploadMedia(input, button) {
 function editorValidation() {
   const {data,slug} = state.editor;
   if (!data.title.trim()) return ['content','title','Enter a title.'];
+  if (state.kind === 'services' && Object.keys(state.editor.priceInputErrors || {}).length) return ['pricing','planPrices','Enter a positive whole amount; rial values must be divisible by 10.'];
   if (slug.length > fieldLimits.slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return ['content','slug','Use up to 64 lowercase letters, digits and hyphens for the slug.'];
   if (reservedSlugs.has(slug)) return ['content','slug','That slug is reserved. Choose another.'];
   if (state.kind === 'articles' && ['all-posts','topics','fa','assets','fonts'].includes(slug)) return ['content','slug','That Journal slug is reserved. Choose another.'];

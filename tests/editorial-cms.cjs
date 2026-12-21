@@ -183,3 +183,25 @@ test('editorial image alternatives localize without copying filenames or overrid
   assert.match(await html('/journal/legacy-blank/'), /cms-editorial-cover"><img [^>]+alt=""/);
   assert.match(await html('/journal/informative/'), /cms-editorial-cover"><img [^>]+alt="Workflow &lt;overview&gt;"/);
 });
+
+test('new published article uses trusted Journal shell and only relevant published localized cards',async()=>{
+ const {readFileSync}=require('node:fs');const {journalShell,matchEditorialPath}=await modulePromise;
+ const template=readFileSync(require('node:path').join(__dirname,'../journal/start-with-the-process/index.html'),'utf8');
+ const record={...live,title:'Pilot $& test',tags:['automation'],localizations:{fa:{title:'یادداشت فارسی',summary:'خلاصه',body:'متن'}}};
+ const page={...matchEditorialPath('/fa-ir/journal/pilot/'),origin:'https://helloyasin.com'};
+ const rows=[{kind:'articles',slug:'pilot',data:record},{kind:'articles',slug:'related',data:{...record,localizations:{fa:{title:'مقاله مرتبط'}},tags:['automation']}},{kind:'articles',slug:'draft',data:null},{kind:'articles',slug:'disabled',data:{...record,enabled:false}},{kind:'articles',slug:'english-only',data:{title:'English only',tags:['automation']}},{kind:'articles',slug:'unrelated',data:{...record,tags:['other']}}];
+ const html=journalShell(template,record,page,rows);
+ assert.match(html,/<footer class="ys-footer"/);assert.match(html,/portfolio-nav\.js/);assert.match(html,/<h1>یادداشت فارسی<\/h1>/);
+ assert.match(html,/href="\/fa-ir\/journal\/related\/"/);assert.doesNotMatch(html,/journal\/(?:draft|disabled|english-only|unrelated|start-with-the-process)\//);
+ assert.match(html,/rel="canonical" href="https:\/\/helloyasin\.com\/fa-ir\/journal\/pilot\/"/);assert.equal((html.match(/<h1(?:\s|>)/g)||[]).length,1);
+ const en=journalShell(template,record,{...matchEditorialPath('/journal/pilot/'),origin:'https://helloyasin.com'},[]);assert.match(en,/<h1>Pilot \$&amp; test<\/h1>/);assert.doesNotMatch(en,/journal-section/);
+});
+
+test('public request renders published CMS article inside legacy shell without revealing drafts',async()=>{
+ const {editorialResponse}=await modulePromise;const {readFileSync}=require('node:fs');const template=readFileSync(require('node:path').join(__dirname,'../journal/start-with-the-process/index.html'),'utf8');
+ const published={...live,title:'Public fixture',tags:['AI'],structuredBody:{version:1,blocks:[{id:'x',type:'chart',title:'Example',text:'Manual: 12\nAI: 8'}]}};
+ const env={SITE_ORIGIN:'https://helloyasin.com',DB:{prepare(){return {bind(kind,slug){return {first:async()=>slug==='public-fixture'?{data:JSON.stringify(published)}:null}},all:async()=>({results:[{kind:'articles',slug:'public-fixture',data:JSON.stringify(published)},{kind:'articles',slug:'private-draft',data:null}]})}}},ASSETS:{fetch:async req=>new URL(req.url).pathname==='/journal/start-with-the-process/'?new Response(template,{headers:{'content-type':'text/html'}}):new Response(null,{status:404})}};
+ const response=await editorialResponse(new Request('https://helloyasin.com/journal/public-fixture/'),env);const html=await response.text();
+ assert.match(html,/<h1>Public fixture<\/h1>/);assert.match(html,/<footer class="ys-footer"/);assert.match(html,/data-ys-chart/);assert.doesNotMatch(html,/private-draft|Start with the process\./);
+ assert.equal(await editorialResponse(new Request('https://helloyasin.com/journal/private-draft/'),env),null);
+});

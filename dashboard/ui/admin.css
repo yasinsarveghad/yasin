@@ -920,3 +920,16 @@ input::file-selector-button {
 .site-settings-panel .form-status { margin-block: 12px 0; }
 .site-settings-panel .record-actions { margin: 0; }
 .site-settings-option { display: flex; align-items: center; gap: 8px; }
+
+.ys-chart-row{display:grid;grid-template-columns:minmax(4rem,1fr) 3fr auto;gap:.6rem;align-items:center}.ys-chart-row meter{inline-size:100%}.ys-flow-diagram{display:flex;flex-wrap:wrap;gap:1rem;list-style:decimal;padding:1rem 2rem}.ys-flow-diagram li{padding:.5rem;border:1px solid var(--line);border-radius:.5rem}
+
+/* Article authoring outline uses the dashboard's existing theme tokens. */
+.article-card-toolbar,.article-card-actions,.article-card-heading,.article-chart-row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.article-card-outline{display:grid;gap:.75rem;list-style:none;padding:0;margin:1rem 0}
+.article-card-outline-item{min-width:0;padding:.8rem;border:1px solid var(--line);border-radius:14px;background:var(--field)}
+.article-card-heading{justify-content:space-between}.article-card-outline-item .article-block{margin-top:.65rem}
+.article-card-outline-item summary{cursor:pointer;font-weight:600}.article-chart-row .field{flex:1 1 8rem;min-width:0}
+.preview-article-body .ys-layout-card{margin-block:1.5rem;padding:clamp(1.2rem,3vw,2rem);border:1px solid var(--line);border-radius:1.25rem;background:var(--field);color:var(--ink)}
+.preview-article-body .ys-tone-soft{background:var(--track)}.preview-article-body .ys-tone-plain{background:transparent}
+.preview-article-body .ys-layout-card>.ys-article-block{margin-block:1rem;padding:0;border:0;border-radius:0;background:transparent}
+.preview-article-body .ys-layout-card>.ys-article-block:first-child{margin-block-start:0}.preview-article-body .ys-layout-card>.ys-article-block:last-child{margin-block-end:0}

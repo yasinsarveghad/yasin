@@ -1,3 +1,4 @@
+import {renderArticleBlocks} from './article-blocks.mjs';
 import {DEFAULT_SITE_ORIGIN, getSiteOrigin, isSiteOrigin} from './site-origin.mjs';
 
 const routes = {journal:'articles', work:'work', guides:'guides'};
@@ -88,7 +89,7 @@ function sectionPath(page, lane = page.lane) {
 
 function availableLanguages(data) {
   return ['en', ...Object.keys(regions).filter(lang => lang !== 'en' &&
-    ['title', 'summary', 'body'].some(field => nonempty(data.localizations?.[lang]?.[field])))];
+    (['title', 'summary', 'body'].some(field => nonempty(data.localizations?.[lang]?.[field])) || Boolean(data.localizations?.[lang]?.structuredBody?.blocks?.length)))];
 }
 
 function copyFor(data, lang, withOriginal) {
@@ -99,7 +100,8 @@ function copyFor(data, lang, withOriginal) {
   const gallery = Array.isArray(data.gallery) ? data.gallery.map((source, index) => ({
     source, alt:galleryDescription(localization?.galleryAlt?.[index], data.galleryAlt?.[index]),
   })) : [];
-  return {...text, cover:data.cover, coverDecorative:data.coverDecorative, gallery, actionUrl:data.actionUrl,
+  const structuredBody = localization?.structuredBody ?? base.structuredBody;
+  return {...text, structuredBody, byline:localization?.byline || data.byline, cover:localization?.cover || data.cover, coverDecorative:data.coverDecorative, gallery, actionUrl:data.actionUrl,
     date:data.date, tags:localization?.tags ?? (lang === 'en' || !withOriginal ? data.tags : undefined)};
 }
 
@@ -330,7 +332,8 @@ const extraStyles = '.cms-editorial-extra{max-inline-size:min(100%,75rem);margin
   '.cms-editorial-action{margin-block-start:2rem}.cms-editorial-action a{display:inline-flex;align-items:center;min-block-size:44px;border-radius:100px;padding:.65rem 1.15rem;font-weight:600}' +
   '.cms-editorial-date{font-size:.9rem;opacity:.75}.cms-editorial-extra:has(>.cms-editorial-cover)>.cms-editorial-copy{margin-block-start:2rem}';
 
-const articleStyles = '.cms-editorial-copy ol{padding-inline-start:1.45em}.cms-editorial-copy li+li{margin-block-start:.3em}' +
+const articleStyles = '.cms-editorial-copy .ys-layout-card{margin-block:clamp(1.5rem,4vw,3rem);padding:clamp(1.2rem,3vw,2rem);border:1px solid var(--journal-line,#e8ebed);border-radius:1.25rem;background:var(--journal-card,Canvas);color:var(--journal-ink,CanvasText)}.cms-editorial-copy .ys-tone-soft{background:var(--journal-soft,Canvas)}.cms-editorial-copy .ys-tone-plain{background:transparent}.cms-editorial-copy .ys-layout-card>.ys-article-block{margin-block:1rem;padding:0;border:0;border-radius:0;background:transparent}.cms-editorial-copy .ys-layout-card>.ys-article-block:first-child{margin-block-start:0}.cms-editorial-copy .ys-layout-card>.ys-article-block:last-child{margin-block-end:0}.cms-editorial-copy .ys-article-block{margin-block:clamp(1.5rem,4vw,3rem)}.cms-editorial-copy :is(.ys-block-callout,.ys-block-metric,.ys-block-beforeAfter,.ys-block-steps,.ys-block-chart){padding:clamp(1rem,3vw,1.8rem);border:1px solid color-mix(in srgb,currentColor 14%,transparent);border-radius:1.25rem;background:color-mix(in srgb,currentColor 4%,transparent)}.cms-editorial-copy .ys-block-metric h3{font-size:clamp(1.6rem,4vw,2.3rem)}[data-chart-controls] label{display:inline-grid;gap:.25rem;margin:.4rem;max-width:100%}[data-chart-controls] input{width:9rem;max-width:100%;padding:.45rem}[data-chart-controls] button{padding:.5rem .9rem}.ys-chart-row{display:grid;grid-template-columns:minmax(4rem,1fr) 3fr auto;gap:.6rem;align-items:center}.ys-chart-row meter{inline-size:100%;min-inline-size:0}@media(max-width:480px){.ys-chart-row{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) auto;gap:.45rem}}.ys-flow-diagram{display:flex;flex-wrap:wrap;gap:1rem;list-style:decimal;padding:1rem 2rem}.ys-flow-diagram li{padding:.5rem;border:1px solid currentColor;border-radius:.5rem}' +
+  '.cms-editorial-copy ol{padding-inline-start:1.45em}.cms-editorial-copy li+li{margin-block-start:.3em}' +
   '.cms-editorial-copy blockquote{margin-inline:0;padding-inline:1.2em;border-inline-start:.18em solid currentColor}' +
   '.cms-editorial-copy blockquote p{margin-block:.65em}.cms-editorial-copy code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.88em}' +
   '.cms-editorial-copy :not(pre)>code{border-radius:.35rem;padding:.1em .28em;background:color-mix(in srgb,currentColor 8%,transparent)}' +
@@ -465,7 +468,7 @@ function rewriteExisting(asset, data, page, head) {
   const authoredCover = coverDescription(copy, false);
   const managedCover = coverAbsolute || authoredCover || copy.coverDecorative === true;
   const pendingGallery = new Map(copy.gallery.map(item => [safeLink(item.source, page), item]));
-  const hasExtras = pendingGallery.size > 0 || Boolean(actionMarkup(copy, page)) ||
+  const hasExtras = pendingGallery.size > 0 || Boolean(actionMarkup(copy, page)) || journal && Boolean(copy.structuredBody?.blocks?.length) ||
     guide && Boolean(coverAbsolute || nonempty(copy.body));
   const date = timeMarkup(copy.date, page);
   const tags = tagsMarkup(copy.tags);
@@ -492,7 +495,7 @@ function rewriteExisting(asset, data, page, head) {
   if (title || hasExtras || copy.body && !guide || date || tags) {
     rewriter.on('head', {element(element) {
       if (title) element.append('<script>if(window.PortfolioRegional)window.PortfolioRegional.title=' + safeJson(title) + ';</script>', publicHead);
-      if (hasExtras || copy.body && !guide || date || tags) element.append('<style>' + extraStyles + (journal && copy.body ? articleStyles : '') + '</style>', publicHead);
+      if (hasExtras || copy.body && !guide || date || tags) element.append('<style>' + extraStyles + (journal && (copy.body || copy.structuredBody?.blocks?.length) ? articleStyles : '') + '</style>', publicHead);
     }});
   }
   if (nonempty(copy.title)) {
@@ -551,8 +554,9 @@ function rewriteExisting(asset, data, page, head) {
       pendingGallery.delete(source);
     }});
   }
-  if (!guide && nonempty(copy.body)) {
-    const body = editorialRichText(copy.body, page, work ? 'h3' : 'h2');
+  if (journal && copy.structuredBody?.blocks?.some(block=>block.type==='chart')) rewriter.on('head',{element(element){element.append('<script defer src="/cms/article-interactions.js"></script>',publicHead);}});
+  if (!guide && (nonempty(copy.body) || journal && copy.structuredBody?.blocks?.length)) {
+    const body = editorialRichText(copy.body, page, work ? 'h3' : 'h2') + (journal ? renderArticleBlocks(copy.structuredBody,{origin:page.origin,lang:page.lang}) : '');
     rewriter.on(journal ? '.journal-prose' : '.wk-chapters', {
       element(element) {element.setInnerContent('<div class="cms-editorial-copy">' + body + '</div>', publicHead);},
     });
@@ -619,12 +623,12 @@ function newDocument(data, page, disabled = false) {
   const alternate = links.map(([tag, url]) => '<link rel="alternate" hreflang="' + tag + '" href="' + escape(url) + '">').join('') +
     '<link rel="alternate" hreflang="x-default" href="' + escape(links[0][1]) + '">';
   const category = ui[navKeys.indexOf(page.lane)];
-  const author = '<a href="' + escape(sectionPath(page, 'about')) + '"><img src="/sidefolio/dist/assets/yasin-sarveghad.webp" width="32" height="32" alt="" loading="lazy">' + escape(ui[10]) + '</a>';
+  const author = '<a href="' + escape(sectionPath(page, 'about')) + '"><img src="/sidefolio/dist/assets/yasin-sarveghad.webp" width="32" height="32" alt="" loading="lazy">' + escape(copies.byline || ui[10]) + '</a>';
   const content = disabled ? '' : '<div class="cms-editorial-byline">' + author + timeMarkup(copies.date, page) + '</div>' +
     tagsMarkup(copies.tags) + factsMarkup(copies, page);
   const schema = {'@context':'https://schema.org', '@type':page.kind === 'work' ? 'CreativeWork' : 'Article',
     name:visibleTitle, headline:visibleTitle, description, url:canonical, inLanguage:languageTag(regions[bodyLanguage][0]),
-    author:{'@type':'Person', name:'Yasin Sarveghad', url:page.origin + '/about/'}};
+    author:{'@type':'Person', name:copies.byline || 'Yasin Sarveghad', url:page.origin + '/about/'}};
   if (imageURL) schema.image = imageURL;
   if (dateDisplay(copies.date, page)) schema.datePublished = copies.date;
   const nav = navKeys.slice(1).map((lane, i) => '<a href="' + escape(sectionPath(page, lane)) + '"' +
@@ -646,7 +650,7 @@ function newDocument(data, page, disabled = false) {
     '<link rel="apple-touch-icon" href="/concept-02/favicon/favicon-light-180.png?v=yasin-4">' +
     '<link rel="stylesheet" href="/locales/regional.css"><link rel="stylesheet" href="/concept-02/entry-navigation.css?v=' + (journal ? '21' : '16') + '">' +
     (journal ? '<link rel="stylesheet" href="/journal/journal.css?v=journal-actions-1"><script type="module" src="/journal/journal.mjs?v=journal-actions-1"></script>' : '') +
-    '<style>' + extraStyles + fullStyles + (journal ? articleStyles : '') + '</style><script defer src="/kaviyan-concept/appearance.js?v=mobile-ready-222"></script>' +
+    '<style>' + extraStyles + fullStyles + (journal ? articleStyles : '') + '</style>' + (journal ? '<script defer src="/cms/article-interactions.js"></script>' : '') + '<script defer src="/kaviyan-concept/appearance.js?v=mobile-ready-222"></script>' +
     '</head><body class="cms-editorial-page"><a class="cms-editorial-skip" href="#cms-editorial-main">' + escape(ui[6]) + '</a>' +
     '<header class="cms-editorial-bar"><a class="cms-editorial-brand" href="' + escape(sectionPath(page, '')) + '">' +
     '<img src="/concept-02/favicon/favicon.svg?v=yasin-4" alt="" width="30" height="30">' + escape(ui[10]) +
@@ -656,9 +660,59 @@ function newDocument(data, page, disabled = false) {
     ' href="' + escape(sectionPath(page)) + '">' + escape(category) + '</a><h1>' + escape(visibleTitle) + '</h1>' +
     (!disabled && nonempty(copies.summary) ? '<p class="cms-editorial-lead">' + escape(copies.summary) + '</p>' : '') + content + '</header>' +
     (!disabled ? picture(copies.cover, coverDescription(copies, true), page, true) +
-      '<div class="cms-editorial-content"><div class="cms-editorial-copy">' + editorialRichText(copies.body, {...page, lang:bodyLanguage}) + actionMarkup(copies, page) + '</div>' +
+      '<div class="cms-editorial-content"><div class="cms-editorial-copy">' + editorialRichText(copies.body, {...page, lang:bodyLanguage}) + (journal ? renderArticleBlocks(copies.structuredBody,{origin:page.origin,lang:bodyLanguage}) : '') + actionMarkup(copies, page) + '</div>' +
       galleryMarkup(copies.gallery, page) + '</div>' : '') + '</article></main>' +
     '<footer class="cms-editorial-bottom">' + languageNav + '</footer></body></html>';
+}
+
+const readingLabels = {
+ en:['Written by','Read time','min read'],fa:['نویسنده','زمان مطالعه','دقیقه مطالعه'],
+ es:['Escrito por','Tiempo de lectura','min de lectura'],de:['Geschrieben von','Lesezeit','Min. Lesezeit'],
+ ar:['بقلم','وقت القراءة','دقيقة قراءة'],'zh-cn':['作者','阅读时间','分钟阅读'],'zh-tw':['作者','閱讀時間','分鐘閱讀'],
+};
+function journalArticle(data,page) {
+ const copy=copyFor(data,page.lang,false), bodyLanguage=availableLanguages(data).includes(page.lang)?page.lang:'en';
+ const labels=readingLabels[page.lang]||readingLabels.en;
+ const source=[copy.title,copy.summary,copy.body,...(copy.structuredBody?.blocks||[]).flatMap(block=>[block.title,block.text,block.caption,block.alt])].filter(nonempty).join(' ');
+ const cjk=(source.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu)||[]).length;
+ const words=(source.replace(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu,' ').match(/[\p{L}\p{N}]+/gu)||[]).length;
+ const minutes=Math.max(1,Math.ceil(words/200+cjk/400));
+ const breadcrumb='<nav class="journal-breadcrumb" aria-label="Breadcrumb"><a href="'+escape(sectionPath(page))+'">'+escape(localUI[page.lang][1])+'</a>'+(Array.isArray(copy.tags)&&nonempty(copy.tags[0])?' <span aria-hidden="true">/</span> <span>'+escape(copy.tags[0])+'</span>':'')+'</nav>';
+ const byline='<div><div class="journal-byline"><div><img src="/sidefolio/dist/assets/yasin-sarveghad.webp" alt="" width="38" height="38" loading="lazy"><span><small>'+escape(labels[0])+'</small>'+escape(copy.byline || 'Yasin Sarveghad')+'</span></div><span><small>'+escape(labels[1])+'</small>'+minutes+' '+escape(labels[2])+'</span></div></div>';
+ const src=inlineImageSource(copy.cover,page);
+ const cover=src?'<figure class="journal-post-image"><div class="journal-cover"><img src="'+escape(src)+'" alt="'+escape(coverDescription(copy,true))+'" fetchpriority="high" decoding="async"></div></figure>':'';
+ const prose=editorialRichText(copy.body,{...page,lang:bodyLanguage})+renderArticleBlocks(copy.structuredBody,{origin:page.origin,lang:bodyLanguage})+actionMarkup(copy,page);
+ return '<article class="journal-post" lang="'+escape(languageTag(regions[bodyLanguage][0]))+'" dir="'+direction(bodyLanguage)+'"><header class="journal-post-intro">'+breadcrumb+'<h1>'+escape(copy.title||'')+'</h1>'+(nonempty(copy.summary)?'<p>'+escape(copy.summary)+'</p>':'')+byline+'</header>'+cover+'<div class="journal-prose"><div class="cms-editorial-copy">'+prose+galleryMarkup(copy.gallery,page)+'</div></div></article>';
+}
+
+// Compose CMS-created articles into the same trusted static shell used by the Journal.
+// Metadata and article content come exclusively from the new record, never the template.
+export function journalShell(template, data, page, related=[]) {
+ const fresh=newDocument(data,page);
+ const head=/<head>([\s\S]*?)<\/head>/.exec(fresh)?.[1];
+ const article=journalArticle(data,page);
+ if(!head||!/<article class="journal-post">/.test(template)||!/<footer class="ys-footer"/.test(template))return '';
+ const extras=[...template.matchAll(/<(?:link\s+rel="stylesheet"[^>]*|script\s+[^>]*src="[^"]+"[^>]*><\/script)>/g)].map(m=>m[0]).filter(x=>/\/(?:sidefolio\/dist\/fonts|concept-02\/(?:route-wave|shell-context|site-footer|cms-public)|kaviyan-concept\/portfolio-nav)/.test(x)).join('');
+ const tags=(Array.isArray(data.tags)?data.tags:[]).map(t=>String(t).trim().toLocaleLowerCase()).filter(Boolean);
+ const cards=related.filter(r=>r.kind==='articles'&&r.slug!==page.slug&&slugPattern.test(r.slug)&&r.data&&r.data.enabled!==false)
+  .map(r=>{const copy=copyFor(r.data,page.lang,true);if(page.lang!=='en'&&!nonempty(r.data.localizations?.[page.lang]?.title))return null;
+   const other=(Array.isArray(r.data.tags)?r.data.tags:[]).map(t=>String(t).trim().toLocaleLowerCase());
+   const score=tags.filter(t=>other.includes(t)).length;return score&&nonempty(copy.title)?{slug:r.slug,copy,score}:null;})
+  .filter(Boolean).sort((a,b)=>b.score-a.score||a.slug.localeCompare(b.slug)).slice(0,3);
+ const more=cards.length?'<section class="journal-section"><div class="journal-section-heading"><h2>'+escape(localUI[page.lang][7])+'</h2></div><div class="journal-grid">'+cards.map(({slug,copy})=>{const image=inlineImageSource(copy.cover,page);return '<article class="journal-card"><a href="'+escape(sectionPath(page)+slug+'/')+'">'+(image?'<img src="'+escape(image)+'" alt="'+escape(coverDescription(copy,true))+'" loading="lazy" decoding="async">':'')+'<div class="journal-card-copy"><h3>'+escape(copy.title)+'</h3>'+(nonempty(copy.summary)?'<p>'+escape(copy.summary)+'</p>':'')+'</div></a></article>';}).join('')+'</div></section>':'';
+ let result=template.replace(/<head>[\s\S]*?<\/head>/,()=>'<head>'+head+extras+'<style>.journal-prose .cms-editorial-copy{font:inherit;max-inline-size:none}.journal-prose .cms-editorial-copy a{text-decoration:underline;text-underline-offset:.18em}</style></head>');
+ result=result.replace(/<html\b[^>]*>/,'<html lang="'+escape(languageTag(page.market||regions[page.lang][0]))+'" dir="'+direction(page.lang)+'">');
+ result=result.replace(/<main id="journal-main"[^>]*>/,'<main id="journal-main" class="journal-main" lang="'+escape(languageTag(page.market||regions[page.lang][0]))+'" dir="'+direction(page.lang)+'">');
+ const bodyPattern=/<article class="journal-post">[\s\S]*?<\/article>[\s\S]*?<\/main>/;
+ if(!bodyPattern.test(result))return '';
+ result=result.replace(bodyPattern,()=>article+more+'</main>');
+ return result;
+}
+
+async function journalRelated(env,page) {
+ try {const {results}=await env.DB.prepare("SELECT kind, slug, data FROM cms_editorial_published WHERE kind = 'articles' AND data IS NOT NULL").all();
+  return results.flatMap(row=>{try{return [{...row,data:JSON.parse(row.data)}]}catch{return []}});
+ } catch {return []}
 }
 
 async function sitemapResponse(request, env, origin) {
@@ -726,6 +780,14 @@ export async function editorialResponse(request, env, url = new URL(request.url)
     const asset = await env.ASSETS.fetch(assetRequest(request, lookup));
     if (asset.ok && asset.headers.get('content-type')?.includes('text/html')) return rewriteExisting(asset, data, page, head);
     if (asset.status !== 404) return asset;
+    if (page.kind==='articles') {
+      const shellURL=new URL('/journal/start-with-the-process/',url);
+      const shell=await env.ASSETS.fetch(assetRequest(request,shellURL.href));
+      if (shell.ok && shell.headers.get('content-type')?.includes('text/html')) {
+        const markup=journalShell(await shell.text(),data,page,await journalRelated(env,page));
+        if(markup)return htmlResponse(markup,head);
+      }
+    }
     return htmlResponse(newDocument(data, page), head);
   } catch {
     // Serve the approved static route if an editorial binding is warming or unavailable.

@@ -1,3 +1,5 @@
+import {validatePlanPrices} from '../ui/service-prices.mjs';
+import {cleanArticleBlocks} from '../ui/article-blocks.js';
 import {getSiteOrigin, portableContentURLs} from './site-origin.mjs';
 
 const editorialKinds = new Set(['articles', 'work', 'guides']);
@@ -15,6 +17,10 @@ const editorialTextLimits = {role:160, client:160, actionLabel:80};
 const editorialJsonLimit = 768 * 1024;
 const idPattern = /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/;
 const relativeURLBase = 'https://cms.invalid';
+const structuredUpload = /^\/media\/[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\.(?:webp|png|jpg|gif|avif)$/i;
+export function structuredReleaseEnabled(env) {
+  try { const actual=new URL(env.SITE_ORIGIN); if(env.STUDIO_STRUCTURED_RELEASE==='production') return env.STUDIO_ROLE==='admin' && env.STUDIO_PUBLIC_ORIGIN==='https://helloyasin.com' && actual.origin==='https://helloyasin.com'; return env.STUDIO_STRUCTURED_RELEASE === 'staging' && env.STUDIO_STAGING_ORIGIN === actual.origin && actual.protocol === 'https:' && actual.hostname !== 'helloyasin.com' && !actual.hostname.endsWith('.helloyasin.com'); } catch { return false; }
+}
 const articleFence = /^```(?:[a-z0-9_+-]{1,24})?$/i;
 const articleUpload = /^!\[[^\]\n]*\]\((\/media\/[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\.(?:webp|png|jpg|gif|avif))(?:[?#][^\s)]*)?\)$/;
 
@@ -33,6 +39,13 @@ export function articleUploads(data) {
         const file = articleUpload.exec(line)?.[1];
         if (file) sources.add(file);
       }
+    }
+  }
+  for (const copy of [data,...Object.values(data.localizations ?? {})]) {
+    if (copy?.cover?.startsWith('/media/')) sources.add(copy.cover);
+    for (const block of copy?.structuredBody?.blocks ?? []) if (block.type === 'image' && block.url?.startsWith('/media/')) {
+      if (!structuredUpload.test(block.url)) throw new ContentError('Invalid uploaded block image.');
+      sources.add(block.url);
     }
   }
   return [...sources];
@@ -127,8 +140,10 @@ export function cleanContent(input, kind) {
   const price = input.price === '' || input.price === undefined ? null : input.price;
   if (price !== null && (typeof price !== 'number' || !Number.isFinite(price) || price < 0 || price > 1000000)) throw new ContentError('Enter a valid USD price.');
   data.price = price === null ? null : Math.round(price * 100) / 100;
+  if (kind === 'services' && input.planPrices != null) data.planPrices=validatePlanPrices(input.planPrices,ContentError);
   data.enabled = input.enabled !== false;
   data.cover = safeImage(input.cover);
+  if (kind === 'articles' && input.byline) data.byline = cleanText(input.byline, 'Byline', 120);
   if (input.coverDecorative !== undefined) {
     if (typeof input.coverDecorative !== 'boolean') throw new ContentError('Choose whether the cover image is decorative.');
     data.coverDecorative = input.coverDecorative;
@@ -148,12 +163,24 @@ export function cleanContent(input, kind) {
     data.tags = safeTags(input.tags);
     data.actionUrl = safeAction(input.actionUrl);
   }
+  if (kind === 'articles' && input.structuredBody != null) {
+    try { data.structuredBody = cleanArticleBlocks(input.structuredBody); } catch { throw new ContentError('Invalid article blocks.'); }
+    for (const block of data.structuredBody.blocks) if (block.type === 'image') block.url = safeImage(block.url);
+  }
   data.localizations = {};
   for (const locale of locales) {
     const supplied = input.localizations?.[locale];
     if (supplied === null || supplied === undefined) continue;
     if (!supplied || typeof supplied !== 'object' || Array.isArray(supplied)) throw new ContentError('Enter valid translated content.');
     const copy = {};
+    if (kind === 'articles') {
+      if (supplied.byline) copy.byline = cleanText(supplied.byline, 'Byline', 120);
+      if (supplied.cover) copy.cover = safeImage(supplied.cover);
+    }
+    if (kind === 'articles' && supplied.structuredBody != null) {
+      try { copy.structuredBody = cleanArticleBlocks(supplied.structuredBody); } catch { throw new ContentError('Invalid article blocks.'); }
+      for (const block of copy.structuredBody.blocks) if (block.type === 'image') block.url = safeImage(block.url);
+    }
     for (const field of localFields) {
       const value = cleanText(supplied[field], field, limits[field]);
       if (value) copy[field] = value;
@@ -256,7 +283,7 @@ export async function contentRoute(request, env, url, {baseContent, publish}) {
       return toItem(row, base, base.kind, base.slug, siteOrigin);
     });
     for (const row of rows.values()) items.push(toItem(row, null, row.kind, row.slug, siteOrigin));
-    return adminJson({items, publicationAvailable: Boolean(env.CMS_PUBLISH_KEY)});
+    return adminJson({items, publicationAvailable: Boolean(env.CMS_PUBLISH_KEY), structuredPublicationAvailable: structuredReleaseEnabled(env)});
   }
   if (!kind || !validIdentity(kind, slug)) throw new ContentError('Content item was not found.', 404);
   const table = contentTable(kind);
@@ -295,6 +322,7 @@ export async function contentRoute(request, env, url, {baseContent, publish}) {
   if (!env.CMS_PUBLISH_KEY) throw new ContentError('Publishing is not connected yet. Your draft is still saved.', 503);
   const data = action === 'publish' && row?.draft ? JSON.parse(row.draft) : null;
   if (!row || (action === 'publish' ? !data : !row.published)) throw new ContentError(action === 'publish' ? 'Save a draft before publishing.' : 'This item has no published changes.', 409);
+  if (data && kind === 'articles' && !structuredReleaseEnabled(env) && [data,...Object.values(data.localizations ?? {})].some(copy => copy?.structuredBody?.blocks?.length)) throw new ContentError('Structured articles are draft-only until the public renderer is ready.', 409);
   if (data) {
     const inline = kind === 'articles' ? articleUploads(data) : [];
     for (const source of new Set([data.cover, ...data.gallery, ...inline].filter(value => value.startsWith('/media/')))) {
