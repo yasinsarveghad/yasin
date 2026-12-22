@@ -357,8 +357,14 @@ export function articleBlockEditor(doc,registry,initial,onChange,lang='en',optio
  const wrapper=element(doc,'section','','article-block-editor');wrapper.lang=lang;wrapper.dir=['fa','ar'].includes(lang)?'rtl':'ltr';
  wrapper.setAttribute('aria-label',tr('Article cards','کارت‌های مقاله'));
 
- const data=initial?JSON.parse(JSON.stringify(initial)):{version:1,blocks:[]};
- const save=()=>{onChange(JSON.parse(JSON.stringify(data)));refresh()};
+ let data=initial?JSON.parse(JSON.stringify(initial)):{version:1,blocks:[]};
+ let snapshot=JSON.stringify(data);
+ const past=[],future=[];
+ const undo=button(tr('Undo','واگرد'),()=>travel(past,future),true);
+ const redo=button(tr('Redo','از نو'),()=>travel(future,past),true);
+ function sync(){undo.disabled=!past.length;redo.disabled=!future.length;onChange(JSON.parse(snapshot))}
+ function travel(from,to){if(!from.length)return;to.push(snapshot);snapshot=from.pop();data=JSON.parse(snapshot);sync();render()}
+ const save=()=>{const next=JSON.stringify(data);if(next===snapshot)return;past.push(snapshot);if(past.length>30)past.shift();future.length=0;snapshot=next;sync();refresh()};
  const controls=element(doc,'div','','article-card-toolbar');
  const presets=doc.createElement('select');presets.setAttribute('aria-label',tr('Card layout','طرح کارت'));
  const presetNames={guide:tr('Guide','راهنما'),comparison:tr('Comparison','مقایسه'),caseStudy:tr('Case study','مطالعهٔ موردی')};
@@ -370,15 +376,32 @@ export function articleBlockEditor(doc,registry,initial,onChange,lang='en',optio
  const list=element(doc,'ol','','article-card-outline');const rail=element(doc,'aside','','studio-rail'),canvas=element(doc,'div','','studio-canvas');
  const inspector=element(doc,'aside','','studio-inspector'),header=element(doc,'div','','studio-meta');
  const outline=element(doc,'div','','studio-index'),library=element(doc,'details','','studio-library');
+ const search=element(doc,'input');search.type='search';search.placeholder=tr('Find a block','جستجوی بلوک');
+ search.setAttribute('aria-label',search.placeholder);
+ const catalog=[[tr('Story','روایت'),['text','image','quote','callout','toc','code']],[tr('Data','داده'),['chart','metric','diagram','table','beforeAfter']],[tr('Guide','راهنما'),['steps','faq','sources','cta']]];
+ function filter(){
+  const previous=picker.value;
+  picker.replaceChildren();
+  for(const [label,types] of catalog){
+   const group=doc.createElement('optgroup');group.label=label;
+   for(const type of types)if(registry[type].label.toLowerCase().includes(search.value.trim().toLowerCase())){
+    const opt=element(doc,'option',registry[type].label);opt.value=type;group.append(opt);
+   }
+   if(group.children.length)picker.append(group);
+  }
+  if([...picker.querySelectorAll('option')].some(o=>o.value===previous))picker.value=previous;
+  add.disabled=!picker.children.length;
+ }
+ search.addEventListener('input',filter);search.value='';filter();picker.before(search);
  library.append(element(doc,'summary',tr('＋ Add section','＋ افزودن بخش')),controls);
- rail.append(element(doc,'h3',tr('Sections','بخش‌ها')),outline,library);
+ rail.append(element(doc,'h3',tr('Sections','بخش‌ها')),outline,library,undo,redo);
  inspector.append(header,list);wrapper.append(rail,canvas,inspector);
  let selected=-1,drag=null,insertAt=null;
  const hero=element(doc,'div','','studio-hero');
- wrapper.attachFields=fields=>{header.append(element(doc,'h3',tr('Article header','مشخصات مقاله')),...fields);select(-1,false)};
+ wrapper.attachFields=fields=>{header.append(element(doc,'h3',tr('Article header','مشخصات مقاله')),...fields);select(Math.min(options.selection??-1,groups().length-1),false)};
  wrapper.updateHero=nodes=>hero.replaceChildren(...nodes);
  function select(n,scroll=true){
-  selected=n;header.hidden=n!==-1;list.hidden=n===-1;
+  selected=n;options.remember?.(n);header.hidden=n!==-1;list.hidden=n===-1;
   [...list.children].forEach((node,i)=>node.hidden=i!==n);
   [...outline.children].forEach((node,i)=>node.setAttribute('aria-pressed',String(i===n+1)));
   const frames=[...canvas.querySelectorAll('.studio-frame')];

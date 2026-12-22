@@ -821,7 +821,10 @@ function fieldsForTab() {
     ...(article ? [articleBlockEditor(document,BLOCK_TYPES,(english ? state.editor.data : state.editor.data.localizations[lang])?.structuredBody,value => {
       const target=english ? state.editor.data : (state.editor.data.localizations[lang] ??= {});
       target.structuredBody=value;updateDirty();paintPreview();
-    },lang,{origin:publicOrigin,previewMediaOrigin:location.origin})] : []),
+    },lang,{origin:publicOrigin,previewMediaOrigin:location.origin,
+      selection:(state.editor.positions??={})[lang]??-1,
+      remember:n=>{state.editor.positions[lang]=n}
+    })] : []),
     ...(page || editorial ? [] : [field('includes','What’s included',{...local,type:'textarea',lines:true,help:'One item per line.'})]),
     ...(english && !product && !page && !editorial ? [field('category','Category',{max:72})] : []),
     ...(english && !page && !editorial && !originalProduct ? [field('platform','Platform',{max:48})] : []),
@@ -942,6 +945,17 @@ function paintFields() {
   const studio=parts.find(node=>node?.attachFields);
   if(studio){
     studio.attachFields(parts.filter(node=>node!==studio));
+    const base=state.editor.data;
+    if(lang!=='en' && !base.localizations[lang]?.structuredBody?.blocks?.length && base.structuredBody?.blocks?.length){
+      const scaffold=create('button',{className:'button button--quiet',text:'Use original layout without text',attrs:{type:'button'}});
+      scaffold.addEventListener('click',()=>{
+        const copy=base.localizations[lang]??={};
+        if(copy.structuredBody?.blocks?.length)return;
+        copy.structuredBody={version:1,blocks:base.structuredBody.blocks.map(({id,type,card})=>({id,type,...(card?{card:{...card}}:{})}))};
+        updateDirty();paintFields();
+      });
+      studio.querySelector('.studio-rail').append(scaffold);
+    }
     fields.replaceChildren(studio);
     paintPreview();
   }else fields.replaceChildren(...parts);
@@ -1003,9 +1017,15 @@ $('editor-tabs').addEventListener('click', event => {
 $('editor-locales').addEventListener('click', event => {
   const button = event.target.closest('[data-editor-locale]');
   if (!button || state.editor.busy || state.editor.lang === button.dataset.editorLocale) return;
+  const before=button.getBoundingClientRect().top;
+  clearTimeout(articlePreviewTimer);
   state.editor.lang = button.dataset.editorLocale;
   paintFields();
-  paintPreview();
+  if(state.kind!=='articles'||state.editor.tab!=='content')paintPreview();
+  if(state.kind==='articles'){
+    button.focus({preventScroll:true});
+    window.scrollBy?.(0,button.getBoundingClientRect().top-before);
+  }
 });
 
 function editField(event) {
@@ -1183,6 +1203,11 @@ function paintPreview() {
     if(data.summary)hero.push(create('p',{text:data.summary}));
     if(cover)hero.push(cover.cloneNode());
     if(data.body)hero.push(renderArticleMarkdown(document,data.body,publicOrigin));
+    const fallback=editor.lang!=='en' && (!translation?.title || (!translation?.body&&!translation?.structuredBody?.blocks?.length));
+    if(fallback){
+      const note=create('p',{className:'studio-fallback',text:'Translation incomplete · Original content shown for reference only.'});
+      hero.unshift(note);copy.prepend(note.cloneNode(true));
+    }
     $('editor-fields').querySelector('.article-block-editor')?.updateHero(hero);
   }
   preview.replaceChildren(...(article ? [copy] : [art,copy]));
