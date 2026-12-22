@@ -821,7 +821,7 @@ function fieldsForTab() {
     ...(article ? [articleBlockEditor(document,BLOCK_TYPES,(english ? state.editor.data : state.editor.data.localizations[lang])?.structuredBody,value => {
       const target=english ? state.editor.data : (state.editor.data.localizations[lang] ??= {});
       target.structuredBody=value;updateDirty();paintPreview();
-    },lang)] : []),
+    },lang,{origin:publicOrigin,previewMediaOrigin:location.origin})] : []),
     ...(page || editorial ? [] : [field('includes','What’s included',{...local,type:'textarea',lines:true,help:'One item per line.'})]),
     ...(english && !product && !page && !editorial ? [field('category','Category',{max:72})] : []),
     ...(english && !page && !editorial && !originalProduct ? [field('platform','Platform',{max:48})] : []),
@@ -938,11 +938,43 @@ function paintFields() {
     button.disabled = busy;
   }
   const fields = $('editor-fields');
-  fields.replaceChildren(...fieldsForTab());
+  const parts=fieldsForTab();
+  const studio=parts.find(node=>node?.attachFields);
+  if(studio){
+    studio.attachFields(parts.filter(node=>node!==studio));
+    fields.replaceChildren(studio);
+    paintPreview();
+  }else fields.replaceChildren(...parts);
   if (tab === 'media' && lang === 'en') void refreshMedia();
 }
 
+function studioPreview(open){
+  $('editor-view').classList.toggle('studio-reading',open);
+  $('editor-preview-button').querySelector('span').textContent=open?'Edit':'Preview';
+  $('editor-preview-button').setAttribute('aria-pressed',String(open));
+}
+
 function paintEditor() {
+  const studio=state.kind==='articles';
+  $('editor-view').classList.toggle('ys-studio',studio);
+  if(studio || $('editor-view').classList.contains('studio-reading'))studioPreview(false);
+  if(studio && !$('studio-width')){
+    const width=create('button',{className:'button button--quiet',text:'Mobile preview',attrs:{type:'button',id:'studio-width','aria-pressed':'false'}});
+    width.addEventListener('click',()=>{
+      const mobile=$('editor-preview').classList.toggle('studio-narrow');
+      width.setAttribute('aria-pressed',String(mobile));
+      width.textContent=mobile?'Full width':'Mobile preview';
+    });
+    $('preview-title').after(width);
+  }
+  const footer=$('editor-form').querySelector('.editor-footer')||$('editor-view').querySelector('.editor-footer');
+  if(studio){
+    $('editor-save').setAttribute('form','editor-form');
+    $('editor-view').querySelector('.editor-heading-actions').prepend(footer);
+  }else{
+    if(footer.parentElement!==$('editor-form'))$('editor-form').append(footer);
+    $('editor-save').removeAttribute('form');$('studio-width')?.remove();$('editor-preview').classList.remove('studio-narrow');
+  }
   const {record, data} = state.editor;
   $('editor-title').textContent = record ? data.title || record.slug : 'New ' + kinds[state.kind].singular;
   const statusBadge = record ? badge(record) : create('span',{className:'chip',text:'New draft'});
@@ -1145,6 +1177,14 @@ function paintPreview() {
   const live = publicUrl(editor.record);
   if (live) copy.append(create('a',{className:'button button--quiet',text:'View published ' + kinds[state.kind].singular,
     attrs:{href:live,target:'_blank',rel:'noopener noreferrer'}}));
+  if(article){
+    $('editor-title').textContent=data.title||'New article';
+    const hero=[create('h2',{text:data.title||'Untitled article'}),create('strong',{text:data.byline||'Yasin Sarveghad'})];
+    if(data.summary)hero.push(create('p',{text:data.summary}));
+    if(cover)hero.push(cover.cloneNode());
+    if(data.body)hero.push(renderArticleMarkdown(document,data.body,publicOrigin));
+    $('editor-fields').querySelector('.article-block-editor')?.updateHero(hero);
+  }
   preview.replaceChildren(...(article ? [copy] : [art,copy]));
 }
 
@@ -1163,6 +1203,11 @@ function publicUrl(record) {
 
 $('editor-preview-button')?.addEventListener('click',() => {
   paintPreview();
+  if(state.kind==='articles'){
+    const open=!$('editor-view').classList.contains('studio-reading');
+    studioPreview(open);
+    if(!open){focus($('editor-preview-button'));return}
+  }
   const preview = $('editor-preview');
   preview.scrollIntoView?.({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
   focus(preview);
