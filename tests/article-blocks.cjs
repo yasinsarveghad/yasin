@@ -1,11 +1,11 @@
 const assert=require('node:assert/strict');const test=require('node:test');
 const shared=import('../dashboard/ui/article-blocks.js');
-test('chart has visual meter and accessible data table; invalid values fall back safely',async()=>{
+test('chart has labelled vector plot and accessible data table; invalid values fall back safely',async()=>{
  const {renderArticleBlocks}=await shared;
  const render=text=>renderArticleBlocks({version:1,blocks:[{id:'chart',type:'chart',title:'Stats',text}]});
  const valid=render('Label | Value\nOne | 12\nTwo | 24');
- assert.match(valid,/<meter min="0" max="24" value="12">/);assert.match(valid,/aria-hidden="true"/);assert.match(valid,/<table>/);assert.match(valid,/<th scope="col">Value<\/th>/);
- const invalid=render('Label | Value\n<img> | <script>');assert.doesNotMatch(invalid,/<meter|<script>/);assert.match(invalid,/<table>/);assert.match(invalid,/&lt;script&gt;/);
+ assert.match(valid,/<svg class="ys-plot"/);assert.match(valid,/aria-label="Value · One · 12"/);assert.match(valid,/<table>/);assert.match(valid,/<th scope="col">Value<\/th>/);
+ const invalid=render('Label | Value\n<img> | <script>');assert.doesNotMatch(invalid,/<svg|<script>/);assert.match(invalid,/<table>/);assert.match(invalid,/&lt;script&gt;/);
 });
 test('simple flow is an ordered list and complex or unsafe source remains inert',async()=>{
  const {renderArticleBlocks}=await shared;const render=text=>renderArticleBlocks({version:1,blocks:[{id:'flow',type:'diagram',title:'Path',text}]});
@@ -33,4 +33,16 @@ test('card model groups approved presets and rejects unsafe or inconsistent meta
  assert.throws(()=>cleanArticleBlocks({version:1,blocks:[blocks[0],{id:'x',type:'text',text:'outside'},blocks[1]]}));
  assert.throws(()=>cleanArticleBlocks({version:1,blocks:[blocks[0],{...blocks[1],card:{...card,tint:'plain'}}]}));
  const old=renderArticleBlocks({version:1,blocks:[{id:'old',type:'text',text:'Legacy'}]});assert.doesNotMatch(old,/ys-layout-card/);assert.match(old,/Legacy/);
+});
+
+test('chart presets preserve v1 points and reject unsafe options and mismatched comparisons',async()=>{
+ const {cleanArticleBlocks,renderArticleBlocks}=await shared;
+ const model={version:1,blocks:[{type:'chart',id:'sample',unit:'<img>',points:[{label:'A',value:0}],compare:[5]}]};
+ const block=model.blocks[0];
+ for(const plot of ['bar','line','area','donut']){
+  block.plot=plot;const html=renderArticleBlocks(cleanArticleBlocks(model));
+  assert.ok(html.includes('data-kind="'+plot+'"'));assert.match(html,/data-chart-cell="1">5/);assert.doesNotMatch(html,/<img>|NaN|Infinity/);
+ }
+ block.compare=[1,2];assert.throws(()=>cleanArticleBlocks(model));
+ block.compare=[0];block.palette='url(other)';assert.throws(()=>cleanArticleBlocks(model));
 });

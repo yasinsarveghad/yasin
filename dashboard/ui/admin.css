@@ -1066,3 +1066,20 @@ input::file-selector-button {
 .ys-studio .article-block-editor [aria-pressed=true]:focus-visible{outline-offset:3px}
 .ys-studio .studio-inspector .article-chart-row button:focus-visible{outline:2px solid var(--focus)}
 @media(max-width:740px){.ys-studio .editor-heading-actions{display:flex;flex-direction:row;flex-wrap:wrap}.ys-studio .editor-footer{max-width:100%}.ys-studio #editor-tabs{display:flex;flex-wrap:wrap}.ys-studio .editor-card{padding-inline:0}.ys-studio .studio-inspector{scroll-margin-top:8px}}
+
+.ys-plot{display:block;width:100%;height:auto;overflow:visible}.ys-plot g:focus-visible{outline:2px solid currentColor}.ys-key{display:flex;flex-wrap:wrap;gap:1rem;font-size:.92em;margin:1rem 0}.ys-key [data-series]:before{content:"";display:inline-block;width:.75em;height:.75em;background:var(--series,#1768ec);border-radius:50%;margin-inline-end:.4em}[data-series="1"]{--series:#e37825}[data-palette=teal] [data-series="0"]{--series:#008776}[data-palette=teal] [data-series="1"]{--series:#8754de}[data-palette=violet] [data-series="0"]{--series:#784dea}[data-palette=violet] [data-series="1"]{--series:#00968b}.ys-block-chart figure{margin-inline:0}.ys-block-chart table{width:100%;font-variant-numeric:tabular-nums}.ys-block-chart td,.ys-block-chart th{text-align:start;padding:.5em;border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent)}.ys-block-chart [data-chart-controls]:not([hidden]){display:flex;flex-wrap:wrap;gap:.65rem;align-items:end}.ys-block-chart [data-chart-controls] p{flex:1 0 100%}.ys-block-chart [data-chart-controls] input{color:inherit;background:transparent;border:1px solid color-mix(in srgb,currentColor 28%,transparent);border-radius:.65rem;font:inherit;padding:.5rem}.ys-block-chart [data-chart-reset]{border:0;background:#1768ec;color:white;padding:.65rem 1.2rem;border-radius:2rem;cursor:pointer}.ys-block-chart [aria-invalid=true]{outline:2px solid #c53b32}@media(prefers-reduced-motion:no-preference){.ys-plot g{transition:opacity .18s}.ys-plot g:hover,.ys-plot g:focus{opacity:.72}@supports(animation-timeline:view()){.ys-article-block{animation:ys-enter linear both;animation-timeline:view();animation-range:entry 0% entry 30%}@keyframes ys-enter{from{transform:translateY(12px);opacity:.6}to{transform:none;opacity:1}}}}
+.ys-studio .studio-fallback{border-inline-start:3px solid var(--blue);padding:.7rem 1rem;background:var(--wash);color:var(--sub);font-size:14px}
+.ys-studio .studio-rail>.button{font-size:13px;margin-top:10px;white-space:normal;padding:8px}
+.ys-studio .article-chart-row label:nth-child(4){grid-column:1/-1}
+.ys-studio .article-block-editor .studio-frame{transition:box-shadow .2s,border-color .2s}
+.ys-studio .studio-rail button:hover{border-color:var(--blue)}
+.ys-studio .studio-hero:lang(fa),.ys-studio .studio-hero:lang(ar){font-family:Vazirmatn,sans-serif}
+@media(prefers-reduced-motion:reduce){.ys-studio .article-block-editor .studio-frame{transition:none}}
+@media(prefers-color-scheme:dark){
+.ys-studio{--blue:#8bb9ff;--wash:#203450;--paper:#161e2d;--rule:#35445b;--sub:#c1cee0;color:#eff5ff}
+.ys-studio .studio-frame:first-child{background:linear-gradient(120deg,#161e2d,#203858)}
+.ys-studio :is(.studio-inspector,.studio-rail) :is(input,textarea,select),.ys-studio .ys-tone-paper,.ys-studio .studio-edit,.ys-studio .studio-plus{background:#202c3e;color:#f0f5ff}
+.ys-studio .ys-flow-diagram li{color:#c3e1ff}
+.ys-studio #editor-publish{background:#1768ec}
+.ys-studio .editor-heading-copy,.ys-studio .editor-footer{color:var(--ink)}
+}

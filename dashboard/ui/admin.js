@@ -627,7 +627,7 @@ function paintEditorActions() {
   const editor = state.editor;
   const record = editor.record;
   const pending = record?.pending;
-  const blocked = editor.busy || !editor.revisionKnown;
+  const blocked = editor.busy || editor.saving || !editor.revisionKnown;
   const save = $('editor-save');
   save.disabled = blocked || Boolean(pending) || Boolean(record && !editor.dirty);
   $('editor-back').disabled = editor.busy;
@@ -653,8 +653,40 @@ function publicationStatus() {
   else if (!state.publicationAvailable) status('editor-save-status','Publishing is unavailable. You can still save drafts.');
 }
 
+function scheduleDraft(editor){
+  clearTimeout(editor.draftTimer);
+  if(!editor.auto || !editor.dirty || !editor.record?.draft || editor.record.pending)return;
+  editor.draftTimer=setTimeout(async()=>{
+    if(state.editor!==editor||state.screen!=='editor'||!editor.auto||!editor.dirty||editor.busy||!editor.revisionKnown)return;
+    const invalid=editorValidation();
+    if(invalid){status('editor-save-status',invalid[2],true);return}
+    const revision=editor.record.revision,version=editor.change;
+    editor.saving=true;
+    paintEditorActions();status('editor-save-status','Saving draft…');
+    try{
+      const {item}=await request(endpoint(editor),{method:'PUT',body:{revision,data:editor.data}});
+      if(state.editor!==editor)return;
+      if(!item?.draft||item.revision!==revision+1)throw new Error('Check the saved revision before continuing.');
+      editor.record=item;
+      if(state.items)state.items=state.items.map(entry=>entry.kind===item.kind&&entry.slug===item.slug?item:entry);
+      editor.dirty=version!==editor.change;
+      status('editor-save-status',editor.dirty?'Unsaved changes':'Draft saved.');
+      const chip=badge(item);
+      $('editor-badge').textContent=chip.textContent;
+      $('editor-badge').dataset.status=chip.dataset.status;
+      if(editor.dirty)scheduleDraft(editor);
+    }catch(error){
+      if(state.editor!==editor)return;
+      editor.auto=false;
+      $('studio-auto').checked=false;
+      status('editor-save-status',error.statusCode===409?'Draft changed elsewhere. Save manually to review the conflict.':'Autosave paused. Use Save draft to retry.',true);
+    }finally{editor.saving=false;if(state.editor===editor)paintEditorActions()}
+  },2200);
+}
+
 function updateDirty() {
   state.editor.dirty = true;
+  if(state.kind==='articles'){state.editor.change=(state.editor.change||0)+1;scheduleDraft(state.editor)}
   paintEditorActions();
   if (state.editor.revisionKnown) status('editor-save-status','Unsaved changes');
 }
@@ -981,6 +1013,13 @@ function paintEditor() {
     });
     $('preview-title').after(width);
   }
+  $('studio-auto-label')?.remove();
+  if(studio && state.editor.record?.draft){
+    const editor=state.editor,check=create('input',{attrs:{type:'checkbox',id:'studio-auto'}});
+    check.checked=Boolean(editor.auto);
+    check.addEventListener('change',()=>{editor.auto=check.checked;scheduleDraft(editor)});
+    $('editor-view').querySelector('.editor-footer').prepend(create('label',{attrs:{id:'studio-auto-label'}},[check,document.createTextNode(' Autosave')]));
+  }
   const footer=$('editor-form').querySelector('.editor-footer')||$('editor-view').querySelector('.editor-footer');
   if(studio){
     $('editor-save').setAttribute('form','editor-form');
@@ -1203,7 +1242,7 @@ function paintPreview() {
     if(data.summary)hero.push(create('p',{text:data.summary}));
     if(cover)hero.push(cover.cloneNode());
     if(data.body)hero.push(renderArticleMarkdown(document,data.body,publicOrigin));
-    const fallback=editor.lang!=='en' && (!translation?.title || (!translation?.body&&!translation?.structuredBody?.blocks?.length));
+    const fallback=editor.lang!=='en' && (!translation?.title || (!translation?.body&&editor.data.body) || (!translation?.structuredBody?.blocks?.length&&editor.data.structuredBody?.blocks?.length));
     if(fallback){
       const note=create('p',{className:'studio-fallback',text:'Translation incomplete · Original content shown for reference only.'});
       hero.unshift(note);copy.prepend(note.cloneNode(true));
@@ -1408,7 +1447,7 @@ function setRecord(editor, record) {
 
 async function mutateEditor({method, suffix = '', data, success, remove = false, confirm = ''}) {
   const editor = state.editor;
-  if (!editor || editor.busy || !editor.revisionKnown) return;
+  if (!editor || editor.busy || editor.saving || !editor.revisionKnown) return;
   if (confirm && !await confirmChange(confirm)) return;
   if (state.editor !== editor || editor.busy) return;
   const path = endpoint(editor) + suffix;
@@ -1505,7 +1544,9 @@ $('editor-publish')?.addEventListener('click',() => {
       return;
     }
   }
-  void mutateEditor({method:'POST',suffix:'/publish',success:'Published.',confirm:'Publish the saved draft to the public site?'});
+  const incomplete=state.kind==='articles'?Object.entries(state.editor.data.localizations).filter(([,c])=>!c.title?.trim()||!(c.body?.trim()||c.structuredBody?.blocks?.some(b=>b.text?.trim()||b.url||b.points?.length))).map(([key])=>key):[];
+  const message=incomplete.length?'Incomplete translations ('+incomplete.join(', ')+') will use original content where missing. Publish them with this article?':'Publish the saved draft to the public site?';
+  void mutateEditor({method:'POST',suffix:'/publish',success:'Published.',confirm:message});
 });
 $('editor-unpublish')?.addEventListener('click',() => {
   const hasBase = Boolean(state.editor?.record?.base);

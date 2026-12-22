@@ -464,13 +464,34 @@ export function articleBlockEditor(doc,registry,initial,onChange,lang='en',optio
  function button(label,action,disabled=false){const b=element(doc,'button',label,'button button--quiet');b.type='button';b.disabled=disabled;b.addEventListener('click',action);return b;}
  function chartInspector(block,group){
   const holder=element(doc,'div','','article-chart-editor'),status=element(doc,'p','');status.setAttribute('role','status');
+  for(const [key,label,choices] of [['plot','Chart',['bar','line','area','donut']],['palette','Color',['blue','teal','violet']],['unit','Unit'],['seriesName','Series'],['compareName','Comparison']]){
+   const field=element(doc,'label','','field'),input=doc.createElement(choices?'select':'input');
+   if(choices)for(const v of choices){const o=element(doc,'option',v);o.value=v;input.append(o)}
+   input.value=block[key]||choices?.[0]||'';input.maxLength=48;
+   input.addEventListener(choices?'change':'input',()=>{block[key]=input.value;save()});
+   field.append(element(doc,'span',label),input);group.append(field);
+  }
   let rows=chartPoints(block).map(point=>({label:point.label,value:String(point.value)}));if(!rows.length)rows=[{label:'',value:''}];
-  const listRows=element(doc,'div');const apply=()=>{if(rows.length&&rows.every(r=>r.label.trim().length>0&&r.label.trim().length<=120&&r.value!==''&&Number.isFinite(Number(r.value))&&Number(r.value)>=0&&Number(r.value)<=1e12)){
+  rows.forEach((r,i)=>r.other=block.compare?.[i]??0);
+  let compare=!!block.compare;
+  const toggle=button(compare?'Remove comparison':'Add comparison',()=>{
+   compare=!compare;
+   toggle.textContent=compare?'Remove comparison':'Add comparison';
+   if(!compare){delete block.compare;save()}
+   draw();apply();
+  });
+  group.append(toggle);
+  const listRows=element(doc,'div');const apply=()=>{if(rows.length&&(!compare||rows.every(r=>r.other!==''&&Number.isFinite(Number(r.other??0))&&Number(r.other??0)>=0&&Number(r.other??0)<=1e12))&&rows.every(r=>r.label.trim().length>0&&r.label.trim().length<=120&&r.value!==''&&Number.isFinite(Number(r.value))&&Number(r.value)>=0&&Number(r.value)<=1e12)){
+    if(compare)block.compare=rows.map(r=>Number(r.other??0));
     block.points=rows.map(r=>({label:r.label.trim(),value:Number(r.value)}));block.text=block.points.map(p=>p.label+': '+p.value).join('\n');status.textContent='';const raw=group.querySelector('textarea');if(raw)raw.value=block.text;save();
    }else status.textContent=tr('Complete every label and use a non-negative number; incomplete edits are not saved.','برای ذخیره، همهٔ عنوان‌ها و عددهای نامنفی را کامل کنید.');};
   function draw(){listRows.replaceChildren();rows.forEach((row,index)=>{const line=element(doc,'div','','article-chart-row');const label=element(doc,'label','','field');label.append(element(doc,'span',tr('Label','عنوان')+' '+(index+1)));const a=doc.createElement('input');a.value=row.label;a.maxLength=120;a.addEventListener('input',()=>{row.label=a.value;apply()});label.append(a);
    const amount=element(doc,'label','','field');amount.append(element(doc,'span',tr('Value','مقدار')+' '+(index+1)));const n=doc.createElement('input');n.type='number';n.min='0';n.max='1000000000000';n.step='any';n.value=row.value;n.addEventListener('input',()=>{row.value=n.value;apply()});amount.append(n);
-   line.append(label,amount,button(tr('Remove row','حذف ردیف'),()=>{rows.splice(index,1);if(!rows.length){delete block.points;block.text='';group.querySelector('textarea').value='';save()}else apply();draw()}));listRows.append(line)});}
+   line.append(label,amount,button(tr('Remove row','حذف ردیف'),()=>{rows.splice(index,1);if(!rows.length){delete block.points;delete block.compare;block.text='';group.querySelector('textarea').value='';save()}else apply();draw()}));if(compare){
+    const other=element(doc,'label','','field'),v=doc.createElement('input');v.type='number';v.step='any';v.min='0';v.max='1000000000000';v.value=row.other??0;
+    v.addEventListener('input',()=>{row.other=v.value;apply()});other.append(element(doc,'span','Comparison '+(index+1)),v);line.append(other);
+   }
+   listRows.append(line)});}
   draw();holder.append(element(doc,'p',tr('Chart values (up to 12). Readers may change a local copy.','مقادیر نمودار (حداکثر ۱۲ ردیف). تغییر خواننده فقط محلی است.')),listRows,button(tr('Add row','افزودن ردیف'),()=>{if(rows.length<12){rows.push({label:'',value:''});draw();apply()}}),status);group.append(holder);
  }
  function render(){
@@ -498,7 +519,7 @@ export function articleBlockEditor(doc,registry,initial,onChange,lang='en',optio
   actions.append(button(tr('Remove card','حذف کارت'),()=>{data.blocks.splice(card.start,card.end-card.start);save();render()}));heading.append(actions);section.append(heading);
   if(card.card){const tone=element(doc,'label','','field');tone.append(element(doc,'span',tr('Card tone','رنگ کارت')));const select=doc.createElement('select');for(const [key,label] of Object.entries(CARD_TINTS)){const opt=element(doc,'option',fa?({plain:'بدون رنگ',paper:'کاغذی',soft:'ملایم'}[key]):label);opt.value=key;select.append(opt)}select.value=card.card.tint;select.addEventListener('change',()=>{for(let i=card.start;i<card.end;i++)data.blocks[i].card.tint=select.value;save()});tone.append(select);section.append(tone);}
   for(let index=card.start;index<card.end;index++){const block=data.blocks[index],details=doc.createElement('details');details.className='article-block';details.open=index===card.start;const summary=element(doc,'summary',registry[block.type]?.label||block.type);details.append(summary);
-   for(const key of registry[block.type].fields){const label=element(doc,'label','','field');label.append(element(doc,'span',key==='url'?tr('Image or link URL','نشانی تصویر یا پیوند'):key==='text'&&block.type==='chart'?tr('Chart text (legacy)','متن قبلی نمودار'):key[0].toUpperCase()+key.slice(1)));const input=doc.createElement(key==='text'?'textarea':'input');input.value=(block.type==='chart'&&key==='text'&&block.points?.length)?block.points.map(p=>p.label+': '+p.value).join('\n'):(block[key]||'');input.maxLength=key==='text'?16000:2048;input.addEventListener('input',()=>{block[key]=input.value;if(block.type==='chart'&&key==='text')delete block.points;save()});if(block.type==='chart'&&key==='text')input.addEventListener('change',render);if(block.type==='diagram'&&key==='text')input.placeholder='Input → Review → Output';
+   for(const key of registry[block.type].fields){const label=element(doc,'label','','field');label.append(element(doc,'span',key==='url'?tr('Image or link URL','نشانی تصویر یا پیوند'):key==='text'&&block.type==='chart'?tr('Chart text (legacy)','متن قبلی نمودار'):key[0].toUpperCase()+key.slice(1)));const input=doc.createElement(key==='text'?'textarea':'input');input.value=(block.type==='chart'&&key==='text'&&block.points?.length)?block.points.map(p=>p.label+': '+p.value).join('\n'):(block[key]||'');input.maxLength=key==='text'?16000:2048;input.addEventListener('input',()=>{block[key]=input.value;if(block.type==='chart'&&key==='text'){delete block.points;delete block.compare;}save()});if(block.type==='chart'&&key==='text')input.addEventListener('change',render);if(block.type==='diagram'&&key==='text')input.placeholder='Input → Review → Output';
    label.append(input);
    if(block.type==='chart'&&key==='text'){
     const legacy=element(doc,'details','','studio-legacy');legacy.append(element(doc,'summary',tr('Edit as text','ویرایش متنی')),label);details.append(legacy);

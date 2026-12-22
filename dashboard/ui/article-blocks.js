@@ -35,6 +35,18 @@ export function cleanArticleBlocks(value) {
    if(!Array.isArray(block.points)||block.points.length<1||block.points.length>12||block.points.some(p=>!p||typeof p.label!=='string'||!p.label.trim()||p.label.length>120||typeof p.value!=='number'||!Number.isFinite(p.value)||p.value<0||p.value>1e12)) throw new Error('Invalid chart points.');
    result.points=block.points.map(p=>({label:p.label.trim(),value:p.value}));
   }
+  if(block.type==='chart'){
+   for(const [key,allowed] of Object.entries({plot:['bar','line','area','donut'],palette:['blue','teal','violet']})){
+    if(block[key]!==undefined){if(!allowed.includes(block[key]))throw Error('Invalid chart style');result[key]=block[key]}
+   }
+   for(const key of ['unit','seriesName','compareName']){
+    if(block[key]!==undefined){if(typeof block[key]!=='string'||block[key].length>48)throw Error('Invalid chart label');result[key]=block[key]}
+   }
+   if(block.compare!==undefined){
+    if(!result.points||!Array.isArray(block.compare)||block.compare.length!==result.points.length||block.compare.some(n=>!Number.isFinite(n)||n<0||n>1e12))throw Error('Invalid comparison values');
+    result.compare=block.compare.slice();
+   }
+  }
   return result;
  })};
 }
@@ -91,16 +103,54 @@ export function chartPoints(block) {
  if(!rows.length||rows.length>12||rows.some(r=>r.length!==2||!r[0]||r[0].length>120||!/^\d+(?:\.\d+)?$/.test(r[1])||Number(r[1])>1e12))return [];
  return rows.map(([label,value])=>({label,value:Number(value)}));
 }
+// Pure SVG shared by the canvas, server HTML and the optional reader script.
+export function plotSVG(kind,palette,series,labels,unit,names){
+ const colors={blue:['#1768ec','#e37825'],teal:['#008776','#8754de'],violet:['#784dea','#00968b']}[palette]||['#1768ec','#e37825'];
+ const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+ const n=labels.length,max=Math.max(1,...series.flat()),step=560/n;
+ let out='<svg class="ys-plot" viewBox="0 0 600 250" width="100%" role="img" aria-label="'+safe(names.join(' / ')+' '+unit)+'" direction="ltr">';
+ if(kind!=='donut')for(let i=0;i<5;i++)out+='<path d="M20 '+(20+48*i)+'h560" stroke="currentColor" opacity=".12"/>';
+ series.forEach((values,s)=>{
+  const color=colors[s],total=values.reduce((a,b)=>a+b,0),center=series.length===1?300:150+300*s;
+  let offset=0;
+  const coords=values.map((v,i)=>[20+step*(i+.5),212-v/max*192]);
+  if(kind==='line'||kind==='area'){
+   const line='M'+coords.map(pair=>pair.join(',')).join(' L');
+   if(kind==='area')out+='<path fill="'+color+'" opacity=".14" d="'+line+' V212 H'+coords[0][0]+' Z"/>';
+   out+='<path d="'+line+'" fill="none" stroke="'+color+'" stroke-width="4" stroke-linejoin="round"/>';
+  }
+  if(kind==='donut')out+='<circle cx="'+center+'" cy="113" r="82" fill="none" stroke="currentColor" stroke-opacity=".08" stroke-width="31"/><text x="'+center+'" y="120" text-anchor="middle" font-size="20" fill="currentColor">'+safe(Number(total.toPrecision(6)))+'</text>';
+  coords.forEach(([x,y],i)=>{
+   const v=values[i],tip=safe(names[s]+' · '+labels[i]+' · '+v+(unit?' '+unit:''));
+   const width=Math.min(60,step*.74/series.length);
+   const share=total?v/total*100:0;
+   out+='<g tabindex="0" role="img" aria-label="'+tip+'"><title>'+tip+'</title>';
+   if(kind==='donut'){
+    out+='<circle cx="'+center+'" cy="113" r="82" pathLength="100" fill="none" stroke="'+color+'" stroke-width="30" stroke-opacity="'+(1-.72*i/Math.max(n-1,1))+'" stroke-dasharray="'+share+' '+(100-share)+'" stroke-dashoffset="'+(-offset)+'" transform="rotate(-90 '+center+' 113)"/>';
+    offset+=share;
+   }else if(kind==='bar')out+='<rect x="'+(x+width*(s-series.length/2))+'" y="'+y+'" width="'+(width-3)+'" height="'+(212-y)+'" rx="5" fill="'+color+'"/>';
+   else out+='<circle cx="'+x+'" cy="'+y+'" r="6" fill="'+color+'" stroke="white" stroke-width="2"/>';
+   out+='</g>';
+   if(!s&&kind!=='donut')out+='<text x="'+x+'" y="238" font-size="15" fill="currentColor" text-anchor="middle">'+safe(labels[i].slice(0,Math.max(3,Math.floor(step/10))))+'</text>';
+  });
+  if(kind==='donut')out+='<text x="'+center+'" y="241" font-size="16" text-anchor="middle" fill="'+color+'">'+safe(names[s].slice(0,22))+'</text>';
+ });
+ return out+'</svg>';
+}
 function chartVisual(block,lang) {
  const points=chartPoints(block);if(!points.length)return '';
- const max=Math.max(1,...points.map(p=>p.value));const fa=lang==='fa';
- const rows=points.map(p=>'<div class="ys-chart-row"><span>'+escapeHTML(p.label)+'</span><meter min="0" max="'+max+'" value="'+p.value+'"></meter><span data-chart-value>'+p.value+'</span></div>').join('');
- const inputs=points.map(p=>'<label><span>'+escapeHTML(p.label)+'</span> <input type="number" min="0" max="1000000000000" step="any" value="'+p.value+'"></label>').join('');
- const data=points.map(p=>'<tr><th scope="row">'+escapeHTML(p.label)+'</th><td data-chart-cell>'+p.value+'</td></tr>').join('');
- return '<div data-ys-chart><div class="ys-chart-visual" aria-hidden="true">'+rows+'</div><div class="cms-article-table" role="region" tabindex="0" aria-label="'+(fa?'داده‌های نمودار':'Chart data')+'"><table><thead><tr><th scope="col">'+(fa?'عنوان':'Label')+'</th><th scope="col">'+(fa?'مقدار':'Value')+'</th></tr></thead><tbody>'+data+'</tbody></table></div><div data-chart-controls hidden><p>'+(fa?'برای مقایسه، مقدارها را تغییر دهید؛ تغییرات فقط روی دستگاه شما هستند.':'Change values to compare; changes stay on your device.')+'</p>'+inputs+' <button type="button" data-chart-reset>'+(fa?'بازنشانی':'Reset')+'</button></div></div>';
+ const fa=lang==='fa',kind=block.plot||'bar',palette=block.palette||'blue',unit=block.unit||'';
+ const series=[points.map(p=>p.value)];if(block.compare)series.push(block.compare);
+ const names=[block.seriesName||(fa?'مقدار':'Value'),block.compareName||(fa?'مقایسه':'Comparison')].slice(0,series.length);
+ const labels=points.map(p=>p.label);
+ const rows=plotSVG(kind,palette,series,labels,unit,names);
+ const legend=names.map((name,i)=>'<span data-series="'+i+'">'+escapeHTML(name)+'</span>').join(' ');
+ const inputs=series.map((vs,k)=>vs.map((v,i)=>'<label><span>'+escapeHTML(names[k]+' · '+labels[i])+'</span> <input type="number" min="0" max="1000000000000" step="any" value="'+v+'"></label>').join('')).join('');
+ const data=points.map((p,i)=>'<tr><th scope="row" data-category>'+escapeHTML(p.label)+'</th>'+series.map((vs,k)=>'<td data-chart-cell="'+(k*points.length+i)+'">'+vs[i]+'</td>').join('')+'</tr>').join('');
+ return '<div data-ys-chart data-kind="'+kind+'" data-palette="'+palette+'"><div class="ys-key">'+legend+' <span data-unit>'+escapeHTML(unit)+'</span></div><div class="ys-chart-visual">'+rows+'</div><div class="cms-article-table" role="region" tabindex="0" aria-label="'+(fa?'داده‌های نمودار':'Chart data')+'"><table><thead><tr><th scope="col">'+(fa?'عنوان':'Label')+'</th>'+names.map(name=>'<th scope="col">'+escapeHTML(name)+'</th>').join('')+'</tr></thead><tbody>'+data+'</tbody></table></div><div data-chart-controls hidden><p>'+(fa?'برای مقایسه، مقدارها را تغییر دهید؛ تغییرات فقط روی دستگاه شما هستند.':'Change values to compare; changes stay on your device.')+'</p>'+inputs+' <button type="button" data-chart-reset>'+(fa?'بازنشانی':'Reset')+'</button></div></div>';
 }
 // Self-contained so the same function runs in the dashboard and public page.
-export function mountArticleCharts(root) {
+export function mountArticleCharts(root,draw=plotSVG) {
  for(const chart of root.querySelectorAll('[data-ys-chart]')) {
   if(chart.dataset.chartMounted)continue;chart.dataset.chartMounted='1';
   const inputs=[...chart.querySelectorAll('input[type=number]')],meters=[...chart.querySelectorAll('meter')],values=[...chart.querySelectorAll('[data-chart-value]')],cells=[...chart.querySelectorAll('[data-chart-cell]')];
@@ -108,7 +158,15 @@ export function mountArticleCharts(root) {
   const update=()=>{const nums=inputs.map(input=>input.value.trim()===''?NaN:Number(input.value));
    inputs.forEach((input,i)=>input.setAttribute('aria-invalid',String(!Number.isFinite(nums[i])||nums[i]<0||nums[i]>1e12)));
    if(nums.some(n=>!Number.isFinite(n)||n<0||n>1e12))return;
-   const max=Math.max(1,...nums);nums.forEach((n,i)=>{meters[i].max=max;meters[i].value=n;values[i].textContent=String(n);cells[i].textContent=String(n)});
+   const labels=Array.from(chart.querySelectorAll('[data-category]'),node=>node.textContent);
+   if(!labels.length)return;
+   const names=Array.from(chart.querySelectorAll('[data-series]'),node=>node.textContent);
+   const series=names.map((_,k)=>nums.slice(k*labels.length,(k+1)*labels.length));
+   const visual=chart.querySelector('.ys-chart-visual');
+   visual.innerHTML=draw(chart.dataset.kind,chart.dataset.palette,series,labels,chart.querySelector('[data-unit]').textContent,names);
+   for(const cell of cells)cell.textContent=String(nums[Number(cell.dataset.chartCell)]);
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)visual.animate?.([{opacity:.72,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'});
+
   };
   for(const input of inputs)input.addEventListener('input',update);
   chart.querySelector('[data-chart-reset]').addEventListener('click',()=>{for(const input of inputs)input.value=input.defaultValue;update()});
