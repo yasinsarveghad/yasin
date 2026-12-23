@@ -20,3 +20,13 @@ test('article writes use the coordinated publication validator; other writes sta
  }
  assert.deepEqual(seen,['articles','live']);
 });
+test('Journal gallery keeps a readable no-script fallback and loads the reader without charts',async()=>{
+ const data={title:'Gallery',body:'## First\n\nA sample',gallery:['/one.png','/two.png'],galleryAlt:['A < B','Two']};
+ const fixture={...env,DB:{prepare(){return {bind(){return {first:async()=>({data:JSON.stringify(data)})}},all:async()=>({results:[]})}}}};
+ const response=await journalPatch({}).fetch(new Request('https://helloyasin.com/journal/gallery/'),fixture,{});
+ const html=await response.text();
+ assert.match(html,/cms-editorial-gallery/);
+ assert.match(html,/alt="A &lt; B"/);
+ assert.match(html,/article-interactions\.js\?v=3/);
+ assert.match(html,/object-fit:contain/);
+});

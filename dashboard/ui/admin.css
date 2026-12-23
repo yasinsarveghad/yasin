@@ -1083,3 +1083,18 @@ input::file-selector-button {
 .ys-studio #editor-publish{background:#1768ec}
 .ys-studio .editor-heading-copy,.ys-studio .editor-footer{color:var(--ink)}
 }
+
+.ys-gallery{display:block!important;min-width:0;margin-block:2rem;max-width:100%;font:inherit}
+.ys-gallery .ys-frame{display:grid;place-items:center;aspect-ratio:16/10;background:color-mix(in srgb,currentColor 5%,transparent);border-radius:18px;overflow:hidden;grid-template:100%/100%}
+.ys-gallery .ys-frame img,.ys-gallery dialog img,.ys-gallery .ys-thumbs img{display:block;width:100%;height:100%;max-height:100%;object-fit:contain;aspect-ratio:auto;margin:0}
+.ys-gallery .ys-pager,.ys-gallery .ys-thumbs{display:flex;align-items:center;gap:6px;margin-block:10px;flex-wrap:wrap}
+.ys-gallery button{cursor:pointer;display:inline-grid;place-items:center;min-width:44px;min-height:44px;border-radius:12px;background:transparent;border:1px solid color-mix(in srgb,currentColor 18%,transparent);color:inherit;font:inherit;transition:background .18s}
+.ys-gallery button:hover,.ys-gallery button[aria-pressed=true]{background:color-mix(in srgb,#4185ff 12%,transparent);border-color:#4185ff}
+.ys-gallery button:focus-visible{outline:3px solid #4185ff;outline-offset:2px}
+.ys-gallery bdi{margin-inline-end:auto;font-weight:500;font-size:14px;font-variant-numeric:tabular-nums}
+.ys-gallery .ys-thumbs button{width:64px;height:46px;padding:3px;overflow:hidden}
+.ys-gallery dialog{margin:auto;padding:12px;width:min(96vw,1400px);max-width:96vw;text-align:center;color:white;background:#13161c;border:0;border-radius:18px}
+.ys-gallery dialog::backdrop{background:#070b13de}
+.ys-gallery dialog img{height:calc(100dvh - 160px)}
+.ys-gallery figcaption{font-size:.85em;line-height:1.55;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){.ys-gallery button{transition:none}}

@@ -2,7 +2,7 @@ import priceSeed from './service-price-seed.mjs';
 import {servicePriceEditor} from './service-price-editor.mjs';
 import {mountSiteSettings} from './site-settings.js?v=1';
 import {articleComposer, articleImageMarkdown, renderArticleMarkdown, articleBlockEditor} from './articles.js?v=3';
-import {BLOCK_TYPES, renderArticleBlocks, mountArticleCharts} from './article-blocks.js';
+import {BLOCK_TYPES, renderArticleBlocks, mountArticleCharts,journalGallery} from './article-blocks.js';
 
 const $ = id => document.getElementById(id);
 const hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
@@ -1250,6 +1250,7 @@ function paintPreview() {
     $('editor-fields').querySelector('.article-block-editor')?.updateHero(hero);
   }
   preview.replaceChildren(...(article ? [copy] : [art,copy]));
+  if(article && copy.querySelector('.preview-gallery img')) journalGallery(copy.querySelector('.preview-gallery'));
 }
 
 function publicUrl(record) {

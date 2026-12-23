@@ -1041,7 +1041,7 @@
   "tests/cms-store.cjs": "9453d946a0c13d65e3ecc37bc816cf8abb62d458ffecd7a15f3d2ea2c967ebed",
   "tests/cms-worker.cjs": "c2c4feed7ccc04e49e965ce5ce2f63116223b7bf85473f961e25fb36930e7d26",
   "cms-worker/drizzle/0001_editorial.sql": "c16119c2cf942da5dc1a73e1595701d5f5896ecd60177c1931de8522f8eb7dfb",
-  "cms-worker/editorial.mjs": "dcef7ff20a3766047181d9627dd76d0c044c68216812f9fab979f2c36b28f52a",
+  "cms-worker/editorial.mjs": "5d358978a209ec9dd865dcb87088ee4efc2628a1074f84a6847443cfa1be11d5",
   "concept-02/cms-editorial.js": "685056fedc55a0ee24816bcccc58a3e76d9475b82e4f6c79fe5285947c253dbe",
   "concept-02/cms-search.mjs": "87101072015f5d976f3a74e384a1bbed06c95ad366a8c98b5d12a949e1e0a1b3",
   "tests/cms-search.cjs": "95f0dcc2e2c2b7eae1e50a48db6dd0378237fc97cb2d6160ca50ec48c38a4941",
