@@ -6,15 +6,38 @@ import {mountArticleCharts,plotSVG,journalGallery} from '../dashboard/ui/article
 function reader(root,gallery){
  const article=root.querySelector('.journal-post'),body=article?.querySelector('.cms-editorial-copy');
  if(!body)return;
- // Local, fixed-vocabulary events only. No URL, text, identifiers or transport.
- function report(name,detail){article.dispatchEvent(new CustomEvent(name,{bubbles:true,detail}))}
+ // Only internally generated enums and counters. Never forward event objects or URLs.
+ function report(name,detail){
+  try {
+   const z=globalThis.zaraz;
+   if(location.origin==='https://helloyasin.com' && /^\/(?:[a-z]{2}-[a-z]{2}\/)?journal\/[a-z0-9-]+\/$/.test(location.pathname)
+      && navigator.globalPrivacyControl!==true && z?.consent?.getAll?.()?.tEtQ===true){
+    Promise.resolve(z.track(name,{...detail})).catch(()=>{});
+   }
+  }catch{} // Consent unavailable or revoked: drop the event, never enqueue.
+  article.dispatchEvent(new CustomEvent(name,{bubbles:true,detail}));
+ }
  for(const host of body.querySelectorAll('.cms-editorial-gallery'))gallery(host,action=>report('gallery_interact',{action}));
  body.addEventListener('change',e=>{if(e.target.closest('[data-chart-controls]'))report('chart_interact',{action:'edit'})});
  body.addEventListener('click',e=>{if(e.target.closest('[data-chart-reset]'))report('chart_interact',{action:'reset'})});
  const headings=Array.from(body.querySelectorAll('h2,h3')).filter(h=>!h.closest('nav')&&h.textContent.trim());
  const long=body.textContent.length>4000;
- if(!long)return;
- const progress=document.createElement('progress');progress.max=100;progress.className='ys-depth';progress.setAttribute('aria-hidden','true');article.prepend(progress);
+ let active=0,last=performance.now(),until=0;
+ function activity(e){if(e.isTrusted)until=performance.now()+15000}
+ const signals=['scroll','pointerdown','keydown'];
+ function stop(){clearInterval(timer);for(const key of signals)removeEventListener(key,activity)}
+ for(const key of signals)addEventListener(key,activity,{passive:true});
+ const timer=setInterval(()=>{
+  const now=performance.now();
+  if(!document.hidden&&document.hasFocus()&&now<=until)active+=Math.min(1000,now-last);
+  last=now;
+  if(active>=30000){
+   const box=body.getBoundingClientRect();
+   if(innerHeight-box.top>=.25*box.height){stop();report('article_engaged',{active_seconds:30})}
+  }
+ },1000);
+ addEventListener('pagehide',stop,{once:true});
+ const progress=document.createElement('progress');progress.max=100;progress.className='ys-depth';progress.setAttribute('aria-hidden','true');if(long)article.prepend(progress);
  const thresholds=[25,50,75,90];
  let pending=false;
  function update(){
@@ -24,7 +47,7 @@ function reader(root,gallery){
  }
  function queue(){if(!pending){pending=true;requestAnimationFrame(update)}}
  addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue);
- if(headings.length>=3&&!body.querySelector('nav')){
+ if(long&&headings.length>=3&&!body.querySelector('nav')){
   const nav=document.createElement('details'),summary=document.createElement('summary'),list=document.createElement('ol');
   nav.className='ys-index';
   summary.textContent=({fa:'در این مقاله',ar:'في هذا المقال',es:'En este artículo',de:'In diesem Artikel',zh:'本文目录'})[article.lang.split('-')[0]]||'In this article';

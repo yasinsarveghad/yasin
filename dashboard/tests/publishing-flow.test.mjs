@@ -40,4 +40,34 @@ test('authenticated admin drafts and publications reach public GET with privacy 
  const original=await (await call(url,{cookie})).json();assert.equal(original.item.draft.localizations.fa.structuredBody.blocks[0].url,'/media/'+id);
  const page=await publicWorker.fetch(new Request('https://site.example/fa-ir/journal/structured-fixture/'),publicEnv);assert.equal(page.status,200);const html=await page.text();assert.match(html,/data-kind="area"/);assert.match(html,/data-palette="teal"/);assert.match(html,/تصویر آزمایشی/);assert.match(html,new RegExp('/cms/media/'+id));assert.match(html,/class="journal-post-intro"/);assert.match(html,/class="journal-byline"/);assert.match(html,/یاسین سروقد/);assert.match(html,/جلد فارسی/);assert.match(html,/عنوان جستجو/);assert.match(html,/توضیح فارسی/);assert.equal(stored.localizations.fa.cover,'/cms/media/'+id);assert.equal(original.item.draft.localizations.fa.cover,'/media/'+id);assert.match(html,/class="ys-footer"/);assert.match(html,/ys-layout-comparison ys-tone-soft/);assert.match(html,/data-ys-chart/);assert.match(html,/class="journal-post-image"/);
 
+ const locales={en:'en-US',fa:'fa-IR',es:'es-ES',de:'de-DE',ar:'ar-AE','zh-cn':'zh-CN','zh-tw':'zh-TW'};
+ const translations={en:'Reader',fa:'خواننده',es:'Lector',de:'Leser',ar:'القارئ','zh-cn':'读者','zh-tw':'讀者'};
+ const fixture=lang=>({title:translations[lang],summary:'Summary '+lang,byline:'Author '+lang,body:'Body '+lang,seoTitle:'SEO '+lang,seoDescription:'Description '+lang,cover:'/media/'+id,coverAlt:'Cover '+lang,structuredBody:{version:1,blocks:[{id:'copy-'+lang,type:'text',text:'Content '+lang}]}});
+ const record={...fixture('en'),localizations:Object.fromEntries(Object.keys(locales).slice(1).map(l=>[l,fixture(l)]))};
+ const endpoint='/api/content/articles/locale-proof';
+ const save=await call(endpoint,{method:'PUT',cookie,body:{revision:0,data:record}});
+ assert.equal(save.status,200,await save.clone().text());
+ const draft=(await (await call(endpoint,{cookie})).json()).item.draft;
+ assert.equal((await call(endpoint,{method:'PUT',cookie,body:{revision:0,data:record}})).status,409);
+ const pages=Object.entries(locales).map(([lang,tag])=>[lang,tag,'https://site.example'+(lang==='en'?'':'/'+tag.toLowerCase())+'/journal/locale-proof/']);
+ for(const [lang,,href] of pages){
+  const entry=lang==='en'?draft:draft.localizations[lang];
+  assert.equal(entry.structuredBody.blocks[0].text,'Content '+lang);
+  assert.equal(entry.title,translations[lang]);
+  assert.equal(entry.coverAlt,'Cover '+lang);
+  assert.equal(entry.seoTitle,'SEO '+lang);
+  assert.ok(!(await (await publicWorker.fetch(new Request(href),publicEnv)).text()).includes('Content '+lang));
+ }
+ const post=await call(endpoint+'/publish',{method:'POST',cookie,body:{revision:1}});
+ assert.equal(post.status,200,await post.clone().text());
+ for(const [lang,tag,href] of pages){
+  const response=await publicWorker.fetch(new Request(href),publicEnv);
+  const body=await response.text();
+  assert.equal(response.status,200,lang);
+  for(const marker of ['<h1>'+translations[lang]+'</h1>','Author '+lang,'Content '+lang,'alt="Cover '+lang+'"','<title>SEO '+lang+'</title>','content="Description '+lang+'"','rel="canonical" href="'+href+'"','dir="'+(['fa','ar'].includes(lang)?'rtl':'ltr')+'"','lang="'+tag+'"'])assert.ok(body.includes(marker),lang+' missing '+marker);
+  for(const [,t,u] of pages)assert.ok(body.includes('hreflang="'+t+'" href="'+u+'"'),lang+' alternate '+t);
+  assert.ok(body.includes('hreflang="x-default"'));
+  const json=JSON.parse(body.match(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/)[1]);
+  assert.equal(json.inLanguage,tag);assert.equal(json.url,href);
+ }
 });
