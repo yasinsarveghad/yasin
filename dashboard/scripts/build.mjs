@@ -25,7 +25,7 @@ await writeFile('dist/server/wrangler.json', JSON.stringify({
   name:'yasin-admin', main:'index.js', compatibility_date:'2026-08-20', compatibility_flags:['nodejs_compat'],
   assets:{directory:'../client', binding:'ASSETS', html_handling:'auto-trailing-slash', not_found_handling:'none', run_worker_first:true},
   vars:{SITE_ORIGIN:siteOrigin},
-  d1_databases:[{binding:'DB', database_name:'yasin-admin', database_id:'00000000-0000-0000-0000-000000000000', migrations_dir:'drizzle'}],
+  d1_databases:[{binding:'DB', database_name:'yasin-admin', database_id:'00000000-0000-0000-0000-000000000000', migrations_dir:'drizzle'},...(process.env.SALES_D1_ID ? [{binding:'SALES_DB',database_name:'ys-sales-intelligence',database_id:process.env.SALES_D1_ID}] : [])],
 }, null, 2));
 await build({entryPoints:['worker/index.mjs'], outfile:'dist/server/index.js', platform:'neutral', target:'es2022', format:'esm', bundle:true, external:['node:*']});
 console.log(`Built owner-private dashboard with ${entries.length} schema migrations.`);
