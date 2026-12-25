@@ -3,6 +3,7 @@ import {adminJson, contentRoute, ContentError} from './content.mjs';
 import {mediaRoute} from './media.mjs';
 import {publish} from './publication.mjs';
 import baseContent from './base-content.json';
+import {salesRoute} from './sales.mjs';
 import {operationsRoute} from './operations.mjs';
 
 const policy = "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
@@ -20,6 +21,8 @@ function secured(response) {
 async function handle(request, env) {
   const url = new URL(request.url);
   const path = url.pathname;
+  const sales = await salesRoute(request, env, requireAdmin);
+  if (sales) return sales;
   if (path === '/api/health' && request.method === 'GET') {
     const {results} = await env.DB.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name IN ('admin_owner','cms_records','cms_media','cms_editorial')").all();
     const names = new Set(results.map(row => row.name));
