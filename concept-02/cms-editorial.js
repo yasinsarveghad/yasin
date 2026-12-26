@@ -1,3 +1,4 @@
+import {journalCover, journalCoverVariants, journalCoverSizes} from '../journal/cover-art.mjs';
 const slugPattern = /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/;
 const reserved = new Set(['all-posts', 'topics', 'fa', 'assets', 'fonts', 'admin', 'index', 'product', 'request', 'checkout']);
 const topicKey = value => String(value ?? '').trim().toLowerCase().replace(/[\s_]+/g, '-');
@@ -45,11 +46,18 @@ function cardHref(section, slug) {
   return '/' + route + '/' + persianGuide + (params.size ? '?' + params : '');
 }
 
-function addImage(wrapper, src, alt, width, height) {
+function addImage(wrapper, src, alt, width, height, responsive = null) {
   if (!wrapper || !src) return;
   const image = wrapper.querySelector('img') ?? document.createElement('img');
-  image.removeAttribute('srcset');
-  image.removeAttribute('sizes');
+  if (responsive) {
+    image.srcset = responsive.srcset;
+    image.sizes = responsive.sizes;
+    image.width = width;
+    image.height = height;
+  } else {
+    image.removeAttribute('srcset');
+    image.removeAttribute('sizes');
+  }
   image.setAttribute('translate', 'no');
   image.alt = alt;
   if (image.getAttribute('src') !== src) image.src = src;
@@ -73,7 +81,11 @@ function cardImageAlt(record, visibleTitle) {
   return record.coverDecorative || alt.toLocaleLowerCase() === visibleTitle?.trim().toLocaleLowerCase() ? '' : alt;
 }
 
-function updateLibraryCard(card, record, topicLabels) {
+function articleCover(record, section) {
+  return section === 'journal' && !editorialImage(record.cover) ? journalCover(record.slug) : null;
+}
+
+function updateLibraryCard(card, record, topicLabels, section) {
   if (!record) return;
   const created = card.hasAttribute('data-cms-added');
   const title = editorialText(record, 'title', created);
@@ -93,9 +105,19 @@ function updateLibraryCard(card, record, topicLabels) {
     }
     copyText(categoryTag, label);
   }
-  const wrapper = card.querySelector('.journal-cover');
-  const cover = editorialImage(record.cover);
-  addImage(wrapper, cover, cardImageAlt(record, heading?.textContent), 640, 800);
+  const fallback = articleCover(record, section);
+  const cover = editorialImage(record.cover) || fallback?.src;
+  let wrapper = card.querySelector('.journal-cover');
+  if (!wrapper && cover) {
+    wrapper = element('div', 'journal-cover');
+    card.querySelector('a')?.prepend(wrapper);
+  }
+  const art = section === 'journal' && journalCoverVariants(cover);
+  if (wrapper && art) wrapper.dataset.ysCover = '';
+  const alt = fallback ? fallback.alt : cardImageAlt(record, heading?.textContent);
+  addImage(wrapper, cover, alt, art ? art.width : 640, art ? art.height : 800,
+    art ? {srcset:art.srcset, sizes:card.classList.contains('journal-featured') ? journalCoverSizes.featured : journalCoverSizes.card} : null);
+  if (!art && wrapper) delete wrapper.dataset.ysCover;
 }
 
 function createLibraryCard(section, record) {
@@ -108,7 +130,7 @@ function createLibraryCard(section, record) {
   const tags = element('div', 'journal-tags');
   copy.append(tags, element('h3'));
   if (record.summary) copy.append(element('p'));
-  if (editorialImage(record.cover)) link.append(element('div', 'journal-cover'));
+  if (editorialImage(record.cover) || articleCover(record, section)) link.append(element('div', 'journal-cover'));
   link.append(copy);
   card.append(link);
   return card;
@@ -124,7 +146,7 @@ function updateLibrary(library, entries, section) {
     const record = bySlug.get(card.dataset.cmsSlug);
     const category = topicKey(record?.category) || card.dataset.cmsCategory;
     card.hidden = record?.enabled === false || Boolean(topic && topic !== category);
-    if (!card.hidden) updateLibraryCard(card, record, labels);
+    if (!card.hidden) updateLibraryCard(card, record, labels, section);
     shown.add(card.dataset.cmsSlug);
   }
 
@@ -132,7 +154,7 @@ function updateLibrary(library, entries, section) {
   for (const entry of entries) {
     if (entry.enabled === false || shown.has(entry.slug) || !entry.title || (topic && topic !== topicKey(entry.category))) continue;
     const card = createLibraryCard(section, entry);
-    updateLibraryCard(card, entry, labels);
+    updateLibraryCard(card, entry, labels, section);
     grid.append(card);
   }
 }
