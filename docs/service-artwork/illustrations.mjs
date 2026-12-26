@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {lettering} from './template-lettering.mjs';
 const out=new URL('./svg/',import.meta.url);fs.mkdirSync(out,{recursive:true});
 const C={bg:'#F5F5F7',ink:'#1D1D25',muted:'#737780',line:'#E3E4EA',blue:'#0A84FF',violet:'#875BEE',pink:'#EE79C8',cyan:'#37D6D1',green:'#30D158',mint:'#71E3AF',peach:'#FFB28F',orange:'#FF7A18'};
 const rect=(x,y,w,h,r=10,fill='#fff',extra='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${extra}/>`;
@@ -154,7 +155,11 @@ function template18(x,y,w,h,brand,palette,title,action){
  const innerX=x+14,innerW=w-28,heroY=y+43,heroH=h-95;
  return card(x,y,w,h,17,'lift')+tx(x+16,y+25,brand,13,750)+p(`M${x+w-31} ${y+18}h14m-14 6h14`,'#737780',1.7)+
   mesh(innerX,heroY,innerW,heroH,11,palette)+
-  title.map((line,i)=>tx(innerX+15,heroY+45+i*25,line,21,730,'#21334E')).join('')+
+  title.map((line,i)=>{
+    const v=lettering[line], scale=Math.min(35/v.units,(innerW-30)/v.width);
+    const x=innerX+15-v.left*scale, y=heroY+45+i*29;
+    return `<g aria-label="${line}" transform="translate(${x} ${y}) scale(${scale})"><path d="${v.d}" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="38" stroke-linejoin="round" paint-order="stroke fill"/></g>`;
+  }).join('')+
   rect(innerX+15,heroY+heroH-42,Math.min(115,innerW-30),29,14.5,'#233654')+
   tx(innerX+15+Math.min(115,innerW-30)/2,heroY+heroH-22,action,12,650,'#FFFFFF','text-anchor="middle"')+
   lines(innerX+6,y+h-37,[innerW-18,innerW-54],13);

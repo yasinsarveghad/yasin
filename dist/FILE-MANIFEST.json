@@ -1082,7 +1082,7 @@
   "concept-02/service-artwork/websites-480.webp": "b3fc017df82560bf1beead4b5d42922e1a7f58328d39dbc48a0d7fdaa8f8983d",
   "concept-02/service-artwork/websites.webp": "1a65cb21d76e9b5ec105f4519c62efcbbc0bd268236cb84bfb2beaf47ecbec0f",
   "concept-02/assets/services/next-step-collaboration.webp": "2ecd59d07a3d8cda18d51800577e50c394880c2933543d2f0171f5b7d0d5ee82",
-  "concept-02/assets/services/next-step-template-store.webp": "7c5d8aabd10a547af8a8f0236c6517f909eb1a6e6f0a784dd4d0cb96c309a7be",
+  "concept-02/assets/services/next-step-template-store.webp": "6e6d3906f743a7273fe519062669d71df7767e958f1ea5c34737c54f35ece58d",
   "journal/assets/ai-human-review.webp": "bd22c4070dca03af975ecad3d87265d5969c4f5b945c45061003c51bb2d8f57a",
   "journal/assets/interface-next-step.webp": "4765e70b231e53aff117f052e9998cfa73c053ca8cc6f4b669508504965e9806",
   "journal/assets/workflow-handoff.webp": "f112b8896d06915a3666c59d23fd1371b77bef3ae448410ac612d6dd21ac5ac9",
@@ -1102,10 +1102,11 @@
   "cms-worker/service-prices.mjs": "0ae051520fd06068e7319d463e4fc04ee7e8b097eeb86ea325a84a5a42939cad",
   "tests/article-blocks.cjs": "4fa5b73869e280b71c8889035321bbf2f24c2c1532f67d333daa6011767535fb",
   "tests/article-card-editor.test.mjs": "35ed040f740c963b3ab10d2cc2175e11311b4548b09cb40e36520b12a82c8851",
-  "docs/service-artwork/illustrations.mjs": "9e0e0e569ec374d8e924c3c64796db1ecc6e8b028e49fd6ca314a1d376509a44",
+  "docs/service-artwork/illustrations.mjs": "cc9c63c50f304dd0373ee9b1a6b79304cfa151681c303c6a0b52e95f6fe761fa",
   "concept-02/assets/services-light-hero.webp": "02ec6a58fcc4a0e8787d9586155ec34121d27eb88d4193f7bebc8e4edb1d5113",
   "concept-02/assets/services-light-hero-960.webp": "2c00dd66065ab72f5e2e0648f0c75efaee59fd0d1ce3f1816a55b960b53a459b",
   "concept-02/assets/services-light-hero-mobile.webp": "1933ff67e5514111210c9035e16c00c0598de69ff411e0e630b2202c09dd1725",
   "concept-02/assets/services/next-step-collaboration-720.webp": "531135a25d8f64d6b9c917ae3e257c7228a7079fc1405abc08490274d62ec3bc",
-  "concept-02/assets/services/next-step-template-store-720.webp": "8a258b892b57cd8e02e5316f3daf4791f33a5433a66c513036184175fbda4f71"
+  "concept-02/assets/services/next-step-template-store-720.webp": "6336138c9f5cf08878334ae2bf2833db0fa03881e5d478a6cd29adaa80650911",
+  "docs/service-artwork/template-lettering.mjs": "8d5a90945809d2c1246f5b9f26c8b7fb0ec089950b8c476622edf641bb99c9c6"
 }
