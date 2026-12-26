@@ -54,85 +54,85 @@ const serviceIllustration = (slug, width = 960) =>
 // English, Persian, Spanish, German, Arabic, Simplified Chinese, Traditional Chinese.
 const serviceIllustrationAltRows = {
   "websites": [
-    "Gradient globe with a pointer.",
-    "کرهٔ گرادیانی با نشانگر ماوس.",
-    "Globo con degradado y un puntero.",
-    "Farbverlauf auf einem Globus mit Mauszeiger.",
-    "كرة أرضية متدرجة الألوان مع مؤشر.",
-    "带指针的渐变地球图标。",
-    "帶游標的漸層地球圖示。"
+    "Responsive website preview on desktop and mobile screens.",
+    "پیش‌نمایش وب‌سایت واکنش‌گرا در نمایشگر دسکتاپ و موبایل.",
+    "Vista previa de un sitio adaptable en escritorio y móvil.",
+    "Vorschau einer responsiven Website auf Desktop und Smartphone.",
+    "معاينة موقع متجاوب على الكمبيوتر والهاتف.",
+    "桌面和移动设备上的响应式网站预览。",
+    "桌面和行動裝置上的響應式網站預覽。"
   ],
   "interface-design": [
-    "Gradient interface window with a chart and controls.",
-    "پنجرهٔ رابط کاربری گرادیانی با نمودار و کنترل‌ها.",
-    "Ventana de interfaz con degradado, gráfico y controles.",
-    "Oberflächenfenster mit Farbverlauf, Diagramm und Steuerelementen.",
-    "نافذة واجهة متدرجة الألوان مع رسم بياني وعناصر تحكم.",
-    "包含图表和控件的渐变界面窗口。",
-    "包含圖表與控制項的漸層介面視窗。"
+    "Design canvas with a selected frame, resize handles and properties.",
+    "بوم طراحی با فریم انتخاب‌شده، دستگیره‌ها و تنظیمات.",
+    "Lienzo de diseño con marco seleccionado y propiedades.",
+    "Designfläche mit ausgewähltem Rahmen und Eigenschaften.",
+    "لوحة تصميم بإطار محدد ومقابض وخصائص.",
+    "带选中画框、控制点及属性的设计画布。",
+    "帶選取畫框、控制點及屬性的設計畫布。"
   ],
   "ai-systems": [
-    "Gradient speech bubble with a sparkle.",
-    "حباب گفت‌وگوی گرادیانی با یک درخشش ستاره‌ای.",
-    "Burbuja de diálogo con degradado y un destello.",
-    "Sprechblase mit Farbverlauf und einem Funkeln.",
-    "فقاعة محادثة متدرجة الألوان مع لمعة.",
-    "带星光的渐变对话气泡。",
-    "帶星光的漸層對話氣泡。"
+    "AI assistant interface with a report connection and response.",
+    "رابط دستیار هوش مصنوعی با گزارش متصل و پاسخ آماده.",
+    "Interfaz de asistente de IA con informe conectado y respuesta.",
+    "KI-Assistent mit verbundenem Bericht und Antwort.",
+    "واجهة مساعد ذكاء اصطناعي بتقرير متصل ورد.",
+    "带已连接报告和响应的 AI 助手界面。",
+    "帶已連接報告與回應的 AI 助手介面。"
   ],
   "dashboards": [
-    "Three rising bars with a looping gradient line.",
-    "سه ستون صعودی با یک خط گرادیانی حلقه‌دار.",
-    "Tres barras ascendentes con una línea curva en degradado.",
-    "Drei ansteigende Balken mit einer geschwungenen Farbverlaufslinie.",
-    "ثلاثة أعمدة متصاعدة يلتف حولها خط متدرج الألوان.",
-    "三根递增柱和一条渐变环绕曲线。",
-    "三根遞增柱與一條漸層環繞曲線。"
+    "Example dashboard with request metrics and an activity chart.",
+    "داشبورد نمونه با شاخص درخواست‌ها و نمودار فعالیت.",
+    "Panel de ejemplo con indicadores de solicitudes y actividad.",
+    "Beispiel-Dashboard mit Anfragekennzahlen und Aktivitätsdiagramm.",
+    "لوحة بيانات تجريبية بمؤشرات الطلبات ومخطط النشاط.",
+    "带请求指标和活动图表的示例仪表板。",
+    "帶請求指標與活動圖表的示例儀表板。"
   ],
   "software": [
-    "Code brackets in a multicolor gradient.",
-    "علامت‌های کدنویسی با گرادیان رنگی.",
-    "Corchetes de código con un degradado multicolor.",
-    "Codeklammern mit mehrfarbigem Verlauf.",
-    "أقواس برمجية بتدرج متعدد الألوان.",
-    "多彩渐变代码符号。",
-    "多彩漸層程式碼符號。"
+    "Business workspace with project tasks in three status columns.",
+    "فضای کاری کسب‌وکار با وظایف پروژه در سه ستون وضعیت.",
+    "Espacio de trabajo con tareas en tres columnas de estado.",
+    "Arbeitsbereich mit Projektaufgaben in drei Statusspalten.",
+    "مساحة عمل تعرض مهام المشروع في ثلاثة أعمدة للحالة.",
+    "三列状态中展示项目任务的业务工作区。",
+    "三欄狀態中呈現專案工作的企業工作區。"
   ],
   "mobile-apps": [
-    "Gradient phone outline with an app icon.",
-    "طرح گرادیانی گوشی با آیکون اپلیکیشن.",
-    "Silueta de un teléfono con degradado y un icono de aplicación.",
-    "Telefonumriss mit Farbverlauf und App-Symbol.",
-    "مخطط هاتف متدرج الألوان مع أيقونة تطبيق.",
-    "带应用图标的渐变手机轮廓。",
-    "帶應用程式圖示的漸層手機輪廓。"
+    "Two mobile app screens showing tasks and example progress.",
+    "دو صفحه اپ موبایل با وظایف و پیشرفت نمونه.",
+    "Dos pantallas de aplicación móvil con tareas y progreso de ejemplo.",
+    "Zwei App-Ansichten mit Aufgaben und beispielhaftem Fortschritt.",
+    "شاشتان لتطبيق جوال تعرضان المهام والتقدم التجريبي.",
+    "展示任务和示例进度的两个移动应用界面。",
+    "展示任務與示例進度的兩個行動應用介面。"
   ],
   "motion": [
-    "Play symbol with a sweeping gradient loop.",
-    "علامت پخش با یک حلقهٔ روان گرادیانی.",
-    "Símbolo de reproducción con un lazo en degradado.",
-    "Wiedergabesymbol mit geschwungener Farbverlaufsschleife.",
-    "رمز تشغيل تحيط به حلقة متدرجة الألوان.",
-    "带渐变环形曲线的播放符号。",
-    "帶漸層環形曲線的播放符號。"
+    "Interactive component states and a smooth motion curve.",
+    "حالت‌های کامپوننت تعاملی و منحنی حرکت نرم.",
+    "Estados de un componente interactivo y curva de movimiento.",
+    "Interaktive Komponentenzustände und Bewegungskurve.",
+    "حالات مكوّن تفاعلي ومنحنى حركة سلس.",
+    "交互组件状态和平滑运动曲线。",
+    "互動元件狀態與平滑動態曲線。"
   ],
   "automation": [
-    "Connected workflow nodes in a gradient.",
-    "گره‌های متصل گردش‌کار با گرادیان رنگی.",
-    "Nodos de flujo de trabajo conectados en degradado.",
-    "Verbundene Workflow-Knoten mit Farbverlauf.",
-    "عُقد سير عمل متصلة بتدرج لوني.",
-    "渐变的相连工作流节点。",
-    "漸層的相連工作流程節點。"
+    "Workflow with connected trigger, processing and action steps.",
+    "گردش‌کار با مراحل محرک، پردازش و اجرا.",
+    "Flujo de trabajo con pasos de disparador, proceso y acción.",
+    "Workflow mit verknüpften Auslöser-, Verarbeitungs- und Aktionsschritten.",
+    "سير عمل يربط المشغّل والمعالجة والإجراء.",
+    "连接触发、处理和执行步骤的工作流。",
+    "連接觸發、處理與執行步驟的工作流程。"
   ],
   "technical-support": [
-    "Gradient magnifying glass with a wrench.",
-    "ذره‌بین گرادیانی با یک آچار درون آن.",
-    "Lupa con degradado y una llave inglesa en su interior.",
-    "Lupe mit Farbverlauf und einem Schraubenschlüssel.",
-    "عدسة مكبرة متدرجة الألوان بداخلها مفتاح ربط.",
-    "内含扳手的渐变放大镜。",
-    "內含扳手的漸層放大鏡。"
+    "Diagnostics panel with verified issue resolution.",
+    "پنل عیب‌یابی با تأیید رفع مشکلات.",
+    "Panel de diagnóstico con resolución verificada.",
+    "Diagnosepanel mit bestätigter Fehlerbehebung.",
+    "لوحة تشخيص توضح معالجة المشكلات.",
+    "显示故障已解决的诊断面板。",
+    "呈現問題已解決的診斷面板。"
   ]
 };
 

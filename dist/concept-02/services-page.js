@@ -487,8 +487,8 @@ function renderServicePage(slug) {
   const image = (entry, {informative = false, eager = false, card = false} = {}) => {
     const slug = entry[0];
     const alt = informative ? serviceArtworkAlt(slug, serviceArtworkLocale()) : '';
-    const sizes = card ? '180px' : '(max-width: 720px) 65vw, 480px';
-    return `<img data-service-illustration src="${serviceIllustration(slug)}" srcset="${serviceIllustration(slug, 480)} 480w, ${serviceIllustration(slug)} 960w" sizes="${sizes}" width="960" height="960" alt="${escapeServiceText(alt)}" decoding="async"${eager ? ' id="av-service-preview-artwork" fetchpriority="high"' : ' loading="lazy"'}>`;
+    const sizes = card ? '(max-width: 639px) calc(100vw - 92px), (max-width: 959px) 42vw, 335px' : '(max-width: 720px) 85vw, 640px';
+    return `<img data-service-illustration src="${serviceIllustration(slug)}" srcset="${serviceIllustration(slug, 480)} 480w, ${serviceIllustration(slug)} 960w" sizes="${sizes}" width="960" height="640" alt="${escapeServiceText(alt)}" decoding="async"${eager ? ' id="av-service-preview-artwork" fetchpriority="high"' : ' loading="lazy"'}>`;
   };
   const badge = (text, icon = '') => `<span class="av-badge">${icon}${text}</span>`;
   const topics = entry => `<div class="av-tags av-service-topics">${badge(`<span data-service-cms-field="category">${groupName(entry)}</span>`, bag)}${badge(`<bdi data-service-cms-field="platform">${entry[5]}</bdi>`, tag)}</div>`;
@@ -519,7 +519,7 @@ function renderServicePage(slug) {
 
   if (!slug) return `<article class="av-store av-services av-services-catalog" dir="${direction}">
     <section class="av-services-hero" aria-labelledby="av-services-hero-title">
-      <img class="av-services-hero-photo" src="/concept-02/assets/services-cloud-hero.webp" width="1536" height="1024" alt="" fetchpriority="high" decoding="async">
+      <picture><source media="(max-width: 699px)" srcset="/concept-02/assets/services-light-hero-mobile.webp"><img class="av-services-hero-photo" src="/concept-02/assets/services-light-hero.webp" srcset="/concept-02/assets/services-light-hero-960.webp 960w, /concept-02/assets/services-light-hero.webp 1920w" sizes="100vw" width="1920" height="800" alt="" fetchpriority="high" decoding="async"></picture>
       <div class="av-services-hero-inner">
         <div class="av-services-hero-title">
           <span class="av-hero-pill"><span class="av-hero-lens" aria-hidden="true"></span><span class="av-hero-dot" aria-hidden="true"></span><span>${t('Services', 'خدمات')}</span></span>
@@ -707,7 +707,8 @@ function setServiceCmsCover(img, src, alt) {
     img.toggleAttribute('data-service-illustration', Boolean(slug));
     if (slug) {
       img.srcset = `${serviceIllustration(slug, 480)} 480w, ${serviceIllustration(slug)} 960w`;
-      if (!img.sizes) img.sizes = '(max-width: 720px) 65vw, 480px';
+      if (!img.sizes) img.sizes = '(max-width: 720px) 85vw, 640px';
+      img.width = 960; img.height = 640;
     } else {
       img.removeAttribute('srcset');
     }
