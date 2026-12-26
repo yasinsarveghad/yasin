@@ -20,7 +20,68 @@ const tint=(hex,a=.12)=>'#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),
 const tile=(type,x,y,col,size=48)=>rect(x,y,size,size,12,tint(col))+ic(type,x+(size-24)/2,y+(size-24)/2,24,col);
 const pill=(x,y,w,label,col='#0A84FF',fill=col+'12')=>rect(x,y,w,25,12.5,fill.length===9?tint(col):fill)+tx(x+w/2,y+17,label,11,650,col,'text-anchor="middle"');
 const check=(x,y,r=10)=>cir(x,y,r,'#E2F8E9')+ic('check',x-r*.62,y-r*.62,r*1.24,'#198A4B');
-const phone=(x,y,w,h,content)=>card(x,y,w,h,24,'lift','#20222B')+rect(x+4,y+4,w-8,h-8,20,'#fff')+rect(x+w*.34,y+8,w*.32,8,4,'#22242C')+content+rect(x+w*.31,y+h-10,w*.38,3,1.5,'#CDCED3');
+// iPhone 18 Pro, original vector reconstructed from published dimensions, not a vendor image.
+// https://www.apple.com/iphone-18-pro/specs/ — 71.9 × 150.0 mm, 1206 × 2622 px, 6.3-inch display.
+// 402 × 874 pt, measured safe area 62 / 34 pt and 94.67 × 36.67 pt Dynamic Island:
+// https://safearea.info/iphone-18-pro — actual simulator measurements; all app content is illustrative.
+const BODY_W = 434.04, BODY_H = BODY_W * 150 / 71.9;
+const SCREEN_W = 402, SCREEN_H = 874, INSET_X = (BODY_W-SCREEN_W)/2, INSET_Y=(BODY_H-SCREEN_H)/2;
+const status18=()=>tx(48,40,'9:41',17,700,'#16171A')+
+  [6,9,12,15].map((h,i)=>rect(290+i*5,41-h,3.4,h,1.1,'#14171B')).join('')+
+  p('M315 30q9-8 18 0m-15 4q6-5 12 0m-9 4q3-3 6 0','#14171B',1.9)+cir(324,41,1.35,'#14171B')+
+  rect(340,29,25,12,3.5,'none','stroke="#14171B" stroke-width="1.2"')+rect(342,31,21,8,2,'#14171B')+rect(366,32.5,2,5,1,'#14171B')+
+  rect((402-94.67)/2,14,94.67,36.67,18.335,'#090A0C')+cir(232,32.3,4.2,'#161E2D')+cir(230.7,31.2,1.25,'#3A526F');
+const home18=()=>rect(134,856,134,5,2.5,'#16171A');
+const device18=(x,y,w,content,finish='silver')=>{
+ let id='phone18'+n++,scale=w/BODY_W;
+ const metal=finish==='navy'?['#8FA7BD','#4C627B','#25354A','#7590A8']:['#F3F5F7','#C6CDD4','#8A939E','#EBEEF0'];
+ return `<defs><linearGradient id="${id}rim" x1="0" y1="0" x2="1" y2="0"><stop stop-color="${metal[0]}"/><stop offset=".26" stop-color="${metal[1]}"/><stop offset=".70" stop-color="${metal[2]}"/><stop offset="1" stop-color="${metal[3]}"/></linearGradient><clipPath id="${id}screen"><rect x="0" y="0" width="402" height="874" rx="62"/></clipPath></defs>
+ <g transform="translate(${x} ${y}) scale(${scale})">
+  ${rect(-2,154,5,38,2.5,metal[2])}${rect(-2,218,5,67,2.5,metal[2])}${rect(-2,305,5,67,2.5,metal[2])}
+  ${rect(BODY_W-3,245,5,100,2.5,metal[2])}
+  ${rect(0,0,BODY_W,BODY_H,78,`url(#${id}rim)`,'filter="url(#shadow)" stroke="#7B8490" stroke-width="1"')}
+  ${rect(2.6,2.6,BODY_W-5.2,BODY_H-5.2,75.4,'none','stroke="#FFFFFF" stroke-width="1.4" stroke-opacity=".8"')}
+  ${rect(7.2,7.2,BODY_W-14.4,BODY_H-14.4,71,'#101114')}
+  <g transform="translate(${INSET_X} ${INSET_Y})" clip-path="url(#${id}screen)">
+  ${rect(0,0,402,874,62,'#fff')}${content}${status18()}${home18()}
+  </g>
+ </g>`;
+};
+const glassBar=(items,active=0)=>{
+ const x=22,y=755,w=358;
+ return card(x,y,w,78,39,'lift','#FDFDFE')+items.map(([key,label],i)=>{
+  const cx=x+(i+.5)*w/items.length;
+  return (active===i?rect(cx-39,y+5,78,66,32,'#EAF2FF'):'')+
+   ic(key,cx-13,y+14,26,active===i?C.blue:C.muted)+tx(cx,y+59,label,12,650,active===i?C.blue:C.muted,'text-anchor="middle"');
+ }).join('');
+};
+const websiteScreen18=()=>rect(0,61,402,690,0,'#FCFCFE')+
+ tx(26,112,'FORMA.',28,750)+p('M349 94h24M349 102h24','#293144',2.4)+rule(24,132,354)+
+ mesh(21,154,360,274,24,'blue')+tx(43,224,'Made for',40,720,'#1D2B44')+tx(43,267,'what’s next.',40,720,'#1D2B44')+
+ rect(43,303,119,43,21,'#233654')+tx(103,330,'Explore',17,650,'#fff','text-anchor="middle"')+
+ tx(26,480,'Selected work',27,700)+rect(24,500,354,125,18,'#F0F2F6')+
+ mesh(36,511,128,103,14,'violet')+tx(181,544,'Design system',18,650)+lines(181,568,[148,105],18)+
+ rect(24,645,354,69,15,'#fff','stroke="#E4E5EC"')+tx(41,674,'About Forma',17,650)+lines(41,690,[212],12)+
+ card(18,744,366,83,35,'lift','#FDFDFE')+ic('arrow',34,775,21,C.blue)+rect(67,758,263,37,18,'#F0F1F4')+
+ ic('shield',82,766,20,C.muted)+tx(199,783,'forma.example',15,600,C.ink,'text-anchor="middle"')+ic('layers',342,768,24,C.blue);
+const appHome18=()=>rect(0,61,402,778,0,'#F7F7FA')+
+ tx(25,106,'Workspace',17,600,C.muted)+tx(25,153,'Today',43,750)+cir(350,126,25,'#E5EEFF')+ic('person',337,113,26,C.blue)+
+ mesh(24,180,354,191,23,'blue')+tx(48,222,'Your focus',19,650,'#1C2D47')+tx(48,281,'3 tasks',49,750,'#1C2D47')+
+ rect(48,309,141,39,19,'#FFFFFF','fill-opacity=".88"')+tx(119,334,'View tasks',15,650,'#253654','text-anchor="middle"')+
+ tx(26,422,'Your activity',28,700)+
+ [['doc','Review report','Today',C.blue],['clock','Team sync','14:00',C.violet],['check','Project handoff','Done','#198A4B']].map(([k,label,detail,col],i)=>{
+ let y=445+i*93;return card(24,y,354,76,17,'subtle')+tile(k,38,y+15,col,46)+tx(100,y+31,label,19,650)+tx(100,y+54,detail,15,500,C.muted)+(i===2?check(352,y+37,12):p(`M347 ${y+30}l6 7-6 7`,C.muted,1.7));
+ }).join('')+glassBar([['grid','Today'],['chart','Activity'],['person','Profile']],0);
+const appProgress18=()=>rect(0,61,402,778,0,'#F7F7FA')+
+ tx(25,106,'Your workspace',17,600,C.muted)+tx(25,153,'Progress',43,750)+pill(25,174,121,'Example view',C.muted,'#ECEEF2')+
+ card(24,218,354,232,24,'subtle')+
+ cir(201,328,77,'none','stroke="#E4E8EA" stroke-width="19"')+
+ `<circle cx="201" cy="328" r="77" fill="none" stroke="#25B86B" stroke-width="19" stroke-linecap="round" stroke-dasharray="348.34 483.81" transform="rotate(-90 201 328)"/>`+
+ tx(201,336,'72%',43,750,C.ink,'text-anchor="middle"')+tx(201,363,'Completed',17,550,C.muted,'text-anchor="middle"')+
+ tx(25,497,'Milestones',27,700)+
+ [['Design','Completed'],['Development','Completed'],['Review','Up next']].map(([label,sub],i)=>{
+ let y=518+i*67;return rect(24,y,354,57,13,'#fff','stroke="#E7E8EC"')+(i<2?check(45,y+29,12):cir(45,y+29,12,'#E9EAF0'))+tx(68,y+25,label,17,650)+tx(68,y+43,sub,13,500,C.muted);
+ }).join('')+glassBar([['grid','Today'],['chart','Activity'],['person','Profile']],1);
 const file=(name,body,w=600,h=400)=>fs.writeFileSync(new URL(name+'.svg',out),svg(body,w,h));
 const sidebar=(x,y,h,selected='grid')=>rect(x,y,48,h,0,'#F8F8FA')+['grid','layers','doc','chart'].map((i,j)=> (i===selected?rect(x+8,y+12+j*46,32,32,9,'#E9F2FF'):'')+ic(i,x+16,y+20+j*46,16,i===selected?C.blue:C.muted)).join('');
 // 01 web: responsive preview on two real screens. Content-mesh only.
@@ -30,7 +91,7 @@ mesh(72,142,384,115,9,'blue')+tx(84,180,'Made for',29,720,'#202943')+tx(84,210,'
 rect(84,224,76,19,9,'#233654')+tx(122,237,'Explore',9,650,'white','text-anchor="middle"')+
 rect(78,271,116,40,6,'#fff','stroke="#E2E3E8"')+rect(205,271,116,40,6,'#fff','stroke="#E2E3E8"')+rect(332,271,112,40,6,'#fff','stroke="#E2E3E8"')+
 lines(87,285,[65,85],10)+lines(214,285,[53,76],10)+lines(341,285,[59,72],10)+
-phone(425,152,125,193,tx(439,184,'FORMA.',11,750)+mesh(436,194,103,73,7,'blue')+tx(443,219,'Made for',13,700)+tx(443,234,'what’s next.',13,700)+rect(443,245,48,11,5,'#243754')+lines(442,279,[78,62],13))+
+device18(422,85,123,websiteScreen18(),'navy')+
 pill(70,42,105,'Responsive',C.blue,'#FFFFFF'));
 // 02 design: selection, handles and UI inspector
 file('interface-design',shell(49,55,502,286,'Design system')+sidebar(50,97,243,'layers')+
@@ -66,18 +127,11 @@ tx(118,125,'Projects',23,700)+pill(427,107,108,'All projects',C.blue,'#EAF3FF')+
 card(264,181,125,58,9,'lift')+rect(270,187,113,46,7,'#E8F3FF')+tx(280,206,'Build module',13,650)+tx(280,223,'In progress',11,500,C.blue)+
 ic('cursor',373,229,23,C.blue));
 // 06 mobile: app screens; coherent mobile UI uses example values only
-file('mobile-apps',phone(142,41,155,317,
-tx(157,91,'Good morning',17,700)+tx(157,110,'Your workspace',11,520,C.muted)+mesh(154,125,131,82,12,'blue')+
-tx(165,150,'Today',13,650,'#1B2941')+tx(165,179,'3 tasks',23,720,'#1B2941')+
-tx(158,230,'Your activity',13,650)+[0,1].map(i=>rect(154,242+i*38,131,31,7,'#F2F4F7')+ic(i?'doc':'calendar' in iconPaths?'calendar':'clock',162,250+i*38,14,C.blue)+lines(185,252+i*38,[78,52],9)).join('')+
-ic('grid',166,324,16,C.blue)+ic('chart',209,324,16,C.muted)+ic('person',252,324,16,C.muted))+
-phone(309,65,155,294,
-tx(324,111,'Progress',19,700)+tx(324,129,'Example view',11,500,C.muted)+cir(387,191,45,'none','stroke="#E8EBEF" stroke-width="11"')+
-`<circle cx="387" cy="191" r="45" fill="none" stroke="#30D158" stroke-width="11" stroke-linecap="round" stroke-dasharray="204 283" transform="rotate(-90 387 191)"/>`+
-tx(387,199,'72%',25,720,C.ink,'text-anchor="middle"')+
-[0,1,2].map(i=>check(334,255+i*24,8)+lines(349,251+i*24,[76],9)).join(''))+
-card(413,35,90,39,14,'lift')+check(431,54,9)+tx(447,59,'Synced',12,650,'#14834F'));
-// 07 motion: interactive states, timing graph, selected control
+file('mobile-apps',
+device18(124,39,147,appHome18(),'silver')+
+device18(319,39,147,appProgress18(),'navy'));
+// 07 motion
+// Interactive states, timing graph, selected control
 file('motion',shell(53,49,494,304,'Motion inspector')+
 tx(79,120,'Component states',18,700)+tx(79,139,'Smooth transitions',11,500,C.muted)+
 [0,1,2].map(i=>{let x=79+i*154;return card(x,156,143,69,15,i===2?'lift':'subtle',i===2?'#F1EDFF':'#fff')+tx(x+12,176,['Default','Hover','Pressed'][i],11,650,i===2?C.violet:C.muted)+rect(x+15,187,113,26,13,i===2?C.violet:i===1?'#E8DBFE':'#F1F2F4')+tx(x+71.5,205,'Continue',12,650,i===2?'#fff':'#393744','text-anchor="middle"')}).join('')+
@@ -96,9 +150,20 @@ tx(87,123,'Diagnostics',21,700)+pill(412,108,103,'Verified', '#16834B','#E6F8EC'
 [['Performance','chart'],['Broken link','search'],['Accessibility','shield']].map(([s,k],i)=>{let y=145+i*50;return rect(87,y,425,43,11,'#F8F8FA','stroke="#E8E9ED"')+tile(k,96,y+5,i===1?C.orange:C.blue,33)+tx(145,y+26,s,15,620)+check(491,y+22,11)}).join('')+
 card(87,303,425,32,10,'subtle','#E7F8ED')+ic('check',98,308,20,'#198A4B')+tx(128,324,'All issues resolved',14,650,'#197845'));
 // CTA in 16:9, distinct visual stories
-function template(x,y,w,h,word,palette,hero){return card(x,y,w,h,17,'lift')+tx(x+15,y+24,word,12,750)+dots(x+w-45,y+19)+mesh(x+12,y+39,w-24,h-58,11,palette)+tx(x+24,y+76,hero,20,680,'#20314A')+rect(x+24,y+90,64,15,7.5,'#FFF','fill-opacity=".9"')};
-file('next-step-template-store',template(75,106,244,226,'ATLAS','green','A better day.')+template(481,106,244,226,'FIELD','peach','Make it yours.')+template(256,67,288,304,'NIMBUS','violet','Build what’s next.')+
-card(320,351,160,42,16,'lift')+ic('check',336,361,21,C.blue)+tx(365,378,'Selected template',13,620,C.blue),800,450);
+function template18(x,y,w,h,brand,palette,title,action){
+ const innerX=x+14,innerW=w-28,heroY=y+43,heroH=h-95;
+ return card(x,y,w,h,17,'lift')+tx(x+16,y+25,brand,13,750)+p(`M${x+w-31} ${y+18}h14m-14 6h14`,'#737780',1.7)+
+  mesh(innerX,heroY,innerW,heroH,11,palette)+
+  title.map((line,i)=>tx(innerX+15,heroY+45+i*25,line,21,730,'#21334E')).join('')+
+  rect(innerX+15,heroY+heroH-42,Math.min(115,innerW-30),29,14.5,'#233654')+
+  tx(innerX+15+Math.min(115,innerW-30)/2,heroY+heroH-22,action,12,650,'#FFFFFF','text-anchor="middle"')+
+  lines(innerX+6,y+h-37,[innerW-18,innerW-54],13);
+}
+file('next-step-template-store',
+template18(52,104,212,235,'ATLAS','green',['A better','day.'],'Explore')+
+template18(282,70,236,303,'NIMBUS','violet',['Build what’s','next.'],'View design')+
+template18(536,104,212,235,'FIELD','peach',['Make it','yours.'],'Explore')+
+card(304,379,192,38,19,'lift')+ic('check',323,388,20,C.blue)+tx(354,403,'Template selected',13,620,C.blue),800,450);
 file('next-step-collaboration',shell(82,76,494,296,'Shared design')+sidebar(83,118,253,'layers')+
 rect(142,132,411,221,13,'#F3F4F7')+mesh(166,152,363,147,10,'blue')+
 rect(160,146,375,159,3,'none','stroke="#0A84FF" stroke-width="2"')+
