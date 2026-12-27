@@ -1,4 +1,5 @@
 import {glassActionContent} from '../concept-02/glass-action.mjs';
+import {journalCoverVariants, journalCoverSizes} from './cover-art.mjs';
 import {existsSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 
 import {alternateTags, editorialAlternates, origin, removeSitemapSection} from '../locales/seo.mjs';
@@ -6,7 +7,7 @@ const author = 'Yasin Sarveghad';
 const portrait = '/sidefolio/dist/assets/yasin-sarveghad.webp';
 const posts = [
   {
-    slug: 'start-with-the-process', category: 'AI systems', image: 'ai-human-review', alt: 'A robotic hand and a human hand shaking against a soft color gradient',
+    slug: 'start-with-the-process', category: 'AI systems', image: 'ai-human-review', alt: 'Kai explaining a workflow to Nim and Sol from a three-quarter view.',
     title: 'Start with the process.',
     summary: 'A useful AI system begins with a defined need: what should improve, who will use it, and where human judgment belongs.',
     sections: [
@@ -16,7 +17,7 @@ const posts = [
     ],
   },
   {
-    slug: 'connect-with-intention', category: 'Automation', image: 'workflow-handoff', alt: 'Two people passing a box between them, seen from above',
+    slug: 'connect-with-intention', category: 'Automation', image: 'workflow-handoff', alt: 'An overhead view of Nim and Sol connecting two workflow modules.',
     title: 'Connect with intention.',
     summary: 'Mapping inputs, handoffs, and exceptions helps turn a collection of tools into a coherent workflow.',
     sections: [
@@ -26,7 +27,7 @@ const posts = [
     ],
   },
   {
-    slug: 'make-the-next-step-clear', category: 'Interface design', image: 'interface-next-step', alt: 'A hand holding a clear sphere against a soft color gradient',
+    slug: 'make-the-next-step-clear', category: 'Interface design', image: 'interface-next-step', alt: 'Sol pointing to the clear next-action button on a page.',
     title: 'Make the next step clear.',
     summary: 'A website should help people understand the offer and take a useful next step. Design and automation should support that journey.',
     sections: [
@@ -48,8 +49,9 @@ const categoryPath = category => journal + 'topics/' + categoryKey(category) + '
 const topics = posts.map(post => post.category);
 const description = 'Field notes on AI systems, automation and digital design by Yasin Sarveghad.';
 
-function cover(post, {eager = false, alt = ''} = {}) {
-  return `<div class="journal-cover"><img src="${imageFor(post)}" width="1672" height="941" alt="${escape(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div>`;
+function cover(post, {eager = false, alt = post.alt, mode = 'card'} = {}) {
+  const image = journalCoverVariants(imageFor(post));
+  return `<div class="journal-cover" data-ys-cover><img src="${image.src}" srcset="${image.srcset}" sizes="${journalCoverSizes[mode]}" width="${image.width}" height="${image.height}" alt="${escape(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div>`;
 }
 
 function byline(post, article = false) {
@@ -62,7 +64,7 @@ function card(post, featured = false) {
       ${featured ? '' : cover(post)}
       <div class="journal-card-copy"><div class="journal-tags">${featured ? '<span>Featured</span>' : ''}<span data-cms-category-label>${post.category}</span><small>${timeFor(post)}</small></div>
       <h${featured ? 2 : 3}>${post.title}</h${featured ? 2 : 3}><p>${escape(post.summary)}</p>${byline(post)}</div>
-      ${featured ? cover(post, {eager: true}) : ''}
+      ${featured ? cover(post, {eager: true, mode: 'featured'}) : ''}
     </a></article>`;
 }
 
@@ -161,7 +163,7 @@ for (const post of posts) {
       <h1 data-enter style="--step:1">${post.title}</h1><p data-enter style="--step:2">${escape(post.summary)}</p>
       <div data-enter style="--step:3">${byline(post, true)}</div>
     </header>
-    <figure class="journal-post-image" data-enter style="--step:3">${cover(post, {eager: true, alt: post.alt})}</figure>
+    <figure class="journal-post-image" data-enter style="--step:3">${cover(post, {eager: true, alt: post.alt, mode: 'article'})}</figure>
     <div class="journal-prose">${post.sections.map(([heading, copy]) => `<section><h2>${heading}</h2><p>${copy}</p></section>`).join('')}</div>
   </article>${section('Keep reading.', 'More notes from the journal.', grid(posts.filter(entry => entry !== post)), explore)}`, post);
 }
