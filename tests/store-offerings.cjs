@@ -25,3 +25,5 @@ for(const code of codes)test('80 product cards retain website references and 40 
   const detail=f.inquiryMarkup(x);assert.ok(detail.includes('ap-thumbnails'));assert.equal((detail.match(/data-frame=/g)||[]).length,4);assert.ok(detail.includes('ap-reference-faqs'));assert.ok(detail.includes('data-reference-path'));assert.ok(detail.includes('offerMode=standard'));assert.ok(detail.includes('offerMode=custom'));assert.ok(detail.includes('service='+f.offeringServices[x.category]));assert.ok(detail.includes('offer='+x.id));assert.ok(!detail.includes('/checkout/'));assert.ok(f.card(x).includes('item='+x.id));assert.ok(f.card(x).includes('data-offering-card'));
  }
 });
+
+test('website pagination targets the website section even with preceding offering grids',()=>{assert.match(source,/host\.querySelector\('#market-catalog \.market-catalog-action'\)\.hidden = visibleCount >= count/);});

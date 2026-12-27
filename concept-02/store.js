@@ -1126,7 +1126,7 @@ function results(resetLimit = true) {
     ? t('{visible} of {count} templates', '{visible} از {count} قالب')
     : count === 1 ? t('{count} template','{count} قالب') : t('{count} templates', '{count} قالب');
   host.querySelector('#market-count').textContent = countLabel.replace('{visible}', formatNumber(visibleCount)).replace('{count}', formatNumber(count));
-  host.querySelector('.market-catalog-action').hidden = visibleCount >= count;
+  host.querySelector('#market-catalog .market-catalog-action').hidden = visibleCount >= count;
   host.querySelector('.market-results-bar [data-market-reset]').hidden = !(term || platform || category || type);
   return firstNewCard;
 }
