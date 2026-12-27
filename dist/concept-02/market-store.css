@@ -714,3 +714,16 @@ html[data-theme="dark"] .market-project-path {
 @media (prefers-reduced-motion: reduce) {
   .market-project-path:hover .market-category-mascot img { scale: none; }
 }
+
+/* YS original 3D collection characters — keep the entire standing silhouette on narrower screens. */
+@media (max-width: 899px) {
+  .market-store-page .collection-feature .collection-still {
+    grid-template-columns: repeat(2, minmax(0, 220px));
+    justify-content: center;
+  }
+  .market-store-page .collection-still img {
+    height: auto;
+    aspect-ratio: 1 / 2;
+    object-fit: contain;
+  }
+}
