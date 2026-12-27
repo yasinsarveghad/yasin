@@ -22,16 +22,17 @@ body.services-active.dark { --canvas: #1b1d21; }
 body.services-active:has(.av-services-hero) > .entry-navigation {
   position: absolute;
   inset: 0 0 auto;
-  --entry-ink: #fff;
-  --entry-muted: #f2f3fb;
-  --entry-store: #20294e;
-  --entry-pill: #20294eaa;
+  --entry-ink: #18233a;
+  --entry-muted: #3f4d64;
+  --entry-store: #ffffffb8;
+  --entry-pill: #ffffffb8;
+  color-scheme: light;
 }
 body.services-active:has(.av-services-hero) > .entry-navigation .entry-brand img {
-  filter: brightness(0) invert(1);
+  filter: brightness(0);
 }
 body.services-active:has(.av-services-hero) > .entry-navigation :is(a, button):focus-visible {
-  outline-color: #fff;
+  outline-color: #18233a;
 }
 
 .services-active .av-services { color: var(--av-ink); }
@@ -103,8 +104,8 @@ body.dark .av-filter-bar .liquid-nav-item[data-selected='true'] { color: #fff; }
   isolation: isolate;
   overflow: clip;
   padding: 180px clamp(40px, 5vw, 80px) 132px;
-  background: #3a447f;
-  color: #fff;
+  background: #d9ebfb;
+  color: #18233a;
 }
 .av-services-hero-photo, .av-services-hero::before {
   position: absolute;
@@ -120,7 +121,7 @@ body.dark .av-filter-bar .liquid-nav-item[data-selected='true'] { color: #fff; }
 .av-services-hero::before {
   content: "";
   z-index: -1;
-  background: linear-gradient(180deg, #171b3b64, #171b3b3d 13%, #16183117 30%, #1a1c3b94 60%, #14162de8);
+  background: none;
 }
 .av-services-hero::after {
   content: "";
@@ -152,16 +153,16 @@ body.dark .av-filter-bar .liquid-nav-item[data-selected='true'] { color: #fff; }
   letter-spacing: -.059em;
   line-height: .99;
   font-weight: 620;
-  color: #fff;
+  color: #18233a;
   overflow-wrap: anywhere;
 }
 .av-services .av-services-hero h1 .av-hero-line { display: block; }
-.av-hero-line + .av-hero-line { color: #eeeef9; }
+.av-hero-line + .av-hero-line { color: #25344d; }
 .av-hero-word { display: inline-block; max-inline-size: 100%; }
 .av-services[dir="rtl"] .av-services-hero h1 { letter-spacing: normal; line-height: 1.18; }
 .av-services-hero-side p {
   max-width: 43ch;
-  color: #fff;
+  color: #213049;
   font-size: clamp(1rem, 1.4vw, 1.2rem);
   line-height: 1.55;
 }
@@ -175,10 +176,10 @@ body.dark .av-filter-bar .liquid-nav-item[data-selected='true'] { color: #fff; }
   border-radius: 999px;
   font-size: .875rem;
   font-weight: 550;
-  color: #fff;
-  text-shadow: 0 1px 3px #151623;
+  color: #18233a;
+  text-shadow: none;
 }
-.av-services-hero a.av-hero-pill { min-height: 44px; color: #fff; }
+.av-services-hero a.av-hero-pill { min-height: 44px; color: #18233a; }
 .av-hero-pill > :last-child { position: relative; }
 .av-hero-dot {
   position: relative;
@@ -933,4 +934,48 @@ body.dark .av-plan-pane[data-tier=custom] .av-plan-hero {background:radial-gradi
 .av-services .ys-offer-card:focus-within :is(.ys-offer-shot--left, .ys-offer-shot--right) { box-shadow: none; }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .ys-offer-rear-lens { background: var(--offer-paper); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+
+/* YS Visual Bible 09B: one neutral canvas, real content UI and gentle elevation.
+   Do not add tinted background, artificial bevel or strong preview rotation. */
+.av-services .av-services-hero-title > .av-hero-pill {
+  --ys-section-tag-ink: #18233a;
+  --ys-section-tag-icon-ink: #25344d;
+  color: #18233a;
+}
+.av-services .av-services-hero-chips .av-hero-lens {
+  background: #ffffff85;
+  border-color: #ffffffb0;
+  box-shadow: 0 4px 15px #24365414, inset 0 1px 1px #fff;
+}
+.av-services .ys-offer-card .ys-offer-media:has(img[data-service-illustration]) {
+  background: #F5F5F7;
+  padding: 37px 8px 7px;
+}
+.av-services .ys-offer-card .ys-offer-art:has(img[data-service-illustration]) {
+  width: min(100%, 360px);
+  aspect-ratio: 3/2;
+}
+.av-services .ys-offer-card .ys-offer-shot--front:has(img[data-service-illustration]) {
+  border: 0;
+  border-radius: 10px;
+  background: #F5F5F7;
+  box-shadow: none;
+  --preview-open: translateY(-2px) scale(1.01);
+}
+.av-services .ys-offer-card .ys-offer-shot--front img[data-service-illustration],
+.av-services .av-detail .av-feature img[data-service-illustration] {
+  padding: 0;
+  object-fit: contain;
+  object-position: center;
+}
+.av-services .ys-offer-card .ys-offer-art:has(img[data-service-illustration]) :is(.ys-offer-shot--left, .ys-offer-shot--right) {
+  display: none;
+}
+.av-services .ys-offer-card:has(img[data-service-illustration]) .ys-offer-tag {
+  background: #fff;
+  color: #253044;
+}
+@media (max-width: 699px) {
+  .av-services-hero-photo { object-position: center; }
 }
