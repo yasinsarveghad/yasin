@@ -208,10 +208,10 @@ const spotlightPicks = [
   { id: 'mindspring', label: ['Trend', 'ترند'], icon: '<path d="m3 17 6-6 4 4 7-8m-6 0h6v6"/>' },
 ];
 const spotlightWallpapers = [
-  ['light', 'dark'],
-  ['violet', 'mint'],
-  ['crimson', 'frost'],
-  ['neon', 'rose'],
+  ['light-ys-v2', 'dark'],
+  ['violet-ys-v2', 'mint'],
+  ['crimson-ys-v2', 'frost'],
+  ['neon-ys-v2', 'rose'],
 ];
 const wallpaperUrl = (name, compact = false) => root + 'store-assets/catalog-banner-' + name + (compact ? '-mobile.webp' : '-wide.webp');
 const price=p=>p.price === null ? t('By quote','براساس برآورد') : p.price ? formatPrice(p.price) : t('Free','رایگان');
@@ -285,6 +285,12 @@ function collections() {
     ['Webflow', [7, 4, 2, 1], [8, 7, 6, 3]],
   ];
   const tile = index => `<img src="${catalog[index].image}" alt="" width="800" height="1200" loading="lazy" decoding="async">`;
+  const characterSets = [
+    { rows: [[1,2,3], [3,1,2]], kind: 'portrait' },
+    { rows: [[1,2]], kind: 'service' },
+    { rows: [[4,5,6], [6,4,5]], kind: 'portrait' },
+  ];
+  const characterTile = (number, kind) => `<img src="${root}store-assets/ys-monkey-${kind}-${number}.webp" alt="" width="${kind === 'portrait' ? 400 : 440}" height="${kind === 'portrait' ? 400 : 880}" loading="lazy" decoding="async">`;
   return `<section class="market-collections" aria-label="${t('Explore collections', 'مجموعه‌ها')}">
     ${sets.map(([platformName, first, second], index) => {
       const name = standalone ? collectionTopicsInOrder[index] : platformName;
@@ -300,10 +306,14 @@ function collections() {
           : action(t('Explore templates', 'مشاهدهٔ قالب‌ها'), `data-collection="${name}"`)}
       </div>
       <div class="collection-art ${second.length ? '' : 'collection-still'}" aria-hidden="true" dir="ltr">
-        ${!standalone || second.length ? [rowFor(first,0), rowFor(second.length ? second : first,1)].map((row, i) => {
+        ${standalone ? characterSets[index].rows.map((row,i) => {
+          const kind = characterSets[index].kind;
+          if (kind === 'service') return row.map(number => characterTile(number, kind)).join('');
+          return `<div class="collection-rail"><div class="collection-reel reel-${i}">${[...row,...row].map(number => characterTile(number,kind)).join('')}</div></div>`;
+        }).join('') : [rowFor(first,0), rowFor(second.length ? second : first,1)].map((row, i) => {
           const reel = `<div class="collection-reel reel-${i}">${[...row, ...row].map(tile).join('')}</div>`;
           return standalone ? `<div class="collection-rail">${reel}</div>` : reel;
-        }).join('') : rowFor(first,0).map(tile).join('')}
+        }).join('')}
       </div>
     </article>`;
     }).join('')}
