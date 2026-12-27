@@ -730,7 +730,7 @@ html[data-theme="dark"] .market-project-path {
 
 /* Design-reference gallery: display the entire approved artboard and keep source links secondary. */
 .market-store-page .market-reference-product .ap-gallery > .ap-photo {background:#fff;max-block-size:none;}
-.market-store-page .market-reference-product .ap-gallery > .ap-photo img {aspect-ratio:4/5;object-fit:contain;max-block-size:650px;}
+.market-store-page .market-reference-product .ap-gallery > .ap-photo img {aspect-ratio:2.15;object-fit:contain;max-block-size:650px;}
 .market-store-page .market-reference-product .ap-reference-link {display:grid;place-items:center;color:var(--ap-ink);text-align:center;margin-block-start:.65rem;border:1px solid var(--ap-line);min-height:44px;}
 .market-store-page [data-reference-card] .market-price {white-space:nowrap;}
-@media(max-width:600px){.market-store-page .market-reference-product .ap-gallery > .ap-photo img {aspect-ratio:2/3;max-block-size:64svh;}}
+@media(max-width:600px){.market-store-page .market-reference-product .ap-gallery > .ap-photo img {aspect-ratio:1.55;max-block-size:64svh;}}

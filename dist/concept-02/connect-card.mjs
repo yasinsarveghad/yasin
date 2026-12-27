@@ -64,12 +64,15 @@ function mount(card) {
   const collaboration = isContact && query.get('intent') === 'collaboration';
   // A design reference is context for the existing custom website service, not an item for resale.
   let referenceTitle = '';
+  let referenceMode = '';
   if (isContact && selectedService?.[0] === 'websites') {
     try {
       const ref = new URL(query.get('reference') || '');
       if (ref.protocol === 'https:' && !ref.username && !ref.password && ref.href.length <= 480) {
         drafts.project.reference = ref.href;
         referenceTitle = (query.get('design') || '').trim().slice(0, 100);
+        const mode = query.get('referenceMode');
+        if (mode === 'brand' || mode === 'reference') referenceMode = mode;
       }
     } catch {}
   }
@@ -87,6 +90,9 @@ function mount(card) {
   const t = (en, per) => regional?.t(en, per) ?? (fa ? per : en);
   const language = () => regional?.language ?? document.documentElement.lang ?? 'en';
   const intakeText = key => intakeFormText(key, language());
+  if (referenceMode) drafts.project.outcome = referenceMode === 'brand'
+    ? t('Custom brand adaptation, using the selected design as inspiration.','طراحی اختصاصی متناسب با برند، با الهام از طرح انتخاب‌شده.')
+    : t('An independently coded website following the selected visual direction.','وب‌سایتی مستقل و کدنویسی‌شده با مسیر بصری انتخاب‌شده.');
   const contextLabel = () => product ? productTitle() || intakeText('product')
     : collaboration ? t('Direct collaboration','همکاری مستقیم')
     : selectedService ? [...([selectedService, tier].filter(Boolean).map(([, en, per]) => t(en, per))),referenceTitle].filter(Boolean).join(' · ') : '';
