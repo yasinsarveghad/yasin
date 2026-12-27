@@ -776,3 +776,21 @@
     -webkit-backdrop-filter:none;
   }
 }
+
+
+/* Reference detail uses the same approved product layout; the cover and genuine source previews remain uncropped. */
+.market-reference-product .ap-gallery .ap-photo img { object-fit:contain; background:var(--ap-paper); }
+.market-reference-product .ap-gallery>.ap-photo img { aspect-ratio:2.15; }
+.market-reference-product .ap-thumbnails .ap-photo img {aspect-ratio:1.65;}
+.market-reference-product .ap-info dd {overflow-wrap:anywhere;max-width:68%;}
+.market-reference-product .ap-reference-link {text-align:center;display:block;text-decoration:none;}
+.ap-reference-faqs {display:grid;gap:8px;}
+.ap-reference-faq {border:1px solid var(--ap-line);background:var(--ap-panel);border-radius:24px;overflow:hidden;}
+.ap-reference-faq summary {display:flex;align-items:center;justify-content:space-between;min-height:54px;padding:12px 19px;cursor:pointer;font-weight:500;list-style:none;}
+.ap-reference-faq summary::-webkit-details-marker {display:none;}
+.ap-reference-faq[open] summary span {transform:rotate(45deg);}
+.ap-reference-faq div {color:var(--ap-muted);padding:0 19px 18px;line-height:1.6;overflow-wrap:anywhere;}
+.ap-reference-faq p {margin:5px 0;}
+@media(max-width:720px){.market-reference-product .ap-gallery>.ap-photo img {aspect-ratio:1.55;} .market-reference-product .ap-thumbnails .ap-photo img{aspect-ratio:1;}}
+
+.market-reference-product .ap-ask {display:flex;align-items:center;gap:8px;padding:8px 14px;white-space:nowrap;}
