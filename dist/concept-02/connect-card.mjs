@@ -62,6 +62,17 @@ function mount(card) {
   const isContact = regional?.path === 'contact' || /\/contact\/?$/.test(location.pathname) || location.hash === '#/contact';
   const selectedService = isContact && typeof findService === 'function' ? findService(query.get('service')) : null;
   const collaboration = isContact && query.get('intent') === 'collaboration';
+  // A design reference is context for the existing custom website service, not an item for resale.
+  let referenceTitle = '';
+  if (isContact && selectedService?.[0] === 'websites') {
+    try {
+      const ref = new URL(query.get('reference') || '');
+      if (ref.protocol === 'https:' && !ref.username && !ref.password && ref.href.length <= 480) {
+        drafts.project.reference = ref.href;
+        referenceTitle = (query.get('design') || '').trim().slice(0, 100);
+      }
+    } catch {}
+  }
   const requestedProduct = isContact ? query.get('product') : null;
   const product = requestedProduct && requestedProduct.length <= 96 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(requestedProduct) ? requestedProduct : null;
   let growth;
@@ -78,7 +89,7 @@ function mount(card) {
   const intakeText = key => intakeFormText(key, language());
   const contextLabel = () => product ? productTitle() || intakeText('product')
     : collaboration ? t('Direct collaboration','همکاری مستقیم')
-    : selectedService ? [selectedService, tier].filter(Boolean).map(([, en, per]) => t(en, per)).join(' · ') : '';
+    : selectedService ? [...([selectedService, tier].filter(Boolean).map(([, en, per]) => t(en, per))),referenceTitle].filter(Boolean).join(' · ') : '';
   function productTitle() {
     const title = window.YasinCMS?.document?.('products', product)?.title;
     return typeof title === 'string' ? title.trim() : '';
