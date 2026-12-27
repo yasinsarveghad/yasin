@@ -1,3 +1,4 @@
+import {workEntriesFor} from "../../work/projects.mjs";
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {guideSetA} from '../../guides/service-guides-a.mjs';
@@ -169,9 +170,9 @@ export default {
     ],
   },
   work: {
-    title: 'Selected work',
-    lead: 'Design and system studies across AI, automation and digital products. Explore the question behind each project and how the design addresses it.',
-    entries: workEntries,
+    title:"Selected work",
+    lead:"Six documented projects across AI systems, connected data and digital products. Explore the challenge, approach and implemented work.",
+    entries:workEntriesFor("en"),
   },
   services,
 };

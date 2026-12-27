@@ -1,3 +1,4 @@
+import {workEntriesFor} from "../../work/projects.mjs";
 const ui = {
   home: 'Startseite',
   services: 'Leistungen',
@@ -104,60 +105,7 @@ const journal = {
   ],
 };
 
-const work = {
-  title: 'Ausgewählte Projekte und Studien',
-  lead: 'Einblicke in Webdesign, KI-Systeme und Automatisierung. Jedes Beispiel beginnt mit einer konkreten Frage aus dem Arbeitsalltag.',
-  entries: {
-    'ys-ai-syndicate': [
-      'KI-Arbeitsbereich für den Betrieb',
-      'Ein Arbeitsbereich für KI-Werkzeuge, Teamaufgaben und Freigaben.',
-      [
-        'Die Oberfläche bündelt Informationen, die in mehreren Systemen verteilt sind. So lässt sich nachvollziehen, wo ein Vorgang steht und welche Entscheidung noch aussteht.',
-        'Der Entwurf zeigt auch, wie KI-Ergebnisse zusammen mit ihren Quellen angezeigt und zur Prüfung weitergegeben werden können.',
-      ],
-    ],
-    'workflow-automation': [
-      'Workflow-Automatisierung',
-      'Ein Entwurf dafür, wie wiederkehrende Aufgaben zwischen Werkzeugen und zuständigen Personen weitergegeben werden.',
-      [
-        'Am Beispiel eines neuen Eingangs wird sichtbar, welche Daten vor der Weiterleitung benötigt werden und welches System den Status festhält.',
-        'Der Ablauf berücksichtigt wiederholte Ereignisse und unvollständige Eingaben. Die zuständige Person kann erkennen, welcher Schritt bereits erledigt ist und welcher erneut ausgeführt werden muss.',
-      ],
-    ],
-    'ai-systems-and-assistants': [
-      'KI-Systeme und Assistenz',
-      'Ein Entwurf für einen Assistenten mit klaren Aufgaben, Quellen und Übergaben an Mitarbeitende.',
-      [
-        'Der Assistent wird aus Sicht der konkreten Aufgabe entworfen. Ein Beispiel zeigt, welche Angaben für die Antwort fehlen können und wie eine Rückfrage gestellt wird.',
-        'Anhand von Quellen und Zuständigkeiten bleiben Antworten nachvollziehbar. Für Fälle, die menschliches Urteil brauchen, gibt es einen klaren Übergabepunkt.',
-      ],
-    ],
-    'websites-and-interfaces': [
-      'Websites und Benutzeroberflächen',
-      'Ein Beispiel für den Weg vom ersten Eindruck bis zur nächsten hilfreichen Aktion.',
-      [
-        'Der Aufbau gibt der Zielgruppe zuerst Orientierung. Aussagen über das Angebot stehen nah an den Informationen, die vor einer Anfrage benötigt werden.',
-        'Die Interaktion ist für verschiedene Bildschirmgrößen gedacht. Der nächste Schritt bleibt auch dann erkennbar, wenn die Inhalte auf einem Mobilgerät anders angeordnet sind.',
-      ],
-    ],
-    'business-systems-strategy': [
-      'Strategie für betriebliche Systeme',
-      'Eine Planungsstudie, die bei den Entscheidungen im Arbeitsalltag ansetzt.',
-      [
-        'Eine Übersicht hilft, den heutigen Ablauf mit konkreten Beispielen zu beschreiben und die wichtigsten Engpässe zu erkennen.',
-        'Aus diesen Beobachtungen entsteht eine priorisierte erste Version. Sie lässt sich an realen Fällen prüfen, bevor zusätzliche Werkzeuge oder Funktionen eingeplant werden.',
-      ],
-    ],
-    'apis-and-integrations': [
-      'APIs und Integrationen',
-      'Ein Entwurf für nachvollziehbare Datenflüsse zwischen bestehenden Systemen.',
-      [
-        'Der Entwurf legt pro Übergabe offen, welche Felder weitergegeben werden und welches System den maßgeblichen Datenstand führt.',
-        'Auch Verzögerungen, doppelte Ereignisse und fehlende Werte sind im Ablauf berücksichtigt. Dadurch kann ein Team gezielt reagieren, wenn eine Übergabe fehlschlägt.',
-      ],
-    ],
-  },
-};
+const work = {title:"Ausgewählte Projekte",lead:"Sechs dokumentierte Projekte in KI-Systemen, vernetzten Daten und digitalen Produkten. Entdecken Sie Herausforderung, Ansatz und Umsetzung.",entries:workEntriesFor("de")};
 
 const services = {
   websites: {

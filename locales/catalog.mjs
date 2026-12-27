@@ -60,8 +60,8 @@ export const services = serviceCatalog.map(([id]) => ({
 export const work = projects.map(({id, slug}) => ({
   id,
   slug,
-  image: image(id + '-hero'),
-  views: ['platform', 'tool'].map(view => image(id + '-' + view)),
+  image: '/concept-02/work-assets/cases/' + id + '-hero.webp',
+  views: ['platform', 'tool'].map(view => '/concept-02/work-assets/cases/' + id + '-' + view + '.webp'),
 }));
 
 export const posts = [

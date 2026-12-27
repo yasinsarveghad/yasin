@@ -197,3 +197,9 @@ html[data-theme="dark"] .journal-badge img { filter: invert(1); }
     box-shadow:0 6px 14px rgb(18 32 45 / 8%),0 18px 35px -15px rgb(18 32 45 / 24%);
   }
 }
+
+/* Approved YS Journal image family: preserve intentional composition and true cover aspect. */
+.journal-cover[data-ys-cover] { background: #F5F5F7; }
+.journal-cover[data-ys-cover] img { object-fit: contain; }
+.journal-post-image .journal-cover[data-ys-cover] { aspect-ratio: 1.5; }
+@media (hover:hover) { .journal-card a:hover .journal-cover[data-ys-cover] img { transform: scale(1.012); } }

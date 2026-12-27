@@ -26,6 +26,7 @@ await Promise.all([
   cp('dashboard/ui/service-prices.mjs', join(server, 'service-prices.mjs')),
   cp('dashboard/worker/site-origin.mjs', join(server, 'site-origin.mjs')),
   cp('cms-worker/editorial.mjs', join(server, 'editorial.mjs')),
+  cp('journal/cover-art.mjs', join(server, 'journal-cover-art.mjs')),
   cp('dashboard/ui/article-blocks.js', join(server, 'article-blocks.mjs')),
   cp('cms-worker/operations.mjs', join(server, 'operations.mjs')),
   cp('cms-worker/site-settings.mjs', join(server, 'site-settings.mjs')),
