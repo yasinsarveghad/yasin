@@ -42,3 +42,12 @@ test('each detail includes three honest visual views, capabilities, evidence and
   assert.doesNotMatch(html,/github\.com\/yasinsarveghad\/(?:tatna-data|titana-ai-platform|asiidat)|admin\.helloyasin\.com\/sales/);
  }
 });
+
+test('Work folder art preserves its native ratio and never crops the safe typography margins',()=>{
+ const css=read('concept-02/work-folders.css');
+ const paper=css.match(/\.work-collection \.folder-item\[data-case-study\] \.paper\s*\{([^}]+)\}/);
+ const art=css.match(/\.work-collection \.folder-item\[data-case-study\] \.paper img\s*\{([^}]+)\}/);
+ assert(paper && /height:\s*auto/.test(paper[1]) && /aspect-ratio:\s*4\/5/.test(paper[1]));
+ assert(art && /object-fit:\s*contain/.test(art[1]));
+ assert.doesNotMatch(art[1],/object-fit:\s*cover/);
+});

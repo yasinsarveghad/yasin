@@ -384,7 +384,17 @@ body.dark .work-collection .folder-front>.folder-symbol{color:#c9cbd6}
   overflow:hidden;
   box-shadow:0 3px 12px #2424311a!important;
 }
-.work-collection .folder-item[data-case-study] .paper img {object-fit:cover; object-position:50% 0}
+/* Every artboard is native 4:5. Keep its safe typography margins intact even when the folder width changes. */
+.work-collection .folder-item[data-case-study] .paper {
+  height:auto;
+  aspect-ratio:4/5;
+}
+.work-collection .folder-item[data-case-study] .paper img {
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  object-position:center top;
+}
 .work-collection .folder-item[data-case-study] .platform-name {display:none}
 .work-collection .folder-item[data-case-study] .hero-art {background:var(--case-accent); border-color:#ffffff96;}
 .work-collection .folder-item[data-case-study] .folder-front:before {
