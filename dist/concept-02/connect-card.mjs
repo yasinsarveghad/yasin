@@ -76,6 +76,13 @@ function mount(card) {
       }
     } catch {}
   }
+  // Productized service concepts are routed as service requests, with validated context rather than a nonexistent stock product.
+  const offerId = isContact && ['ai-systems','automation','software','dashboards'].includes(selectedService?.[0]) && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(query.get('offer')||'') ? query.get('offer') : '';
+  const offerName = offerId && offerId.length<=80 ? (query.get('offerName')||'').trim().slice(0,100) : '';
+  const offerMode = offerName && ['standard','custom'].includes(query.get('offerMode')) ? query.get('offerMode') : '';
+  if(offerMode && selectedService?.[0]==='automation') {
+    try { const ref=new URL(query.get('reference')||'');if(ref.protocol==='https:'&&!ref.username&&!ref.password&&ref.href.length<=480&&(ref.hostname==='n8n.io'||ref.hostname==='www.n8n.io'))drafts.project.reference=ref.href; } catch {}
+  }
   const requestedProduct = isContact ? query.get('product') : null;
   const product = requestedProduct && requestedProduct.length <= 96 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(requestedProduct) ? requestedProduct : null;
   let growth;
@@ -93,9 +100,13 @@ function mount(card) {
   if (referenceMode) drafts.project.outcome = referenceMode === 'brand'
     ? t('Custom brand adaptation, using the selected design as inspiration.','طراحی اختصاصی متناسب با برند، با الهام از طرح انتخاب‌شده.')
     : t('An independently coded website following the selected visual direction.','وب‌سایتی مستقل و کدنویسی‌شده با مسیر بصری انتخاب‌شده.');
+  if(offerMode) {
+    drafts.project.overview=t('Selected product concept: ','کانسپت محصول انتخاب‌شده: ')+offerName;
+    drafts.project.outcome=offerMode==='custom'?t('Tailor the implementation to our business requirements.','پیاده‌سازی را با نیازهای کسب‌وکار ما تطبیق دهید.'):t('Implement the selected product concept after defining scope.','پس از تعیین محدوده، کانسپت محصول انتخاب‌شده را پیاده‌سازی کنید.');
+  }
   const contextLabel = () => product ? productTitle() || intakeText('product')
     : collaboration ? t('Direct collaboration','همکاری مستقیم')
-    : selectedService ? [...([selectedService, tier].filter(Boolean).map(([, en, per]) => t(en, per))),referenceTitle].filter(Boolean).join(' · ') : '';
+    : selectedService ? [...([selectedService, tier].filter(Boolean).map(([, en, per]) => t(en, per))),referenceTitle,offerName].filter(Boolean).join(' · ') : '';
   function productTitle() {
     const title = window.YasinCMS?.document?.('products', product)?.title;
     return typeof title === 'string' ? title.trim() : '';

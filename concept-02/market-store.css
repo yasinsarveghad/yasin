@@ -734,3 +734,21 @@ html[data-theme="dark"] .market-project-path {
 .market-store-page .market-reference-product .ap-reference-link {display:grid;place-items:center;color:var(--ap-ink);text-align:center;margin-block-start:.65rem;border:1px solid var(--ap-line);min-height:44px;}
 .market-store-page [data-reference-card] .market-price {white-space:nowrap;}
 @media(max-width:600px){.market-store-page .market-reference-product .ap-gallery > .ap-photo img {aspect-ratio:1.55;max-block-size:64svh;}}
+
+/* Productized offerings share the approved white-card storefront and category navigation. */
+.market-store-page .market-offering-catalog[hidden], .market-store-page #market-catalog[hidden] {display:none!important;}
+.market-offering-catalog {scroll-margin-top:86px;}
+.market-offering-heading {display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin-block-end:clamp(24px,3vw,40px);}
+.market-offering-heading h2 {font-size:clamp(1.75rem,3.4vw,2.65rem);font-weight:600;line-height:1.15;letter-spacing:-.034em;margin:0 0 12px;}
+.market-offering-heading p {color:var(--secondary);max-width:64ch;margin:0;line-height:1.55;}
+.market-offering-heading button {flex-shrink:0;}
+.market-offering-search {display:flex;align-items:center;gap:12px;margin-block-end:12px;}
+.market-offering-search-field {display:flex;align-items:center;gap:10px;min-width:0;padding:10px 16px;background:var(--surface);border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:999px;max-width:520px;flex:1;}
+.market-offering-search-field input {background:none;color:var(--ink);border:0;outline:0;min-width:0;width:100%;font:inherit;}
+.market-offering-search-field:focus-within {outline:2px solid #1682ff;outline-offset:2px;}
+.market-offering-search button {background:transparent;border:0;color:var(--ink);cursor:pointer;font:inherit;}
+.market-offering-catalog .market-results-bar {margin-block:12px 16px;}
+.market-offering-product .ap-reference-faq ul {padding-inline-start:1.2rem;margin:0;}
+.market-offering-product .ap-reference-faq li + li {margin-block-start:7px;}
+.market-offering-product .ap-reference-faq a {overflow-wrap:anywhere;}
+@media(max-width:680px){.market-offering-heading{flex-direction:column;gap:15px}.market-offering-heading p{font-size:.95rem}.market-offering-search{flex-wrap:wrap}}
