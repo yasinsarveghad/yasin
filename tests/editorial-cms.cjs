@@ -205,3 +205,32 @@ test('public request renders published CMS article inside legacy shell without r
  assert.match(html,/<h1>Public fixture<\/h1>/);assert.match(html,/<footer class="ys-footer"/);assert.match(html,/data-ys-chart/);assert.doesNotMatch(html,/private-draft|Start with the process\./);
  assert.equal(await editorialResponse(new Request('https://helloyasin.com/journal/private-draft/'),env),null);
 });
+
+test('approved Journal pilot artwork fills missing covers without replacing authored CMS images', async () => {
+ const {journalShell,matchEditorialPath}=await modulePromise;
+ const template=require('node:fs').readFileSync(require('node:path').join(__dirname,'../journal/start-with-the-process/index.html'),'utf8');
+ const record={...live,title:'Pilot article',cover:'',coverAlt:'',tags:['automation']};
+ const page={...matchEditorialPath('/journal/ai-workflow-automation-pilot/'),origin:'https://helloyasin.com'};
+ const html=journalShell(template,record,page,[{kind:'articles',slug:'ai-workflow-interactive-studio-demo',data:{...record,title:'Interactive demo'}}]);
+ assert.match(html,/og:image" content="https:\/\/helloyasin\.com\/journal\/assets\/pilot-without-disruption\.webp"/);
+ assert.match(html,/pilot-without-disruption-480\.webp 480w/);
+ assert.match(html,/Three YS clouds collaborating at a controlled automation pilot station/);
+ assert.match(html,/interactive-demo-960\.webp 960w/);
+ assert.match(html,/class="journal-cover" data-ys-cover/);
+ assert.equal(record.cover,'');
+ const custom=journalShell(template,{...record,cover:live.cover,coverAlt:'Authored cover'},page,[]);
+ assert.match(custom,/Authored cover/);assert.doesNotMatch(custom,/pilot-without-disruption\.webp/);
+ const other=journalShell(template,record,{...page,slug:'unknown-article'},[]);
+ assert.doesNotMatch(other,/pilot-without-disruption|interactive-demo/);
+});
+
+test('all Journal cover sizes match the approved five article slugs', async()=>{
+ const {journalCover,journalCoverVariants}=await import('../journal/cover-art.mjs');
+ const {existsSync}=require('node:fs');const path=require('node:path');
+ for(const slug of ['start-with-the-process','connect-with-intention','make-the-next-step-clear','ai-workflow-automation-pilot','ai-workflow-interactive-studio-demo']){
+  const art=journalCoverVariants(journalCover(slug).src);
+  assert.equal(art.width,1440);assert.equal(art.height,960);
+  for(const src of art.srcset.split(', ').map(s=>s.split(' ')[0])) assert.ok(existsSync(path.join(__dirname,'..',src)),src);
+ }
+ assert.equal(journalCover('not-a-known-article'),null);
+});

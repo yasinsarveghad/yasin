@@ -1,0 +1,42 @@
+name: Materialize reviewed Work release
+on:
+  push:
+    branches: [work/case-study-release-20261227]
+permissions:
+  contents: write
+jobs:
+  materialize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Materialize exact reviewed tree
+        run: |
+          python3 - <<'PY'
+          import base64, gzip, hashlib, json, os, pathlib, shutil
+          dir=pathlib.Path('.work-release-transfer')
+          payload=''.join(p.read_text() for p in sorted(dir.glob('part-*.txt')))
+          chunks,rows=json.loads(gzip.decompress(base64.b64decode(payload)))
+          chunks=[base64.b64decode(c) for c in chunks]
+          for path,mode,sha,parts in rows:
+              p=pathlib.Path(path)
+              assert not p.is_absolute() and '..' not in p.parts
+              data=b''.join(chunks[i] for i in parts)
+              assert hashlib.sha1(f'blob {len(data)}\0'.encode()+data).hexdigest()==sha
+              p.parent.mkdir(parents=True,exist_ok=True)
+              p.write_bytes(data)
+              os.chmod(p,0o755 if mode=='100755' else 0o644)
+          shutil.rmtree(dir)
+          pathlib.Path('.github/workflows/materialize-work-release.yml').unlink()
+          PY
+          git add -A
+          test "$(git write-tree)" = "db388e75dc439783a0ba0eec9fc84348d267b7ef"
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: node --test tests/*.cjs staging-overlay/journal-patch.test.mjs
+      - name: Publish reviewed source to release branch
+        run: |
+          git config user.name "YS release automation"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "Materialize exact verified Work release"
+          git push origin HEAD:refs/heads/work/case-study-release-20261227

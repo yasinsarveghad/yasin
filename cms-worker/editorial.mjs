@@ -1,4 +1,5 @@
 import {renderArticleBlocks} from './article-blocks.mjs';
+import {journalCover, journalCoverVariants, journalCoverSizes} from './journal-cover-art.mjs';
 import {DEFAULT_SITE_ORIGIN, getSiteOrigin, isSiteOrigin} from './site-origin.mjs';
 
 const routes = {journal:'articles', work:'work', guides:'guides'};
@@ -50,6 +51,26 @@ const genericImageAlt = /^(?:(?:alt text|image|img|photo|picture|screenshot|hero
 function authoredImageAlt(value) {
   const alt = nonempty(value) ? value.trim() : '';
   return imageFileAlt.test(alt) || genericImageAlt.test(alt) ? '' : alt;
+}
+
+// Use the approved cover only when a matching article has no authored cover.
+function approvedJournalCover(data, slug) {
+  const art = journalCover(slug);
+  if (!art || nonempty(data.cover)) return data;
+  return {...data, cover:art.src, coverAlt:art.alt, coverDecorative:false};
+}
+
+function journalImageAttributes(src, mode = 'article') {
+  const art = journalCoverVariants(src);
+  return art ? ' srcset="' + escape(art.srcset) + '" sizes="' + escape(journalCoverSizes[mode]) +
+    '" width="' + art.width + '" height="' + art.height + '"' : '';
+}
+
+function journalImageMarkup(src, alt, mode = 'article') {
+  const art = journalCoverVariants(src);
+  return '<div class="journal-cover"' + (art ? ' data-ys-cover' : '') + '><img src="' + escape(src) + '"' +
+    journalImageAttributes(src, mode) + ' alt="' + escape(alt) + '" ' +
+    (mode === 'article' ? 'fetchpriority="high"' : 'loading="lazy"') + ' decoding="async"></div>';
 }
 
 function coverDescription(copy, fallback) {
@@ -296,7 +317,7 @@ function picture(src, alt, page, main = false) {
   const href = safeLink(src, page);
   if (!href || href.startsWith('#')) return '';
   return '<figure class="cms-editorial-image' + (main ? ' cms-editorial-cover' : '') + '"><img src="' + escape(href) +
-    '" alt="' + escape(alt) + '" ' + (main ? 'fetchpriority="high"' : 'loading="lazy"') + ' decoding="async"></figure>';
+    '"' + (main && page.kind === 'articles' ? journalImageAttributes(href) : '') + ' alt="' + escape(alt) + '" ' + (main ? 'fetchpriority="high"' : 'loading="lazy"') + ' decoding="async"></figure>';
 }
 
 function galleryMarkup(gallery, page) {
@@ -680,7 +701,7 @@ function journalArticle(data,page) {
  const breadcrumb='<nav class="journal-breadcrumb" aria-label="Breadcrumb"><a href="'+escape(sectionPath(page))+'">'+escape(localUI[page.lang][1])+'</a>'+(Array.isArray(copy.tags)&&nonempty(copy.tags[0])?' <span aria-hidden="true">/</span> <span>'+escape(copy.tags[0])+'</span>':'')+'</nav>';
  const byline='<div><div class="journal-byline"><div><img src="/sidefolio/dist/assets/yasin-sarveghad.webp" alt="" width="38" height="38" loading="lazy"><span><small>'+escape(labels[0])+'</small>'+escape(copy.byline || 'Yasin Sarveghad')+'</span></div><span><small>'+escape(labels[1])+'</small>'+minutes+' '+escape(labels[2])+'</span></div></div>';
  const src=inlineImageSource(copy.cover,page);
- const cover=src?'<figure class="journal-post-image"><div class="journal-cover"><img src="'+escape(src)+'" alt="'+escape(coverDescription(copy,true))+'" fetchpriority="high" decoding="async"></div></figure>':'';
+ const cover=src?'<figure class="journal-post-image">'+journalImageMarkup(src,coverDescription(copy,true))+'</figure>':'';
  const prose=editorialRichText(copy.body,{...page,lang:bodyLanguage})+renderArticleBlocks(copy.structuredBody,{origin:page.origin,lang:bodyLanguage})+actionMarkup(copy,page);
  return '<article class="journal-post" lang="'+escape(languageTag(regions[bodyLanguage][0]))+'" dir="'+direction(bodyLanguage)+'"><header class="journal-post-intro">'+breadcrumb+'<h1>'+escape(copy.title||'')+'</h1>'+(nonempty(copy.summary)?'<p>'+escape(copy.summary)+'</p>':'')+byline+'</header>'+cover+'<div class="journal-prose"><div class="cms-editorial-copy">'+prose+galleryMarkup(copy.gallery,page)+'</div></div></article>';
 }
@@ -688,6 +709,7 @@ function journalArticle(data,page) {
 // Compose CMS-created articles into the same trusted static shell used by the Journal.
 // Metadata and article content come exclusively from the new record, never the template.
 export function journalShell(template, data, page, related=[]) {
+ data=approvedJournalCover(data,page.slug);
  const fresh=newDocument(data,page);
  const head=/<head>([\s\S]*?)<\/head>/.exec(fresh)?.[1];
  const article=journalArticle(data,page);
@@ -695,11 +717,11 @@ export function journalShell(template, data, page, related=[]) {
  const extras=[...template.matchAll(/<(?:link\s+rel="stylesheet"[^>]*|script\s+[^>]*src="[^"]+"[^>]*><\/script)>/g)].map(m=>m[0]).filter(x=>/\/(?:sidefolio\/dist\/fonts|concept-02\/(?:route-wave|shell-context|site-footer|cms-public)|kaviyan-concept\/portfolio-nav)/.test(x)).join('');
  const tags=(Array.isArray(data.tags)?data.tags:[]).map(t=>String(t).trim().toLocaleLowerCase()).filter(Boolean);
  const cards=related.filter(r=>r.kind==='articles'&&r.slug!==page.slug&&slugPattern.test(r.slug)&&r.data&&r.data.enabled!==false)
-  .map(r=>{const copy=copyFor(r.data,page.lang,true);if(page.lang!=='en'&&!nonempty(r.data.localizations?.[page.lang]?.title))return null;
+  .map(r=>{const copy=copyFor(approvedJournalCover(r.data,r.slug),page.lang,true);if(page.lang!=='en'&&!nonempty(r.data.localizations?.[page.lang]?.title))return null;
    const other=(Array.isArray(r.data.tags)?r.data.tags:[]).map(t=>String(t).trim().toLocaleLowerCase());
    const score=tags.filter(t=>other.includes(t)).length;return score&&nonempty(copy.title)?{slug:r.slug,copy,score}:null;})
   .filter(Boolean).sort((a,b)=>b.score-a.score||a.slug.localeCompare(b.slug)).slice(0,3);
- const more=cards.length?'<section class="journal-section"><div class="journal-section-heading"><h2>'+escape(localUI[page.lang][7])+'</h2></div><div class="journal-grid">'+cards.map(({slug,copy})=>{const image=inlineImageSource(copy.cover,page);return '<article class="journal-card"><a href="'+escape(sectionPath(page)+slug+'/')+'">'+(image?'<img src="'+escape(image)+'" alt="'+escape(coverDescription(copy,true))+'" loading="lazy" decoding="async">':'')+'<div class="journal-card-copy"><h3>'+escape(copy.title)+'</h3>'+(nonempty(copy.summary)?'<p>'+escape(copy.summary)+'</p>':'')+'</div></a></article>';}).join('')+'</div></section>':'';
+ const more=cards.length?'<section class="journal-section"><div class="journal-section-heading"><h2>'+escape(localUI[page.lang][7])+'</h2></div><div class="journal-grid">'+cards.map(({slug,copy})=>{const image=inlineImageSource(copy.cover,page);return '<article class="journal-card"><a href="'+escape(sectionPath(page)+slug+'/')+'">'+(image?journalImageMarkup(image,coverDescription(copy,true),'card'):'')+'<div class="journal-card-copy"><h3>'+escape(copy.title)+'</h3>'+(nonempty(copy.summary)?'<p>'+escape(copy.summary)+'</p>':'')+'</div></a></article>';}).join('')+'</div></section>':'';
  let result=template.replace(/<head>[\s\S]*?<\/head>/,()=>'<head>'+head+extras+'<style>.journal-prose .cms-editorial-copy{font:inherit;max-inline-size:none}.journal-prose .cms-editorial-copy a{text-decoration:underline;text-underline-offset:.18em}</style></head>');
  result=result.replace(/<html\b[^>]*>/,'<html lang="'+escape(languageTag(page.market||regions[page.lang][0]))+'" dir="'+direction(page.lang)+'">');
  result=result.replace(/<main id="journal-main"[^>]*>/,'<main id="journal-main" class="journal-main" lang="'+escape(languageTag(page.market||regions[page.lang][0]))+'" dir="'+direction(page.lang)+'">');
@@ -764,7 +786,8 @@ export async function editorialResponse(request, env, url = new URL(request.url)
   try {
     const row = await env.DB.prepare('SELECT data FROM cms_editorial_published WHERE kind = ? AND slug = ?').bind(page.kind, page.slug).first();
     if (!row?.data) return null;
-    const data = JSON.parse(row.data);
+    const rawData = JSON.parse(row.data);
+    const data = page.kind === 'articles' ? approvedJournalCover(rawData, page.slug) : rawData;
     if (!url.pathname.endsWith('/')) {
       const canonical = new URL(url);
       canonical.pathname += '/';
