@@ -106,7 +106,7 @@ const referenceLabel = key => referenceText(referenceLabels[key]);
 function referenceCatalog() {
   return referenceRecords.map(item=>({...item, external:true,inquiry:true,summary:referenceText(item.summary),body:referenceText(item.summary),includes:[],gallery:[],galleryAlt:[],price:null,alt:item.image?(item.visualKind==='live-pair'?referenceLabel('previewAlt'):referenceLabel('creatorPreview'))+' — '+item.creator:'',planNotes:referenceLabel('note')}));
 }
-const visibleCatalog = items => standalone && !activeItem ? items.filter(item=>item.external || item.inquiry && !stockProduct(item.id)) : items;
+const visibleCatalog = items => standalone && !activeItem ? items.filter(item=>item.external) : items;
 
 const productSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 let displayedCatalog = catalog;
@@ -213,7 +213,7 @@ function configuredCatalog() {
   });
 }
 let host,observer,query='',platform='',category='',type='',faq='General',requestedCategory='';
-let searchIndex = [];
+let searchIndex = new Map();
 const catalogPageSize = 6;
 let catalogLimit = catalogPageSize;
 let stopSpotlight, loadMoreTimer, settledSearchTimer, growth;
@@ -1005,12 +1005,12 @@ function observe() {
   host.querySelectorAll('.ys-reveal:not(.is-visible), [data-market-reel]').forEach(element => observer.observe(element));
 }
 function catalogSearchIndex() {
-  return displayedCatalog.map(item => {
+  return new Map(displayedCatalog.map(item => {
     const {name, category, platform, type} = item;
     const descriptions = Object.hasOwn(categoryDescriptions, category) ? categoryDescriptions[category] : [];
-    return searchKey([name, category, platform, type, ...descriptions,
-      item.categoryLabel || filterLabel(category), filterLabel(type || ''), productSummary(item), item.creator || '', item.external ? referenceText(item.niche) : ''].join(' '));
-  });
+    return [item.id,searchKey([name, category, platform, type, ...descriptions,
+      item.categoryLabel || filterLabel(category), filterLabel(type || ''), productSummary(item), item.creator || '', item.external ? referenceText(item.niche) : ''].join(' '))];
+  }));
 }
 function results(resetLimit = true) {
   if (resetLimit) catalogLimit = catalogPageSize;
@@ -1028,11 +1028,12 @@ function results(resetLimit = true) {
   const term = searchKey(query.trim());
   let count = 0;
   let firstNewCard;
-  grid.querySelectorAll('.market-card').forEach((card, index) => {
-    const item = displayedCatalog[index];
+  grid.querySelectorAll('.market-card').forEach(card => {
+    const item = displayedProduct(card.dataset.storeProduct);
+    if (!item) {card.hidden=true;return;}
     const matches = (!platform || item.platform === platform)
       && (!category || (item.categoryId || item.category) === category || category === 'Free' && item.price === 0)
-      && (!type || item.type === type) && searchIndex[index].includes(term);
+      && (!type || item.type === type) && (searchIndex.get(item.id)||'').includes(term);
     if (matches) count++;
     const visible = matches && count <= catalogLimit;
     if (visible && card.hidden && !firstNewCard) firstNewCard = card;
@@ -1304,7 +1305,7 @@ function mount(el,id,initialCategory='',inquiry=false){
   host=el;
   activeItem=id;
   cmsDetail=inquiry;
-  displayedCatalog=configuredCatalog();
+  displayedCatalog=visibleCatalog(configuredCatalog());
   requestedCategory=initialCategory;
   if (initialCategory && (categoryChoices().includes(initialCategory) || stockCategoryChoices.includes(initialCategory))) {
     category = initialCategory;
@@ -1316,7 +1317,7 @@ function mount(el,id,initialCategory='',inquiry=false){
     if (id && displayedProduct(id)) recordVisibleProduct(id);
     if (!id) void storeGrowth().then(tracking => tracking?.rememberStoreArrival());
   }
-  searchIndex = id || inquiry ? [] : catalogSearchIndex();
+  searchIndex = id || inquiry ? new Map() : catalogSearchIndex();
   categoryIntake ??= import('/concept-02/intake.mjs?v=4').then(({ready, configuration}) => {
     intakeConfiguration = configuration;
     return ready;
