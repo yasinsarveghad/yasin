@@ -579,37 +579,30 @@ function guideCopy(id, region, copy, add, sourcePair, translated) {
   sourcePair('View product', 'دیدن محصول', copy.store.showcase);
 }
 
+const caseUi = [
+  ['The challenge','چالش','El reto','Die Herausforderung','التحدي','项目挑战','專案挑戰'],
+  ['The approach','رویکرد','El enfoque','Der Ansatz','النهج','项目方法','專案方法'],
+  ['Verified delivery','خروجی و شواهد','Entrega verificada','Verifizierte Umsetzung','التسليم الموثق','已核实的交付','已核實的交付'],
+  ['Illustrative product views and system flows.','نماهای نمونه محصول و مسیرهای سیستم.','Vistas ilustrativas del producto y flujos del sistema.','Illustrative Produktansichten und Systemabläufe.','تصورات توضيحية للمنتج ومسارات النظام.','产品与系统流程的示意视图。','產品與系統流程的示意視圖。'],
+  ['Narrative illustrations use synthetic or public project material and do not show confidential business records.','تصاویر روایی از داده‌های نمونه یا دارایی‌های عمومی پروژه استفاده می‌کنند و شامل داده‌های محرمانه نیستند.','Las ilustraciones utilizan datos sintéticos o recursos públicos del proyecto y no muestran registros confidenciales.','Die Illustrationen verwenden synthetisches oder öffentliches Projektmaterial und zeigen keine vertraulichen Geschäftsdaten.','تستخدم الرسوم مواد نموذجية أو عامة من المشروع ولا تعرض سجلات أعمال سرية.','插图采用模拟数据或公共项目素材，不展示保密业务记录。','插圖採用模擬資料或公開專案素材，不展示機密業務紀錄。'],
+  ['Project capabilities','قابلیت‌های پروژه','Capacidades del proyecto','Projektfunktionen','إمكانات المشروع','项目功能','專案功能'],
+  ['Build something with a clear purpose.','با هدف روشن چیزی بسازیم.','Construyamos con un propósito claro.','Lassen Sie uns etwas mit klarem Ziel bauen.','لنبنِ شيئاً بهدف واضح.','一起打造有明确目标的产品。','一起打造有明確目標的產品。'],
+  ['Tell me about your project and the outcome you want to achieve.','درباره پروژه و نتیجه‌ای که می‌خواهید به آن برسید با من صحبت کنید.','Cuéntame sobre tu proyecto y el resultado que buscas.','Erzählen Sie mir von Ihrem Projekt und dem gewünschten Ergebnis.','أخبرني عن مشروعك والنتيجة التي تريد تحقيقها.','告诉我你的项目及希望实现的结果。','告訴我你的專案及希望實現的結果。'],
+];
 function workCopy(slug, copy, region, sourcePair, translated) {
-  for (const project of projects) {
-    const entry = copy.work.entries[project.slug];
-    if (!entry) continue;
-    const [title, lead, paragraphs] = entry;
-    sourcePair(project.en.title, project.fa.title, title);
-    sourcePair(project.en.intro, project.fa.intro, lead);
-    if (project.slug !== slug) continue;
-    const {language} = region;
-    const localized = language === 'en' || language === 'fa';
-    if (localized) {
-      parallelText(project.en, project.fa, (en, fa) => sourcePair(en, fa, project[language].title === en ? title : language === 'fa' ? fa : en));
-      for (const row of details[project.id]) {
-        sourcePair(row[0], row[1], row[language === 'fa' ? 1 : 0]);
-        if (row.length === 4) sourcePair(row[2], row[3], row[language === 'fa' ? 3 : 2]);
-      }
-      const outcome = workOutcomeTitles[project.id];
-      sourcePair(...outcome, outcome[language === 'fa' ? 1 : 0]);
-    } else {
-      const story = project.en.story;
-      sourcePair(project.en.brief, project.fa.brief, lead);
-      story.forEach((body, index) => sourcePair(body, project.fa.story[index], paragraphs[index]));
-    }
-    const openPrefix = workNotes[2];
-    project.en.views.forEach((view, index) => {
-      const translation = workNotes.find(row => row[0] === view);
-      if (!translation) return;
-      const label = translated(translation);
-      sourcePair(view, project.fa.views[index], label);
-      sourcePair(openPrefix[0] + view, openPrefix[1] + project.fa.views[index], translated(openPrefix) + label);
-    });
+  const language=region.language;
+  for(const project of projects){
+    const target=project[language]??project.en;
+    for(const key of ['title','caption','intro']) sourcePair(project.en[key],project.fa[key],target[key]);
+    sourcePair(project.en.alts[0],project.fa.alts[0],target.alts[0]);
+    if(project.slug!==slug) continue;
+    const visit=(en,fa,local)=>{
+      if(typeof en==='string' && typeof fa==='string' && typeof local==='string') sourcePair(en,fa,local);
+      else if(en&&fa&&local&&typeof en==='object') for(const key of Object.keys(en)) if(Object.hasOwn(fa,key)&&Object.hasOwn(local,key))visit(en[key],fa[key],local[key]);
+    };
+    visit(project.en,project.fa,target);
+    const open=workNotes[2];
+    for(let i=0;i<project.en.views.length;i++) sourcePair(open[0]+project.en.views[i],open[1]+project.fa.views[i],translated(open)+target.views[i]);
   }
 }
 
@@ -655,12 +648,12 @@ export function sharedEditorialCopy({region, copy, path}) {
   } else if (section === 'work') {
     apply(workNotes);
     apply(workMetadata);
+    apply(caseUi);
     workCopy(slug, copy, region, sourcePair, translated);
     workIndexCopy({region, path}).forEach(([source, target]) => add(source, target));
     if (slug) {
       apply(editorialCaptions);
-      const project = projects.find(entry => entry.slug === slug);
-      if (project) apply(['hero', 'platform', 'tool'].map(view => workArtworkAlts[`${project.id}-${view}`]));
+
     }
   } else {
     apply(journalHeadings);

@@ -125,7 +125,7 @@ test('the guide directory uses original approved editorial card styles and nine 
 });
 
 test('initial substitutions escape translated markup and avoid scripts and unrelated attributes', async () => {
-  const strings = {'Workflow automation': 'Arbeitsablauf & <Werkzeuge>', 'Skip to content': 'Zum Inhalt',
+  const strings = {'Titana Data': 'Arbeitsablauf & <Werkzeuge>', 'Skip to content': 'Zum Inhalt',
     'Show next project': 'Nächstes Projekt', 'script': '</script><img src=x>'};
   const {html, context} = await render('de-DE', 'work/workflow-automation', {strings});
   assert.ok(html.includes('<h1 id="wk-title">Arbeitsablauf &amp; &lt;Werkzeuge&gt;</h1>'));

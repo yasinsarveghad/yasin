@@ -1,3 +1,4 @@
+import {workEntriesFor} from "../../work/projects.mjs";
 import {getExistingCopy} from './en.mjs';
 
 const {services, workEntries} = getExistingCopy('fa');
@@ -92,9 +93,9 @@ export default {
     ],
   },
   work: {
-    title: 'نمونه‌کارهای منتخب',
-    lead: 'مطالعات طراحی و ساخت سیستم در حوزهٔ هوش مصنوعی، اتوماسیون و محصولات دیجیتال. مسئلهٔ پشت هر پروژه و مسیر رسیدن به طرح را ببینید.',
-    entries: workEntries,
+    title:"نمونه‌کارهای منتخب",
+    lead:"شش پروژه مستند در هوش مصنوعی، داده و محصولات دیجیتال. چالش، رویکرد و خروجی هر پروژه را ببینید.",
+    entries:workEntriesFor("fa"),
   },
   services,
 };

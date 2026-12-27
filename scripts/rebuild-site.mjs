@@ -23,7 +23,7 @@ const renderModules = new Set([
   ...['ai-promptdiff', 'aoutive', 'dashboard-arvio', 'design', 'experience', 'mobile-glow', 'motion-janeb',
     'operations', 'related-guide-content', 'related-guides-expandable', 'systems', 'website-marquee',
     'website-related-services', 'website-tools', 'website', 'zenvix'].map(name => `guides/layouts/${name}.mjs`),
-  'work/project-details.mjs', 'work/projects.mjs',
+  'work/project-details.mjs', 'work/projects.mjs', 'work/case-copy.mjs', 'work/case-europe.mjs', 'work/case-asia.mjs',
 ]);
 
 const stage = await mkdtemp(join(tmpdir(), 'yasin-rebuild-'));

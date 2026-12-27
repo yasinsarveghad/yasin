@@ -1,3 +1,4 @@
+import {workEntriesFor} from "../../work/projects.mjs";
 export default {
   ui: {
     home: 'Inicio',
@@ -88,40 +89,9 @@ export default {
     ],
   },
   work: {
-    title: 'Proyectos y estudios de diseño',
-    lead: 'Explora cómo se plantean sistemas de IA, interfaces, integraciones y herramientas pensadas para el trabajo diario.',
-    entries: {
-      'ys-ai-syndicate': ['Espacio de operaciones con IA', 'Un espacio de trabajo para coordinar herramientas de IA, personas y aprobaciones.', [
-        'El estudio parte de una pregunta: ¿cómo se puede saber qué está ocurriendo cuando las automatizaciones y los asistentes se reparten entre varias herramientas?',
-        'La propuesta reúne actividad, aprobaciones y salud del sistema en una vista operativa. Hace visibles las tareas de rutina y asigna un punto de revisión a las que requieren criterio.',
-        'Las imágenes muestran la dirección del diseño y sirven de base para la siguiente ronda de prototipos.',
-      ]],
-      'workflow-automation': ['Automatización de flujos de trabajo', 'Conecta tareas repetitivas con las herramientas y las personas que hacen avanzar el trabajo.', [
-        'El punto de partida es una solicitud real. Su recorrido muestra dónde se copian datos, en qué momento se atasca el trabajo y quién decide el siguiente paso.',
-        'El estudio distingue las reglas que se pueden repetir de los casos que necesitan revisión. Cada excepción tiene un responsable y un punto para retomar la tarea.',
-        'Las imágenes ilustran el método. El alcance de un proyecto depende de las herramientas, las aprobaciones y los accesos del equipo.',
-      ]],
-      'ai-systems-and-assistants': ['Sistemas y asistentes de IA', 'Un estudio de diseño sobre asistentes con una tarea, unas fuentes y unos límites claros.', [
-        'Una pregunta de un cliente, la revisión de un caso o la preparación de un borrador requieren experiencias distintas. La tarea y la persona que la realiza orientan el diseño.',
-        'Las conversaciones de ejemplo ayudan a decidir qué fuentes usar, qué herramientas puede utilizar el asistente y cuándo debe intervenir una persona.',
-        'Las imágenes muestran una interfaz y estudios del sistema. El alcance del proyecto define las capacidades concretas y cómo se comprueban.',
-      ]],
-      'websites-and-interfaces': ['Sitios web e interfaces', 'Una ruta clara desde la primera visita hasta la siguiente acción útil.', [
-        'El estudio parte de la pregunta del visitante y la acción que le resultará útil después. Ambas decisiones definen la estructura antes del diseño visual.',
-        'La jerarquía de contenido y los patrones reutilizables se ajustan en distintas pantallas. Las interacciones principales se prueban también con diferentes formas de entrada.',
-        'La colección muestra cómo pueden trabajar juntos contenido, tipografía e interacción en varios dispositivos.',
-      ]],
-      'business-systems-strategy': ['Estrategia de sistemas de negocio', 'Definir el problema y acordar un primer alcance que el equipo pueda revisar.', [
-        'Las personas que realizan el trabajo conocen los pasos que más se repiten y los que más cuesta resolver. Sus ejemplos hacen visibles los bloqueos y las restricciones.',
-        'El proceso actual se traduce en un mapa de trabajo y una lista de prioridades. El primer alcance identifica un resultado alcanzable y quién puede validarlo.',
-        'Las imágenes representan los materiales de planificación: el mapa, un espacio de trabajo compartido y las capas del sistema.',
-      ]],
-      'apis-and-integrations': ['APIs e integraciones', 'Conexiones con entradas claras, entregas comprobables y una vía de recuperación.', [
-        'Cuando la información pasa de una herramienta a otra, importa saber qué sistema conserva el registro principal, cuándo cambió y quién verá una entrega fallida.',
-        'El estudio define los campos que necesita cada paso y cómo se comunica un error. Los casos de prueba recorren las entregas antes de activar la conexión.',
-        'La galería muestra un flujo de datos entre servicios, un entorno de pruebas y una visualización de la conexión.',
-      ]],
-    },
+    title:"Proyectos seleccionados",
+    lead:"Seis proyectos documentados de inteligencia artificial, datos conectados y productos digitales. Explora su reto, enfoque y resultados verificables.",
+    entries:workEntriesFor("es"),
   },
   services: {
     websites: {

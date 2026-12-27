@@ -25,10 +25,12 @@ import {guideOperationsCopy} from './content/guide-copy-operations.mjs';
 import {guideProductCopy} from './content/guide-copy-products.mjs';
 import {guideDesignCopy} from './content/guide-copy-design.mjs';
 import {routeAliasDocuments} from './route-aliases.mjs';
+import {workEntriesFor} from '../work/projects.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dist = join(root, 'dist');
 const languagePacks = {en, fa, es, de, ar, 'zh-cn': zhCN, 'zh-tw': zhTW};
+for (const [language, pack] of Object.entries(languagePacks)) pack.work.entries = workEntriesFor(language);
 const regionalRoutes = new Set(markets.map(market => '/' + market.code.toLowerCase() + '/'));
 const documents = new Map();
 const pageJobs = [];

@@ -357,6 +357,8 @@ export function sharedProfileCopy({region, copy, path = ''}) {
   }
   if (!route || route === 'work') {
     for (const entry of projects) {
+      const target = entry[language]??entry.en;
+      messages.set(entry.en.caption,target.caption);
       const next = copy.work.entries[entry.slug];
       if (!next) continue;
       const [title, lead] = next;

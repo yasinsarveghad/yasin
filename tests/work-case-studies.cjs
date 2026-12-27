@@ -1,0 +1,44 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const root=path.join(__dirname,'..');
+const read=f=>fs.readFileSync(path.join(root,f),'utf8');
+test('six actual work cases have complete copy in every language and preserve route IDs',async()=>{
+  const {projects,caseLanguages}=await import('../work/projects.mjs');
+  assert.deepEqual(projects.map(p=>p.slug),['ys-ai-syndicate','workflow-automation','ai-systems-and-assistants','websites-and-interfaces','business-systems-strategy','apis-and-integrations']);
+  assert.deepEqual(projects.map(p=>p.en.title),['Titana Intelligence Hub','Titana Data','ASIDAAT','Moein Abdi','YS Publishing Studio','YS Sales Intelligence']);
+  for(const p of projects)for(const l of caseLanguages){
+    const c=p[l];assert(c,p.id+' '+l);
+    for(const k of ['title','intro','kind','role','focus','caption','brief','medium','tools','outcome']) assert(typeof c[k]==='string'&&c[k].trim(),p.id+' '+l+' '+k);
+    assert.equal(c.story.length,3); assert.equal(c.highlights.length,3); assert.equal(c.features.length,4); assert.equal(c.views.length,3); assert.equal(c.alts.length,3);
+  }
+  assert.equal(caseLanguages.length,7);
+});
+test('all case study assets have optimized 480px and 960px 4:5 WebP versions',async()=>{
+  const {projects}=await import('../work/projects.mjs');
+  for(const p of projects) for(const v of ['platform','hero','tool'])for(const suffix of ['','-480']){
+    const b=fs.readFileSync(path.join(root,'concept-02/work-assets/cases',p.id+'-'+v+suffix+'.webp'));
+    assert.equal(b.toString('ascii',0,4),'RIFF');assert.equal(b.toString('ascii',8,12),'WEBP');
+    assert(b.length < (suffix?90000:200000),p.id+' '+v+' '+suffix+' exceeds optimization budget');
+  }
+});
+test('work index links all six cases and uses optimized case-specific images without avatars',async()=>{
+  const {projects}=await import('../work/projects.mjs');
+  const js=read('concept-02/work-folders.js'); const rendered=vm.runInNewContext(js+'\nWorkFolders.render()',{window:{PortfolioRegional:{code:'en-US',t:a=>a}},document:{documentElement:{lang:'en'}},Intl});
+  assert.equal((rendered.match(/data-case-study/g)||[]).length,6);
+  assert.equal((rendered.match(/src="work-assets\/cases\//g)||[]).length,18);
+  assert.doesNotMatch(rendered,/avatar-stack|work-assets\/artwork/);
+  for(const p of projects){assert(rendered.includes(p.en.title));assert(rendered.includes('/work/'+p.slug+'/'));assert(rendered.includes('data-folder="'+p.id+'"'))}
+});
+test('each detail includes three honest visual views, capabilities, evidence and a clear contact CTA',async()=>{
+ const {projects}=await import('../work/projects.mjs');
+ for(const p of projects){
+  const html=read('work/'+p.slug+'/index.html');
+  assert(html.includes(p.en.title));assert(html.includes('wk-feature-grid'));assert(html.includes('wk-evidence'));assert(html.includes('wk-project-cta'));
+  assert(html.includes('Illustrative product views'));assert.equal((html.match(/class="wk-view-panel/g)||[]).length,6);
+  assert(html.includes('/concept-02/work-assets/cases/'+p.id+'-hero.webp'));
+  assert.doesNotMatch(html,/github\.com\/yasinsarveghad\/(?:tatna-data|titana-ai-platform|asiidat)|admin\.helloyasin\.com\/sales/);
+ }
+});
