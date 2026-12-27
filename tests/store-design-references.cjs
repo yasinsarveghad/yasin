@@ -24,3 +24,5 @@ for(const code of locales)test('40 design references with safe inquiry routing a
  }
 });
 test('disabled design reference remains hidden without removing unrelated products',()=>{const f=open('en-US',[{slug:'framer-nouva',enabled:false}]);const all=f.configuredCatalog();assert.ok(!all.some(x=>x.id==='framer-nouva'));assert.equal(f.visibleCatalog(all).length,39);assert.equal(f.store.catalog.length,12)});
+
+test('initial storefront and refreshed storefront expose only the same 40 designated references, with search keyed by product ID',()=>{const f=open('en-US',[{slug:'cms-old-web',title:'Existing CMS website',category:'Service'}]);const all=f.configuredCatalog();assert.equal(all.length,53);assert.equal(f.visibleCatalog(all).length,40);assert.ok(all.some(x=>x.id==='cms-old-web'));assert.match(source,/displayedCatalog=visibleCatalog\(configuredCatalog\(\)\);/);assert.match(source,/searchIndex\.get\(item.id\)/)});
