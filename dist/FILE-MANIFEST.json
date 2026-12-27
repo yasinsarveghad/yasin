@@ -1258,7 +1258,7 @@
   "tests/shared-templates.cjs": "c4fe306154cff5cd0263f738f5e5d8c771a9e918e82ce636c8902365970353ae",
   "tests/site-integrity.cjs": "a1263a9b1f2d609334d088269d2fa64568d27e8c779a2b659cffbe168605ac79",
   "tests/site-settings.cjs": "48cb27ee8fe9d6258c49c1eb4a7d4dd03182b626ade876321fc39cce6b5ac5c4",
-  "tests/store-design-references.cjs": "07ac57cbe91973b486e96cdc4c3e5a6e240c9a618e7f8a699d9482de13f7cad7",
+  "tests/store-design-references.cjs": "a7cfb05389c2d4594ce82818706f5d5002c21f5ddc26874fe505cd489649048d",
   "tests/store-growth.cjs": "8ced552be510fe61cf01ccec83b838dceb99528404e1ccaf14c0b281204e2a0b",
   "tests/work-case-studies.cjs": "377014cfd796bc2a60fe4ec81100a60066e3fe3bc9e35ebf8a7664f4330a6745",
   "work-folder-concept/README.md": "1fc673684dc7ebe7d3ba4a16963bc5e79d69e254247ec20f3864795a7ecf7a24",
