@@ -752,3 +752,10 @@ html[data-theme="dark"] .market-project-path {
 .market-offering-product .ap-reference-faq li + li {margin-block-start:7px;}
 .market-offering-product .ap-reference-faq a {overflow-wrap:anywhere;}
 @media(max-width:680px){.market-offering-heading{flex-direction:column;gap:15px}.market-offering-heading p{font-size:.95rem}.market-offering-search{flex-wrap:wrap}}
+/* Concept covers are white already; keep their bottom outcome and UI visible while retaining the Store's footer mask. */
+.market-store-page .market-card[data-offering-card] {
+  --card-mask: linear-gradient(to top,var(--surface) 0%,rgb(255 255 255 / 98%) 7%,rgb(255 255 255 / 65%) 11%,transparent 19%);
+}
+html[data-theme=dark] .market-store-page .market-card[data-offering-card] {
+  --card-mask: linear-gradient(to top,var(--surface) 0%,rgb(23 24 27 / 96%) 7%,rgb(23 24 27 / 65%) 11%,transparent 19%);
+}
