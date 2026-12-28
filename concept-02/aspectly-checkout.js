@@ -2,8 +2,35 @@
   'use strict';
   const regional = window.PortfolioRegional;
   const rtl = () => document.documentElement.dir === 'rtl' || document.documentElement.lang === 'fa';
+  // New product wording is localized without changing legacy checkout translations.
+  const purchaseCopy = {
+    'Choose your project':['Elige tu proyecto','Projekt auswählen','اختر مشروعك','选择项目','選擇專案'],
+    'Standard implementation':['Implementación estándar','Standard-Umsetzung','تنفيذ قياسي','标准实施','標準實作'],
+    'Extended implementation':['Implementación ampliada','Erweiterte Umsetzung','تنفيذ موسّع','扩展实施','擴充實作'],
+    'Core project scope':['Alcance básico del proyecto','Basisumfang des Projekts','النطاق الأساسي للمشروع','项目基础范围','專案基本範圍'],
+    'Additional scope and integrations':['Funciones e integraciones adicionales','Zusätzlicher Umfang und Integrationen','نطاق وتكاملات إضافية','扩展范围及集成','擴充範圍及整合'],
+    'By scope':['Según el alcance','Nach Umfang','حسب النطاق','按范围定价','依範圍定價'],
+    'Selected design direction':['Diseño de referencia elegido','Gewählte Designrichtung','اتجاه التصميم المختار','选定设计方向','選定設計方向'],
+    'Standard setup':['Configuración estándar','Standard-Einrichtung','إعداد قياسي','标准设置','標準設定'],
+    'Tailored setup':['Configuración personalizada','Individuelle Einrichtung','إعداد مخصص','定制设置','客製設定'],
+    'Start with the defined product scope.':['Empieza con el alcance definido.','Mit dem definierten Produktumfang starten.','ابدأ بنطاق المنتج المحدد.','从已定义的产品范围开始。','從已定義的產品範圍開始。'],
+    'Independently coded website in this visual direction.':['Sitio web desarrollado a medida con este diseño.','Individuell programmierte Website in dieser Designrichtung.','موقع مبرمج خصيصًا بهذا الاتجاه البصري.','按此视觉方向独立开发网站。','依此視覺方向獨立開發網站。'],
+    'Adapt integrations and behavior to your business.':['Adapta integraciones y comportamiento a tu negocio.','Integrationen und Verhalten an dein Unternehmen anpassen.','خصص التكاملات والسلوك لأعمالك.','按业务需求定制集成和行为。','依業務需求客製整合和行為。'],
+    'Customize & order':['Personalizar y pedir','Anpassen und bestellen','خصص واطلب','定制并下单','客製並下單'],
+    'Order from {price}':['Pedir desde {price}','Bestellen ab {price}','اطلب من {price}','{price} 起订','{price} 起訂'],
+    'Starting implementation price. Final scope, hosting, third-party licenses and usage charges are confirmed separately.':['Precio inicial de implementación. Alcance final, alojamiento, licencias de terceros y consumo se confirman por separado.','Einstiegspreis. Endgültiger Umfang, Hosting, Drittlizenzen und Nutzungskosten werden separat bestätigt.','سعر التنفيذ المبدئي. يُحدد النطاق النهائي والاستضافة وتراخيص الجهات الخارجية وتكاليف الاستخدام بشكل منفصل.','实施起价。最终范围、托管、第三方授权及用量费用另行确认。','實作起價。最終範圍、主機、第三方授權及用量費用另行確認。'],
+    'Starting price':['Precio inicial','Einstiegspreis','السعر المبدئي','起价','起價'],
+    'Custom implementation':['Implementación personalizada','Individuelle Umsetzung','تنفيذ مخصص','定制实施','客製實作'],
+    'Customize your website':['Personaliza tu sitio web','Website anpassen','خصص موقعك','自定义网站','客製網站'],
+    'Website preview':['Vista previa del sitio web','Website-Vorschau','معاينة الموقع','网站预览','網站預覽'],
+    'Set up your website':['Configura tu sitio web','Website einrichten','إعداد موقعك','设置网站','設定網站'],
+    'Complete your order':['Completa tu pedido','Bestellung abschließen','أكمل طلبك','完成订单','完成訂單'],
+    'Continue to order form':['Continuar al formulario','Weiter zum Bestellformular','المتابعة إلى نموذج الطلب','继续填写订单表单','繼續填寫訂單表單'],
+    'Continue to the dedicated website order form. Your selected design and preferences will be included. No payment is collected before confirmation.':['Continúa al formulario de pedido web. Se incluirán el diseño y tus preferencias. No se cobra antes de confirmar.','Zum Website-Bestellformular. Design und Präferenzen werden übernommen. Keine Zahlung vor Bestätigung.','تابع إلى نموذج طلب الموقع. سيتم تضمين التصميم والتفضيلات. لا يُحصَّل أي مبلغ قبل التأكيد.','继续填写网站订单表单。所选设计与偏好将自动带入。确认之前不会收费。','繼續填寫網站訂單表單。所選設計與偏好將自動帶入。確認之前不會收費。'],
+  };
+  const copyLanguage=()=>/^zh-tw/i.test(regional?.code||'')?'zh-tw':String(regional?.language||document.documentElement.lang||'en').toLowerCase().split('-')[0];
   const t = (en, fa) => en === '←' ? rtl() ? '→' : en :
-    regional?.t ? regional.t(en,fa) : document.documentElement.lang === 'fa' ? fa : en;
+    purchaseCopy[en]?.[['es','de','ar','zh','zh-tw'].indexOf(copyLanguage())] ?? (regional?.t ? regional.t(en,fa) : document.documentElement.lang === 'fa' ? fa : en);
   const esc = value => String(value).replace(/[&<>"']/g, char => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   })[char]);
@@ -12,9 +39,18 @@
   const emailAttrs = 'autocomplete="email" required maxlength="180" pattern=".+@.+[.].+"';
   const state = { ...defaults, license: 'personal', path: 'brand', setupChoice: false, paymentMethod: 'card', tab: 'brand', device: 'wide', delivery: 'standard', email: '', notes: '', brandName: '', brandUrl: '', brandCategory: '', brandCountry: '', brandSize: '', brandGoal: '', brandPages: '', brandAssetsStatus: '', brandAudience: '', brandColors: '', brandFont: '', brandTab: 'brand', brandScope: [], logo: '', files: [] };
   const pathname = regional ? '/' + regional.path.replace(/^\/+/, '') : location.pathname;
-  const productSlug = pathname?.match(/^\/templates\/([a-z0-9-]+)(?:\/checkout)?\/?$/)?.[1] || 'aspectly-pro';
-  const productUrl = '/templates/' + productSlug + '/';
-  const checkoutUrl=productUrl+'checkout/';
+  const dynamicItem = /^\/templates\/product\/?$/.test(pathname) ? new URLSearchParams(location.search||'').get('item') : '';
+  const productSlug = dynamicItem && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(dynamicItem) ? dynamicItem : pathname?.match(/^\/templates\/([a-z0-9-]+)(?:\/checkout)?\/?$/)?.[1] || 'aspectly-pro';
+  const productUrl = dynamicItem ? '/templates/product/' : '/templates/' + productSlug + '/';
+  const checkoutUrl=dynamicItem ? productUrl : productUrl+'checkout/';
+  const customProduct = () => !!(product?.external || product?.offering);
+  const basePrice = () => Number.isFinite(product?.startingPrice)&&product.startingPrice>0?product.startingPrice:null;
+  const productHref = (fragment='') => localizedHref(productUrl,dynamicItem?{item:productSlug}:{},fragment);
+  function serviceHref() {
+    const plan=studio()||state.path==='brand'?'custom':(product.purchaseTier||'essential');
+    const service=product.purchaseService || ({agent:'ai-systems',automation:'automation',platform:'software'}[product.category] || 'websites');
+    return localizedHref('/services/request/',{service,plan,offer:product.id,offerName:product.name,offerMode:(state.path==='brand'||studio())?'custom':'standard',...((product.preview||product.sourceUrl)?{reference:product.preview||product.sourceUrl}:{})});
+  }
   function localizedHref(path, params = {}, fragment = '') {
     const query = new URLSearchParams(params);
     if (regional) return regional.href(path.replace(/^\/|\/$/g, ''), query.toString(), fragment);
@@ -73,7 +109,7 @@
       sessionStorage.setItem(sessionKey,JSON.stringify(draft));
     } catch {}
   }
-  const checkoutHref = () => localizedHref(checkoutUrl, {setup:state.path, license:state.license}, '#' + state.path);
+  const checkoutHref = () => customProduct()&&product.offering ? serviceHref() : localizedHref(checkoutUrl, {...(dynamicItem?{item:productSlug,checkout:'1'}:{}),setup:state.path, license:state.license}, '#' + state.path);
   function navigate(step) {
     remember();
     const url=new URL(location.href);
@@ -126,11 +162,13 @@
   }
   const studio = () => state.license === 'studio';
   const formatPrice = value => regional?.price ? regional.price(value,'USD') : '$' + value;
-  const amount = () => formatPrice(studio() ? product.price + 40 : product.price) + (regional ? '' : ' USD');
-  const buyLabel = () => !studio() && product.price === 0 ? t('Continue with free license','ادامه با مجوز رایگان') :
+  const fromLabel = () => ({en:'From',fa:'از',es:'Desde',de:'Ab',ar:'من',zh:'起价','zh-tw':'起價'}[regional?.language==='zh'&&/^zh-tw/i.test(regional?.code||'')?'zh-tw':regional?.language||document.documentElement.lang]||'From');
+  const startingAmount = () => basePrice()===null?t('By quote','برآورد قیمت'):fromLabel()+' '+formatPrice(basePrice())+(regional?'':' USD');
+  const amount = () => customProduct() ? startingAmount() : formatPrice(studio() ? product.price + 40 : product.price) + (regional ? '' : ' USD');
+  const buyLabel = () => customProduct() ? (studio()?t('Customize & order','شخصی‌سازی و سفارش'):t('Order from {price}','سفارش از {price}').replace('{price}',basePrice()===null?t('quote','برآورد'):formatPrice(basePrice()))) : !studio() && product.price === 0 ? t('Continue with free license','ادامه با مجوز رایگان') :
     t('Buy for {price}', 'خرید با {price}').replace('{price}', formatPrice(studio() ? product.price + 40 : product.price));
-  const license = () => studio() ? t('Studio', 'استودیو') : t('Personal', 'شخصی');
-  const setupName = () => state.path === 'self' ? t('Self setup', 'راه‌اندازی شخصی') : t('Brand setup', 'راه‌اندازی سفارشی');
+  const license = () => customProduct()?(studio()?t('Extended implementation','اجرای توسعه‌یافته'):t('Standard implementation','اجرای استاندارد')):studio() ? t('Studio', 'استودیو') : t('Personal', 'شخصی');
+  const setupName = () => customProduct()&&product.offering?(state.path==='self'?t('Standard setup','راه‌اندازی استاندارد'):t('Tailored setup','راه‌اندازی سفارشی')):state.path === 'self' ? t('Self setup', 'راه‌اندازی شخصی') : t('Brand setup', 'راه‌اندازی سفارشی');
   const main = () => document.querySelector('.ap-product');
   function choice(name, value, label, hint = '', price = '') {
     return `<label class="ap-choice"><input type="radio" name="${name}" value="${value}" required ${state[name] === value ? 'checked' : ''}>
@@ -144,7 +182,7 @@
   function information() {
     return `<section class="ap-card ap-info"><h2>${t('Product information', 'اطلاعات محصول')}</h2><dl>
       ${[['category',t('Category','دسته‌بندی'),categoryCaption()],['type',t('Type','نوع'),typeCaption()],
-          ['platform',t('Platform','پلتفرم'),product.platform],['format',t('Format','فرمت'),t('Digital','دیجیتال')]]
+          ['platform',t('Platform','پلتفرم'),product.platform],['format',t('Format','فرمت'),customProduct()?t('Custom implementation','اجرای اختصاصی'):t('Digital','دیجیتال')]]
           .map(([key,label,value]) => `<div><dt>${label}</dt><dd data-ap-product-meta="${key}">${esc(value)}</dd></div>`).join('')}</dl></section>`;
   }
   const frameAction = frame => t('Enlarge {name}','بزرگ‌نمایی {name}').replace('{name}', frame.label);
@@ -162,32 +200,36 @@
     const avatar=kai
       ? cast.character(kai,'/design-system/cloud-companions/assets/').replace('0 0 320 310','0 22 320 220')
       : '<img src="/design-system/cloud-companions/assets/kai.webp" alt="" width="30" height="30">';
-    return `<div class="ys-market ap-product${studio() ? ' ap-studio' : ''}"><header class="ap-product-head"><div>
+    return `<div class="ys-market ap-product${studio() ? ' ap-studio' : ''}${customProduct()?' market-published-product market-reference-product'+(product.offering?' market-offering-product':''):''}"><header class="ap-product-head"><div>
       <a href="${localizedHref('/templates/')}">${t('Store','فروشگاه')}</a><h1>${esc(product.name)}</h1>
       <p data-ap-product-subtitle>${esc(productSubtitle())}</p></div><button class="av-pill av-ask-service ap-ask" type="button" aria-haspopup="dialog" data-ap-action="kai">
         <span class="av-ask-avatar" aria-hidden="true">${avatar}</span><span dir="auto">${t('Ask Kai','از کای بپرسید')}</span>
       </button></header>
       <div class="ap-grid"><div class="ap-gallery">${photo(0)}<div class="ap-thumbnails">${[1,2,3].map(photo).join('')}</div></div>
       <aside class="ap-rail"><section class="ap-card ap-buy" id="choose-license">
-        <fieldset><legend>${t('Choose a license','انتخاب مجوز')}${requirement(true)}</legend>
-          ${choice('license','personal',t('Personal','شخصی'),t('One project','یک پروژه'),formatPrice(item.price))}
-          ${choice('license','studio',t('Studio','استودیو'),t('Multiple projects','چند پروژه'),formatPrice(item.price+40))}
+        <fieldset><legend>${customProduct()?t('Choose your project','انتخاب پروژه'):t('Choose a license','انتخاب مجوز')}${requirement(true)}</legend>
+          ${choice('license','personal',customProduct()?t('Standard implementation','اجرای استاندارد'):t('Personal','شخصی'),customProduct()?t('Core project scope','محدوده پایه پروژه'):t('One project','یک پروژه'),customProduct()?startingAmount():formatPrice(item.price))}
+          ${choice('license','studio',customProduct()?t('Extended implementation','اجرای توسعه‌یافته'):t('Studio','استودیو'),customProduct()?t('Additional scope and integrations','قابلیت‌ها و اتصال‌های بیشتر'):t('Multiple projects','چند پروژه'),customProduct()?t('By scope','براساس محدوده'):formatPrice(item.price+40))}
         </fieldset><fieldset><legend>${t('Make it yours','روش راه‌اندازی')}${requirement(true)}</legend>
-          ${choice('path','self',t('Template only','فقط قالب'),t('Use the template as-is.','از قالب آماده استفاده کنید.'))}
-          ${choice('path','brand',t('Brand setup','راه‌اندازی سفارشی'),t('We’ll apply your logo, colors, and typography.','لوگو، رنگ‌ها و فونت برندتان را اعمال می‌کنیم.'))}
+          ${choice('path','self',customProduct()?(product.offering?t('Standard setup','راه‌اندازی استاندارد'):t('Selected design direction','مسیر طراحی انتخاب‌شده')):t('Template only','فقط قالب'),customProduct()?(product.offering?t('Start with the defined product scope.','با محدوده پایه محصول شروع کنید.'):t('Independently coded website in this visual direction.','وب‌سایت مستقل و کدنویسی‌شده با این مسیر بصری.')):t('Use the template as-is.','از قالب آماده استفاده کنید.'))}
+          ${choice('path','brand',customProduct()&&product.offering?t('Tailored setup','راه‌اندازی سفارشی'):t('Brand setup','راه‌اندازی سفارشی'),customProduct()&&product.offering?t('Adapt integrations and behavior to your business.','اتصال‌ها و عملکرد را برای کسب‌وکارتان سفارشی کنید.'):t('We’ll apply your logo, colors, and typography.','لوگو، رنگ‌ها و فونت برندتان را اعمال می‌کنیم.'))}
         </fieldset><a class="ap-primary ap-start" href="${checkoutHref()}" data-ap-start>${buyLabel()}</a>
+        ${customProduct()? `<p class="ap-muted ap-price-note">${t('Starting implementation price. Final scope, hosting, third-party licenses and usage charges are confirmed separately.','قیمت پایه اجرا؛ محدوده نهایی، میزبانی، مجوزهای شخص ثالث و هزینه مصرف جداگانه مشخص می‌شوند.')}</p>`:''}
+        ${content.preview?`<a class="ap-quiet ap-reference-link" href="${esc(content.preview)}" target="_blank" rel="noopener noreferrer">${esc(content.previewLabel||t('Live preview','پیش‌نمایش'))}</a>`:''}
         </section>${information()}</aside>
       <section class="ap-accordions" aria-labelledby="ap-description">
         <h2 id="ap-description">${t('Product overview','معرفی محصول')}</h2>
         <p class="market-published-copy" data-ap-product-intro>${esc(t(...content.intro))}</p>
-        <p class="market-published-copy" data-ap-product-notes${product.planNotes ? '' : ' hidden'}>${esc(product.planNotes || '')}</p>
+        <p class="market-published-copy" data-ap-product-notes${content.notes||product.planNotes ? '' : ' hidden'}>${esc(content.notes||product.planNotes||'')}</p>
+        ${content.visualNote?`<p class="market-published-copy">${esc(content.visualNote)}</p>`:''}
         <div data-ap-faq></div>
+        ${content.source?`<p class="market-published-copy">${content.creator?`<bdi>${esc(content.creator)}</bdi> · `:''}<a href="${esc(content.source)}" target="_blank" rel="noopener noreferrer">${esc(content.sourceLabel||t('Source reference','مرجع'))}</a></p>`:''}
       </section></div></div>`;
   }
   function mountFAQ(root, content) {
     const target=root?.querySelector('[data-ap-faq]');
     if(!target || !window.ConceptFAQ) return;
-    const entries=[
+    const entries=content.faq||[
       [t('About the template','درباره قالب'),t(...content.intro)],
       [t('What’s included','محتویات قالب'),content.pages.map(page=>t(...page)).join(' · ')],
       [t('License & delivery','مجوز و تحویل'),t('Personal covers one project. Studio covers multiple projects. Checkout currently saves an order draft on this device.','مجوز شخصی برای یک پروژه و مجوز استودیو برای چند پروژه است. در حال حاضر پیش‌نویس سفارش روی همین دستگاه ذخیره می‌شود.')],
@@ -237,7 +279,7 @@
     return `<section class="ap-card ap-summary"><h2>${t('Order summary','خلاصه سفارش')}</h2>
       <div class="ap-item"><img src="${esc(frames[0].src)}" alt=""><div><strong>${esc(product.name)}</strong><small>${license()} · ${setupName()}</small></div></div>
       ${state.path === 'brand' ? `<p role="status">${t('Setup quote pending','در انتظار برآورد راه‌اندازی')}</p>` : ''}
-      <div class="ap-total"><strong>${state.path === 'brand' ? t('License price','قیمت مجوز') : t('Total','مبلغ کل')}</strong><bdi data-ap-amount>${amount()}</bdi></div></section>`;
+      <div class="ap-total"><strong> ${customProduct()?t('Starting price','قیمت پایه'):state.path === 'brand' ? t('License price','قیمت مجوز') : t('Total','مبلغ کل')}</strong><bdi data-ap-amount>${amount()}</bdi></div></section>`;
   }
   function segment(group, items, active) {
     const groupLabel = group === 'device' ? t('Preview device','دستگاه پیش‌نمایش') : t('Editor sections','بخش‌های ویرایش');
@@ -364,9 +406,9 @@
       ${state.showProducts ? `<div class="ap-mock-items" style="--count:${state.density}">${Array.from({length:Number(state.density)},(_,i)=>`<img src="${esc(frames[i%3+1].src)}" alt="">`).join('')}</div>` : ''}`;
   }
   function selfSetup() {
-    return `<div class="ap-card"><h2>${t('Customize your storefront','شخصی‌سازی فروشگاه')}</h2>${segment('tab',editorTabs(),state.tab)}
+    return `<div class="ap-card"><h2>${customProduct()?t('Customize your website','شخصی‌سازی وب‌سایت'):t('Customize your storefront','شخصی‌سازی فروشگاه')}</h2>${segment('tab',editorTabs(),state.tab)}
       <div class="ap-editor" data-ap-editor>${editor()}</div><p class="ap-muted">${t('These settings update your preview and are saved with your draft.','تنظیمات در پیش‌نمایش اعمال و همراه پیش‌نویس ذخیره می‌شوند.')}</p></div>
-      <aside class="ap-card ap-preview"><div class="ap-preview-head"><h2>${t('Storefront preview','پیش‌نمایش فروشگاه')}</h2>
+      <aside class="ap-card ap-preview"><div class="ap-preview-head"><h2>${customProduct()?t('Website preview','پیش‌نمایش وب‌سایت'):t('Storefront preview','پیش‌نمایش فروشگاه')}</h2>
       ${segment('device',[['wide',t('Desktop','دسکتاپ')],['narrow',t('Mobile','موبایل')]],state.device)}</div><div data-ap-preview></div></aside>`;
   }
   function hint(id, label, description) {
@@ -669,7 +711,7 @@
       <h2>${t('Order & next step','سفارش و قدم بعد')}</h2>
       <div class="ap-item"><img src="${esc(frames[0].src)}" alt=""><div><strong>${esc(product.name)}</strong>
         <small>${license()} · ${setupName()}</small></div></div>
-      <dl><div><dt>${t('License price','قیمت مجوز')}</dt><dd><bdi data-ap-amount>${amount()}</bdi></dd></div>
+      <dl><div><dt>${customProduct()?t('Starting price','قیمت پایه'):t('License price','قیمت مجوز')}</dt><dd><bdi data-ap-amount>${amount()}</bdi></dd></div>
         <div><dt>${t('Setup quote','برآورد راه‌اندازی')}</dt><dd>${t('Pending','در انتظار برآورد')}</dd></div></dl>
       ${button(t('Edit brand details','ویرایش مشخصات برند'),'setup')}
       <p>${t('Choose a payment method and save your draft in the next step.','در مرحلهٔ بعد روش پرداخت را انتخاب کنید و پیش‌نویس را ذخیره کنید.')}</p>
@@ -726,8 +768,8 @@
         <aside class="ap-rail ap-assembly-rail">${assemblyCard()}${brandOrderCard()}</aside>`;
     }
     return `<div class="ap-card ap-editor">${field('email',t('Contact email','ایمیل تماس'),'email',emailAttrs)}
-      ${editRow(t('License','مجوز'),license(),'license')}${editRow(t('Setup','راه‌اندازی'),setupName(),'setup')}
-      ${editRow(t('Delivery','تحویل'),t('Digital access','دسترسی دیجیتال'))}</div><aside>${summary()}</aside>`;
+      ${editRow(customProduct()?t('Project','پروژه'):t('License','مجوز'),license(),'license')}${editRow(t('Setup','راه‌اندازی'),setupName(),'setup')}
+      ${editRow(t('Delivery','تحویل'),customProduct()?t('Custom implementation','اجرای اختصاصی'):t('Digital access','دسترسی دیجیتال'))}</div><aside>${summary()}</aside>`;
   }
   const paymentMethods = [
     ['card','Credit or debit card','کارت اعتباری یا نقدی','card'],
@@ -832,7 +874,7 @@
     brandOutgoing?.remove();
     stage = next;
     const options = {
-      self: [t('Set up your store','فروشگاهتان را تنظیم کنید'),selfSetup,t('Review order','مرور سفارش'),'review'],
+      self: [customProduct()?t('Set up your website','وب‌سایتتان را تنظیم کنید'):t('Set up your store','فروشگاهتان را تنظیم کنید'),selfSetup,t('Review order','مرور سفارش'),'review'],
       brand: [t('Brand setup','راه‌اندازی سفارشی'),brandSetup,t('Next','بعدی'),'review'],
       review: [t('Review your order','مرور سفارش'),review,t('Continue to payment','ادامه به پرداخت'),'payment'],
       payment: [t('Payment','پرداخت'),payment,t('Save order draft','ذخیره پیش‌نویس سفارش'),'save'],
@@ -846,16 +888,19 @@
     document.title=title+' · '+product.name+' · '+t('Yasin Store','فروشگاه یاسین');
     checkoutBody.dataset.stage=next;
     const stepNumber = numberFormat();
-    checkoutBody.innerHTML = `<header class="ap-check-head"><div class="entry-actions"><button type="button" class="entry-contact ap-back" data-ap-action="back"><span aria-hidden="true">${t('←','→')}</span> ${t('Back','بازگشت')}</button></div><a class="ap-check-brand" href="${localizedHref(productUrl)}"><img src="/concept-02/favicon/favicon.svg" width="26" height="26" alt=""><span>${esc(product.name)}</span></a><nav class="connect-progress" aria-label="${t('Checkout progress','پیشرفت سفارش')}">
+    checkoutBody.innerHTML = `<header class="ap-check-head"><div class="entry-actions"><button type="button" class="entry-contact ap-back" data-ap-action="back"><span aria-hidden="true">${t('←','→')}</span> ${t('Back','بازگشت')}</button></div><a class="ap-check-brand" href="${productHref()}"><img src="/concept-02/favicon/favicon.svg" width="26" height="26" alt=""><span>${esc(product.name)}</span></a><nav class="connect-progress" aria-label="${t('Checkout progress','پیشرفت سفارش')}">
       <span aria-current="step">${t('{step} of {total}', '{step} از {total}').replace('{step}', stepNumber.format(step+1)).replace('{total}', stepNumber.format(stepCount))} · ${[t('Setup','راه‌اندازی'),state.path==='brand'?t('Customize','شخصی‌سازی'):t('Review','مرور'),t('Payment','پرداخت')][step]}</span>
       <span class="ap-step-dots" aria-hidden="true">${Array.from({length:stepCount},(_,i)=>`<i data-step-state="${i===step?'current':i<step?'done':'upcoming'}"></i>`).join('')}</span></nav></header>
       <form class="ap-flow"><div class="ap-flow-title"><h1 tabindex="-1">${title}</h1><p class="ap-step-requirements">${next==='brand'?t('Brand name and contact email are required. All other details are optional.','نام برند و ایمیل تماس اجباری هستند؛ سایر اطلاعات اختیاری است.'):next==='self'?t('All customization fields are optional. You can continue with the defaults.','تمام تنظیمات اختیاری هستند؛ می‌توانید با پیش‌فرض‌ها ادامه دهید.'):next==='review'&&state.path==='brand'?t('All design preferences are optional. Share only what matters to your brand.','همهٔ ترجیحات طراحی اختیاری‌اند؛ فقط موارد مهم برای برندتان را مشخص کنید.'):next==='review'?t('A contact email is required for digital delivery.','ایمیل تماس برای تحویل دیجیتال اجباری است.'):t('Payment preview · Save your preferred method with your draft.','پیش‌نمایش پرداخت · روش دلخواه را همراه پیش‌نویس ذخیره کنید.')}</p>${next==='brand'? `<p>${t('Tell us how the template should look and work for your brand.','بگویید قالب برای برندتان چه ظاهر و عملکردی داشته باشد.')}</p>`:''}</div><div class="ap-check-grid">${body()}</div><footer class="ap-actions"><span class="ap-action-lens" aria-hidden="true"></span>
       ${next==='self'?button(t('Use defaults','تنظیمات پیش‌فرض'),'defaults'):''}
-      <strong><bdi${state.path === 'self' ? ' data-ap-amount' : ''}>${state.path==='brand'?t('Pending','در انتظار'):amount()}</bdi></strong>
+      <strong><bdi${state.path === 'self' ? ' data-ap-amount' : ''}>${customProduct()?amount():state.path==='brand'?t('Pending','در انتظار'):amount()}</bdi></strong>
       <button type="submit" class="ap-primary" data-next="${nextAction}">${action}</button></footer><p role="status" class="ap-status" tabindex="-1"></p></form>
       ${next === 'payment' ? '<div class="ap-flow ap-product-request-region" data-ap-product-request></div>' : ''}`;
     const requestContainer = checkoutBody.querySelector('[data-ap-product-request]');
-    if (requestContainer) {
+    if(requestContainer&&customProduct()){
+      requestContainer.innerHTML=`<section class="ap-card ap-product-intake"><h2>${t('Complete your order','تکمیل سفارش')}</h2><p class="ap-muted">${t('Continue to the dedicated website order form. Your selected design and preferences will be included. No payment is collected before confirmation.','به فرم اختصاصی ثبت سفارش وب‌سایت ادامه دهید. طرح و ترجیحات شما منتقل می‌شوند. پیش از تأیید، هزینه‌ای دریافت نمی‌شود.')}</p><a class="ap-primary ap-start" data-customer-service-order href="${esc(serviceHref())}">${t('Continue to order form','ادامه و ثبت سفارش')}</a></section>`;
+      checkoutBody.querySelector('[data-ap-action="order-request"]').hidden=false;
+    } else if (requestContainer) {
       import('/concept-02/product-intake.mjs?v=4').then(({mountProductIntake}) => {
         if (!requestContainer.isConnected) return;
         const locale = regional?.code ?? (document.documentElement.lang === 'fa' ? 'fa-IR' : 'en-US');
@@ -1154,9 +1199,9 @@
       case 'back':
         if(stage==='payment') navigate('review');
         else if(stage==='review') navigate(state.path);
-        else location.assign(localizedHref(productUrl));
+        else location.assign(productHref());
         break;
-      case 'license': location.assign(localizedHref(productUrl, {}, '#choose-license')); break;
+      case 'license': location.assign(productHref('#choose-license')); break;
       case 'setup': navigate(state.path); break;
       case 'review': navigate('review'); break;
       case 'defaults':

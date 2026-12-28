@@ -326,3 +326,13 @@ html[lang="fa"] .service-request { font-family: Vazirmatn, system-ui, sans-serif
   text-align: start;
 }
 .service-request .sr-actions .entry-store > span:not([aria-hidden]) { min-inline-size: 0; overflow-wrap: anywhere; }
+
+.sr-offer-questions { display: grid; gap: .8rem; }
+.sr-offer-questions textarea { min-block-size: 4.5rem; }
+.sr-selected-product { display: flex; align-items: center; gap: .85rem; margin-block-start: 1rem; padding: .85rem; border: 1px solid var(--sr-line); background: var(--sr-field); border-radius: 1rem; min-inline-size: 0; }
+.sr-selected-product img { inline-size: 3.8rem; block-size: 5rem; flex: none; object-fit: contain; border-radius: .5rem; background: var(--sr-card); }
+.sr-selected-product > div { display: grid; gap: .25rem; min-inline-size: 0; }
+.sr-selected-product span, .sr-selected-product p { font-size: .86rem; color: var(--sr-muted); line-height: 1.35; }
+.sr-selected-product strong { overflow-wrap: anywhere; }
+.sr-selected-product .sr-starting-price { font-weight: 650; color: var(--sr-accent); }
+.sr-offer-price-note { margin-block-start: .65rem !important; color: var(--sr-muted); font-size: .85rem; }
