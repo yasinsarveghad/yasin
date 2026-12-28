@@ -799,3 +799,37 @@
 .ap-dynamic-checkout #portfolio-navigation,.ap-dynamic-checkout > .ys-footer,.ap-dynamic-checkout [data-yasin-footer]{display:none!important}
 .ap-price-note{margin:0;font-size:.8rem;line-height:1.45}
 .market-reference-product .ap-buy .ap-choice bdi{max-width:42%;text-align:end;white-space:normal}
+
+/* Use the exact service-detail Ask Kai pill and its existing avatar transition. */
+.ap-product-head .av-ask-service.ap-ask {
+  --av-ease: cubic-bezier(.22,1,.36,1);
+  direction:ltr;display:inline-flex;align-items:center;justify-content:center;
+  gap:0;min-block-size:48px;max-inline-size:100%;flex-shrink:0;
+  padding:10px 20px;border:0;border-radius:999px;background:#fff;color:#171719;
+  box-shadow:none;font-weight:600;line-height:inherit;font-size:inherit;
+  text-align:center;white-space:nowrap;
+  transition:color 240ms,background-color 240ms,transform 320ms var(--av-ease),box-shadow 240ms;
+}
+.ap-product-head .av-ask-service.ap-ask:active {transform:scale(.97)}
+.ap-product-head .av-ask-service.ap-ask .av-ask-avatar {display:flex;align-items:center;flex:none;inline-size:0;overflow:clip;transition:inline-size 360ms var(--av-ease)}
+.ap-product-head .av-ask-service.ap-ask .av-ask-avatar > :is(svg,img) {flex:none;inline-size:30px;block-size:30px;object-fit:contain;opacity:0;transform:translateX(-8px) scale(.88);transition:opacity 210ms ease,transform 360ms var(--av-ease)}
+.ap-product-head .av-ask-service.ap-ask:focus-visible .av-ask-avatar {inline-size:38px}
+.ap-product-head .av-ask-service.ap-ask:focus-visible .av-ask-avatar > :is(svg,img) {opacity:1;transform:none}
+@media (hover:hover) and (pointer:fine) {
+  .ap-product-head .av-ask-service.ap-ask:hover .av-ask-avatar {inline-size:38px}
+  .ap-product-head .av-ask-service.ap-ask:hover .av-ask-avatar > :is(svg,img) {opacity:1;transform:none}
+}
+@media(prefers-reduced-motion:reduce) {
+  .ap-product-head .av-ask-service.ap-ask .av-ask-avatar,.ap-product-head .av-ask-service.ap-ask .av-ask-avatar>* {transition:none}
+}
+
+/* The related-product carousel follows the service slider, with Store cards. */
+.ap-product .ap-related-products {margin-block-start:clamp(44px,7vw,80px);--service-card-ink:var(--ap-ink);--av-ease:cubic-bezier(.22,1,.36,1)}
+.ap-product .ap-related-products .av-related-header h2 {font-size:clamp(26px,3vw,38px);font-weight:650;letter-spacing:-.04em;margin:0}
+.ap-product .ap-related-products .av-related-controls button {border:0}
+.ap-product .ap-related-products .av-related-window {overflow:clip;padding-block:12px 20px}
+.ap-product .ap-related-products .av-related-track {--related-visible:3;--related-gap:24px;display:flex;align-items:stretch;gap:var(--related-gap);inline-size:calc((100% + var(--related-gap))*var(--related-total)/var(--related-visible) - var(--related-gap))}
+.ap-product .ap-related-products .av-related-track .market-card {flex:0 0 calc((100% - (var(--related-total) - 1)*var(--related-gap))/var(--related-total));min-width:0}
+.ap-product .ap-related-products .av-related-track .market-card .market-card-top h2 {margin:0}
+@media(max-width:959px) {.ap-product .ap-related-products .av-related-track {--related-visible:2;--related-gap:20px}}
+@media(max-width:699px) {.ap-product .ap-related-products .av-related-track {--related-visible:1;--related-gap:18px}}
