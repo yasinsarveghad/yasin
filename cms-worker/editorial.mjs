@@ -575,7 +575,7 @@ function rewriteExisting(asset, data, page, head) {
       pendingGallery.delete(source);
     }});
   }
-  if (journal && (copy.gallery.length || copy.structuredBody?.blocks?.length || copy.body?.length>4000)) rewriter.on('head',{element(element){element.append('<script defer src="/cms/article-interactions.js?v=3"></script>',publicHead);}});
+  if (journal && (copy.gallery.length || copy.structuredBody?.blocks?.length || copy.body?.length>4000)) rewriter.on('head',{element(element){element.append('<script defer src="/cms/article-interactions.js?v=4"></script>',publicHead);}});
   if (!guide && (nonempty(copy.body) || journal && copy.structuredBody?.blocks?.length)) {
     const body = editorialRichText(copy.body, page, work ? 'h3' : 'h2') + (journal ? renderArticleBlocks(copy.structuredBody,{origin:page.origin,lang:page.lang}) : '');
     rewriter.on(journal ? '.journal-prose' : '.wk-chapters', {
@@ -670,8 +670,8 @@ function newDocument(data, page, disabled = false) {
     '<link rel="icon" type="image/svg+xml" href="/concept-02/favicon/favicon.svg?v=yasin-4">' +
     '<link rel="apple-touch-icon" href="/concept-02/favicon/favicon-light-180.png?v=yasin-4">' +
     '<link rel="stylesheet" href="/locales/regional.css"><link rel="stylesheet" href="/concept-02/entry-navigation.css?v=' + (journal ? '21' : '16') + '">' +
-    (journal ? '<link rel="stylesheet" href="/journal/journal.css?v=journal-actions-1"><script type="module" src="/journal/journal.mjs?v=journal-actions-1"></script>' : '') +
-    '<style>' + extraStyles + fullStyles + (journal ? articleStyles : '') + '</style>' + (journal && (copies.gallery.length || copies.structuredBody?.blocks?.length || copies.body?.length>4000) ? '<script defer src="/cms/article-interactions.js?v=3"></script>' : '') + '<script defer src="/kaviyan-concept/appearance.js?v=mobile-ready-222"></script>' +
+    (journal ? '<link rel="stylesheet" href="/journal/journal.css?v=journal-visual-2"><script type="module" src="/journal/journal.mjs?v=journal-actions-1"></script>' : '') +
+    '<style>' + extraStyles + fullStyles + (journal ? articleStyles : '') + '</style>' + (journal && (copies.gallery.length || copies.structuredBody?.blocks?.length || copies.body?.length>4000) ? '<script defer src="/cms/article-interactions.js?v=4"></script>' : '') + '<script defer src="/kaviyan-concept/appearance.js?v=mobile-ready-222"></script>' +
     '</head><body class="cms-editorial-page"><a class="cms-editorial-skip" href="#cms-editorial-main">' + escape(ui[6]) + '</a>' +
     '<header class="cms-editorial-bar"><a class="cms-editorial-brand" href="' + escape(sectionPath(page, '')) + '">' +
     '<img src="/concept-02/favicon/favicon.svg?v=yasin-4" alt="" width="30" height="30">' + escape(ui[10]) +
@@ -691,13 +691,41 @@ const readingLabels = {
  es:['Escrito por','Tiempo de lectura','min de lectura'],de:['Geschrieben von','Lesezeit','Min. Lesezeit'],
  ar:['بقلم','وقت القراءة','دقيقة قراءة'],'zh-cn':['作者','阅读时间','分钟阅读'],'zh-tw':['作者','閱讀時間','分鐘閱讀'],
 };
-function journalArticle(data,page) {
- const copy=copyFor(data,page.lang,false), bodyLanguage=availableLanguages(data).includes(page.lang)?page.lang:'en';
- const labels=readingLabels[page.lang]||readingLabels.en;
+function journalReadMinutes(copy) {
  const source=[copy.title,copy.summary,copy.body,...(copy.structuredBody?.blocks||[]).flatMap(block=>[block.title,block.text,block.caption,block.alt])].filter(nonempty).join(' ');
  const cjk=(source.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu)||[]).length;
  const words=(source.replace(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu,' ').match(/[\p{L}\p{N}]+/gu)||[]).length;
- const minutes=Math.max(1,Math.ceil(words/200+cjk/400));
+ return Math.max(1,Math.ceil(words/200+cjk/400));
+}
+export function journalReadMinutesByLanguage(data) {
+ return Object.fromEntries(Object.keys(regions).map(lang=>[lang,journalReadMinutes(copyFor(data,lang,false))]));
+}
+const cardTopics = {
+ en:['AI assistants & systems','Workflow automation','UI/UX design','Journal'],
+ fa:['ساخت دستیار و سیستم هوش مصنوعی','اتوماسیون گردش‌کار','طراحی رابط و تجربهٔ کاربری','مجله'],
+ es:['Asistentes y sistemas de inteligencia artificial','Automatización de flujos de trabajo','Diseño de interfaz y experiencia de usuario','Revista'],
+ de:['KI-Assistenten und KI-Systeme','Workflow-Automatisierung','UI/UX-Design','Journal'],
+ ar:['تطوير المساعدات الذكية وأنظمة الذكاء الاصطناعي','أتمتة سير العمل','تصميم واجهة وتجربة المستخدم','المجلة'],
+ 'zh-cn':['AI 助手与系统开发','工作流自动化','UI/UX 设计','专栏'],
+ 'zh-tw':['AI 助理與系統開發','工作流程自動化','UI/UX 設計','專欄'],
+};
+function journalCardCategory(data,slug,lang) {
+ const key=value=>String(value??'').trim().toLowerCase().replace(/[\s_]+/g,'-');
+ const aliases=new Map([['ai-systems',0],['ai-assistants-&-systems',0],['ai-assistants-and-systems',0],['ai-assistants',0],
+  ['automation',1],['workflow-automation',1],['ai-&-automation',1],['ai-and-automation',1],['ai-automation',1],['workflow-design',1],
+  ['interface-design',2],['ui/ux-design',2],['ui-ux-design',2]]);
+ const category=key(data.category);
+ let topic=aliases.get(category);
+ if (!category) {
+  if (['ai-workflow-automation-pilot','ai-workflow-interactive-studio-demo'].includes(slug)) topic=1;
+  else topic=(data.tags??[]).map(tag=>aliases.get(key(tag))).find(Number.isInteger);
+ }
+ return Number.isInteger(topic)?(cardTopics[lang]??cardTopics.en)[topic]:data.category?.trim()||(cardTopics[lang]??cardTopics.en)[3];
+}
+function journalArticle(data,page) {
+ const copy=copyFor(data,page.lang,false), bodyLanguage=availableLanguages(data).includes(page.lang)?page.lang:'en';
+ const labels=readingLabels[page.lang]||readingLabels.en;
+ const minutes=journalReadMinutes(copy);
  const breadcrumb='<nav class="journal-breadcrumb" aria-label="Breadcrumb"><a href="'+escape(sectionPath(page))+'">'+escape(localUI[page.lang][1])+'</a>'+(Array.isArray(copy.tags)&&nonempty(copy.tags[0])?' <span aria-hidden="true">/</span> <span>'+escape(copy.tags[0])+'</span>':'')+'</nav>';
  const byline='<div><div class="journal-byline"><div><img src="/sidefolio/dist/assets/yasin-sarveghad.webp" alt="" width="38" height="38" loading="lazy"><span><small>'+escape(labels[0])+'</small>'+escape(copy.byline || 'Yasin Sarveghad')+'</span></div><span><small>'+escape(labels[1])+'</small>'+minutes+' '+escape(labels[2])+'</span></div></div>';
  const src=inlineImageSource(copy.cover,page);
@@ -719,9 +747,22 @@ export function journalShell(template, data, page, related=[]) {
  const cards=related.filter(r=>r.kind==='articles'&&r.slug!==page.slug&&slugPattern.test(r.slug)&&r.data&&r.data.enabled!==false)
   .map(r=>{const copy=copyFor(approvedJournalCover(r.data,r.slug),page.lang,true);if(page.lang!=='en'&&!nonempty(r.data.localizations?.[page.lang]?.title))return null;
    const other=(Array.isArray(r.data.tags)?r.data.tags:[]).map(t=>String(t).trim().toLocaleLowerCase());
-   const score=tags.filter(t=>other.includes(t)).length;return score&&nonempty(copy.title)?{slug:r.slug,copy,score}:null;})
+   const score=tags.filter(t=>other.includes(t)).length;return score&&nonempty(copy.title)?{slug:r.slug,copy,source:r.data,score}:null;})
   .filter(Boolean).sort((a,b)=>b.score-a.score||a.slug.localeCompare(b.slug)).slice(0,3);
- const more=cards.length?'<section class="journal-section"><div class="journal-section-heading"><h2>'+escape(localUI[page.lang][7])+'</h2></div><div class="journal-grid">'+cards.map(({slug,copy})=>{const image=inlineImageSource(copy.cover,page);return '<article class="journal-card"><a href="'+escape(sectionPath(page)+slug+'/')+'">'+(image?journalImageMarkup(image,coverDescription(copy,true),'card'):'')+'<div class="journal-card-copy"><h3>'+escape(copy.title)+'</h3>'+(nonempty(copy.summary)?'<p>'+escape(copy.summary)+'</p>':'')+'</div></a></article>';}).join('')+'</div></section>':'';
+ const more=cards.length?'<section class="journal-section"><div class="journal-section-heading"><h2>'+escape(localUI[page.lang][7])+'</h2></div><div class="journal-grid">'+cards.map(({slug,copy,source})=>{
+   const image=inlineImageSource(copy.cover,page);
+   const labels=readingLabels[page.lang]||readingLabels.en;
+   const caption={en:'Written by',fa:'نویسنده',es:'Por',de:'Verfasst von',ar:'كتبها','zh-cn':'作者','zh-tw':'作者'}[page.lang]||labels[0];
+   const author=source.localizations?.[page.lang]?.byline||(copy.byline&&copy.byline!=='Yasin Sarveghad'?copy.byline:localUI[page.lang][10]);
+   const category=journalCardCategory(source,slug,page.lang);
+   const count=journalReadMinutes(copyFor(source,page.lang,false));
+   const minutes=new Intl.NumberFormat(regions[page.lang][0]).format(count);
+   const reading=page.lang==='ar'?(count===1?'قراءة دقيقة واحدة':'قراءة '+minutes+' دقائق'):page.lang==='zh-cn'?'阅读约 '+minutes+' 分钟':page.lang==='zh-tw'?'閱讀約 '+minutes+' 分鐘':minutes+' '+labels[2];
+   const byline='<div class="journal-byline"><div><img src="/sidefolio/dist/assets/yasin-sarveghad.webp" alt="" width="38" height="38" loading="lazy"><span><small>'+escape(caption)+'</small>'+escape(author)+'</span></div><span aria-hidden="true">↗</span></div>';
+   return '<article class="journal-card" data-cms-slug="'+escape(slug)+'"><a href="'+escape(sectionPath(page)+slug+'/')+'">'+
+    (image?journalImageMarkup(image,coverDescription(copy,true),'card'):'')+'<div class="journal-card-copy"><div class="journal-tags"><span data-cms-category-label>'+escape(category)+'</span><small>'+escape(reading)+'</small></div><h3>'+escape(copy.title)+'</h3>'+
+    (nonempty(copy.summary)?'<p>'+escape(copy.summary)+'</p>':'')+byline+'</div></a></article>';
+  }).join('')+'</div></section>':'';
  let result=template.replace(/<head>[\s\S]*?<\/head>/,()=>'<head>'+head+extras+'<style>.journal-prose .cms-editorial-copy{font:inherit;max-inline-size:none}.journal-prose .cms-editorial-copy a{text-decoration:underline;text-underline-offset:.18em}</style></head>');
  result=result.replace(/<html\b[^>]*>/,'<html lang="'+escape(languageTag(page.market||regions[page.lang][0]))+'" dir="'+direction(page.lang)+'">');
  result=result.replace(/<main id="journal-main"[^>]*>/,'<main id="journal-main" class="journal-main" lang="'+escape(languageTag(page.market||regions[page.lang][0]))+'" dir="'+direction(page.lang)+'">');

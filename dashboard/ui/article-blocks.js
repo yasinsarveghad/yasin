@@ -104,50 +104,84 @@ export function chartPoints(block) {
  return rows.map(([label,value])=>({label,value:Number(value)}));
 }
 // Pure SVG shared by the canvas, server HTML and the optional reader script.
+// No authored data is discarded: full labels, series and values also exist in the
+// accessible data disclosure below the plot.
 export function plotSVG(kind,palette,series,labels,unit,names){
- const colors={blue:['#1768ec','#e37825'],teal:['#008776','#8754de'],violet:['#784dea','#00968b']}[palette]||['#1768ec','#e37825'];
+ const colors={blue:['#3176e8','#df884e'],teal:['#008b82','#855de3'],violet:['#7652df','#008f84']}[palette]||['#3176e8','#df884e'];
  const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
- const n=labels.length,max=Math.max(1,...series.flat()),step=560/n;
- let out='<svg class="ys-plot" viewBox="0 0 600 250" width="100%" role="img" aria-label="'+safe(names.join(' / ')+' '+unit)+'" direction="ltr">';
- if(kind!=='donut')for(let i=0;i<5;i++)out+='<path d="M20 '+(20+48*i)+'h560" stroke="currentColor" opacity=".12"/>';
+ const n=labels.length,max=Math.max(1,...series.flat()),left=56,right=612,top=32,bottom=222,span=right-left,step=span/n;
+ const format=v=>Number.isInteger(v)?String(v):String(Number(v.toPrecision(5)));
+ const abbreviated=v=>v>=1e9?format(v/1e9)+'B':v>=1e6?format(v/1e6)+'M':v>=1e3?format(v/1e3)+'k':format(v);
+ const displayLabels=label=>{
+  const budget=Math.max(4,Math.floor(step/6.5));const parts=Array.from(label);
+  if(parts.length<=budget)return [label];
+  // Two lines for long labels where there is space, not abrupt clipping.
+  if(n<=4){const cut=parts.slice(0,budget+1).lastIndexOf(' ');const at=cut>2?cut:budget;const tail=parts.slice(at).join('').trim();return [parts.slice(0,at).join(''),Array.from(tail).length>budget?Array.from(tail).slice(0,budget-1).join('')+'…':tail];}
+  return [parts.slice(0,budget-1).join('')+'…'];
+ };
+ let out='<svg class="ys-plot" viewBox="0 0 640 278" width="100%" role="img" aria-label="'+safe(names.join(' / ')+' '+unit)+'" direction="ltr">';
+ if(kind!=='donut'){
+  for(let i=0;i<5;i++){const value=max*i/4,y=bottom-(bottom-top)*i/4;
+   out+='<path class="ys-gridline" d="M'+left+' '+y+'H'+right+'" stroke="currentColor" opacity="'+(i===0?'.20':'.09')+'" stroke-dasharray="'+(i===0?'none':'3 5')+'"/><text class="ys-axis-value" x="'+(left-11)+'" y="'+(y+4)+'" font-size="11" fill="currentColor" opacity=".65" text-anchor="end">'+safe(abbreviated(value))+'</text>';
+  }
+ }
+ // labels are rendered once, regardless of comparison count.
+ if(kind!=='donut')labels.forEach((label,i)=>{
+  const x=left+step*(i+.5);out+='<text class="ys-axis-label" x="'+x+'" y="245" font-size="'+(n>7?'11':'12')+'" fill="currentColor" opacity=".82" text-anchor="middle"><title>'+safe(label)+'</title>'+displayLabels(label).map((line,j)=>'<tspan x="'+x+'" dy="'+(j?'14':'0')+'">'+safe(line)+'</tspan>').join('')+'</text>';
+ });
  series.forEach((values,s)=>{
-  const color=colors[s],total=values.reduce((a,b)=>a+b,0),center=series.length===1?300:150+300*s;
+  const color=colors[s],total=values.reduce((a,b)=>a+b,0),center=series.length===1?320:165+310*s,cy=130,r=95;
   let offset=0;
-  const coords=values.map((v,i)=>[20+step*(i+.5),212-v/max*192]);
+  const coords=values.map((v,i)=>[left+step*(i+.5),bottom-v/max*(bottom-top)]);
   if(kind==='line'||kind==='area'){
    const line='M'+coords.map(pair=>pair.join(',')).join(' L');
-   if(kind==='area')out+='<path fill="'+color+'" opacity=".14" d="'+line+' V212 H'+coords[0][0]+' Z"/>';
-   out+='<path d="'+line+'" fill="none" stroke="'+color+'" stroke-width="4" stroke-linejoin="round"/>';
+   if(kind==='area')out+='<path fill="'+color+'" opacity=".10" d="'+line+' V'+bottom+' H'+coords[0][0]+' Z"/>';
+   out+='<path d="'+line+'" fill="none" stroke="'+color+'" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>';
   }
-  if(kind==='donut')out+='<circle cx="'+center+'" cy="113" r="82" fill="none" stroke="currentColor" stroke-opacity=".08" stroke-width="31"/><text x="'+center+'" y="120" text-anchor="middle" font-size="20" fill="currentColor">'+safe(Number(total.toPrecision(6)))+'</text>';
+  if(kind==='donut')out+='<circle cx="'+center+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="currentColor" stroke-opacity=".07" stroke-width="26"/><text x="'+center+'" y="'+(cy+5)+'" text-anchor="middle" font-size="24" font-weight="650" fill="currentColor">'+safe(abbreviated(total))+'</text><text x="'+center+'" y="'+(cy+25)+'" text-anchor="middle" font-size="11" fill="currentColor" opacity=".66">'+safe(unit)+'</text>';
   coords.forEach(([x,y],i)=>{
    const v=values[i],tip=safe(names[s]+' · '+labels[i]+' · '+v+(unit?' '+unit:''));
-   const width=Math.min(60,step*.74/series.length);
+   const w=Math.min(76,step*.70/series.length),barX=x+w*(s-series.length/2)+(w*.08);
    const share=total?v/total*100:0;
    out+='<g tabindex="0" role="img" aria-label="'+tip+'"><title>'+tip+'</title>';
    if(kind==='donut'){
-    out+='<circle cx="'+center+'" cy="113" r="82" pathLength="100" fill="none" stroke="'+color+'" stroke-width="30" stroke-opacity="'+(1-.72*i/Math.max(n-1,1))+'" stroke-dasharray="'+share+' '+(100-share)+'" stroke-dashoffset="'+(-offset)+'" transform="rotate(-90 '+center+' 113)"/>';
-    offset+=share;
-   }else if(kind==='bar')out+='<rect x="'+(x+width*(s-series.length/2))+'" y="'+y+'" width="'+(width-3)+'" height="'+(212-y)+'" rx="5" fill="'+color+'"/>';
-   else out+='<circle cx="'+x+'" cy="'+y+'" r="6" fill="'+color+'" stroke="white" stroke-width="2"/>';
+    const gap=share>=100?0:Math.min(.8,share*.14);
+    out+='<circle cx="'+center+'" cy="'+cy+'" r="'+r+'" pathLength="100" fill="none" stroke="'+color+'" stroke-width="26" stroke-opacity="'+(1-.68*i/Math.max(n-1,1))+'" stroke-dasharray="'+Math.max(0,share-gap)+' '+(100-Math.max(0,share-gap))+'" stroke-dashoffset="'+(-offset)+'" transform="rotate(-90 '+center+' '+cy+')"/>';offset+=share;
+   }else if(kind==='bar'){
+    out+='<rect x="'+barX+'" y="'+y+'" width="'+Math.max(1,w*.84)+'" height="'+Math.max(0,bottom-y)+'" rx="'+Math.min(7,Math.max(1,w*.18),Math.max(1,(bottom-y)*.5))+'" fill="'+color+'" fill-opacity="'+(values[i]===Math.max(...values)?'1':'.80')+'"/>';
+    if(n<=6&&w>=24)out+='<text x="'+(barX+w*.42)+'" y="'+Math.max(14,y-9)+'" text-anchor="middle" font-size="12" font-weight="650" fill="currentColor">'+safe(abbreviated(v))+'</text>';
+   }else{
+    out+='<circle cx="'+x+'" cy="'+y+'" r="4.8" fill="'+color+'" stroke="white" stroke-width="1.8"/>';
+    if(n<=5&&series.length===1)out+='<text x="'+x+'" y="'+Math.max(14,y-13)+'" text-anchor="middle" font-size="12" font-weight="650" fill="currentColor">'+safe(abbreviated(v))+'</text>';
+   }
    out+='</g>';
-   if(!s&&kind!=='donut')out+='<text x="'+x+'" y="238" font-size="15" fill="currentColor" text-anchor="middle">'+safe(labels[i].slice(0,Math.max(3,Math.floor(step/10))))+'</text>';
   });
-  if(kind==='donut')out+='<text x="'+center+'" y="241" font-size="16" text-anchor="middle" fill="'+color+'">'+safe(names[s].slice(0,22))+'</text>';
+  if(kind==='donut')out+='<text x="'+center+'" y="264" font-size="14" font-weight="600" text-anchor="middle" fill="'+color+'">'+safe(Array.from(names[s]).slice(0,24).join(''))+'</text>';
  });
  return out+'</svg>';
 }
+const chartLabels={
+ en:['Value','Comparison','Label','Chart data','Explore values','Change the values to compare scenarios. Changes stay on your device.','Reset','Bar chart','Line chart','Area chart','Donut chart','Data points','Updated'],
+ fa:['مقدار','مقایسه','عنوان','داده‌های نمودار','بررسی مقادیر','برای مقایسهٔ سناریوها، اعداد را تغییر دهید. تغییرات فقط روی دستگاه شما هستند.','بازنشانی','نمودار ستونی','نمودار خطی','نمودار سطحی','نمودار حلقه‌ای','نقاط داده','به‌روزرسانی شد'],
+ es:['Valor','Comparación','Etiqueta','Datos del gráfico','Explorar valores','Cambia los valores para comparar escenarios. Los cambios permanecen en tu dispositivo.','Restablecer','Gráfico de barras','Gráfico de líneas','Gráfico de áreas','Gráfico de anillo','Puntos de datos','Actualizado'],
+ de:['Wert','Vergleich','Bezeichnung','Diagrammdaten','Werte erkunden','Ändern Sie Werte, um Szenarien zu vergleichen. Änderungen bleiben auf Ihrem Gerät.','Zurücksetzen','Balkendiagramm','Liniendiagramm','Flächendiagramm','Ringdiagramm','Datenpunkte','Aktualisiert'],
+ ar:['القيمة','المقارنة','التسمية','بيانات المخطط','استكشاف القيم','غيّر القيم لمقارنة السيناريوهات. تبقى التغييرات على جهازك.','إعادة تعيين','مخطط الأعمدة','مخطط خطي','مخطط مساحي','مخطط حلقي','نقاط البيانات','تم التحديث'],
+ 'zh-cn':['数值','比较','标签','图表数据','探索数值','更改数值以比较情景。更改仅保留在您的设备上。','重置','柱状图','折线图','面积图','环形图','数据点','已更新'],
+ 'zh-tw':['數值','比較','標籤','圖表資料','探索數值','更改數值以比較情境。更改僅保留在您的裝置上。','重設','柱狀圖','折線圖','面積圖','環形圖','資料點','已更新']
+};
 function chartVisual(block,lang) {
  const points=chartPoints(block);if(!points.length)return '';
- const fa=lang==='fa',kind=block.plot||'bar',palette=block.palette||'blue',unit=block.unit||'';
+ const language=String(lang).toLowerCase(),copy=chartLabels[language]||chartLabels[language.split('-')[0]]||chartLabels.en;
+ const kind=block.plot||'bar',palette=block.palette||'blue',unit=block.unit||'';
  const series=[points.map(p=>p.value)];if(block.compare)series.push(block.compare);
- const names=[block.seriesName||(fa?'مقدار':'Value'),block.compareName||(fa?'مقایسه':'Comparison')].slice(0,series.length);
+ const names=[block.seriesName||copy[0],block.compareName||copy[1]].slice(0,series.length);
  const labels=points.map(p=>p.label);
  const rows=plotSVG(kind,palette,series,labels,unit,names);
  const legend=names.map((name,i)=>'<span data-series="'+i+'">'+escapeHTML(name)+'</span>').join(' ');
- const inputs=series.map((vs,k)=>vs.map((v,i)=>'<label><span>'+escapeHTML(names[k]+' · '+labels[i])+'</span> <input type="number" min="0" max="1000000000000" step="any" value="'+v+'"></label>').join('')).join('');
+ const inputs=series.map((vs,k)=>vs.map((v,i)=>'<label><span>'+escapeHTML(names[k]+' · '+labels[i])+'</span><input type="number" min="0" max="1000000000000" step="any" value="'+v+'"></label>').join('')).join('');
  const data=points.map((p,i)=>'<tr><th scope="row" data-category>'+escapeHTML(p.label)+'</th>'+series.map((vs,k)=>'<td data-chart-cell="'+(k*points.length+i)+'">'+vs[i]+'</td>').join('')+'</tr>').join('');
- return '<div data-ys-chart data-kind="'+kind+'" data-palette="'+palette+'"><div class="ys-key">'+legend+' <span data-unit>'+escapeHTML(unit)+'</span></div><div class="ys-chart-visual">'+rows+'</div><div class="cms-article-table" role="region" tabindex="0" aria-label="'+(fa?'داده‌های نمودار':'Chart data')+'"><table><thead><tr><th scope="col">'+(fa?'عنوان':'Label')+'</th>'+names.map(name=>'<th scope="col">'+escapeHTML(name)+'</th>').join('')+'</tr></thead><tbody>'+data+'</tbody></table></div><div data-chart-controls hidden><p>'+(fa?'برای مقایسه، مقدارها را تغییر دهید؛ تغییرات فقط روی دستگاه شما هستند.':'Change values to compare; changes stay on your device.')+'</p>'+inputs+' <button type="button" data-chart-reset>'+(fa?'بازنشانی':'Reset')+'</button></div></div>';
+ const chartName=copy[7+['bar','line','area','donut'].indexOf(kind)];
+ return '<div data-ys-chart data-kind="'+kind+'" data-points="'+points.length+'" data-palette="'+palette+'"><div class="ys-chart-top"><span class="ys-chart-type">'+chartName+'</span><span class="ys-chart-count">'+points.length+' '+copy[11]+'</span></div><div class="ys-key">'+legend+' <span data-unit>'+escapeHTML(unit)+'</span></div><div class="ys-chart-visual">'+rows+'</div><details class="ys-chart-data"><summary>'+copy[3]+'</summary><div class="cms-article-table" role="region" tabindex="0" aria-label="'+copy[3]+'"><table><thead><tr><th scope="col">'+copy[2]+'</th>'+names.map(name=>'<th scope="col">'+escapeHTML(name)+'</th>').join('')+'</tr></thead><tbody>'+data+'</tbody></table></div></details><div data-chart-controls hidden><header class="ys-chart-control-head"><strong>'+copy[4]+'</strong><button type="button" data-chart-reset>'+copy[6]+'</button><p>'+copy[5]+'</p></header><div class="ys-chart-fields">'+inputs+'</div></div></div>';
 }
 // Self-contained so the same function runs in the dashboard and public page.
 export function mountArticleCharts(root,draw=plotSVG) {

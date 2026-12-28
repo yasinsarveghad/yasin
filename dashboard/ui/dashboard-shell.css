@@ -1,0 +1,160 @@
+/* YS admin shell. Existing routes, cards, glass navigation and editorial studio
+   behavior are retained. The article block renderer is deliberately separate. */
+#admin-view {
+  --shell-gap: clamp(14px, 1.65vw, 24px);
+  --shell-panel-padding: clamp(16px, 2vw, 30px);
+  --shell-line: #e4e5e9;
+}
+#admin-view .topbar {
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, 680px) minmax(max-content, 1fr);
+  gap: clamp(12px, 1.8vw, 26px);
+  padding-block-start: max(20px, env(safe-area-inset-top));
+}
+#admin-view .primary-nav { min-inline-size: 0; }
+#admin-view .primary-nav .segment-item {
+  gap: clamp(5px, .7vw, 10px);
+  min-block-size: 50px;
+  padding-inline: clamp(5px, .65vw, 11px);
+  white-space: nowrap;
+  font-size: clamp(14px, 1.2vw, 17px);
+}
+#admin-view .primary-nav .icon { inline-size: 21px; block-size: 21px; }
+#admin-view .editorial-dropdown { min-inline-size: 224px; padding: 8px; border: 1px solid var(--shell-line); }
+#admin-view .editorial-dropdown button { font-size: 15px; }
+#admin-view .editorial-dropdown button .icon { inline-size: 20px; block-size: 20px; }
+#admin-view .workspace:not(:has(.ys-studio:not([hidden]))) {
+  padding-block-start: clamp(32px, 4vw, 60px);
+}
+#admin-view .workspace > section:not(.ys-studio) > .section-header {
+  margin-block-end: 24px;
+  padding-inline: 0;
+}
+#admin-view .workspace > section:not(.ys-studio) > .section-header h1 {
+  font-size: clamp(2rem, 3.3vw, 3.1rem);
+  line-height: 1.075;
+}
+#admin-view .workspace > section:not(.ys-studio) > .section-header .button {
+  min-block-size: 46px; font-size: 1rem;
+}
+#admin-view .overview-grid { gap: var(--shell-gap); }
+#admin-view .manage-card {
+  min-block-size: clamp(225px, 20vw, 305px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  padding: clamp(14px, 1.5vw, 22px);
+  gap: clamp(14px, 2vw, 28px);
+  border: 1px solid var(--shell-line);
+}
+#admin-view .manage-copy { gap: 10px; padding: 8px 0 8px 8px; }
+#admin-view .manage-copy h2 { font-size: clamp(1.55rem, 2.4vw, 2.15rem); }
+#admin-view .manage-copy p { font-size: clamp(.95rem, 1.24vw, 1.12rem); max-inline-size: 22ch; }
+#admin-view .manage-copy .text-action { margin-block-start: clamp(7px, 2vw, 26px); font-size: 1rem; }
+#admin-view .manage-art img { object-position: center; }
+#admin-view .overview-editorial {
+  margin-block-start: var(--shell-gap);
+  padding: 14px 18px 13px;
+  gap: 8px;
+  border: 1px solid var(--shell-line);
+}
+#admin-view .overview-route-heading {
+  grid-column: 1 / -1;
+  color: var(--ink-muted);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0;
+  padding: 0 3px 4px;
+}
+#admin-view .overview-editorial button {
+  justify-content: flex-start;
+  min-block-size: 50px;
+  padding: 9px 11px;
+  gap: 8px;
+  border: 1px solid #eaebee;
+  background: #f7f7f9;
+  font-size: 15px;
+  font-weight: 550;
+  transition: background-color 160ms ease, border-color 160ms ease, translate 160ms ease;
+}
+#admin-view .overview-editorial button:is(:hover, :focus-visible) {
+  background: #fff;
+  border-color: #d7dbe3;
+}
+#admin-view .overview-editorial button:active { translate: 0 1px; }
+#admin-view .overview-editorial .icon:not(.route-arrow) {
+  color: #47546b; inline-size: 19px; block-size: 19px;
+}
+#admin-view .overview-editorial .route-arrow { color: #858b96; inline-size: 14px; }
+#admin-view .recent-panel { margin-block-start: var(--shell-gap); }
+#admin-view :is(.recent-panel,.catalog-panel,.settings-panel,.ops-panel) {
+  border: 1px solid var(--shell-line);
+}
+#admin-view :is(.recent-panel,.catalog-panel) { padding: var(--shell-panel-padding); }
+#admin-view .recent-panel h2 { font-size: clamp(1.4rem, 2vw, 1.8rem); }
+#admin-view #recent-edits .catalog-copy strong { font-size: clamp(.95rem, 1.25vw, 1.12rem); }
+#admin-view #recent-edits .catalog-row { min-block-size: 54px; }
+#admin-view .catalog-toolbar { gap: 10px; margin-block-end: 14px; }
+#admin-view .catalog-panel #catalog-list > .catalog-row {
+  padding-inline: 9px;
+  min-block-size: 68px;
+  border-radius: 12px;
+}
+#admin-view .catalog-panel #catalog-list > .catalog-row:is(:hover,:focus-visible) {
+  background: #f4f5f8;
+}
+#admin-view .catalog-panel #catalog-list > .catalog-row > .catalog-date { font-variant-numeric: tabular-nums; }
+#admin-view .catalog-panel .catalog-search input, #admin-view .catalog-panel .catalog-filter select {
+  background: #f5f6f8;
+}
+#admin-view #editor-view:not(.ys-studio) .editor-back { margin-inline-start: 0; }
+#admin-view #editor-view:not(.ys-studio) .editor-grid { align-items: start; gap: var(--shell-gap); }
+#admin-view #editor-view:not(.ys-studio) :is(.editor-card,.preview-card) {
+  padding: var(--shell-panel-padding);
+  border: 1px solid var(--shell-line);
+}
+#admin-view #editor-view:not(.ys-studio) .preview-card { align-self: start; }
+#admin-view #editor-view:not(.ys-studio) .tab-segment { margin-block-end: 18px; }
+#admin-view #editor-view:not(.ys-studio) .locale-segment { margin-block-end: 18px; }
+#admin-view #editor-view:not(.ys-studio) .editor-fields { gap: 20px; }
+#admin-view #editor-view:not(.ys-studio) .editor-footer {
+  margin-block-start: 20px;
+  padding-block-start: 15px;
+  border-block-start: 1px solid var(--shell-line);
+}
+@media (max-width: 1240px) {
+  #admin-view .topbar { grid-template-columns: auto minmax(0, 1fr) auto; gap: clamp(10px, 1.3vw, 20px); }
+}
+/* At intermediate widths distribute navigation across its own line before
+   min-content labels can intersect neighbouring actions. */
+@media (max-width: 1000px) {
+  #admin-view .topbar { grid-template-columns: minmax(0, 1fr) auto; gap: 13px; }
+  #admin-view .topbar .primary-nav { grid-row: 2; grid-column: 1 / -1; }
+  #admin-view .workspace:not(:has(.ys-studio:not([hidden]))) { padding-block-start: 34px; }
+  #admin-view .overview-operations { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  #admin-view .manage-card { grid-template-columns: 1fr; min-block-size: 0; gap: 10px; }
+  #admin-view .manage-copy { padding: 4px; }
+  #admin-view .manage-copy .text-action { margin-block-start: 0; }
+  #admin-view .manage-art { min-block-size: clamp(134px, 24vw, 220px); }
+}
+@media (max-width: 520px) {
+  #admin-view .topbar { padding-block-start: max(12px, env(safe-area-inset-top)); gap: 11px; }
+  #admin-view .primary-nav .segment-item { font-size: 12px; min-block-size: 48px; padding: 5px 1px; gap: 4px; }
+  #admin-view .primary-nav .icon { inline-size: 19px; block-size: 19px; }
+  #admin-view .workspace:not(:has(.ys-studio:not([hidden]))) { padding-block-start: 25px; }
+  #admin-view .workspace > section:not(.ys-studio) > .section-header { margin-block-end: 18px; }
+  #admin-view .manage-card { grid-template-columns: minmax(0,1.05fr) minmax(0,.95fr); padding: 13px; gap: 12px; }
+  #admin-view .manage-art { min-block-size: 132px; }
+  #admin-view .manage-copy h2 { font-size: 1.5rem; }
+  #admin-view .manage-copy p { font-size: .9rem; }
+  #admin-view .manage-copy .text-action { font-size: .92rem; }
+  #admin-view .overview-editorial { padding: 12px 10px 10px; gap: 6px; }
+  #admin-view .overview-editorial button { font-size: 13px; padding: 8px; gap: 6px; }
+  #admin-view .overview-editorial .icon:not(.route-arrow) { inline-size: 16px; block-size: 16px; }
+  #admin-view .overview-editorial:not(.overview-operations) button { flex-wrap: wrap; justify-content: center; min-block-size: 51px; }
+  #admin-view .catalog-panel #catalog-list > .catalog-row { padding-inline: 3px; }
+  #admin-view #editor-view:not(.ys-studio) .editor-fields { gap: 17px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #admin-view .overview-editorial button { transition: none; }
+}

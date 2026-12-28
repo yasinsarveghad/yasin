@@ -1,0 +1,14 @@
+# YS Journal visual system — repair blueprint
+## Verified release state (28 Dec)
+- Live CMS responses for the two pilot articles contain the approved cloud-character cover art and the earlier SVG renderer. The visual defects are real, not just stale browser cache: plain bars with truncated labels, a permanently visible generic table and loose numeric form underneath, and an ordered list with numbered boxes instead of a designed flow.
+- Root cause: the public SSR renderer shares the dashboard block serializer, but the surrounding presentation is separately styled and the chart renderer was only functionally upgraded. Canvas and public output therefore do not meet the approved visual language.
+## Contract (one visual system, no content migration)
+- Keep existing v1 block schema, authored data, titles, units, comparisons, sources, article casing and existing public cover system. No replacements of approved illustrations or modifications to the CMS database.
+- Use the same pure SVG renderer for editor preview, public SSR and interactive redraw. Chart visual: soft neutral surface, restrained shadows, flat YS accent pair, rounded bars, unobtrusive grid and numeric axis, actual plotted values and labeled data. Never sum illustrative scenarios or invent percentages. Full data remains available in a native disclosure; reusable plain table when a plot is invalid.
+- Diagram: semantic ordered list remains; hide default decimal markers, render a single clear directional sequence with quiet connectors and small step indicators, use contained horizontal layout on desktop and stacked connectors on mobile/RTL. Preserve complex/unparseable source as safe text, never execute it.
+- Structured callouts, metrics, comparison cards, tables and step sequences receive consistent flat white/light-gray surfaces, quiet outlines, precise hierarchy, 14–18px radius, generous spacing and deliberate accent. No 3D borders, textured background, gratuitous gradients, or unnecessary pictograms.
+- Dashboard's canvas and preview must show the same component styling; editor shell, controls, data schema and content remain untouched. Live reader controls remain keyboard accessible, support reset and keep values local. All seven locale labels, RTL, dark mode, reduced motion and 320px minimum width supported.
+## Quality gate
+1. Existing article validator / renderer / dashboard-card tests must pass unchanged except deliberate new markup assertions.
+2. Local Chromium: 1440×900, 768×1024, 390×844; compare public article and dashboard preview; no horizontal overflow, no cropped data, keyboard-accessible table and reset; check line/area/donut/bar and invalid input retention.
+3. After production deployment, compare live HTML/CSS and repeat existing article URLs, including Persian. A backend Worker release is needed for the actual shared renderer; merely swapping assets cannot deliver the complete semantic update. Do not publish partial work as complete.

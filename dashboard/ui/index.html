@@ -8,6 +8,7 @@
   <title>Yasin · Website admin</title>
   <link rel="icon" type="image/svg+xml" href="/assets/yasin.svg">
   <link rel="stylesheet" href="/admin.css?v=site-settings-1">
+  <link rel="stylesheet" href="/dashboard-shell.css?v=1">
   <script type="module" src="/admin.js?v=site-settings-1"></script>
 </head>
 <body>
@@ -162,13 +163,15 @@
             <div class="manage-art manage-art--services"><img src="/assets/services.webp" alt="" width="640" height="800" decoding="async"></div>
           </article>
         </div>
-        <nav class="surface overview-editorial overview-operations" aria-label="Customer operations">
+        <nav class="surface overview-editorial overview-operations" aria-labelledby="overview-operations-heading">
+          <h2 class="overview-route-heading" id="overview-operations-heading">Customer operations</h2>
           <button type="button" data-admin-nav="inbox"><svg class="icon" aria-hidden="true"><use href="#icon-inbox"></use></svg><span>Inbox</span><svg class="icon route-arrow" aria-hidden="true"><use href="#icon-arrow"></use></svg></button>
           <button type="button" data-admin-nav="orders"><svg class="icon" aria-hidden="true"><use href="#icon-orders"></use></svg><span>Orders</span><svg class="icon route-arrow" aria-hidden="true"><use href="#icon-arrow"></use></svg></button>
           <button type="button" data-admin-nav="growth"><svg class="icon" aria-hidden="true"><use href="#icon-growth"></use></svg><span>Growth</span><svg class="icon route-arrow" aria-hidden="true"><use href="#icon-arrow"></use></svg></button>
           <button type="button" data-admin-nav="catalog-settings"><svg class="icon" aria-hidden="true"><use href="#icon-forms"></use></svg><span>Catalog &amp; Forms</span><svg class="icon route-arrow" aria-hidden="true"><use href="#icon-arrow"></use></svg></button>
         </nav>
-        <nav class="surface overview-editorial" aria-label="Editorial content">
+        <nav class="surface overview-editorial" aria-labelledby="overview-editorial-heading">
+          <h2 class="overview-route-heading" id="overview-editorial-heading">Editorial content</h2>
           <button type="button" data-admin-nav="articles"><svg class="icon" aria-hidden="true"><use href="#icon-articles"></use></svg><span>Articles</span><svg class="icon route-arrow" aria-hidden="true"><use href="#icon-arrow"></use></svg></button>
           <button type="button" data-admin-nav="work"><svg class="icon" aria-hidden="true"><use href="#icon-work"></use></svg><span>Work</span><svg class="icon route-arrow" aria-hidden="true"><use href="#icon-arrow"></use></svg></button>
           <button type="button" data-admin-nav="guides"><svg class="icon" aria-hidden="true"><use href="#icon-guides"></use></svg><span>Guides</span><svg class="icon route-arrow" aria-hidden="true"><use href="#icon-arrow"></use></svg></button>

@@ -884,7 +884,7 @@ body.dark .av-plan-pane[data-tier=custom] .av-plan-hero {background:radial-gradi
   object-fit: contain;
   object-position: center;
 }
-.av-services .av-detail .av-feature:has(img[data-service-illustration]) { aspect-ratio: 1.55; }
+.av-services .av-detail .av-feature:has(img[data-service-illustration]) { aspect-ratio: 3 / 2; background: #F5F5F7; }
 .av-services .av-detail .av-feature img[data-service-illustration] { padding: clamp(12px, 2.5vw, 36px); }
 .av-services .av-preview-tabs[hidden] { display: none; }
 .ys-offer-rear-lens {
@@ -979,3 +979,11 @@ body.dark .av-plan-pane[data-tier=custom] .av-plan-hero {background:radial-gradi
 @media (max-width: 699px) {
   .av-services-hero-photo { object-position: center; }
 }
+
+/* Original service plan card: accommodate full local currency values without
+   changing the panel art, motion, action, or quote treatment. */
+.av-plan-quote[data-price-type="from"] {width:100%; min-width:0; white-space:normal;}
+.av-plan-quote[data-price-type="from"] small {flex-basis:100%; color:var(--plan-muted); font-weight:500; font-size:.88rem; line-height:1.35;}
+.av-plan-quote[data-price-type="from"] strong {font-size:clamp(1.7rem,3.8vw,3.6rem); max-width:100%; overflow-wrap:anywhere; font-variant-numeric:tabular-nums;}
+.av-plan-quote[data-price-type="from"][data-price-long="true"] strong {font-size:clamp(1.5rem,2.7vw,2.7rem);}
+.av-plan-quote[data-price-type="from"] span[aria-hidden="true"] {font-size:clamp(2rem,4.2vw,4.2rem); max-width:100%; overflow:hidden; white-space:nowrap; pointer-events:none;}
