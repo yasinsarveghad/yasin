@@ -203,7 +203,7 @@
     return `<div class="ys-market ap-product${studio() ? ' ap-studio' : ''}${customProduct()?' market-published-product market-reference-product'+(product.offering?' market-offering-product':''):''}"><header class="ap-product-head"><div>
       <a href="${localizedHref('/templates/')}">${t('Store','فروشگاه')}</a><h1>${esc(product.name)}</h1>
       <p data-ap-product-subtitle>${esc(productSubtitle())}</p></div><button class="av-pill av-ask-service ap-ask" type="button" aria-haspopup="dialog" data-ap-action="kai">
-        <span class="av-ask-avatar" aria-hidden="true">${avatar}</span><span dir="auto">${t('Ask Kai','از کای بپرسید')}</span>
+        <span class="av-ask-avatar" aria-hidden="true">${avatar}</span><span>${t('Ask Kai','از کای بپرسید')}</span>
       </button></header>
       <div class="ap-grid"><div class="ap-gallery">${photo(0)}<div class="ap-thumbnails">${[1,2,3].map(photo).join('')}</div></div>
       <aside class="ap-rail"><section class="ap-card ap-buy" id="choose-license">
@@ -1188,7 +1188,22 @@
         updatePalette(hex);
         break;
       }
-      case 'kai': window.YasinCompanion?.open(target); break;
+      case 'kai': {
+        // The initial question and reply should be about the viewed product,
+        // not a generic Store conversation. Keep the service's Kai motion/dialog.
+        const scope=(product.includes||[]).filter(Boolean).join(' · ');
+        const description=[product.name,product.summary||product.body||productSubtitle()].filter(Boolean).join(' — ');
+        const context={
+          key:'product:'+product.id,name:product.name,description,
+          advice:scope?scope:(product.scopeCopy||product.audienceCopy||product.summary||''),
+          next:t('Choose your project','انتخاب پروژه')+' · '+t('Make it yours','روش راه‌اندازی'),
+        };
+        if(window.YasinCompanion)window.YasinCompanion.openCategory(context,target);
+        else import('/concept-02/companion.js?v=media-alt-1').then(()=>{
+          if(target.isConnected)window.YasinCompanion?.openCategory(context,target);
+        }).catch(()=>{});
+        break;
+      }
       case 'order-request': {
         const section = checkoutBody.querySelector('[data-ap-product-request]');
         if (event.isTrusted && section?.querySelector('form')) startProductOrder(product.id);

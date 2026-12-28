@@ -865,12 +865,17 @@ function storyFilterMarkup(key,items,state){
     storyFieldMap[key].map(([field,iconName])=>storyMenu(key,field,iconName,items,state.filters[field]||'')).join('')+
     '</div><div class="story-results"><div class="story-results-left"><span data-story-count role="status"'+(key==='website'?' id="market-count"':' data-offer-count')+'></span><span class="story-active-filters" data-story-chips></span><button type="button" class="story-back" data-story-clear hidden>'+esc(storyWord('clear'))+'</button></div>'+storyMenu(key,'sort','sort',items,state.sort,true)+'</div>';
 }
+function storyKaiButton(key,hidden=true){
+  const cast=window.CloudCompanions,kai=cast?.cast.find(character=>character.id==='kai');
+  const avatar=kai?cast.character(kai,'/design-system/cloud-companions/assets/').replace('0 0 320 310','0 22 320 220'):'<img src="/design-system/cloud-companions/assets/kai.webp" alt="" width="30" height="30">';
+  return '<button type="button" class="story-kai av-pill av-ask-service" data-ask-kai-category="'+key+'" aria-haspopup="dialog"'+(hidden?' hidden':'')+'><span class="av-ask-avatar" aria-hidden="true">'+avatar+'</span><span>'+esc(storyWord('kai'))+'</span></button>';
+}
 function storyPanelMarkup(key){
   const items=storyItems(key),id=storyId(key),count=items.length;
   return '<section class="market-catalog story-panel'+(key==='website'?'':' market-offering-catalog')+'" id="'+id+'" data-story-family="'+key+'"'+(key==='website'?'':' data-offering-category="'+key+'"')+' data-story-mode="overview" tabindex="-1" aria-labelledby="'+id+'-title">'+
     '<div class="story-ui"><button type="button" class="story-back" data-story-back hidden>'+storyIcon('back')+esc(catalogLabel('all'))+'</button><div class="story-header"><div class="story-title"><h2 id="'+id+'-title">'+esc(familyLabel(key))+'</h2><p data-story-title-count>'+esc(storyWord('explore').replace('{count}',formatNumber(count)))+'</p></div>'+
     '<button type="button" class="story-view story-lens market-glass-surface" data-story-view="'+key+'" aria-controls="'+id+'">'+esc(storyWord('view'))+' <span class="story-n" data-story-view-count>'+formatNumber(count)+'</span>'+storyIcon('arrow')+'</button>'+
-    '<button type="button" class="story-kai story-lens market-glass-surface" data-ask-kai-category="'+key+'" aria-haspopup="dialog" hidden>'+esc(storyWord('kai'))+'</button></div>'+
+    storyKaiButton(key)+'</div>'+
     '<div data-story-controls hidden>'+storyFilterMarkup(key,items,storyFresh())+'</div></div>'+
     '<div class="market-grid"'+(key==='website'?' id="market-grid"':' data-offer-grid')+'>'+items.map((item,index)=>card(item,index,index>=3)).join('')+
     '<div class="market-empty story-empty" data-story-empty hidden><h2>'+esc(storyWord('empty'))+'</h2><p>'+esc(storyWord('tryAgain'))+'</p><button type="button" class="story-lens market-glass-surface" data-story-clear>'+esc(storyWord('clear'))+'</button></div></div>'+
@@ -985,7 +990,9 @@ function storyClick(button){
   if(button.hasAttribute('data-story-back')){selectProjectFamily?.('',true);return true;}
   if(button.hasAttribute('data-story-more')){
     state.limit+=catalogPageSize;
-    const next=storyRenderPanel(panel,key,storyMode);observe();next?.querySelector('a')?.focus({preventScroll:true});return true;
+    const next=storyRenderPanel(panel,key,storyMode);observe();
+    if(next)moveStoreDestination?.(next,next.querySelector('a'));
+    return true;
   }
   if(button.hasAttribute('data-story-clear')){
     state.query='';state.filters={};state.limit=catalogPageSize;
@@ -1068,7 +1075,7 @@ function offeringResults(panel, resetLimit=true) {
   panel.querySelector('[data-offer-count]').textContent=offeringLabel('count').replace('{visible}',formatNumber(Math.min(count,limit))).replace('{count}',formatNumber(count));
   return first;
 }
-let selectProjectFamily;
+let selectProjectFamily,moveStoreDestination;
 function refreshOfferingPanels(store) {
   const items=offeringCatalog();
   for(const panel of store.querySelectorAll('[data-offering-category]')){
@@ -1094,17 +1101,40 @@ function mountProjectCategories(store) {
   storyStates={};storyMode='';storyGlassMounted=new Map();storySnapshots=new Map();
   for(const [key] of Object.entries(storyFieldMap)){storyStates[key]=storyFresh();for(const item of storyItems(key))storySnapshots.set(item.id,storySignature(item));}
   if(category||requestedCategory)storyStates.website.filters.sector='group:'+(category||requestedCategory);
-  let activatedLink,moveFrame;
-  function stopMove(){cancelAnimationFrame(moveFrame);}
-  function moveTo(destination) {
+  let activatedLink,moveFrame,unpinAnchor;
+  function stopMove(){
+    cancelAnimationFrame(moveFrame);moveFrame=undefined;
+    unpinAnchor?.();unpinAnchor=undefined;
+  }
+  function moveTo(destination,focusTarget=destination,instant=false) {
     if(!destination)return;
-    stopMove();destination.focus({preventScroll:true});
-    const from=window.scrollY,offset=parseFloat(getComputedStyle(destination).scrollMarginTop)||0,to=from+destination.getBoundingClientRect().top-offset;
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches){window.scrollTo({top:to,behavior:'instant'});return;}
-    const started=performance.now();
-    function step(now){const progress=Math.min((now-started)/300,1);window.scrollTo({top:from+(to-from)*(1-(1-progress)**3),behavior:'instant'});if(progress<1)moveFrame=requestAnimationFrame(step);}
+    stopMove();
+    // Category changes and new rows may move the target while images/fonts and the CMS settle.
+    // Avoid browser scroll anchoring fighting this one intentional scroll.
+    const scroller=document.scrollingElement,previous=scroller.style.getPropertyValue('overflow-anchor'),priority=scroller.style.getPropertyPriority('overflow-anchor');
+    scroller.style.setProperty('overflow-anchor','none');
+    unpinAnchor=()=>{if(previous)scroller.style.setProperty('overflow-anchor',previous,priority);else scroller.style.removeProperty('overflow-anchor');};
+    focusTarget?.focus({preventScroll:true});
+    const duration=instant||matchMedia('(prefers-reduced-motion: reduce)').matches?0:300;
+    let started,from,lastTo,settled=0;
+    function step(now){
+      if(!destination.isConnected||!destination.getClientRects().length){stopMove();return;}
+      if(started===undefined){started=now;from=window.scrollY;}
+      const style=getComputedStyle(destination),offset=parseFloat(style.scrollMarginTop)||86;
+      // The card's entrance translation is visual only, not its final layout position.
+      const translateY=destination.classList.contains('ys-reveal')&&style.transform!=='none'?new DOMMatrixReadOnly(style.transform).m42:0;
+      const to=Math.max(0,Math.min(scroller.scrollHeight-innerHeight,window.scrollY+destination.getBoundingClientRect().top-translateY-offset));
+      const progress=duration?Math.min((now-started)/duration,1):1;
+      window.scrollTo({top:from+(to-from)*(1-(1-progress)**3),behavior:'instant'});
+      // Recompute the final target, not a stale pre-render coordinate; release once stable.
+      const stable=Math.abs((lastTo??Infinity)-to)<1&&Math.abs(window.scrollY-to)<2;
+      settled=progress===1&&stable?settled+1:0;lastTo=to;
+      if((now-started>=duration+240&&settled>=3)||now-started>=duration+650){stopMove();return;}
+      moveFrame=requestAnimationFrame(step);
+    }
     moveFrame=requestAnimationFrame(step);
   }
+  moveStoreDestination=moveTo;
   function selectedFromHash(){
     return links.find(link=>link.hash===location.hash||(location.hash==='#catalog'&&link.dataset.productCategory==='website'))?.dataset.productCategory||'';
   }
@@ -1133,10 +1163,13 @@ function mountProjectCategories(store) {
   store.addEventListener('click',event=>{
     const button=event.target.closest('[data-ask-kai-category]');if(!button)return;
     const {key,label,description,advice,next}=projectCategories.find(item=>item.key===button.dataset.askKaiCategory);
-    window.YasinCompanion?.openCategory({key,name:t(...label),description:key==='website'?referenceLabel('hero'):t(...description),advice:key==='website'?referenceLabel('note'):t(...advice),next:t(...next)},button);
+    const context={key,name:familyLabel(key),description:key==='website'?referenceLabel('hero'):t(...description),advice:key==='website'?referenceLabel('note'):t(...advice),next:t(...next)};
+    if(window.YasinCompanion)window.YasinCompanion.openCategory(context,button);
+    else import('/concept-02/companion.js?v=media-alt-1').then(()=>{if(button.isConnected&&!button.hidden)window.YasinCompanion?.openCategory(context,button);}).catch(()=>{});
   },options);
   store.addEventListener('toggle',event=>{if(event.target.matches?.('[data-story-filter]')&&event.target.open)mountStoryLenses(store);},{capture:true,...options});
   window.addEventListener('wheel',stopMove,{passive:true,...options});window.addEventListener('touchstart',stopMove,{passive:true,...options});
+  window.addEventListener('keydown',event=>{if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(event.key))stopMove();},options);
   const onHistory=()=>{const key=selectedFromHash();if(key!==storyMode){stopMove();moveTo(syncSelection(key));}};
   window.addEventListener('hashchange',onHistory,options);window.addEventListener('popstate',onHistory,options);
   let initialKey=selectedFromHash();
@@ -1146,8 +1179,8 @@ function mountProjectCategories(store) {
     history.replaceState(null,'',location.pathname+location.search+'#market-catalog');
   }
   const initial=syncSelection(initialKey);
-  const frame=initialKey&&requestAnimationFrame(()=>{if(initial.isConnected)initial.scrollIntoView({behavior:'instant'});});
-  return ()=>{selectProjectFamily=undefined;events.abort();stopMove();if(frame)cancelAnimationFrame(frame);};
+  if(initialKey)moveTo(initial,initial,true);
+  return ()=>{selectProjectFamily=undefined;moveStoreDestination=undefined;events.abort();stopMove();};
 }
 
 function catalogMarkup() {
@@ -1655,6 +1688,90 @@ function recordVisibleProduct(slug) {
   if (document.hidden) document.addEventListener('visibilitychange', record, {once:true});
   else record();
 }
+// Product-detail recommendations use the same card source as the live Store.
+// Use only the active Store family inventory, prioritizing the same category.
+function relatedProductItems(item) {
+  if (!item) return [];
+  const family=productFamily(item);
+  return storyItems(family).filter(entry=>entry.id!==item.id&&(family!=='website'||entry.external))
+    .map((entry,index)=>({entry,index,score:entry.category===item.category?1:0}))
+    .sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,9).map(({entry})=>entry);
+}
+let relatedProductCleanup;
+function mountRelatedProducts(root,item) {
+  const page=root?.querySelector('.ap-product');
+  if(!standalone||!page||!item)return;
+  const items=relatedProductItems(item);
+  const signature=JSON.stringify(items.map(storySignature));
+  const old=page.querySelector('.ap-related-products');
+  if(old?.dataset.signature===signature)return;
+  relatedProductCleanup?.();relatedProductCleanup=undefined;old?.remove();
+  if(!items.length)return;
+  const carousel=document.createElement('section');
+  carousel.className='av-related ap-related-products story-panel';
+  carousel.setAttribute('aria-labelledby','ap-related-title');
+  carousel.dataset.signature=signature;
+  const controlCopy={
+    prev:['Previous product','محصول قبلی','Producto anterior','Vorheriges Produkt','المنتج السابق','上一个产品','上一個產品'],
+    next:['Next product','محصول بعدی','Producto siguiente','Nächstes Produkt','المنتج التالي','下一个产品','下一個產品'],
+  };
+  const locale=String(regional?.code||document.documentElement.lang||'en').toLowerCase();
+  const localeIndex=locale.startsWith('zh-tw')?6:({en:0,fa:1,es:2,de:3,ar:4,zh:5}[locale.split('-')[0]]??0);
+  const control=(step,path,label)=>`<button type="button" data-ap-related-step="${step}" aria-label="${esc(label)}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg></button>`;
+  carousel.innerHTML=`<header class="av-related-header"><h2 id="ap-related-title">${esc(t('Related products','محصولات مرتبط'))}</h2>
+    <div class="av-related-controls" dir="ltr" role="group" aria-label="${esc(t('Slideshow controls','کنترل‌های اسلایدشو'))}">${control(-1,'m14 6-6 6 6 6',controlCopy.prev[localeIndex])}${control(1,'m10 6 6 6-6 6',controlCopy.next[localeIndex])}</div></header>
+    <div class="av-related-window"><div class="av-related-track" dir="ltr" style="--related-total:${items.length}">${items.map((entry,index)=>card(entry,index)).join('')}</div></div>`;
+  page.append(carousel);
+  const viewport=carousel.querySelector('.av-related-window'),track=carousel.querySelector('.av-related-track'),controls=carousel.querySelector('.av-related-controls');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const cards=()=>[...track.children];
+  const visible=()=>Number(getComputedStyle(track).getPropertyValue('--related-visible'))||1;
+  let animation,timer,inView=false,lastMove=performance.now();
+  // The original service carousel explicitly lays the moving track out LTR.
+  // Keep each actual card in its own locale direction.
+  cards().forEach(card=>{card.dir=rtl()?'rtl':'ltr';card.classList.add('is-visible');});
+  function sync() {
+    cards().forEach((card,index)=>{card.inert=index>=visible();});
+    controls.hidden=cards().length<=visible();
+    mountStoryLenses(root);
+  }
+  function canPlay() {
+    return carousel.isConnected&&inView&&cards().length>visible()&&!document.hidden&&!reduced.matches&&!carousel.matches(':hover,:focus-within')&&!animation;
+  }
+  function schedule() {
+    clearTimeout(timer);if(canPlay())timer=setTimeout(()=>{if(canPlay())slide(1);},Math.max(0,5600-(performance.now()-lastMove)));
+  }
+  function slide(step) {
+    const list=cards();if(animation||list.length<=visible())return;
+    clearTimeout(timer);lastMove=performance.now();
+    const first=list[0],last=list.at(-1);
+    const distance=list[1].offsetLeft-first.offsetLeft;
+    if(step<0)track.prepend(last);
+    function finish() {
+      if(step>0)track.append(first);
+      animation=undefined;sync();schedule();
+    }
+    if(reduced.matches||!distance||!track.animate){finish();return;}
+    const offset=`translateX(-${distance}px)`;
+    animation=track.animate(step>0?[{transform:'none'},{transform:offset}]:[{transform:offset},{transform:'none'}],{duration:1050,easing:'cubic-bezier(.45,0,.25,1)'});
+    animation.onfinish=finish;
+  }
+  const controller=new AbortController(),{signal}=controller;
+  controls.addEventListener('click',event=>{
+    const button=event.target.closest('[data-ap-related-step]');if(button)slide(Number(button.dataset.apRelatedStep));
+  },{signal});
+  const intersection=new IntersectionObserver(([entry])=>{
+    const next=entry.isIntersecting&&entry.intersectionRatio>=.25;
+    if(next!==inView){inView=next;lastMove=performance.now();schedule();}
+  },{threshold:.25});
+  intersection.observe(viewport);
+  const resize=new ResizeObserver(sync);resize.observe(viewport);
+  for(const event of ['pointerenter','pointerleave','focusin','focusout'])carousel.addEventListener(event,()=>queueMicrotask(schedule),{signal});
+  document.addEventListener('visibilitychange',schedule,{signal});reduced.addEventListener('change',schedule,{signal});
+  relatedProductCleanup=()=>{clearTimeout(timer);animation?.cancel();intersection.disconnect();resize.disconnect();controller.abort();};
+  sync();
+}
+
 function renderPublishedDetail() {
   const item = displayedProduct(activeItem);
   host.innerHTML = inquiryMarkup(item?.inquiry ? item : undefined);
@@ -1662,6 +1779,7 @@ function renderPublishedDetail() {
     if((item.external||item.offering)&&window.AspectlyCheckout)window.AspectlyCheckout.mountFAQ(host,restoredContent(item));
     productMetadata(item);
     recordVisibleProduct(item.id);
+    mountRelatedProducts(host,item);
   }
 }
 function refreshCatalogFilters() {
@@ -1700,7 +1818,7 @@ function refreshPublished() {
     const detail = host.querySelector('.market-published-product');
     const item = displayedProduct(activeItem);
     if (!detail || !item) renderPublishedDetail();
-    else if (item.offering || detail.querySelector('[data-ap-start]')) return;
+    else if (item.offering || detail.querySelector('[data-ap-start]')) {mountRelatedProducts(host,item);return;}
     else if (item?.inquiry) {
       const category = detail.querySelector('[data-product-category-label]');
       const type = detail.querySelector('[data-product-type-label]');
@@ -1727,6 +1845,7 @@ function refreshPublished() {
       window.AspectlyCheckout?.updateProduct(item, productFrames(item), stockContent(item));
       if (item.seoTitle || item.summary || item.body) productMetadata(item);
     }
+    mountRelatedProducts(host,item);
     return;
   }
   const grid = host.querySelector('#market-grid');
@@ -1798,7 +1917,7 @@ function mount(el,id,initialCategory='',inquiry=false){
         button.innerHTML = glassActionContent(button.textContent,icon);
       });
       const kaiIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.2-3.6A8.5 8.5 0 1 1 20.5 11.5Z"/><path d="M8 11.5h.01m4 0h.01m4 0h.01" stroke-width="2.25"/></svg>';
-      el.querySelectorAll('[data-ask-kai-category]').forEach(button => {
+      el.querySelectorAll('[data-ask-kai-category]:not(.av-ask-service)').forEach(button => {
         button.innerHTML = glassActionContent(button.textContent,kaiIcon);
       });
     }).catch(() => {});
@@ -1825,6 +1944,7 @@ function mount(el,id,initialCategory='',inquiry=false){
     const item = displayedProduct(id);
     if (item) {
       window.AspectlyCheckout.mountFAQ(host, stockContent(item));
+      mountRelatedProducts(host,item);
       if (item.seoTitle || item.summary || item.body) productMetadata(item);
     }
   }
@@ -1882,7 +2002,7 @@ function handleKey(e){
     return;
   }
   if(!e.target.matches('[data-faq-tab]')||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const tabs=[...host.querySelectorAll('[data-faq-tab]')],i=tabs.indexOf(e.target);const delta=(e.key==='ArrowRight'?1:-1)*(getComputedStyle(e.target.parentElement).direction==='rtl'?-1:1);const n=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+delta+tabs.length)%tabs.length;tabs[n].click();tabs[n].focus()}
-function unmount(){stopProjectCategories?.();stopProjectCategories=undefined;storyGlassMounted.forEach(cleanup=>cleanup?.());storyGlassMounted.clear();clearTimeout(loadMoreTimer);clearTimeout(settledSearchTimer);clearStoreLenses.forEach(cleanup => cleanup?.());clearStoreLenses = [];faqLens?.destroy();faqLens = undefined;document.removeEventListener('click', closeGlassFilters);stopSpotlight?.();stopSpotlight=null;observer?.disconnect();if(host){host.removeEventListener('click',handleClick);host.removeEventListener('input',handleInput);host.removeEventListener('compositionend',handleInput);host.removeEventListener('change',handleChange);host.removeEventListener('keydown',handleKey)}host=undefined;if(modal?.open)modal.close();}
+function unmount(){relatedProductCleanup?.();relatedProductCleanup=undefined;stopProjectCategories?.();stopProjectCategories=undefined;storyGlassMounted.forEach(cleanup=>cleanup?.());storyGlassMounted.clear();clearTimeout(loadMoreTimer);clearTimeout(settledSearchTimer);clearStoreLenses.forEach(cleanup => cleanup?.());clearStoreLenses = [];faqLens?.destroy();faqLens = undefined;document.removeEventListener('click', closeGlassFilters);stopSpotlight?.();stopSpotlight=null;observer?.disconnect();if(host){host.removeEventListener('click',handleClick);host.removeEventListener('input',handleInput);host.removeEventListener('compositionend',handleInput);host.removeEventListener('change',handleChange);host.removeEventListener('keydown',handleKey)}host=undefined;if(modal?.open)modal.close();}
 window.addEventListener?.('yasin-cms-ready', refreshPublished);
 window.addEventListener?.('yasin-intake-config-change', refreshPublished);
 window.PortfolioStore=Object.freeze({mount,unmount,catalog,productFrames,product:displayedProduct,refreshPublished});

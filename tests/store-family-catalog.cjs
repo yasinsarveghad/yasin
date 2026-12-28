@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const {test} = require('node:test');
 const source=fs.readFileSync('concept-02/store.js','utf8').replace('window.PortfolioStore=',
-  'window.familyFixture={catalogLabel,catalogCounts,catalogTotal,productFamily,card,offeringCatalog,referenceCatalog,projectPathsMarkup,catalogMarkup,storyItems,storyFacetValues,storyFacetOptions,storyMatches,storyFresh,storyWord,storyStatus,storyFieldMap,setup:()=>{displayedCatalog=visibleCatalog(configuredCatalog());}};window.PortfolioStore=');
+  'window.familyFixture={catalogLabel,catalogCounts,catalogTotal,productFamily,card,offeringCatalog,referenceCatalog,projectPathsMarkup,catalogMarkup,storyItems,storyFacetValues,storyFacetOptions,storyMatches,storyFresh,storyWord,storyStatus,storyFieldMap,relatedProductItems,setup:(id)=>{activeItem=id;displayedCatalog=visibleCatalog(configuredCatalog());}};window.PortfolioStore=');
 const pricingSource=fs.readFileSync('concept-02/store-prices.mjs','utf8');
 const prices=JSON.parse(pricingSource.match(/Object.freeze\((\{[^\n]+\})\)/)[1]);
 function open(code,records=[],config){
@@ -91,4 +91,37 @@ test('search, price bands, and sort respect actual published starting estimates'
   state.filters={price:'over'};assert.ok(f.storyMatches(items,'agent',state).every(x=>x.startingPrice>4000));
   state.filters={};state.sort='low';const low=Array.from(f.storyMatches(items,'agent',state),x=>x.startingPrice);
   assert.deepEqual(low,[...low].sort((a,b)=>a-b));state.sort='high';assert.deepEqual(Array.from(f.storyMatches(items,'agent',state),x=>x.startingPrice),[...low].reverse());
+});
+test('Store Ask Kai uses the approved service-action avatar without the obsolete lens override',()=>{
+  for(const code of ['en-US','fa-IR','es-ES','de-DE','ar-AE','zh-CN','zh-TW']){
+    const f=open(code),html=f.catalogMarkup();
+    for(const family of ['website','agent','automation','platform']){
+      const button=html.match(new RegExp('<button[^>]*data-ask-kai-category="'+family+'"[^>]*>[\\s\\S]*?</button>'))?.[0];
+      assert.ok(button,family);
+      assert.match(button,/class="story-kai av-pill av-ask-service"/);
+      assert.match(button,/class="av-ask-avatar" aria-hidden="true"/);
+      assert.match(button,/kai\.webp/);
+      assert.ok(button.includes(f.storyWord('kai')));
+      assert.doesNotMatch(button,/market-glass-surface/);
+    }
+  }
+});
+
+test('product detail recommendations use only the approved current family, excluding the viewed product and legacy stock',()=>{
+  for(const code of ['en-US','fa-IR','es-ES','de-DE','ar-AE','zh-CN','zh-TW']){
+    const f=open(code),families=['website','agent','automation','platform'];
+    for(const family of families){
+      f.setup();
+      const items=Array.from(f.storyItems(family));
+      for(const item of items){
+        f.setup(item.id);
+        const related=Array.from(f.relatedProductItems(item));
+        assert.ok(related.length>=3);
+        assert.ok(related.length<=9);
+        assert.equal(new Set(related.map(x=>x.id)).size, related.length);
+        assert.ok(related.every(x=>x.id!==item.id&&f.productFamily(x)===family&&Object.hasOwn(prices,x.id)&&x.startingPrice>0));
+        if(family==='website')assert.ok(related.every(x=>x.external));
+      }
+    }
+  }
 });
