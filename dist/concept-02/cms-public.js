@@ -78,8 +78,22 @@
     }
   }
 
-  const ready = fetch('/cms/content', {credentials: 'omit', signal: AbortSignal.timeout(3000)})
-    .then(response => response.ok && response.headers.get('content-type')?.includes('application/json') ? response.json() : null)
+  async function loadContent() {
+    // Cold Worker requests can exceed the old 3-second budget. Keep the
+    // static site visible and make at most one retry for transient failures.
+    for (const timeout of [8000, 12000]) {
+      try {
+        const response = await fetch('/cms/content', {credentials: 'omit', signal: AbortSignal.timeout(timeout)});
+        if (response.ok && response.headers.get('content-type')?.includes('application/json')) return await response.json();
+        if (response.status < 500 && response.status !== 408 && response.status !== 429) return null;
+      } catch {
+        // Network errors, aborted requests and incomplete JSON can recover.
+      }
+    }
+    return null;
+  }
+
+  const ready = loadContent()
     .then(data => {
       if (!Array.isArray(data?.items)) return;
       for (const item of data.items) {
