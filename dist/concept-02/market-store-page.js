@@ -36,7 +36,24 @@
     },
   };
 
-  const checkout = document.querySelector('[data-aspectly-checkout]');
+  function addStyle(href) {
+    if ([...document.querySelectorAll('link[rel=stylesheet]')].some(link=>link.getAttribute('href')===href)) return;
+    const link=document.createElement('link');link.rel='stylesheet';link.href=href;document.head.append(link);
+  }
+  function mountDynamicCheckout() {
+    const item=store.product(slug);
+    if(!item?.external){const href=regional?regional.href('templates/product',{item:slug}):'/templates/product/?item='+encodeURIComponent(slug);location.replace(href);return;}
+    document.body.classList.remove('market-store-page');
+    document.body.classList.add('ap-checkout-page','ap-dynamic-checkout');
+    root.className='ap-checkout';root.setAttribute('data-aspectly-checkout','');
+    addStyle('/concept-02/connect-card.css?v=operations-4');addStyle('/concept-02/entry-navigation.css?v=21');
+    window.AspectlyCheckout.mount(item,store.productFrames(item),root);
+  }
+  function mount() {
+    const checkout = document.querySelector('[data-aspectly-checkout]');
+    if(inquiry && params.get('checkout')==='1' && window.AspectlyCheckout){
+      store.refreshPublished();mountDynamicCheckout();return;
+    }
   if (checkout) {
     const storeHref = regional ? regional.href('templates') : '/templates/';
     if (!stock) { location.replace(storeHref); return; }
@@ -57,4 +74,17 @@
       requestAnimationFrame(() => root.querySelector('#market-catalog')?.scrollIntoView({behavior:'instant'}));
     }
   }
+  }
+  // Load pricing before rendering cards. Reuse the approved product/checkout module on reference slugs.
+  // Older stock-product URLs keep their existing synchronous checkout and form handling.
+  if(typeof document.createElement==='function' && (inquiry||!slug)){
+    const ready=[import('/concept-02/store-prices.mjs?v=initial-market-1')];
+    if(inquiry){
+      addStyle('/concept-02/avanza-store.css?v=mobile-ready-222');
+      addStyle('/concept-02/services-page.css?v=mobile-ready-222');
+      addStyle('/kaviyan-concept/faq.css');
+      ready.push(import('/concept-02/aspectly-checkout.js?v=restored-purchase-1'),import('/kaviyan-concept/faq.js?revision=store-purchase'));
+    }
+    Promise.allSettled(ready).then(mount);
+  } else mount();
 })();

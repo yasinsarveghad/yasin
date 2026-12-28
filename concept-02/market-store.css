@@ -759,3 +759,91 @@ html[data-theme="dark"] .market-project-path {
 html[data-theme=dark] .market-store-page .market-card[data-offering-card] {
   --card-mask: linear-gradient(to top,var(--surface) 0%,rgb(23 24 27 / 96%) 7%,rgb(23 24 27 / 65%) 11%,transparent 19%);
 }
+
+/* The four product families are discoverable by default, with explicit category filtering. */
+.market-project-path { grid-template-rows: auto auto auto; }
+.market-category-count {
+  color: var(--secondary);
+  font-size: clamp(.78rem, .7vw + .32rem, .95rem);
+  line-height: 1.3;
+}
+.market-family-controls {
+  margin-block-start: clamp(18px, 3vw, 36px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.market-family-select {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-inline: 16px;
+  min-block-size: 52px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: clamp(.78rem, 1vw, .9rem);
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  color: var(--secondary);
+}
+.market-family-select select {
+  appearance: none;
+  min-inline-size: 0;
+  flex: 1;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  padding-block: 12px;
+  cursor: pointer;
+}
+.market-family-select select:focus-visible {
+  outline: 2px solid #268efd;
+  outline-offset: 3px;
+  border-radius: 5px;
+}
+.market-family-select option { color: var(--ink); background: var(--surface); }
+.market-family-chevron { flex-shrink: 0; pointer-events: none; }
+.market-family-controls [data-total-products] { color: var(--secondary); font-size: .9rem; white-space: nowrap; }
+.market-store-page .market-catalog + .market-catalog { border-block-start: 1px solid var(--line); }
+.market-store-page .market-card[data-product-family] .market-card-category {
+  inset-inline: var(--card-inset) auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  text-shadow: none;
+  color: #17212e;
+  max-inline-size: calc(100% - 2 * var(--card-inset));
+  line-height: 1.2;
+  font-size: clamp(.68rem, .7vw + .15rem, .83rem);
+}
+.market-card-category :is(.market-family-tag, .market-niche-tag) {
+  display: block;
+  padding: 5px 8px;
+  border-radius: 999px;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.market-card-category .market-family-tag {
+  background: #eff5ff;
+  color: #174c9b;
+  font-weight: 700;
+}
+[data-product-family="agent"] .market-family-tag { background: #f5eaff; color: #7634a7; }
+[data-product-family="automation"] .market-family-tag { background: #e1f8f2; color: #056b57; }
+[data-product-family="platform"] .market-family-tag { background: #ffede5; color: #ab4a26; }
+.market-card-category .market-niche-tag {
+  background: #f1f3f5;
+  color: #4d5661;
+  font-weight: 550;
+}
+@media (max-width: 550px) {
+  .market-family-controls { align-items: flex-start; flex-direction: column; }
+  .market-family-select { width: 100%; box-sizing: border-box; }
+}

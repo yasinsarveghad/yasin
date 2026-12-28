@@ -794,3 +794,8 @@
 @media(max-width:720px){.market-reference-product .ap-gallery>.ap-photo img {aspect-ratio:1.55;} .market-reference-product .ap-thumbnails .ap-photo img{aspect-ratio:1;}}
 
 .market-reference-product .ap-ask {display:flex;align-items:center;gap:8px;padding:8px 14px;white-space:nowrap;}
+
+/* The dynamic website checkout uses the approved standalone checkout shell. */
+.ap-dynamic-checkout #portfolio-navigation,.ap-dynamic-checkout > .ys-footer,.ap-dynamic-checkout [data-yasin-footer]{display:none!important}
+.ap-price-note{margin:0;font-size:.8rem;line-height:1.45}
+.market-reference-product .ap-buy .ap-choice bdi{max-width:42%;text-align:end;white-space:normal}
