@@ -1242,3 +1242,75 @@ html[dir=rtl] .market-store-page :is(.story-view,.story-back,.story-more button)
   .market-store-page .story-kai .av-ask-avatar,
   .market-store-page .story-kai .av-ask-avatar > :is(svg,img) { transition:none; }
 }
+/* V47 preview only: balanced two-row footer, existing visual language intact. */
+.market-store-page .story-panel .market-card:has(.market-card-buy) {
+  --card-price-width: clamp(112px, 9.5vw, 140px);
+  --card-price-height: 42px;
+  --card-buy-height: 42px;
+  --story-title-row: 48px;
+  --story-description-row: 42px;
+  --story-price-inline: var(--card-price-width);
+  --story-footer-gap: 8px;
+  --story-column-gap: 12px;
+}
+.market-store-page .story-panel .market-card:has(.market-card-buy) .market-card-body {
+  grid-template-rows: var(--story-title-row) var(--story-description-row);
+  gap: var(--story-footer-gap);
+  align-items: center;
+}
+.market-store-page .story-panel .market-card:has(.market-card-buy) .market-card-top {
+  grid-template-columns: minmax(0,1fr) var(--card-price-width);
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--story-column-gap);
+}
+.market-store-page .story-panel .market-card:has(.market-card-buy) .market-card-top h2 {
+  font-size: clamp(17px, 1.4vw, 21px);
+  line-height: 1.14;
+}
+.market-store-page .story-panel .market-card:has(.market-card-buy) .market-price {
+  inline-size: 100%; block-size: var(--card-price-height);
+  min-block-size: var(--card-price-height); max-inline-size: 100%;
+  align-self: center; justify-self: end; justify-content: center;
+  padding: 4px 8px;
+}
+.market-store-page .story-panel .market-card:has(.market-card-buy) .market-card-body p {
+  padding-right: calc(var(--card-price-width) + var(--story-column-gap));
+  margin: 0;
+  min-block-size: 0;
+  line-height: 1.35;
+}
+.market-store-page .story-panel .market-card:has(.market-card-buy) a.market-card-buy {
+  bottom: calc(var(--card-inset) + (var(--story-description-row) - var(--card-buy-height))/2 + (50% - var(--card-inset) - (var(--story-description-row) - var(--card-buy-height))/2)*var(--card-hover,0));
+}
+@media (max-width: 809px) {
+  .market-store-page .story-panel .market-card:has(.market-card-buy) { --story-title-row: 57px; --story-description-row: 49px; }
+}
+@media (max-width: 600px) {
+  .market-store-page .story-panel .market-card:has(.market-card-buy) { --card-price-width: 118px; --story-title-row: 50px; --story-description-row: 48px; }
+}
+@media (max-width: 380px) {
+  .market-store-page .story-panel .market-card:has(.market-card-buy) { --card-price-width: 112px; --story-title-row: 60px; --story-description-row: 60px; --story-column-gap: 10px; }
+}
+
+/* At the largest desktop widths, a two-line 16px description measures
+   43.2px. Allow it to breathe without changing the paired 42px fields. */
+@media (min-width: 1680px) {
+  .market-store-page .story-panel .market-card:has(.market-card-buy) { --story-description-row: 48px; }
+}
+
+/* Localized descriptions vary in length; reserve complete lines in the
+   German/Spanish/Arabic layout, without shrinking text or changing control size. */
+@media (min-width: 810px) {
+  .market-store-page:is(:lang(de),:lang(es),:lang(ar)) .story-panel .market-card:has(.market-card-buy) { --story-description-row: 66px; }
+}
+@media (max-width: 380px) {
+  .market-store-page:is(:lang(de),:lang(es)) .story-panel .market-card:has(.market-card-buy) { --story-description-row: 76px; }
+}
+
+@media (min-width: 601px) and (max-width: 809px) {
+  .market-store-page:is(:lang(es),:lang(ar)) .story-panel .market-card:has(.market-card-buy) { --story-description-row: 60px; }
+}
+@media (min-width: 381px) and (max-width: 600px) {
+  .market-store-page:lang(es) .story-panel .market-card:has(.market-card-buy) { --story-description-row: 56px; }
+}

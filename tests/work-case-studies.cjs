@@ -24,12 +24,27 @@ test('all case study assets have optimized 480px and 960px 4:5 WebP versions',as
     assert(b.length < (suffix?90000:200000),p.id+' '+v+' '+suffix+' exceeds optimization budget');
   }
 });
-test('work index links all six cases and uses optimized case-specific images without avatars',async()=>{
+test('work index uses separate typography covers, original middle art, and restored character groups',async()=>{
   const {projects}=await import('../work/projects.mjs');
   const js=read('concept-02/work-folders.js'); const rendered=vm.runInNewContext(js+'\nWorkFolders.render()',{window:{PortfolioRegional:{code:'en-US',t:a=>a}},document:{documentElement:{lang:'en'}},Intl});
   assert.equal((rendered.match(/data-case-study/g)||[]).length,6);
   assert.equal((rendered.match(/src="work-assets\/cases\//g)||[]).length,18);
-  assert.doesNotMatch(rendered,/avatar-stack|work-assets\/artwork/);
+  assert.equal((rendered.match(/class="avatar-stack"/g)||[]).length,6);
+  assert.equal((rendered.match(/src="work-assets\/avatars\/avatar-\d+-ui.png"/g)||[]).length,10);
+  assert.equal((rendered.match(/src="work-assets\/cases\/typography\//g)||[]).length,12);
+  assert.doesNotMatch(rendered,/work-assets\/artwork/);
+  const groups={ys:[3,6],automation:[4,5,7],ai:[1],web:[2,8],strategy:[9],integrations:[10]};
+  for(const [id,avatars] of Object.entries(groups)){
+    const card=rendered.match(new RegExp('data-folder="'+id+'"[^]*?</a>'))[0];
+    assert(card.includes('work-assets/cases/'+id+'-hero.webp'));
+    for(const side of ['left','right']){
+      const file='concept-02/work-assets/cases/typography/'+id+'-'+side+'.webp';
+      const b=fs.readFileSync(path.join(root,file));
+      assert.equal(b.toString('ascii',0,4),'RIFF');assert.equal(b.toString('ascii',8,12),'WEBP');assert(b.length<30000);
+      assert(card.includes(file.replace('concept-02/','')));
+    }
+    assert.deepEqual([...card.matchAll(/avatar-(\d+)-ui\.png/g)].map(x=>Number(x[1])),avatars);
+  }
   for(const p of projects){assert(rendered.includes(p.en.title));assert(rendered.includes('/work/'+p.slug+'/'));assert(rendered.includes('data-folder="'+p.id+'"'))}
 });
 test('each detail includes three honest visual views, capabilities, evidence and a clear contact CTA',async()=>{
@@ -50,4 +65,5 @@ test('Work folder art preserves its native ratio and never crops the safe typogr
  assert(paper && /height:\s*auto/.test(paper[1]) && /aspect-ratio:\s*4\/5/.test(paper[1]));
  assert(art && /object-fit:\s*contain/.test(art[1]));
  assert.doesNotMatch(art[1],/object-fit:\s*cover/);
+ assert.match(css,/\.case-tag \{ top:18px;bottom:auto; \}/);
 });
