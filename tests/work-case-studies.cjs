@@ -65,5 +65,17 @@ test('Work folder art preserves its native ratio and never crops the safe typogr
  assert(paper && /height:\s*auto/.test(paper[1]) && /aspect-ratio:\s*4\/5/.test(paper[1]));
  assert(art && /object-fit:\s*contain/.test(art[1]));
  assert.doesNotMatch(art[1],/object-fit:\s*cover/);
- assert.match(css,/\.case-tag \{ top:18px;bottom:auto; \}/);
+ assert.match(css,/\.case-tag \{\s*top:25px;bottom:auto;padding:0;border:0;border-radius:0;background:none;box-shadow:none;/);
+});
+
+test('Work top category is field-free, readable, and shares avatar logical inset in both themes',()=>{
+ const css=read('concept-02/work-folders.css');
+ assert.match(css,/\.case-tag \{\s*top:25px;bottom:auto;padding:0;border:0;border-radius:0;background:none;box-shadow:none;\s*font-size:12px;line-height:1\.25;/);
+ assert.match(css,/body\.dark \.work-collection \.folder-item\[data-case-study\] \.case-tag \{ background:none; \}/);
+ assert.match(css,/\.case-tag \{ top:15px;bottom:auto;font-size:10px;gap:5px; \}/);
+ assert.match(css,/\.avatar-stack \{ left:auto;inset-inline-start:25px;bottom:22px; \}/);
+ assert.match(css,/\.avatar-stack \{ left:auto;inset-inline-start:12px;bottom:14px; \}/);
+ assert.match(css,/\.folder-front>\.folder-symbol \{ left:auto;right:auto;inset-inline-end:25px; \}/);
+ assert.match(css,/\.folder-front>\.folder-symbol \{ inset-inline-end:15px; \}/);
+ assert.match(css,/\.folder-front>\.folder-symbol \{ inset-inline-end:12px; \}/);
 });

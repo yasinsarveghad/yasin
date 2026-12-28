@@ -417,11 +417,23 @@ body.dark .work-collection .folder-item[data-case-study] .case-tag{background:#2
 
 /* Approved Work typography: pure white outer posters; restored original avatar stack. */
 .work-collection .folder-item[data-case-study] :is(.paper-a,.paper-c) { background:#fff!important; }
-.work-collection .folder-item[data-case-study] .case-tag { top:18px;bottom:auto; }
+/* Category text sits directly on the existing frosted folder surface, rather than in a second pill. */
+.work-collection .folder-item[data-case-study] .case-tag {
+  top:25px;bottom:auto;padding:0;border:0;border-radius:0;background:none;box-shadow:none;
+  font-size:12px;line-height:1.25;font-weight:600;letter-spacing:.045em;white-space:nowrap;
+}
+body.dark .work-collection .folder-item[data-case-study] .case-tag { background:none; }
 .work-collection .folder-item[data-case-study] .avatar-stack { left:auto;inset-inline-start:25px;bottom:22px; }
+/* Preserve the English icon offset, while mirroring it to the opposite side of the avatars in RTL. */
+.work-collection .folder-item[data-case-study] .folder-front>.folder-symbol { left:auto;right:auto;inset-inline-end:25px; }
 .work-collection:dir(rtl) .folder-item[data-case-study] .avatar+.avatar { margin-left:0;margin-inline-start:-10px; }
 @media(max-width:599px){
- .work-collection .folder-item[data-case-study] .case-tag { top:10px;bottom:auto; }
+ .work-collection .folder-item[data-case-study] .case-tag { top:15px;bottom:auto;font-size:10px;gap:5px; }
  .work-collection .folder-item[data-case-study] .avatar-stack { left:auto;inset-inline-start:12px;bottom:14px; }
+ .work-collection .folder-item[data-case-study] .folder-front>.folder-symbol { inset-inline-end:15px; }
  .work-collection:dir(rtl) .folder-item[data-case-study] .avatar+.avatar { margin-inline-start:-8px; }
+}
+
+@media(max-width:370px){
+ .work-collection .folder-item[data-case-study] .folder-front>.folder-symbol { inset-inline-end:12px; }
 }

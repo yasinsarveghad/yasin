@@ -1314,3 +1314,51 @@ html[dir=rtl] .market-store-page :is(.story-view,.story-back,.story-more button)
 @media (min-width: 381px) and (max-width: 600px) {
   .market-store-page:lang(es) .story-panel .market-card:has(.market-card-buy) { --story-description-row: 56px; }
 }
+
+/* V48: keep the approved product card language and motion, but give the
+   workflow artwork breathing room around both its tag and information footer.
+   The original WebP, white photo surface and footer mask remain untouched. */
+.market-store-page .story-panel .market-card[data-offering-card=automation] .market-photo img {
+  transform: translateY(-5%) scale(.92);
+  transform-origin: center;
+}
+
+/* A phone footer grows to fit its localized text instead of leaving tall
+   fixed-height rows. Both controls keep the same width and 44px touch target;
+   Buy retains its original center/hover interpolation. Desktop stays as V47. */
+@media (max-width: 600px) {
+  .market-store-page .story-panel .market-card:has(.market-card-buy) {
+    --card-inset: clamp(12px,3.5vw,16px);
+    --card-price-width: clamp(112px,29.5vw,124px);
+    --card-price-height: 44px;
+    --card-buy-height: 44px;
+    --story-column-gap: clamp(9px,2.6vw,12px);
+    --story-footer-gap: 7px;
+  }
+  .market-store-page .story-panel .market-card:has(.market-card-buy) .market-card-body {
+    grid-template-rows: minmax(44px,max-content) minmax(44px,max-content);
+    padding-block-start: 12px;
+    align-items: center;
+  }
+  .market-store-page .story-panel .market-card:has(.market-card-buy) .market-card-top h2 {
+    font-size: clamp(16px,4.5vw,19px);
+    line-height: 1.18;
+  }
+  .market-store-page .story-panel .market-card:has(.market-card-buy) .market-price {
+    font-size: 13px;
+    padding-inline: 7px;
+  }
+  .market-store-page .story-panel .market-card:has(.market-card-buy) .market-card-body p {
+    font-size: clamp(12px,3.35vw,14px);
+    line-height: 1.36;
+    margin: 0;
+  }
+  .market-store-page .story-panel .market-card:has(.market-card-buy) a.market-card-buy {
+    bottom: calc(var(--card-inset) + (50% - var(--card-inset))*var(--card-hover,0));
+  }
+}
+@media (max-width: 380px) {
+  .market-store-page .story-panel .market-card[data-offering-card=automation] .market-photo img {
+    transform: translateY(-5.5%) scale(.90);
+  }
+}
