@@ -217,6 +217,10 @@ test('approved Journal pilot artwork fills missing covers without replacing auth
  assert.match(html,/Three YS clouds collaborating at a controlled automation pilot station/);
  assert.match(html,/interactive-demo-960\.webp 960w/);
  assert.match(html,/class="journal-cover" data-ys-cover/);
+ assert.match(html,/class="journal-card" data-cms-slug="ai-workflow-interactive-studio-demo"/);
+ assert.match(html,/class="journal-tags"><span data-cms-category-label>Workflow automation<\/span><small>1 min read<\/small>/);
+ assert.match(html,/class="journal-byline"><div><img src="\/sidefolio\/dist\/assets\/yasin-sarveghad.webp" alt="" width="38" height="38" loading="lazy"><span><small>Written by<\/small>Yasin Sarveghad<\/span><\/div><span aria-hidden="true">↗<\/span>/);
+
  assert.equal(record.cover,'');
  const custom=journalShell(template,{...record,cover:live.cover,coverAlt:'Authored cover'},page,[]);
  assert.match(custom,/Authored cover/);assert.doesNotMatch(custom,/pilot-without-disruption\.webp/);

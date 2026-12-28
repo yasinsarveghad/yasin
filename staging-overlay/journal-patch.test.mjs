@@ -27,7 +27,7 @@ test('Journal gallery keeps a readable no-script fallback and loads the reader w
  const html=await response.text();
  assert.match(html,/cms-editorial-gallery/);
  assert.match(html,/alt="A &lt; B"/);
- assert.match(html,/article-interactions\.js\?v=3/);
+ assert.match(html,/article-interactions\.js\?v=4/);
  assert.match(html,/object-fit:contain/);
 });
 
@@ -47,3 +47,11 @@ test('reader only sends consented fixed events and never repeats a depth milesto
  scope.navigator.globalPrivacyControl=false;scope.location=new URL('https://admin.helloyasin.com/journal/example/');edit();
  assert.equal(hits.length,3);
 });
+
+test('collection overlay adds only validated reading times while preserving baseline articles and unrelated data',async()=>{
+ const baseline={items:[{kind:'articles',slug:'one',data:{title:'Title'}},{kind:'services',slug:'websites',data:{price:1500}}]};
+ const legacy={async fetch(){return Response.json(baseline)}};
+ const candidate={async fetch(){return Response.json({items:[{kind:'articles',slug:'one',data:{title:'Replacement',body:'private body',readMinutes:{en:4,fa:5,bad:7}}},{kind:'services',slug:'websites',data:{price:999}}]})}};
+ const result=await (await journalPatch(legacy,candidate).fetch(new Request('https://helloyasin.com/cms/content'),env,{})).json();
+ assert.deepEqual(result,{items:[{kind:'articles',slug:'one',data:{title:'Title',readMinutes:{en:4,fa:5}}},{kind:'services',slug:'websites',data:{price:1500}}]});
+ });

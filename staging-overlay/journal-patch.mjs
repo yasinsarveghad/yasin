@@ -66,6 +66,31 @@ export function journalPatch(original, publication) {
   const url=new URL(request.url);
   if(url.pathname==='/cms/article-interactions.js' && request.method==='GET')
    return new Response('('+mountArticleCharts.toString()+')(document,'+plotSVG.toString()+');('+reader.toString()+')(document,'+journalGallery.toString()+');',{headers:{'content-type':'text/javascript; charset=utf-8','cache-control':'public, max-age=300','x-content-type-options':'nosniff'}});
+  // Preserve the deployed public collection response and augment only derived reading times.
+  if(publication && url.pathname==='/cms/content' && request.method==='GET'){
+   const baseline=await original.fetch(request,env,ctx);
+   if(!baseline.ok||!baseline.headers.get('content-type')?.includes('application/json'))return baseline;
+   try{
+    const payload=await baseline.clone().json();
+    if(!Array.isArray(payload.items)||!payload.items.some(x=>x.kind==='articles'&&x.data))return baseline;
+    const updated=await publication.fetch(request,env,ctx);
+    if(!updated.ok)return baseline;
+    const data=await updated.json();
+    const byArticle=new Map((data.items||[]).filter(x=>x.kind==='articles').map(x=>[x.slug,x.data?.readMinutes]));
+    let changed=false;
+    for(const row of payload.items){
+     if(row.kind!=='articles'||!row.data)continue;
+     const raw=byArticle.get(row.slug);
+     if(!raw||typeof raw!=='object')continue;
+     const minutes=Object.fromEntries(Object.entries(raw).filter(([lang,num])=>['en','fa','es','de','ar','zh-cn','zh-tw'].includes(lang)&&Number.isSafeInteger(num)&&num>0&&num<=1440));
+     if(!Object.keys(minutes).length)continue;
+     row.data.readMinutes=minutes;changed=true;
+    }
+    if(!changed)return baseline;
+    const headers=new Headers(baseline.headers);for(const key of ['content-length','content-encoding','etag','last-modified'])headers.delete(key);
+    return new Response(JSON.stringify(payload),{status:baseline.status,statusText:baseline.statusText,headers});
+   }catch{return baseline;}
+  }
   if(publication && url.pathname==='/cms/content' && request.method==='PUT' && await articlePublication(request))
    return publication.fetch(request,env,ctx);
   const page=matchEditorialPath(url.pathname);

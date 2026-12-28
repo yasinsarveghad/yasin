@@ -189,6 +189,22 @@ test('editorial records publish by kind, validate dates and links, and project o
   assert.equal((await (await request('/cms/content')).json()).items.length, 2);
 });
 
+test('Journal cards receive exact localized minutes, including already published rows, without exposing article bodies', async t => {
+  const {request,sqlite}=await setup();t.after(()=>sqlite.close());
+  const data={title:'Read-time fixture',summary:'Public description',body:'private words '.repeat(230),
+    localizations:{fa:{title:'عنوان',summary:'توضیح',body:'کلمه '.repeat(205)}}};
+  const item={kind:'articles',slug:'read-time-fixture',revision:1,operation:'publish',data};
+  assert.equal((await request('/cms/content',put(JSON.stringify(item)))).status,200);
+  let card=(await (await request('/cms/content')).json()).items[0].data;
+  assert.equal(card.readMinutes.en,3); assert.equal(card.readMinutes.fa,2);
+  assert.equal(Object.keys(card.readMinutes).length,7);
+  assert.equal('body' in card,false); assert.equal('body' in card.localizations.fa,false);
+  sqlite.prepare("UPDATE cms_editorial_published SET data=json_remove(data,'$.readMinutes') WHERE slug=?").run(item.slug);
+  card=(await (await request('/cms/content')).json()).items[0].data;
+  assert.equal(card.readMinutes.en,3);assert.equal(card.readMinutes.fa,2);
+  assert.equal('body' in card,false);assert.equal('body' in card.localizations.fa,false);
+});
+
 test('editorial publishing accepts full multilingual text while keeping JSON upload limits', async t => {
   const {request,sqlite} = await setup();
   t.after(() => sqlite.close());

@@ -28,6 +28,74 @@ export function editorialImage(value) {
   }
 }
 
+// CMS-published Journal entries share the exact public Journal card metadata.
+const journalTopicAliases = new Map([
+  ['ai-systems','ai-systems'], ['ai-assistants-&-systems','ai-systems'], ['ai-assistants-and-systems','ai-systems'],
+  ['ai-assistants','ai-systems'], ['automation','automation'], ['workflow-automation','automation'],
+  ['ai-&-automation','automation'], ['ai-and-automation','automation'], ['ai-automation','automation'],
+  ['workflow-design','automation'], ['interface-design','interface-design'], ['ui/ux-design','interface-design'], ['ui-ux-design','interface-design'],
+]);
+const pilotMetadata = {
+  'ai-workflow-automation-pilot': {topic:'automation', minutes:4},
+  'ai-workflow-interactive-studio-demo': {topic:'automation', minutes:1},
+};
+const journalCardLabels = {
+  en:['Written by','min read','AI assistants & systems','Workflow automation','UI/UX design','Journal','Yasin Sarveghad'],
+  fa:['نویسنده','دقیقه مطالعه','ساخت دستیار و سیستم هوش مصنوعی','اتوماسیون گردش‌کار','طراحی رابط و تجربهٔ کاربری','مجله','یاسین سروقد'],
+  es:['Por','min de lectura','Asistentes y sistemas de inteligencia artificial','Automatización de flujos de trabajo','Diseño de interfaz y experiencia de usuario','Revista','Yasin Sarveghad'],
+  de:['Verfasst von','Min. Lesezeit','KI-Assistenten und KI-Systeme','Workflow-Automatisierung','UI/UX-Design','Journal','Yasin Sarveghad'],
+  ar:['كتبها','دقيقة قراءة','تطوير المساعدات الذكية وأنظمة الذكاء الاصطناعي','أتمتة سير العمل','تصميم واجهة وتجربة المستخدم','المجلة','ياسين سروقد'],
+  'zh-cn':['作者','分钟阅读','AI 助手与系统开发','工作流自动化','UI/UX 设计','专栏','Yasin Sarveghad'],
+  'zh-tw':['作者','分鐘閱讀','AI 助理與系統開發','工作流程自動化','UI/UX 設計','專欄','Yasin Sarveghad'],
+};
+function journalTopic(record, original='') {
+  const category = topicKey(record?.category);
+  if (category) return journalTopicAliases.get(category) ?? category;
+  return pilotMetadata[record?.slug]?.topic ||
+    (record?.tags ?? []).map(tag=>journalTopicAliases.get(topicKey(tag))).find(Boolean) || original || '';
+}
+function journalMetadata(card, record, topicLabels) {
+  const code=language();
+  const labels=journalCardLabels[code] ?? journalCardLabels.en;
+  const topic=journalTopic(record,card.dataset.cmsCategory);
+  card.dataset.cmsCategory=topic;
+  const index=['ai-systems','automation','interface-design'].indexOf(topic);
+  const label=topicLabels.get(topic) || (index>=0 ? labels[2+index] : record.category?.trim() || labels[5]);
+  const tags=card.querySelector('.journal-tags');
+  let tag=tags.querySelector('[data-cms-category-label]');
+  if (!tag) {tag=element('span');tag.dataset.cmsCategoryLabel='';tags.prepend(tag);}
+  copyText(tag,label);
+  // New worker payload supplies exact per-language read minutes. The two
+  // existing articles have verified historical values until it is deployed.
+  const value=record.readMinutes?.[code] ?? record.readMinutes?.en ?? pilotMetadata[record.slug]?.minutes;
+  if (Number.isSafeInteger(value)&&value>0) {
+    let time=tags.querySelector('small');
+    if (!time) {time=element('small');tags.append(time);}
+    const number=new Intl.NumberFormat(window.PortfolioRegional?.code ?? code).format(value);
+    const reading=code==='ar' ? (value===1 ? 'قراءة دقيقة واحدة' : 'قراءة '+number+' دقائق') :
+      code==='zh-cn' ? '阅读约 '+number+' 分钟' : code==='zh-tw' ? '閱讀約 '+number+' 分鐘' : number+' '+labels[1];
+    copyText(time,reading);
+  }
+  const author=record.localizations?.[code]?.byline || (record.byline && record.byline!=='Yasin Sarveghad' ? record.byline : labels[6]);
+  let byline=card.querySelector('.journal-byline');
+  if (!byline) {
+    byline=element('div','journal-byline');
+    const identity=element('div');
+    const avatar=element('img');avatar.src='/sidefolio/dist/assets/yasin-sarveghad.webp';avatar.alt='';
+    avatar.width=38;avatar.height=38;avatar.loading='lazy';
+    const name=element('span');const caption=element('small');name.append(caption,document.createTextNode(''));
+    identity.append(avatar,name);
+    const arrow=element('span');arrow.setAttribute('aria-hidden','true');arrow.textContent='↗';
+    byline.append(identity,arrow);
+    card.querySelector('.journal-card-copy').append(byline);
+  }
+  const name=byline.querySelector('div > span');
+  copyText(name.querySelector('small'),labels[0]);
+  const authorText=[...name.childNodes].find(node=>node.nodeType===3) ?? name.appendChild(document.createTextNode(''));
+  if (authorText.nodeValue!==author) authorText.nodeValue=author;
+  name.setAttribute('translate','no');
+}
+
 function copyText(node, value) {
   if (!node || !value) return;
   node.setAttribute('translate', 'no');
@@ -94,7 +162,8 @@ function updateLibraryCard(card, record, topicLabels, section) {
   const heading = card.querySelector('h2, h3');
   copyText(heading, title);
   copyText(card.querySelector('.journal-card-copy > p'), summary);
-  if (category) {
+  if (section === 'journal') journalMetadata(card,record,topicLabels);
+  else if (category) {
     const label = topicLabels.get(topicKey(category)) ?? (created || language() === 'en' ? category : '');
     const tags = card.querySelector('.journal-tags');
     let categoryTag = tags.querySelector('[data-cms-category-label]');
@@ -124,6 +193,7 @@ function createLibraryCard(section, record) {
   const card = element('article', 'journal-card');
   card.dataset.cmsSlug = record.slug;
   card.dataset.cmsAdded = '';
+  if(section==='journal') card.dataset.cmsCategory=journalTopic(record);
   const link = element('a');
   link.href = cardHref(section, record.slug);
   const copy = element('div', 'journal-card-copy');
@@ -144,7 +214,7 @@ function updateLibrary(library, entries, section) {
   const shown = new Set();
   for (const card of library.querySelectorAll('[data-cms-slug]')) {
     const record = bySlug.get(card.dataset.cmsSlug);
-    const category = topicKey(record?.category) || card.dataset.cmsCategory;
+    const category = section==='journal' ? journalTopic(record,card.dataset.cmsCategory) : topicKey(record?.category) || card.dataset.cmsCategory;
     card.hidden = record?.enabled === false || Boolean(topic && topic !== category);
     if (!card.hidden) updateLibraryCard(card, record, labels, section);
     shown.add(card.dataset.cmsSlug);
@@ -152,7 +222,8 @@ function updateLibrary(library, entries, section) {
 
   const grid = library.querySelector('[data-cms-grid]');
   for (const entry of entries) {
-    if (entry.enabled === false || shown.has(entry.slug) || !entry.title || (topic && topic !== topicKey(entry.category))) continue;
+    const category = section==='journal' ? journalTopic(entry) : topicKey(entry.category);
+    if (entry.enabled === false || shown.has(entry.slug) || !entry.title || (topic && topic !== category)) continue;
     const card = createLibraryCard(section, entry);
     updateLibraryCard(card, entry, labels, section);
     grid.append(card);

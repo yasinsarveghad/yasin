@@ -1,7 +1,7 @@
 import {validatePlanPrices} from './service-prices.mjs';
 import {cleanArticleBlocks} from './article-blocks.mjs';
 import {siteSettingsRoute} from './site-settings.mjs';
-import {editorialResponse} from './editorial.mjs';
+import {editorialResponse, journalReadMinutesByLanguage} from './editorial.mjs';
 import {growthRoute} from './growth.mjs';
 import {operationsRoute} from './operations.mjs';
 import {checkTelegramPairing, deliverTelegram} from './telegram.mjs';
@@ -231,16 +231,25 @@ function cleanData(input, kind) {
     }
     if (Object.keys(translation).length) data.localizations[locale] = translation;
   }
+  if (kind === 'articles') data.readMinutes = journalReadMinutesByLanguage(data);
   return data;
 }
 
 async function contentRoute(request, env) {
   if (request.method === 'GET') {
     // Collection cards and search need summaries only. Keep full editorial bodies on their own pages.
-    const {results} = await env.DB.prepare(`SELECT kind, slug, data, revision FROM cms_published WHERE data IS NOT NULL
-      UNION ALL SELECT kind, slug, json_remove(data, ${editorialBodyPaths}) AS data, revision FROM cms_editorial_published WHERE data IS NOT NULL ORDER BY kind, slug`).all();
+    // Retrieve full data only for old article rows that predate computed metadata.
+    // The full body is never assigned to the public payload.
+    const {results} = await env.DB.prepare(`SELECT kind, slug, data, revision, NULL AS legacy_article FROM cms_published WHERE data IS NOT NULL
+      UNION ALL SELECT kind, slug, json_remove(data, ${editorialBodyPaths}) AS data, revision,
+      CASE WHEN kind = 'articles' AND json_type(data, '$.readMinutes') IS NULL THEN data ELSE NULL END AS legacy_article
+      FROM cms_editorial_published WHERE data IS NOT NULL ORDER BY kind, slug`).all();
     const siteOrigin = getSiteOrigin(env.SITE_ORIGIN);
-    const items = results.map(row => ({kind:row.kind, slug:row.slug, data:portableContentURLs(JSON.parse(row.data), siteOrigin), revision:row.revision}));
+    const items = results.map(row => {
+      const data=JSON.parse(row.data);
+      if (row.legacy_article) data.readMinutes = journalReadMinutesByLanguage(JSON.parse(row.legacy_article));
+      return {kind:row.kind, slug:row.slug, data:portableContentURLs(data, siteOrigin), revision:row.revision};
+    });
     return json({items}, 200, 'public, max-age=30');
   }
   if (request.method !== 'PUT') return json({error:'Method not allowed.'}, 405, noStore, {allow:'GET, PUT'});
