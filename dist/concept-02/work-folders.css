@@ -414,3 +414,14 @@ body.dark .work-collection .folder-item[data-case-study] .case-tag{background:#2
  .work-collection .folder-item[data-case-study] .case-tag:before{width:5px;height:5px}
  .work-collection .folder-item[data-case-study] .folder-caption strong{font-size:14px;letter-spacing:-.015em}
 }
+
+/* Approved Work typography: pure white outer posters; restored original avatar stack. */
+.work-collection .folder-item[data-case-study] :is(.paper-a,.paper-c) { background:#fff!important; }
+.work-collection .folder-item[data-case-study] .case-tag { top:18px;bottom:auto; }
+.work-collection .folder-item[data-case-study] .avatar-stack { left:auto;inset-inline-start:25px;bottom:22px; }
+.work-collection:dir(rtl) .folder-item[data-case-study] .avatar+.avatar { margin-left:0;margin-inline-start:-10px; }
+@media(max-width:599px){
+ .work-collection .folder-item[data-case-study] .case-tag { top:10px;bottom:auto; }
+ .work-collection .folder-item[data-case-study] .avatar-stack { left:auto;inset-inline-start:12px;bottom:14px; }
+ .work-collection:dir(rtl) .folder-item[data-case-study] .avatar+.avatar { margin-inline-start:-8px; }
+}
