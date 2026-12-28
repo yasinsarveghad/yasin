@@ -34,9 +34,9 @@
 .te-person-left {
   width: min(50vw, calc(112cqh - 52px));
   left: -14%;
-  top: calc(100% + 8px - min(44.304vw, calc(100cqh - 46px)));
+  top: calc(100% + 20px - min(44.304vw, calc(100cqh - 46px)));
 }
-.te-person-right { width: min(52vw, calc(117.4cqh - 54px)); right: -4%; bottom: -24px; }
+.te-person-right { width: min(52vw, calc(117.4cqh - 54px)); right: -6.5%; bottom: calc(-1 * clamp(52px, 4vw, 76px)); }
 .te-copy {
   position: absolute;
   z-index: 3;
@@ -124,6 +124,7 @@
 .te-preview:focus-visible, .te-playback:focus-visible { outline: 2px solid #51566b; outline-offset: 4px; }
 .te-playback {
   position: absolute;
+  z-index: 1;
   right: 12px;
   bottom: 3px;
   display: grid;

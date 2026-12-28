@@ -28,12 +28,14 @@
   const persian = () => (window.PortfolioHome && (window.PortfolioLanguage?.current ?? document.documentElement.lang) === 'fa');
   const regional = window.PortfolioRegional;
   const t = (english, farsi) => regional?.t?.(english, farsi) ?? (persian() ? farsi : english);
+  const playbackRequested = () => playing || (playSelectedScene && videos.some(({scene}) => scene === active));
   function labelPlayback() {
-    playback.setAttribute('aria-pressed', String(playing));
-    playback.setAttribute('aria-label', playing
+    const requested = playbackRequested();
+    playback.setAttribute('aria-pressed', String(requested));
+    playback.setAttribute('aria-label', requested
       ? t('Pause hero previews', 'توقف پیش‌نمایش‌ها')
       : t('Play hero previews', 'پخش پیش‌نمایش‌ها'));
-    playback.querySelector('path').setAttribute('d', playing ? 'M7 5v10M13 5v10' : 'M7 4l8 6-8 6Z');
+    playback.querySelector('path').setAttribute('d', requested ? 'M7 5v10M13 5v10' : 'M7 4l8 6-8 6Z');
   }
   function setIdentity() {
     name.textContent = t('Yasin', 'یاسین');
@@ -86,7 +88,7 @@
     sync();
   }));
   playback.addEventListener('click', () => {
-    playing = !playing;
+    playing = !playbackRequested();
     playSelectedScene = false;
     previewsReady = true;
     sync();

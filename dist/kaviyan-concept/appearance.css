@@ -17,7 +17,7 @@ html[data-theme=dark] #main :is(input,textarea){background:#25252c!important;col
 html[data-theme=dark] #main section[data-framer-name=CTA] :is(h2,p){color:#252528!important;--framer-text-color:#252528!important;--locale-color:#252528!important}html[data-theme=dark] #main section[data-framer-name=CTA] [data-fa-overlay]:after{color:#252528!important}
 @media(max-width:599px){.appearance-toggle{right:14px;top:62px;width:36px;height:36px}}
 html[data-theme=dark] .te-stage,html[data-theme=dark] .te-portrait-thumbnail{background:#25252d!important}
-html[data-theme=dark] .te-tray:before{box-shadow:20px 20px 0 #111114!important}html[data-theme=dark] .te-tray:after{box-shadow:-20px 20px 0 #111114!important}
+html[data-theme=dark] .te-tray:before{box-shadow:15px 15px 0 15px #111114!important}html[data-theme=dark] .te-tray:after{box-shadow:-15px 15px 0 15px #111114!important}
 html[data-theme=dark] .te-playback{background:#303039;color:#e5e5ea}
 html[data-theme=dark] .concept-faq-question{color:#f5f5f7!important}html[data-theme=dark] .concept-faq-item{border-color:#ffffff20!important}
 html[data-theme=dark] #main :is([data-framer-name="Headline Chip"],[data-framer-name="Icon Box"],[data-framer-name="Tail"]) svg{color:#b6b6c1!important;--21h8s6:#b6b6c1!important}
