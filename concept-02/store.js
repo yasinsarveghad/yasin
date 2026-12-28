@@ -298,8 +298,7 @@ function action(label,attrs='',secondary=false){return `<button class="ys-action
 function card(p, i = 0, hidden = false) {
   const href = productLink(p);
   const family = productFamily(p);
-  const categoryLabel = p.categoryLabel || filterLabel(p.category);
-  const nicheLabel = p.external || p.offering ? referenceText(p.niche) : categoryLabel;
+  const status = storyStatus(p);
   const preview = '<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 25 25 7M11 7h14v14"/></svg>';
   return `<article class="market-card ys-reveal" data-store-product="${p.id}"${p.inquiry ? ' data-store-inquiry' : ''}${p.external?' data-reference-card':''}${p.offering?` data-offering-card="${esc(p.category)}"`:''} data-product-family="${esc(family)}"${hidden ? ' hidden' : ''} style="--reveal-delay:${i % 4 * 50}ms">
     <a href="${esc(href)}" class="market-card-link" aria-label="${esc(t('View {product}', 'مشاهدهٔ {product}').replace('{product}', p.name))}">
@@ -307,10 +306,10 @@ function card(p, i = 0, hidden = false) {
         ${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.alt || '')}" width="800" height="1200" loading="lazy" decoding="async">` : p.external ? `<div class="market-reference-placeholder" style="display:grid;place-items:center;height:100%;padding:24px;background:#fff;color:#70757d;text-align:center"><span>${esc(referenceLabel('previewUnavailable'))}</span></div>` : ''}
         ${standalone ? '' : `<span class="market-photo-hint" aria-hidden="true">${preview}</span>`}
       </div>
-      ${standalone ? `<span class="market-card-category"><span class="market-family-tag">${esc(catalogLabel(family+'Tag'))}</span><span class="market-niche-tag">${esc(nicheLabel)}</span></span>` : ''}
+      ${standalone ? `<span class="market-card-category story-card-tags"><span class="market-family-tag story-tag story-family-${family} market-glass-surface">${storyIcon(family)}${esc(catalogLabel(family+'Tag'))}</span>${status?`<span class="story-tag story-${status} market-glass-surface">${storyIcon(status)}${esc(storyWord(status))}</span>`:''}</span>` : ''}
       <div class="market-card-body">
         <div class="market-card-top"><h2><span class="market-title-motion"><bdi>${esc(p.name)}</bdi></span></h2><span class="market-price market-card-glass"><bdi>${esc(price(p))}</bdi></span></div>
-        <p>${p.offering ? esc(referenceText(p.niche)) : p.external ? esc(referenceLabel('reference')+' · '+referenceText(p.niche)) : esc(productSummary(p))}</p>
+        <p>${p.offering ? esc(referenceText(p.niche)) : p.external ? esc(referenceLabel('reference')+' · '+(p.categoryLabel||referenceText(p.niche))) : esc(standalone&&p.categoryLabel?p.categoryLabel+(productSummary(p)?' · '+productSummary(p):''):productSummary(p))}</p>
       </div>
     </a>
     ${standalone ? (p.inquiry
@@ -705,6 +704,307 @@ const projectCategories = [
 ];
 const cloudImage = key => `<img src="${root}store-assets/category-cloud-${key}.webp" alt="" width="600" height="440" loading="lazy" decoding="async">`;
 
+// The catalog's editorial shelves and focused category views share the same product records.
+// Facets are derived from existing records, not guessed integrations, prices or sales counts.
+const storyWords = {
+  view:['View all products','مشاهدهٔ همه محصولات','Ver todos los productos','Alle Produkte ansehen','عرض جميع المنتجات','查看全部产品','查看全部產品'],
+  explore:['Explore {count} products','مشاهدهٔ {count} محصول','Explora {count} productos','{count} Produkte entdecken','استكشف {count} منتجًا','探索 {count} 件产品','探索 {count} 件產品'],
+  viewCount:['{visible} of {count} products','{visible} از {count} محصول','{visible} de {count} productos','{visible} von {count} Produkten','{visible} من {count} منتج','{visible} / {count} 件产品','{visible} / {count} 件產品'],
+  websiteSearch:['Search websites, SaaS, storefronts…','جست‌وجوی وب‌سایت، نرم‌افزار، فروشگاه…','Buscar sitios, SaaS, tiendas…','Websites, SaaS, Shops suchen…','ابحث عن المواقع والمتاجر…','搜索网站、SaaS、网店…','搜尋網站、SaaS、網店…'],
+  agentSearch:['Search agents, sales, support…','جست‌وجوی ایجنت، فروش، پشتیبانی…','Buscar agentes, ventas, soporte…','Agenten, Vertrieb, Support suchen…','ابحث عن وكلاء ومبيعات ودعم…','搜索智能体、销售、支持…','搜尋智慧代理、銷售、支援…'],
+  automationSearch:['Search workflows, CRM, email…','جست‌وجوی گردش‌کار، CRM، ایمیل…','Buscar flujos, CRM, correo…','Workflows, CRM, E-Mail suchen…','ابحث عن سير العمل والبريد…','搜索工作流、CRM、邮件…','搜尋工作流程、CRM、郵件…'],
+  platformSearch:['Search platforms, CRM, dashboards…','جست‌وجوی پلتفرم، CRM، داشبورد…','Buscar plataformas, CRM, paneles…','Plattformen, CRM, Dashboards suchen…','ابحث عن المنصات ولوحات المعلومات…','搜索平台、CRM、仪表板…','搜尋平台、CRM、儀表板…'],
+  sector:['Website sector','حوزه وب‌سایت','Sector del sitio web','Website-Branche','قطاع الموقع','网站行业','網站產業'],
+  layout:['Layout type','نوع چیدمان','Tipo de diseño','Layout-Typ','نوع التخطيط','页面布局','頁面版型'],
+  reference:['Reference platform','پلتفرم مرجع','Plataforma de referencia','Referenzplattform','المنصة المرجعية','参考平台','參考平台'],
+  usecase:['Use case','کاربرد','Caso de uso','Anwendungsfall','حالة الاستخدام','使用场景','使用情境'],
+  integration:['Integration','یکپارچه‌سازی','Integración','Anbindung','التكامل','集成','整合'],
+  process:['Business process','فرایند کسب‌وکار','Proceso de negocio','Geschäftsprozess','العملية التجارية','业务流程','業務流程'],
+  apps:['Connected apps','ابزارهای متصل','Aplicaciones conectadas','Verbundene Apps','التطبيقات المتصلة','连接应用','連接應用程式'],
+  producttype:['Product type','نوع محصول','Tipo de producto','Produkttyp','نوع المنتج','产品类型','產品類型'],
+  business:['Business function','بخش کسب‌وکار','Función empresarial','Unternehmensfunktion','الوظيفة التجارية','业务职能','業務職能'],
+  price:['Starting price','قیمت اولیه','Precio inicial','Startpreis','السعر المبدئي','起始价格','起始價格'],
+  all:['All','همه','Todos','Alle','الكل','全部','全部'],
+  clear:['Clear filters','حذف فیلترها','Borrar filtros','Filter löschen','مسح التصفيات','清除筛选','清除篩選'],
+  more:['Load more','نمایش محصولات بیشتر','Cargar más','Mehr laden','تحميل المزيد','加载更多','載入更多'],
+  empty:['No matching products','محصولی یافت نشد','No hay productos coincidentes','Keine passenden Produkte','لا توجد منتجات مطابقة','没有匹配产品','沒有符合的產品'],
+  tryAgain:['Try another search or clear the filters.','جست‌وجوی دیگری امتحان کنید یا فیلترها را حذف کنید.','Prueba otra búsqueda o borra los filtros.','Andere Suche versuchen oder Filter löschen.','جرّب بحثًا آخر أو امسح التصفيات.','尝试其他搜索或清除筛选。','嘗試其他搜尋或清除篩選。'],
+  kai:['Ask Kai','از کای بپرسید','Pregunta a Kai','Kai fragen','اسأل كاي','咨询 Kai','詢問 Kai'],
+  recommended:['Recommended','پیشنهاد شده','Recomendado','Empfohlen','موصى به','推荐','推薦'],
+  featured:['Featured','منتخب','Destacado','Ausgewählt','مميز','精选','精選'],
+  sort:['Sort by','مرتب‌سازی','Ordenar por','Sortieren nach','الترتيب حسب','排序','排序'],
+  low:['Price: low to high','قیمت: کم به زیاد','Precio: de menor a mayor','Preis: aufsteigend','السعر: من الأقل إلى الأعلى','价格：从低到高','價格：從低到高'],
+  high:['Price: high to low','قیمت: زیاد به کم','Precio: de mayor a menor','Preis: absteigend','السعر: من الأعلى إلى الأقل','价格：从高到低','價格：從高到低'],
+  az:['Name: A–Z','نام: الف تا ی','Nombre: A–Z','Name: A–Z','الاسم: أبجديًا','按名称','依名稱'],
+  under:['Under {price}','کمتر از {price}','Menos de {price}','Unter {price}','أقل من {price}','低于 {price}','低於 {price}'],
+  over:['Over {price}','بیشتر از {price}','Más de {price}','Über {price}','أكثر من {price}','高于 {price}','高於 {price}'],
+  quote:['By quote','براساس برآورد','A consultar','Auf Anfrage','حسب عرض السعر','按报价','依報價'],
+  multipage:['Multipage','چندصفحه‌ای','Varias páginas','Mehrseitig','متعدد الصفحات','多页面','多頁面'],
+  singlepage:['Single page','تک‌صفحه‌ای','Una página','Einseitig','صفحة واحدة','单页面','單頁面'],
+  service:['Services','خدمات','Servicios','Dienstleistungen','الخدمات','服务','服務'],
+  commerce:['E-commerce','فروشگاهی','Comercio electrónico','E-Commerce','التجارة الإلكترونية','电子商务','電子商務'],
+  saas:['SaaS','نرم‌افزار به‌عنوان خدمت','SaaS','SaaS','برمجيات كخدمة','SaaS','SaaS'],
+  crm:['CRM','CRM','CRM','CRM','CRM','CRM','CRM'],
+  helpdesk:['Help desk','مرکز پشتیبانی','Mesa de ayuda','Helpdesk','مكتب المساعدة','服务台','服務台'],
+  documents:['Documents','اسناد','Documentos','Dokumente','المستندات','文档','文件'],
+  calendars:['Calendars','تقویم‌ها','Calendarios','Kalender','التقويمات','日历','行事曆'],
+  content:['Content sources','منابع محتوا','Fuentes de contenido','Inhaltsquellen','مصادر المحتوى','内容源','內容來源'],
+  research:['Research sources','منابع تحقیق','Fuentes de investigación','Recherchequellen','مصادر البحث','研究资料源','研究來源'],
+  intake:['Intake channels','کانال‌های ورودی','Canales de entrada','Eingangskanäle','قنوات الإدخال','受理渠道','受理管道'],
+  inventory:['Inventory systems','سیستم‌های موجودی','Sistemas de inventario','Inventarsysteme','أنظمة المخزون','库存系统','庫存系統'],
+  data:['Data sources','منابع داده','Fuentes de datos','Datenquellen','مصادر البيانات','数据源','資料來源'],
+  email:['Email','ایمیل','Correo electrónico','E-Mail','البريد الإلكتروني','电子邮件','電子郵件'],
+  accounting:['Accounting','حسابداری','Contabilidad','Buchhaltung','المحاسبة','会计系统','會計系統'],
+  sales:['Sales','فروش','Ventas','Vertrieb','المبيعات','销售','銷售'],
+  operations:['Operations','عملیات','Operaciones','Betrieb','العمليات','运营','營運'],
+  analytics:['Analytics','تحلیل داده','Analítica','Analysen','التحليلات','数据分析','資料分析'],
+  client:['Client services','خدمات مشتریان','Servicios al cliente','Kundenservice','خدمات العملاء','客户服务','客戶服務'],
+  commerceFunction:['Commerce','تجارت','Comercio','Handel','التجارة','商业','商業'],
+};
+const storyLangs=['en','fa','es','de','ar','zh','zh-TW'];
+const storyWord=key=>storyWords[key]?.[Math.max(0,storyLangs.indexOf(referenceLanguage()))] ?? key;
+const storyIcons={
+  arrow:'<path d="M4 12h15m-6-6 6 6-6 6"/>',back:'<path d="m14 6-6 6 6 6M8 12h13"/>',chev:'<path d="m7 9 5 5 5-5"/>',
+  website:'<rect x="3" y="4" width="18" height="15" rx="3"/><path d="M3 8h18M6 6h.01M9 6h.01"/>',
+  agent:'<path d="M12 3v3m-3-3h6"/><rect x="4" y="7" width="16" height="13" rx="4"/><path d="M8 12h.01m8 0h.01M8 16h8"/>',
+  automation:'<rect x="3" y="3" width="6" height="6" rx="2"/><rect x="15" y="15" width="6" height="6" rx="2"/><path d="M9 6h4a4 4 0 0 1 4 4v5M15 12l2 3 2-3"/>',
+  platform:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M10 3v18m0-11h11"/>',
+  recommended:'<path d="m5 12 4 4L19 6"/>',featured:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z"/>',
+  search:'<circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 4 4"/>',category:filterIcons.category,layout:filterIcons.type,
+  tools:'<path d="M9 3v6m6-6v6M6 9h12v4a6 6 0 0 1-12 0ZM12 19v3"/>',
+  money:'<circle cx="12" cy="12" r="9"/><path d="M15 8h-4a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4H9m3-10v12"/>',
+  sort:'<path d="M8 4v16m-4-4 4 4 4-4M16 20V4m-4 4 4-4 4 4"/>',spark:'<path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z"/>'
+};
+const storyIcon=key=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+storyIcons[key]+'</svg>';
+// Existing editorial spotlight explicitly identifies these two products; no claim of sales, popularity or recency.
+const storyStatus=item=>item.id==='framer-carina'?'featured':item.id==='framer-nouva'?'recommended':'';
+// Integration categories come from the corresponding product's approved body and scope.
+const storyAgentIntegrations={
+  'agent-sales-qualification':['crm','intake'],'agent-customer-support':['helpdesk','documents'],
+  'agent-invoice-processing':['documents','accounting'],'agent-knowledge-assistant':['documents'],
+  'agent-scheduling-coordinator':['calendars'],'agent-content-studio':['content'],
+  'agent-research-assistant':['research'],'agent-client-onboarding':['intake','documents'],
+  'agent-inventory-assistant':['inventory'],'agent-reporting-insights':['data'],
+  'agent-inbox-assistant':['email'],'agent-localization-assistant':['content']
+};
+const storyPlatformFunctions={
+  'ys-platform-sales-crm':['sales'],'ys-platform-appointments':['operations','client'],'ys-platform-inventory':['operations'],
+  'ys-platform-analytics':['analytics'],'ys-platform-client-workspace':['client'],'ys-platform-support-desk':['client','operations'],
+  'ys-platform-local-menu':['commerceFunction'],'ys-platform-b2b-orders':['commerceFunction','sales']
+};
+const storyFieldMap={
+  website:[['sector','category'],['layout','layout'],['reference','website']],
+  agent:[['usecase','category'],['integration','tools'],['price','money']],
+  automation:[['process','category'],['apps','tools'],['price','money']],
+  platform:[['producttype','category'],['business','layout'],['price','money']],
+};
+const storyPrices={agent:[2500,4000],automation:[1500,2500],platform:[4000,6500]};
+const storyItems=key=>key==='website'?displayedCatalog:offeringCatalog().filter(item=>item.category===key);
+const storyId=key=>key==='website'?'market-catalog':projectCategories.find(x=>x.key===key).target;
+const storyGroupLabel=kind=>categorySettings.get(kind)||({SaaS:storyWord('saas'),Service:storyWord('service'),'E-Commerce':storyWord('commerce')}[kind]||filterLabel(kind));
+function storyFacetValues(item,key){
+  const family=productFamily(item);
+  const localNiche=item.niche&&referenceText(item.niche);
+  const niche=item.niche?.en||item.category||'';
+  if(key==='sector'){
+    const group=item.categoryId||item.category;
+    return [
+      ...(group?[['group:'+group,item.categoryLabel||storyGroupLabel(group)]]:[]),
+      ...(niche&&!item.categoryLabel?[['sector:'+niche,localNiche||niche]]:[])
+    ];
+  }
+  if(key==='layout')return item.type?[[item.type,item.type==='Multipage'?storyWord('multipage'):item.type==='Single page'?storyWord('singlepage'):filterLabel(item.type)]]:[];
+  if(key==='reference')return item.platform?[[item.platform,item.platform]]:[];
+  if(['usecase','process','producttype'].includes(key))return niche?[[niche,localNiche||niche]]:[];
+  if(key==='integration')return (storyAgentIntegrations[item.id]||[]).map(value=>[value,storyWord(value)]);
+  if(key==='apps')return (item.integrations||[]).map(value=>[value,value]);
+  if(key==='business')return (storyPlatformFunctions[item.id]||[]).map(value=>[value,storyWord(value)]);
+  if(key==='price'){
+    const [a,b]=storyPrices[family]||[];
+    if(!Number.isFinite(item.startingPrice)||!a)return [['quote',storyWord('quote')]];
+    return item.startingPrice<a?[['under',storyWord('under').replace('{price}',formatPrice(a))]]:item.startingPrice<=b?
+      [['middle',formatPrice(a)+' – '+formatPrice(b)]]:[['over',storyWord('over').replace('{price}',formatPrice(b))]];
+  }
+  return [];
+}
+function storyFacetOptions(items,key){
+  const options=new Map(items.flatMap(item=>storyFacetValues(item,key)));
+  const entries=[...options];
+  if(key==='price')return ['under','middle','over','quote'].filter(x=>options.has(x)).map(x=>[x,options.get(x)]);
+  return entries.sort((a,b)=>a[1].localeCompare(b[1],referenceLanguage()));
+}
+function storyMatches(items,key,state){
+  const term=searchKey(state.query.trim());
+  const matches=items.filter(item=>{
+    if(!storyFieldMap[key].every(([field])=>!state.filters[field]||storyFacetValues(item,field).some(([value])=>value===state.filters[field])))return false;
+    const tokens=[item.name,item.category,item.platform,item.type,item.creator,item.niche?.en,item.niche&&referenceText(item.niche),item.categoryLabel,item.summary,item.body,
+      ...(item.includes||[]),...storyFieldMap[key].flatMap(([field])=>storyFacetValues(item,field).flat())];
+    return searchKey(tokens.filter(Boolean).join(' ')).includes(term);
+  });
+  const priceValue=item=>Number.isFinite(item.startingPrice)?item.startingPrice:null;
+  if(state.sort==='low'||state.sort==='high')matches.sort((a,b)=>{
+    const x=priceValue(a),y=priceValue(b);
+    if(x===null||y===null)return x===y?0:x===null?1:-1;
+    return state.sort==='low'?x-y:y-x;
+  });
+  else if(state.sort==='az')matches.sort((a,b)=>a.name.localeCompare(b.name,referenceLanguage()));
+  return matches;
+}
+const storyFresh=()=>({query:'',filters:{},sort:'recommended',limit:catalogPageSize});
+let storyMode='',storyStates={},storySnapshots=new Map();
+const storySignature=item=>JSON.stringify([item.id,item.name,item.category,item.categoryLabel,item.niche,item.image,item.alt,item.startingPrice,item.price,item.inquiry,item.external,item.offering,item.summary,item.type]);
+function storyMenu(key,field,iconName,items,selected='',isSort=false){
+  const label=storyWord(field);
+  const options=isSort?[['recommended',storyWord('recommended')],['low',storyWord('low')],['high',storyWord('high')],['az',storyWord('az')]]:[['',storyWord('all')],...storyFacetOptions(items,field)];
+  const current=options.find(([value])=>value===selected);
+  const text=isSort?current?.[1]||storyWord('recommended'):selected&&current?current[1]:label;
+  return '<details class="story-filter market-filter'+(isSort?' story-sort':'')+'" data-story-filter="'+field+'"><summary class="story-lens market-glass-surface" aria-label="'+esc(label)+'">'+storyIcon(iconName)+'<span data-story-filter-label>'+esc(text)+'</span><span class="story-chevron">'+storyIcon('chev')+'</span></summary><div class="story-menu market-glass-surface">'+options.map(([value,option])=>'<button type="button" data-story-option="'+esc(value)+'" aria-pressed="'+(value===selected)+'"><span>'+esc(option)+'</span><span class="story-check" aria-hidden="true">✓</span></button>').join('')+'</div></details>';
+}
+function storyFilterMarkup(key,items,state){
+  return '<div class="story-filter-set"><label class="story-lens story-search market-glass-surface">'+storyIcon('search')+'<span class="sr-only">'+esc(storyWord(key+'Search'))+'</span><input type="search" data-story-search value="'+esc(state.query)+'" placeholder="'+esc(storyWord(key+'Search'))+'" autocomplete="off"></label>'+
+    storyFieldMap[key].map(([field,iconName])=>storyMenu(key,field,iconName,items,state.filters[field]||'')).join('')+
+    '</div><div class="story-results"><div class="story-results-left"><span data-story-count role="status"'+(key==='website'?' id="market-count"':' data-offer-count')+'></span><span class="story-active-filters" data-story-chips></span><button type="button" class="story-back" data-story-clear hidden>'+esc(storyWord('clear'))+'</button></div>'+storyMenu(key,'sort','sort',items,state.sort,true)+'</div>';
+}
+function storyPanelMarkup(key){
+  const items=storyItems(key),id=storyId(key),count=items.length;
+  return '<section class="market-catalog story-panel'+(key==='website'?'':' market-offering-catalog')+'" id="'+id+'" data-story-family="'+key+'"'+(key==='website'?'':' data-offering-category="'+key+'"')+' data-story-mode="overview" tabindex="-1" aria-labelledby="'+id+'-title">'+
+    '<div class="story-ui"><button type="button" class="story-back" data-story-back hidden>'+storyIcon('back')+esc(catalogLabel('all'))+'</button><div class="story-header"><div class="story-title"><h2 id="'+id+'-title">'+esc(familyLabel(key))+'</h2><p data-story-title-count>'+esc(storyWord('explore').replace('{count}',formatNumber(count)))+'</p></div>'+
+    '<button type="button" class="story-view story-lens market-glass-surface" data-story-view="'+key+'" aria-controls="'+id+'">'+esc(storyWord('view'))+' <span class="story-n" data-story-view-count>'+formatNumber(count)+'</span>'+storyIcon('arrow')+'</button>'+
+    '<button type="button" class="story-kai story-lens market-glass-surface" data-ask-kai-category="'+key+'" aria-haspopup="dialog" hidden>'+esc(storyWord('kai'))+'</button></div>'+
+    '<div data-story-controls hidden>'+storyFilterMarkup(key,items,storyFresh())+'</div></div>'+
+    '<div class="market-grid"'+(key==='website'?' id="market-grid"':' data-offer-grid')+'>'+items.map((item,index)=>card(item,index,index>=3)).join('')+
+    '<div class="market-empty story-empty" data-story-empty hidden><h2>'+esc(storyWord('empty'))+'</h2><p>'+esc(storyWord('tryAgain'))+'</p><button type="button" class="story-lens market-glass-surface" data-story-clear>'+esc(storyWord('clear'))+'</button></div></div>'+
+    '<div class="story-more market-catalog-action" hidden><button type="button" class="story-lens market-glass-surface" data-story-more>'+esc(storyWord('more'))+storyIcon('arrow')+'</button></div></section>';
+}
+function storyRefreshMenus(panel,key,items,state){
+  const controls=panel.querySelector('[data-story-controls]');
+  // Rebuild only affected option lists when the CMS changes. Keep the search input and its focus.
+  for(const [field,icon] of storyFieldMap[key]){
+    const options=storyFacetOptions(items,field);
+    if(state.filters[field]&&!options.some(([value])=>value===state.filters[field]))delete state.filters[field];
+    const current=controls.querySelector('[data-story-filter="'+field+'"]');
+    const template=document.createElement('template');template.innerHTML=storyMenu(key,field,icon,items,state.filters[field]||'');
+    const next=template.content.firstElementChild;
+    const menu=current.querySelector('.story-menu');
+    const focused=menu.contains(document.activeElement)?document.activeElement.dataset.storyOption:undefined;
+    const previousButtons=[...menu.querySelectorAll('button')],nextButtons=[...next.querySelectorAll('.story-menu button')];
+    const signature=buttons=>buttons.map(node=>node.dataset.storyOption+'|'+node.firstElementChild.textContent).join('\n');
+    if(signature(previousButtons)===signature(nextButtons))continue;
+    previousButtons.forEach(node=>node.remove());menu.prepend(...nextButtons);
+    if(focused!==undefined)([...menu.querySelectorAll('[data-story-option]')].find(x=>x.dataset.storyOption===focused)||current.querySelector('summary')).focus({preventScroll:true});
+  }
+}
+function storyRenderPanel(panel,key,mode,items=storyItems(key)){
+  const state=storyStates[key]??=storyFresh();
+  const focus=mode===key;
+  panel.hidden=Boolean(mode&&!focus);
+  panel.dataset.storyMode=focus?'focus':'overview';
+  const controls=panel.querySelector('[data-story-controls]');
+  controls.hidden=!focus;
+  if(!focus)controls.querySelectorAll('details[open]').forEach(node=>node.open=false);
+  panel.querySelector('[data-story-back]').hidden=!focus;
+  panel.querySelector('[data-story-view]').hidden=focus;
+  panel.querySelector('[data-ask-kai-category]').hidden=!focus;
+  panel.querySelector('[data-story-view-count]').textContent=formatNumber(items.length);
+  panel.querySelector('[data-story-title-count]').textContent=focus?countLabel(items.length):storyWord('explore').replace('{count}',formatNumber(items.length));
+  const matches=focus?storyMatches(items,key,state):items;
+  const limit=focus?state.limit:3, shown=new Set(matches.slice(0,limit).map(item=>item.id));
+  const grid=panel.querySelector('.market-grid'),cards=[...grid.querySelectorAll('[data-store-product]')];
+  const empty=grid.querySelector('[data-story-empty]');
+  const byId=new Map(cards.map(node=>[node.dataset.storeProduct,node]));
+  const previouslyVisible=new Set(cards.filter(node=>!node.hidden).map(node=>node.dataset.storeProduct));
+  const order=focus?[...matches,...items.filter(x=>!matches.includes(x))]:items;
+  const nodes=order.map(item=>byId.get(item.id)).filter(Boolean);
+  if(nodes.some((node,index)=>cards[index]!==node))for(const node of nodes)empty.before(node);
+  let firstNewCard;
+  for(const card of cards){
+    const visible=shown.has(card.dataset.storeProduct);
+    if(visible&&!previouslyVisible.has(card.dataset.storeProduct)&&!firstNewCard)firstNewCard=card;
+    card.hidden=!visible;
+  }
+  panel.querySelector('.story-more').hidden=!focus||matches.length<=limit;
+  empty.hidden=!focus?items.length!==0:matches.length!==0;
+  panel.querySelector('[data-story-count]').textContent=matches.length<=limit?countLabel(matches.length):storyWord('viewCount').replace('{visible}',formatNumber(limit)).replace('{count}',formatNumber(matches.length));
+  const allValues={...state.filters,sort:state.sort};
+  controls.querySelectorAll('[data-story-filter]').forEach(filter=>{
+    const field=filter.dataset.storyFilter,selected=allValues[field]||'';
+    const options=[...filter.querySelectorAll('[data-story-option]')];
+    for(const option of options){const active=option.dataset.storyOption===selected;option.setAttribute('aria-pressed',active);if(active){const label=field==='sort'||selected?option.firstElementChild.textContent:storyWord(field);filter.querySelector('[data-story-filter-label]').textContent=label;filter.querySelector('summary').setAttribute('aria-label',storyWord(field)+(selected?': '+label:''));}}
+  });
+  const chips=controls.querySelector('[data-story-chips]');
+  const nextChips=storyFieldMap[key].flatMap(([field])=>{
+    const val=state.filters[field],label=storyFacetOptions(items,field).find(([v])=>v===val)?.[1];
+    return val&&label?['<button type="button" class="story-active story-lens market-glass-surface" data-story-remove="'+field+'" aria-label="'+esc(storyWord('clear')+' · '+label)+'">'+esc(label)+' <span aria-hidden="true">×</span></button>']:[];
+  }).join('');
+  if(chips.dataset.storyRendered!==nextChips){chips.innerHTML=nextChips;chips.dataset.storyRendered=nextChips;}
+  controls.querySelector('[data-story-clear]').hidden=!(state.query||Object.values(state.filters).some(Boolean));
+  const input=controls.querySelector('[data-story-search]');if(input.value!==state.query)input.value=state.query;
+  if(!panel.hidden&&host?.isConnected)mountStoryLenses(host);
+  return firstNewCard;
+}
+function storySyncCards(store){
+  for(const panel of store.querySelectorAll('[data-story-family]')){
+    const key=panel.dataset.storyFamily,items=storyItems(key),state=storyStates[key]??=storyFresh(),grid=panel.querySelector('.market-grid');
+    const existing=new Map([...grid.querySelectorAll('[data-store-product]')].map(node=>[node.dataset.storeProduct,node]));
+    const empty=grid.querySelector('[data-story-empty]');
+    items.forEach((item,index)=>{
+      const old=existing.get(item.id);existing.delete(item.id);
+      const signature=storySignature(item),same=old&&storySnapshots.get(item.id)===signature;
+      storySnapshots.set(item.id,signature);if(same)return;
+      const template=document.createElement('template');template.innerHTML=card(item,index,old?.hidden??true);
+      const next=template.content.firstElementChild;
+      if(old){if(old.classList.contains('is-visible'))next.classList.add('is-visible');const focusIndex=[...old.querySelectorAll('a')].indexOf(document.activeElement);old.replaceWith(next);if(focusIndex>=0)next.querySelectorAll('a')[focusIndex]?.focus({preventScroll:true});}
+      else empty.before(next);
+    });
+    existing.forEach((node,id)=>{node.remove();storySnapshots.delete(id);});
+    storyRefreshMenus(panel,key,items,state);
+    storyRenderPanel(panel,key,storyMode,items);
+  }
+  refreshFamilyCounts(store);
+  mountStoryLenses(store);
+  observe();
+}
+let storyGlassMounted=new Map();
+function mountStoryLenses(store) {
+  import('/concept-02/clear-glass.mjs?v=4').then(({mountClearGlass})=>{
+    if(host!==store||!store.isConnected)return;
+    for(const [control,cleanup] of storyGlassMounted)if(!control.isConnected){cleanup?.();storyGlassMounted.delete(control);}
+    for(const control of store.querySelectorAll('.story-panel :is(.market-card-glass,.market-glass-surface)')){
+      // Mount the real optical lens only while a control is displayed; off-shelf cards
+      // and closed filter menus avoid unnecessary canvas work and ResizeObservers.
+      if(storyGlassMounted.has(control)||!control.getClientRects().length)continue;
+      storyGlassMounted.set(control,mountClearGlass(control));
+    }
+  }).catch(()=>{});
+}
+
+function storyClick(button){
+  const panel=button.closest('[data-story-family]');if(!panel)return false;
+  const key=panel.dataset.storyFamily,state=storyStates[key]??=storyFresh();
+  if(button.hasAttribute('data-story-view')){selectProjectFamily?.(key,true);return true;}
+  if(button.hasAttribute('data-story-back')){selectProjectFamily?.('',true);return true;}
+  if(button.hasAttribute('data-story-more')){
+    state.limit+=catalogPageSize;
+    const next=storyRenderPanel(panel,key,storyMode);observe();next?.querySelector('a')?.focus({preventScroll:true});return true;
+  }
+  if(button.hasAttribute('data-story-clear')){
+    state.query='';state.filters={};state.limit=catalogPageSize;
+    storyRenderPanel(panel,key,storyMode);observe();panel.querySelector('[data-story-search]').focus({preventScroll:true});return true;
+  }
+  if(button.hasAttribute('data-story-remove')){
+    const field=button.dataset.storyRemove;delete state.filters[field];state.limit=catalogPageSize;
+    storyRenderPanel(panel,key,storyMode);observe();panel.querySelector('[data-story-filter="'+field+'"] summary')?.focus({preventScroll:true});return true;
+  }
+  if(button.hasAttribute('data-story-option')){
+    const filter=button.closest('[data-story-filter]'),field=filter.dataset.storyFilter;
+    if(field==='sort')state.sort=button.dataset.storyOption;
+    else if(button.dataset.storyOption)state.filters[field]=button.dataset.storyOption;
+    else delete state.filters[field];
+    state.limit=catalogPageSize;storyRenderPanel(panel,key,storyMode);observe();filter.open=false;filter.querySelector('summary').focus({preventScroll:true});return true;
+  }
+  return false;
+}
+
 function projectPathsMarkup() {
   const counts=catalogCounts();
   return `<nav class="market-project-paths" id="project-categories" aria-labelledby="market-paths-title">
@@ -716,27 +1016,14 @@ function projectPathsMarkup() {
         <span class="market-category-count" data-family-count="${key}">${esc(countLabel(counts[key]))}</span>
       </a>`).join('')}
     </div>
-    <div class="market-family-controls">
-      <label class="market-family-select"><span>${esc(catalogLabel('family'))}</span><select data-family-filter aria-label="${esc(catalogLabel('browse'))}">
-        <option value="">${esc(catalogLabel('all'))} · ${formatNumber(catalogTotal(counts))}</option>
-        ${projectCategories.map(({key})=>`<option value="${key}">${esc(familyLabel(key))} · ${formatNumber(counts[key])}</option>`).join('')}
-      </select><span class="market-family-chevron" aria-hidden="true">⌄</span></label>
-      <span data-total-products role="status">${esc(countLabel(catalogTotal(counts)))}</span>
-    </div>
   </nav>`;
 }
 function refreshFamilyCounts(store) {
   const counts=catalogCounts();
-  const filter=store.querySelector('[data-family-filter]');
-  if(!filter)return;
-  filter.options[0].textContent=catalogLabel('all')+' · '+formatNumber(catalogTotal(counts));
-  for(const key of Object.keys(counts)){
-    const option=[...filter.options].find(item=>item.value===key);
-    if(option)option.textContent=familyLabel(key)+' · '+formatNumber(counts[key]);
+  for(const [key,total] of Object.entries(counts)) {
     const count=store.querySelector('[data-family-count="'+key+'"]');
-    if(count)count.textContent=countLabel(counts[key]);
+    if(count)count.textContent=countLabel(total);
   }
-  store.querySelector('[data-total-products]').textContent=countLabel(catalogTotal(counts));
 }
 
 function categoryCardMarkup({key, target, label, description}) {
@@ -801,90 +1088,66 @@ function refreshOfferingPanels(store) {
 function mountProjectCategories(store) {
   const nav = store.querySelector('.market-project-paths');
   const links = [...nav.querySelectorAll('[data-product-category]')];
-  const panels = [...store.querySelectorAll('.market-category-destination')];
-  const offeringPanels=[...store.querySelectorAll('[data-offering-category]')];
-  const website=store.querySelector('#market-catalog');
-  const familyFilter=nav.querySelector('[data-family-filter]');
+  const panels = [...store.querySelectorAll('[data-story-family]')];
   const events = new AbortController();
   const options = {signal: events.signal};
-  let activatedLink;
-  let moveFrame;
-
-  function stopMove() { cancelAnimationFrame(moveFrame); }
+  storyStates={};storyMode='';storyGlassMounted=new Map();storySnapshots=new Map();
+  for(const [key] of Object.entries(storyFieldMap)){storyStates[key]=storyFresh();for(const item of storyItems(key))storySnapshots.set(item.id,storySignature(item));}
+  if(category||requestedCategory)storyStates.website.filters.sector='group:'+(category||requestedCategory);
+  let activatedLink,moveFrame;
+  function stopMove(){cancelAnimationFrame(moveFrame);}
   function moveTo(destination) {
     if(!destination)return;
-    stopMove();
-    destination.focus({preventScroll:true});
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      destination.scrollIntoView({behavior:'instant'});
-      return;
-    }
-    const from = window.scrollY;
-    const offset = parseFloat(getComputedStyle(destination).scrollMarginTop) || 0;
-    const to = from + destination.getBoundingClientRect().top - offset;
-    const started = performance.now();
-    function step(now) {
-      const progress = Math.min((now - started) / 300, 1);
-      window.scrollTo({top:from + (to - from) * (1 - (1 - progress) ** 3), behavior:'instant'});
-      if (progress < 1) moveFrame = requestAnimationFrame(step);
-    }
-    moveFrame = requestAnimationFrame(step);
+    stopMove();destination.focus({preventScroll:true});
+    const from=window.scrollY,offset=parseFloat(getComputedStyle(destination).scrollMarginTop)||0,to=from+destination.getBoundingClientRect().top-offset;
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){window.scrollTo({top:to,behavior:'instant'});return;}
+    const started=performance.now();
+    function step(now){const progress=Math.min((now-started)/300,1);window.scrollTo({top:from+(to-from)*(1-(1-progress)**3),behavior:'instant'});if(progress<1)moveFrame=requestAnimationFrame(step);}
+    moveFrame=requestAnimationFrame(step);
   }
-
-  function syncSelection() {
-    const current = links.find(link => link.hash === location.hash || (location.hash==='#catalog' && link.dataset.productCategory==='website'));
-    if (activatedLink !== current) activatedLink = undefined;
-    for (const link of links) {
-      if (link === current) link.setAttribute('aria-current','location');
-      else link.removeAttribute('aria-current');
-      link.toggleAttribute('data-activated', link === activatedLink);
-    }
-    // No category selected: all four storefront sections are available by scrolling.
-    const key=current?.dataset.productCategory||'';
-    if(familyFilter)familyFilter.value=key;
-    for (const panel of panels) panel.hidden = current?.dataset.productCategory !== panel.dataset.categoryCard;
-    for (const panel of offeringPanels) {panel.hidden=Boolean(key&&panel.dataset.offeringCategory!==key);if(!panel.hidden)offeringResults(panel,false);}
-    if(website)website.hidden=Boolean(key&&key!=='website');
-    return current && store.querySelector(current.hash);
+  function selectedFromHash(){
+    return links.find(link=>link.hash===location.hash||(location.hash==='#catalog'&&link.dataset.productCategory==='website'))?.dataset.productCategory||'';
   }
-
+  function syncSelection(key=selectedFromHash()){
+    storyMode=key;
+    for(const link of links){
+      const active=link.dataset.productCategory===key;
+      if(active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');
+      link.dataset.previewActive=String(active);link.toggleAttribute('data-activated',active&&link===activatedLink);
+    }
+    for(const panel of panels)storyRenderPanel(panel,panel.dataset.storyFamily,key);
+    observe();
+    return key?panels.find(p=>p.dataset.storyFamily===key):nav;
+  }
   selectProjectFamily=(key,scroll=true)=>{
-    const link=links.find(item=>item.dataset.productCategory===key);
-    const hash=link?.hash||'';
-    if(location.hash!==hash)history.pushState(null,'',location.pathname+location.search+hash);
-    activatedLink=link;
-    const destination=syncSelection();
-    if(scroll && destination)moveTo(destination);
+    const link=links.find(item=>item.dataset.productCategory===key),hash=link?.hash||'';
+    const target=new URL(location.href);target.searchParams.delete('category');target.hash=hash;
+    if(location.hash!==hash||location.search!==target.search)history.pushState(null,'',target.pathname+target.search+target.hash);
+    activatedLink=link;const destination=syncSelection(key);if(scroll)moveTo(destination);
   };
-  familyFilter?.addEventListener('change',()=>selectProjectFamily?.(familyFilter.value,false),options);
-  nav.addEventListener('click', event => {
-    const link = event.target.closest('[data-product-category]');
-    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    selectProjectFamily(link.dataset.productCategory);
-  }, options);
-  store.addEventListener('click', event => {
-    const button = event.target.closest('[data-ask-kai-category]');
-    if (!button) return;
-    const {key,label,description,advice,next} = projectCategories.find(item => item.key === button.dataset.askKaiCategory);
-    window.YasinCompanion?.openCategory({key,name:t(...label),description:key==='website'?referenceLabel('hero'):t(...description),advice:key==='website'?referenceLabel('note'):t(...advice),next:t(...next)}, button);
-  }, options);
-  window.addEventListener('wheel', stopMove, {passive:true, ...options});
-  window.addEventListener('touchstart', stopMove, {passive:true, ...options});
-  window.addEventListener('hashchange', () => {
-    stopMove();
-    syncSelection()?.scrollIntoView({behavior:'instant'});
-  }, options);
-  const initial = syncSelection();
-  const frame = initial && requestAnimationFrame(() => {
-    if (initial.isConnected && location.hash === '#' + initial.id) initial.scrollIntoView({behavior:'instant'});
-  });
-  return () => {
-    selectProjectFamily=undefined;
-    events.abort();
-    stopMove();
-    if (frame) cancelAnimationFrame(frame);
-  };
+  nav.addEventListener('click',event=>{
+    const link=event.target.closest('[data-product-category]');
+    if(!link||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+    event.preventDefault();selectProjectFamily(link.dataset.productCategory);
+  },options);
+  store.addEventListener('click',event=>{
+    const button=event.target.closest('[data-ask-kai-category]');if(!button)return;
+    const {key,label,description,advice,next}=projectCategories.find(item=>item.key===button.dataset.askKaiCategory);
+    window.YasinCompanion?.openCategory({key,name:t(...label),description:key==='website'?referenceLabel('hero'):t(...description),advice:key==='website'?referenceLabel('note'):t(...advice),next:t(...next)},button);
+  },options);
+  store.addEventListener('toggle',event=>{if(event.target.matches?.('[data-story-filter]')&&event.target.open)mountStoryLenses(store);},{capture:true,...options});
+  window.addEventListener('wheel',stopMove,{passive:true,...options});window.addEventListener('touchstart',stopMove,{passive:true,...options});
+  const onHistory=()=>{const key=selectedFromHash();if(key!==storyMode){stopMove();moveTo(syncSelection(key));}};
+  window.addEventListener('hashchange',onHistory,options);window.addEventListener('popstate',onHistory,options);
+  let initialKey=selectedFromHash();
+  // Preserve former collection query routes, including a direct ?category=service entry.
+  if(!initialKey&&(category||requestedCategory)){
+    initialKey='website';
+    history.replaceState(null,'',location.pathname+location.search+'#market-catalog');
+  }
+  const initial=syncSelection(initialKey);
+  const frame=initialKey&&requestAnimationFrame(()=>{if(initial.isConnected)initial.scrollIntoView({behavior:'instant'});});
+  return ()=>{selectProjectFamily=undefined;events.abort();stopMove();if(frame)cancelAnimationFrame(frame);};
 }
 
 function catalogMarkup() {
@@ -896,7 +1159,7 @@ function catalogMarkup() {
       ${spotlightMarkup(publishedSpotlight()[0])}
     </section>
     ${standalone ? projectPathsMarkup() : ''}
-    <section class="market-catalog" id="market-catalog"${standalone ? ' tabindex="-1" aria-labelledby="market-catalog-title"' : ''}>
+    ${standalone ? projectCategories.map(({key})=>storyPanelMarkup(key)).join('') : `<section class="market-catalog" id="market-catalog"${standalone ? ' tabindex="-1" aria-labelledby="market-catalog-title"' : ''}>
       ${standalone ? categoryCardMarkup(projectCategories[0]) + `<h2 id="market-catalog-title">${t('Website templates','قالب‌های وب‌سایت')}</h2>` : ''}
       <div class="market-filters">
         ${search()}
@@ -919,7 +1182,7 @@ function catalogMarkup() {
       <div class="market-catalog-action" hidden>${standalone ? `<div class="minimal-work-contact"><button class="entry-contact market-load-more" type="button" data-market-more aria-controls="market-grid"><span>${t('Load more','نمایش قالب‌های بیشتر')}</span></button></div>`
         : action(t('Load more','نمایش قالب‌های بیشتر'),'type="button" data-market-more aria-controls="market-grid"')}</div>
     </section>
-    ${standalone ? projectCategories.slice(1).map(offeringPanelMarkup).join('') : ''}
+    `} 
     ${collections()}${faqMarkup()}
   </div>`;
 }
@@ -1272,6 +1535,7 @@ if (enquiry && e.isTrusted) {
   });
 }
 const b=e.target.closest('button');if(!b)return;
+if(standalone && storyClick(b))return;
 if(b.hasAttribute('data-offer-more')||b.hasAttribute('data-offer-reset')){
   const panel=b.closest('[data-offering-category]');
   if(b.hasAttribute('data-offer-reset')){panel.querySelector('[data-offer-search]').value='';offeringResults(panel);panel.querySelector('[data-offer-search]').focus();}
@@ -1312,7 +1576,10 @@ if (b.hasAttribute('data-market-reset')) {
   return;
 }
 if (b.dataset.collection) {
-  if(standalone)selectProjectFamily?.('website',false);
+  if(standalone && host.querySelector('[data-story-family]')){
+    storyStates.website=storyFresh();storyStates.website.filters.sector='group:'+b.dataset.collection;
+    selectProjectFamily?.('website',true);return;
+  }
   query = type = '';
   category = standalone ? b.dataset.collection : '';
   platform = standalone ? '' : b.dataset.collection;
@@ -1465,6 +1732,7 @@ function refreshPublished() {
   const grid = host.querySelector('#market-grid');
   if (!grid) return;
   refreshSpotlight(previous);
+  if(standalone && host.querySelector('[data-story-family]')){storySyncCards(host);return;}
   refreshCatalogFilters();
   if(standalone){refreshOfferingPanels(host);refreshFamilyCounts(host);}
   if (previous === displayedCatalog) {
@@ -1502,6 +1770,7 @@ function mount(el,id,initialCategory='',inquiry=false){
   activeItem=id;
   cmsDetail=inquiry;
   displayedCatalog=visibleCatalog(configuredCatalog());
+  query=platform=category=type='';
   requestedCategory=initialCategory;
   if (initialCategory && (categoryChoices().includes(initialCategory) || stockCategoryChoices.includes(initialCategory))) {
     category = initialCategory;
@@ -1520,7 +1789,8 @@ function mount(el,id,initialCategory='',inquiry=false){
   }).then(refreshPublished).catch(() => {});
   if (standalone) {
     if (!id && !inquiry) stopProjectCategories = mountProjectCategories(el);
-    const controls = [...el.querySelectorAll('.market-card-glass, .market-glass-surface')];
+    const controls = [...el.querySelectorAll('.market-card-glass, .market-glass-surface')].filter(control=>!control.closest('.story-panel'));
+    if(!id&&!inquiry)mountStoryLenses(el);
     import('/concept-02/glass-action.mjs?v=1').then(({glassActionContent}) => {
       if (host !== el) return;
       el.querySelectorAll('.market-collection-action').forEach(button => {
@@ -1558,8 +1828,20 @@ function mount(el,id,initialCategory='',inquiry=false){
       if (item.seoTitle || item.summary || item.body) productMetadata(item);
     }
   }
-  host.addEventListener('click',handleClick);host.addEventListener('input',handleInput);host.addEventListener('compositionend',handleInput);host.addEventListener('change',handleChange);host.addEventListener('keydown',handleKey);if(!id&&!inquiry){stopSpotlight=startSpotlight(host.querySelector('.market-spotlight'),publishedSpotlight());host.querySelectorAll('[data-market-filter]').forEach(x=>x.value=({platform,category,type})[x.dataset.marketFilter]);results()}observe();}
+  host.addEventListener('click',handleClick);host.addEventListener('input',handleInput);host.addEventListener('compositionend',handleInput);host.addEventListener('change',handleChange);host.addEventListener('keydown',handleKey);if(!id&&!inquiry){stopSpotlight=startSpotlight(host.querySelector('.market-spotlight'),publishedSpotlight());if(!standalone){host.querySelectorAll('[data-market-filter]').forEach(x=>x.value=({platform,category,type})[x.dataset.marketFilter]);results()}}observe();}
 function handleInput(e) {
+  if(e.target.matches('[data-story-search]')){
+    if(e.isComposing)return;
+    const panel=e.target.closest('[data-story-family]'),key=panel.dataset.storyFamily,state=storyStates[key];
+    state.query=e.target.value;state.limit=catalogPageSize;storyRenderPanel(panel,key,storyMode);observe();
+    clearTimeout(settledSearchTimer);const term=state.query.trim();
+    if(key!=='website'||!e.isTrusted||term.length<3||!/\p{L}/u.test(term))return;
+    const mountedHost=host;
+    settledSearchTimer=setTimeout(async()=>{
+      const [tracking]=await Promise.all([storeGrowth(),window.YasinCMS?.ready,categoryIntake]);
+      if(host===mountedHost&&host.isConnected&&storyMode==='website'&&storyStates.website.query.trim()===term&&!panel.querySelector('[data-story-empty]').hidden)tracking?.recordZeroSearch(term);
+    },900);return;
+  }
   if(e.target.matches('[data-offer-search]')){if(!e.isComposing){offeringResults(e.target.closest('[data-offering-category]'));observe();}return;}
   if (!e.target.matches('[data-market-search]') || e.isComposing) return;
   query = e.target.value;
@@ -1600,7 +1882,7 @@ function handleKey(e){
     return;
   }
   if(!e.target.matches('[data-faq-tab]')||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const tabs=[...host.querySelectorAll('[data-faq-tab]')],i=tabs.indexOf(e.target);const delta=(e.key==='ArrowRight'?1:-1)*(getComputedStyle(e.target.parentElement).direction==='rtl'?-1:1);const n=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+delta+tabs.length)%tabs.length;tabs[n].click();tabs[n].focus()}
-function unmount(){stopProjectCategories?.();stopProjectCategories=undefined;clearTimeout(loadMoreTimer);clearTimeout(settledSearchTimer);clearStoreLenses.forEach(cleanup => cleanup?.());clearStoreLenses = [];faqLens?.destroy();faqLens = undefined;document.removeEventListener('click', closeGlassFilters);stopSpotlight?.();stopSpotlight=null;observer?.disconnect();if(host){host.removeEventListener('click',handleClick);host.removeEventListener('input',handleInput);host.removeEventListener('compositionend',handleInput);host.removeEventListener('change',handleChange);host.removeEventListener('keydown',handleKey)}host=undefined;if(modal?.open)modal.close();}
+function unmount(){stopProjectCategories?.();stopProjectCategories=undefined;storyGlassMounted.forEach(cleanup=>cleanup?.());storyGlassMounted.clear();clearTimeout(loadMoreTimer);clearTimeout(settledSearchTimer);clearStoreLenses.forEach(cleanup => cleanup?.());clearStoreLenses = [];faqLens?.destroy();faqLens = undefined;document.removeEventListener('click', closeGlassFilters);stopSpotlight?.();stopSpotlight=null;observer?.disconnect();if(host){host.removeEventListener('click',handleClick);host.removeEventListener('input',handleInput);host.removeEventListener('compositionend',handleInput);host.removeEventListener('change',handleChange);host.removeEventListener('keydown',handleKey)}host=undefined;if(modal?.open)modal.close();}
 window.addEventListener?.('yasin-cms-ready', refreshPublished);
 window.addEventListener?.('yasin-intake-config-change', refreshPublished);
 window.PortfolioStore=Object.freeze({mount,unmount,catalog,productFrames,product:displayedProduct,refreshPublished});

@@ -1,3 +1,4 @@
+@import url("/concept-02/dock-lens-tokens.css?v=1");
 @import url("/concept-02/product-card-tokens.css");
 @import url("/concept-02/card-controls-glass.css?v=1");
 
@@ -847,3 +848,297 @@ html[data-theme=dark] .market-store-page .market-card[data-offering-card] {
   .market-family-controls { align-items: flex-start; flex-direction: column; }
   .market-family-select { width: 100%; box-sizing: border-box; }
 }
+
+/* Store family shelves: approved V45 layout; use the same mounted clear-glass
+   material as the navigation dock, without changing its animation or product routes. */
+.market-store-page .market-project-paths { margin-block-end: 20px; }
+.market-store-page .market-catalog.story-panel {
+  padding-block: 46px 60px;
+  border-block-start: 0;
+  scroll-margin-block-start: 86px;
+}
+.market-store-page .story-panel[hidden],
+.market-store-page .story-panel [hidden] { display: none !important; }
+.market-store-page .story-panel .market-grid { gap: 24px; }
+.market-store-page .story-header {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 24px; margin-block-end: 24px;
+}
+.market-store-page .story-title { flex: 1; min-inline-size: 0; }
+.market-store-page .story-title h2 {
+  margin: 0 0 9px; font-size: clamp(29px, 3.2vw, 43px);
+  font-weight: 650; letter-spacing: -.05em; line-height: 1.14;
+  overflow-wrap: anywhere;
+}
+.market-store-page .story-title p { margin: 0; font-size: 14px; color: var(--secondary); line-height: 1.5; }
+.market-store-page [dir=rtl] .story-title h2 { letter-spacing: normal; }
+.market-store-page :is(.story-lens, .story-tag, .story-menu) {
+  /* mountClearGlass adds .ys-clear-glass and an actual refraction map. */
+  --clear-glass-tint: rgb(225 234 249 / 29%);
+  position: relative; isolation: isolate;
+  color: var(--ink); font-family: inherit;
+  border: 1px solid transparent;
+  border-radius: 999px;
+}
+.market-store-page :is(.story-lens, .story-tag):not(.ys-clear-glass) {
+  /* Identical optical fallback to .liquid-lens in design.css. */
+  background: linear-gradient(155deg,#ffffff16,#ffffff03 55%,#ffffff1f);
+  border-color: #ffffffd0;
+  -webkit-backdrop-filter: saturate(1.3) contrast(1.04);
+  backdrop-filter: saturate(1.3) contrast(1.04);
+  box-shadow: inset 0 2px 1px #fff,inset 1px 0 1px #ffffffc0,inset -1px 0 1px #ffffff8c,inset 0 -2px 2px #ffffffc0,0 1px 2px #36364240,0 5px 12px -5px #33333b36;
+}
+.market-store-page .story-lens {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-inline-size: 0; gap: 10px; white-space: normal; cursor: pointer;
+  line-height: 1.25; text-align: center;
+}
+.market-store-page .story-view {
+  flex: 0 1 auto; padding: 13px 19px; min-block-size: 45px;
+  font-size: 14px; font-weight: 650;
+}
+.market-store-page .story-view .story-n { font-size: 12px; color: var(--secondary); font-weight: 500; }
+.market-store-page .story-view svg:not(.ys-clear-glass-filter) { inline-size: 17px; block-size: 17px; flex: none; }
+.market-store-page .story-back {
+  display: inline-flex; align-items: center; gap: 8px; border: 0;
+  color: var(--secondary); background: transparent; padding: 0 0 18px;
+  line-height: 1.3; font-size: 14px; font-weight: 600; cursor: pointer;
+  text-decoration: none;
+}
+.market-store-page .story-back svg:not(.ys-clear-glass-filter) { inline-size: 15px; block-size: 15px; flex: none; }
+.market-store-page .story-filter-set {
+  position: relative; z-index: 5; display: grid;
+  grid-template-columns: minmax(0,1.5fr) repeat(3,minmax(0,1fr));
+  gap: 12px; margin-block-start: 12px;
+}
+.market-store-page .story-filter-set .story-lens {
+  display: flex; justify-content: flex-start; min-block-size: 55px;
+  inline-size: 100%; padding-inline: 16px; font-size: 14px;
+  box-sizing: border-box; text-align: start;
+}
+.market-store-page .story-filter-set svg:not(.ys-clear-glass-filter) { inline-size: 19px; block-size: 19px; flex: none; color: var(--secondary); }
+.market-store-page .story-search input {
+  border: 0; background: transparent; outline: none; font: inherit;
+  min-inline-size: 0; flex: 1; inline-size: 100%; color: var(--ink);
+}
+.market-store-page .story-search input::placeholder { color: var(--secondary); opacity: .8; }
+.market-store-page .story-search:focus-within { outline: 2px solid #268efd; outline-offset: 3px; }
+.market-store-page .story-filter { position: relative; min-inline-size: 0; }
+.market-store-page .story-filter[open] { z-index: 2; }
+.market-store-page .story-filter summary { list-style: none; cursor: pointer; }
+.market-store-page .story-filter summary::-webkit-details-marker { display:none; }
+.market-store-page .story-filter summary > span:not(.story-chevron) { min-inline-size: 0; overflow-wrap: anywhere; }
+.market-store-page .story-filter summary .story-chevron { margin-inline-start: auto; inline-size: 14px; flex: none; }
+.market-store-page .story-filter .story-chevron svg { inline-size: 13px; block-size: 13px; display: block; }
+.market-store-page .story-filter[open] .story-chevron { transform: rotate(180deg); }
+.market-store-page .story-filter[open] summary { outline: 2px solid rgb(38 142 253 / 30%); outline-offset: 1px; }
+.market-store-page .story-menu {
+  --clear-glass-tint: rgb(248 250 255 / 90%);
+  position: absolute; inset: calc(100% + 8px) 0 auto; z-index: 50;
+  min-inline-size: min(200px,100%); max-block-size: min(380px,55vh);
+  overflow: auto; display: grid; gap: 3px; padding: 8px;
+  border-radius: 18px; background: var(--clear-glass-tint);
+}
+.market-store-page .story-menu.ys-clear-glass { background: var(--clear-glass-tint); box-shadow: 0 10px 28px rgb(16 23 38 / 14%); }
+.market-store-page .story-menu button {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-block-size: 44px; border: 0; background: transparent; border-radius: 12px;
+  font: inherit; font-size: 13px; color: var(--ink); padding: 8px 12px;
+  text-align: start; cursor: pointer; overflow-wrap: anywhere;
+}
+.market-store-page .story-menu button:is(:hover,[aria-pressed=true],[aria-selected=true]) { background: color-mix(in srgb,var(--ink) 9%,transparent); }
+.market-store-page .story-menu button:is([aria-pressed=true],[aria-selected=true]) { font-weight: 650; }
+.market-store-page .story-menu button:not([aria-pressed=true],[aria-selected=true]) .story-check { visibility: hidden; }
+.market-store-page .story-menu svg:not(.ys-clear-glass-filter) { inline-size: 15px; block-size: 15px; flex: none; }
+.market-store-page .story-results {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: 12px; min-block-size: 40px; margin-block: 12px;
+  color: var(--secondary); font-size: 13px;
+}
+.market-store-page .story-results-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-inline-size: 0; }
+.market-store-page .story-active {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px;
+  font: inherit; font-size: 12px; font-weight: 600; color: #1762b2;
+  --clear-glass-tint: rgb(219 234 255 / 83%); border-radius: 999px;
+}
+.market-store-page .story-sort { display: inline-flex; align-items: center; gap: 6px; color: var(--secondary); font-size: 13px; }
+.market-store-page .story-sort svg:not(.ys-clear-glass-filter) { inline-size: 14px; block-size: 14px; flex: none; }
+.market-store-page .story-kai { font-size: 13px; padding: 12px 15px; min-block-size: 44px; }
+.market-store-page .story-kai svg:not(.ys-clear-glass-filter) { inline-size: 16px; block-size: 16px; }
+.market-store-page .story-more { display: flex; justify-content: center; margin-block-start: 30px; }
+.market-store-page .story-more :is(button,a) { padding: 13px 22px; font-size: 14px; font-weight: 600; }
+.market-store-page .market-project-path:is([aria-current=true],[data-preview-active=true]) {
+  background: color-mix(in srgb,var(--surface) 50%,transparent);
+  border: 1px solid color-mix(in srgb,var(--surface) 84%,transparent);
+  box-shadow: 0 3px 16px rgb(46 58 77 / 6%); border-radius: 25px;
+}
+.market-store-page .market-project-path:not(:is([aria-current=true],[data-preview-active=true])) { border: 1px solid transparent; }
+/* Category is always present; status is rendered only for real flagged records. */
+.market-store-page .market-card[data-product-family] .story-card-tags {
+  display: flex; gap: 6px; align-items: center; flex-wrap: wrap;
+  inset-inline: var(--card-inset) auto; max-inline-size: calc(100% - 2 * var(--card-inset));
+}
+.market-store-page .story-card-tags .story-tag {
+  display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px;
+  border-radius: 999px; font-size: 12px; font-weight: 600;
+  line-height: 1.1; max-inline-size: 100%; white-space: normal;
+  overflow-wrap: anywhere; color: var(--tag-ink,#414652);
+}
+.market-store-page .story-card-tags .story-tag:not(.ys-clear-glass) { background: var(--clear-glass-tint); }
+.market-store-page .story-card-tags .story-tag svg:not(.ys-clear-glass-filter) { display: block; inline-size: 13px; block-size: 13px; flex: none; stroke-width: 1.8; }
+.market-store-page .story-family-website { --clear-glass-tint: rgb(224 236 255 / 91%); --tag-ink: #1954a7; }
+.market-store-page .story-family-agent { --clear-glass-tint: rgb(239 224 255 / 91%); --tag-ink: #7440a1; }
+.market-store-page .story-family-automation { --clear-glass-tint: rgb(214 246 235 / 91%); --tag-ink: #12745f; }
+.market-store-page .story-family-platform { --clear-glass-tint: rgb(255 230 215 / 91%); --tag-ink: #ac552d; }
+.market-store-page .story-recommended { --clear-glass-tint: rgb(230 245 225 / 91%); --tag-ink: #317739; }
+.market-store-page .story-featured { --clear-glass-tint: rgb(255 242 210 / 91%); --tag-ink: #ab6a15; }
+.market-store-page .story-new { --clear-glass-tint: rgb(237 231 255 / 91%); --tag-ink: #7650bd; }
+.market-store-page .story-bestseller { --clear-glass-tint: rgb(255 230 225 / 91%); --tag-ink: #c05b38; }
+/* Give localized prices and product names their own grid columns. Buy keeps the
+   existing animated lens and is positioned independently below the price. */
+.market-store-page .story-panel .market-card:has(.market-card-buy) {
+  --card-price-width: clamp(72px, 6.1vw, 92px);
+  --card-inset: clamp(12px,1.25vw,19px);
+}
+.market-store-page .story-panel .market-card:has(.market-card-buy) .market-card-top {
+  display: grid; grid-template-columns: minmax(0,1fr) fit-content(49%);
+  gap: 8px; align-items: start;
+}
+.market-store-page .story-panel .market-card-top h2 {
+  min-inline-size: 0; font-size: clamp(16px,1.4vw,21px); line-height: 1.15;
+  white-space: normal; overflow-wrap: anywhere;
+}
+.market-store-page .story-panel .market-title-motion,
+.market-store-page .story-panel .market-title-motion bdi {
+  white-space: normal; max-inline-size: 100%; overflow-wrap: anywhere;
+}
+.market-store-page .story-panel .market-card:has(.market-card-buy) .market-price {
+  display: flex; align-items: center; justify-content: flex-end;
+  inline-size: auto; min-inline-size: 0; max-inline-size: min(100%, 10rem);
+  block-size: auto; min-block-size: 29px;
+  font-size: clamp(12px,.95vw,14px); line-height: 1.24; padding: 4px 8px;
+  white-space: normal; text-align: end; overflow-wrap: anywhere;
+  box-sizing: border-box; align-self: start; justify-self: end;
+}
+.market-store-page .story-panel .market-price bdi { min-inline-size: 0; max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; }
+.market-store-page .story-panel .market-card:has(.market-card-buy) .market-card-body {
+  gap: 6px; padding-block-start: 10px;
+  background: linear-gradient(to top,var(--surface) 0%,var(--surface) 66%,color-mix(in srgb,var(--surface) 92%,transparent) 84%,transparent 100%);
+}
+.market-store-page .story-panel .market-card:has(.market-card-buy) .market-card-body p {
+  padding-right: calc(var(--card-price-width) + 10px);
+  min-block-size: var(--card-buy-height); overflow-wrap: anywhere;
+}
+.market-store-page .story-panel .market-card:has(.market-card-buy) a.market-card-buy {
+  width: calc(var(--card-price-width) + (152px - var(--card-price-width)) * var(--card-hover,0));
+  max-width: calc(100% - 2 * var(--card-inset));
+}
+.market-store-page .story-panel .market-card-buy :is(.market-buy-default,.market-buy-hover) {
+  max-inline-size: 100%; text-align: center; white-space: normal; overflow-wrap: anywhere;
+  padding-inline: 5px; line-height: 1.1;
+}
+/* Automation cover source art includes a deep blank top margin. Move the entire
+   unchanged image upward behind its category badge; white background fills foot. */
+.market-store-page .story-panel .market-card[data-offering-card=automation] .market-photo img {
+  transform: translateY(-6%);
+}
+html[data-theme=dark] .market-store-page :is(.story-lens,.story-menu) { --clear-glass-tint: rgb(36 41 55 / 82%); }
+html[data-theme=dark] .market-store-page .story-menu { --clear-glass-tint: rgb(32 36 49 / 95%); }
+html[data-theme=dark] .market-store-page .story-card-tags .story-tag { --tag-ink: #eaf0ff; }
+html[data-theme=dark] .market-store-page .story-family-website { --clear-glass-tint: rgb(31 68 123 / 91%); }
+html[data-theme=dark] .market-store-page .story-family-agent { --clear-glass-tint: rgb(87 42 122 / 91%); }
+html[data-theme=dark] .market-store-page .story-family-automation { --clear-glass-tint: rgb(13 87 69 / 91%); }
+html[data-theme=dark] .market-store-page .story-family-platform { --clear-glass-tint: rgb(109 58 34 / 91%); }
+html[data-theme=dark] .market-store-page .story-featured { --clear-glass-tint: rgb(114 75 29 / 91%); }
+html[data-theme=dark] .market-store-page .story-active { color: #b6dafe; --clear-glass-tint: rgb(32 58 100 / 90%); }
+@media (max-width: 900px) {
+  .market-store-page .story-filter-set { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+}
+@media (max-width: 700px) {
+  .market-store-page .market-catalog.story-panel { padding-block: 28px 36px; }
+  .market-store-page .story-header { gap: 10px; margin-block-end: 16px; }
+  .market-store-page .story-title h2 { font-size: 27px; }
+  .market-store-page .story-title p { font-size: 12px; }
+  .market-store-page .story-view { gap: 5px; font-size: 12px; padding: 10px 12px; }
+  .market-store-page .story-view .story-n { display: none; }
+  .market-store-page .story-filter-set { gap: 8px; }
+  .market-store-page .story-filter-set .story-lens { min-block-size: 46px; font-size: 12px; padding-inline: 13px; }
+  .market-store-page .story-filter-set svg:not(.ys-clear-glass-filter) { inline-size: 16px; block-size: 16px; }
+  .market-store-page .story-filter-set .story-search { grid-column: 1/-1; }
+  .market-store-page .story-filter-set .story-filter:last-child { grid-column: 1/-1; }
+  .market-store-page .story-results { font-size: 12px; }
+  .market-store-page .story-card-tags .story-tag { font-size: 11px; }
+}
+@media (max-width: 600px) {
+  .market-store-page .story-panel .market-grid { grid-template-columns: minmax(0,1fr); gap: 18px; }
+  .market-store-page .story-panel .market-card:has(.market-card-buy) .market-card-link { min-block-size: 450px; }
+  .market-store-page .story-panel .market-card .market-photo img { object-fit: contain; }
+  .market-store-page .story-panel .market-card-top h2 { font-size: 20px; }
+  .market-store-page .story-panel .market-card:has(.market-card-buy) .market-price { font-size: 13px; }
+  .market-store-page .story-panel .market-card:has(.market-card-buy) .market-card-body p { font-size: 13px; }
+}
+@media (prefers-reduced-transparency: reduce),(prefers-contrast: more) {
+  .market-store-page :is(.story-lens,.story-menu,.story-tag,.story-active) { background: var(--surface); color: var(--ink); border-color: currentColor; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+
+/* Match the live controller's selected state and keep all popup menus above cards. */
+.market-store-page .story-ui { position: relative; z-index: 4; }
+.market-store-page .market-project-path[aria-current=location] {
+  background: color-mix(in srgb,var(--surface) 50%,transparent);
+  border: 1px solid color-mix(in srgb,var(--surface) 84%,transparent);
+  box-shadow: 0 3px 16px rgb(46 58 77 / 6%); border-radius: 25px;
+}
+.market-store-page .story-sort .story-lens { padding: 8px 13px; min-block-size: 40px; font-size: 13px; }
+.market-store-page .story-sort .story-menu { inset-inline: auto 0; inline-size: max-content; min-inline-size: 180px; max-inline-size: min(260px, calc(100vw - 40px)); }
+.market-store-page .story-menu button:not([aria-pressed=true],[aria-selected=true]) > span[aria-hidden=true] { visibility: hidden; }
+.market-store-page .story-active-filters { display: inline-flex; gap: 6px; flex-wrap: wrap; min-inline-size: 0; }
+.market-store-page .story-active { background: var(--clear-glass-tint); border: 1px solid color-mix(in srgb,#268efd 20%,transparent); cursor: pointer; }
+.market-store-page .story-results .story-back { padding-block: 4px; }
+@media (max-width: 700px) { .market-store-page .story-sort .story-lens { font-size: 12px; min-block-size: 36px; } }
+
+/* Shared tokens are the real bottom navigation optics, not a bespoke gradient.
+   Retain the mounted refraction map in addition to the dock's standard filter. */
+.market-store-page .story-lens.market-glass-surface,
+.market-store-page .story-card-tags .story-tag.market-glass-surface {
+  border: 1px solid var(--dock-lens-border);
+  background: var(--dock-lens-fill);
+  box-shadow: var(--dock-lens-shadow);
+  -webkit-backdrop-filter: var(--dock-lens-filter);
+  backdrop-filter: var(--clear-glass-refraction,) var(--dock-lens-filter);
+}
+.market-store-page .story-card-tags .story-tag.market-glass-surface {
+  background: var(--dock-lens-highlight), var(--dock-lens-fill), radial-gradient(ellipse 75% 85%,var(--clear-glass-tint) 40%,transparent 100%);
+}
+.market-store-page :is(.story-lens,.story-tag).market-glass-surface::before,
+.market-store-page :is(.story-lens,.story-tag).market-glass-surface::after {
+  content: ''; position: absolute; border-radius: inherit; pointer-events: none;
+}
+.market-store-page :is(.story-lens,.story-tag).market-glass-surface::before {
+  inset: 2px; background: var(--dock-lens-highlight); opacity: .65;
+}
+.market-store-page :is(.story-lens,.story-tag).market-glass-surface::after {
+  inset: 3px; border: 0; border-top: 1px solid #ffffffa0; border-bottom: 1px solid #77778322;
+  padding: 0; background: none; box-shadow: inset 0 1px 3px #ffffff44; mask: none; opacity: 1;
+}
+html[data-theme=dark] .market-store-page .story-lens.market-glass-surface,
+html[data-theme=dark] .market-store-page .story-card-tags .story-tag.market-glass-surface {
+  border-color: var(--dock-lens-dark-border);
+  box-shadow: var(--dock-lens-dark-shadow);
+  background: var(--dock-lens-dark-fill);
+}
+html[data-theme=dark] .market-store-page .story-card-tags .story-tag.market-glass-surface {
+  background: var(--dock-lens-dark-fill), radial-gradient(ellipse 75% 85%,var(--clear-glass-tint) 40%,transparent 100%);
+}
+@media (prefers-reduced-transparency: reduce),(prefers-contrast: more) {
+  .market-store-page :is(.story-lens,.story-tag).market-glass-surface,
+  html[data-theme=dark] .market-store-page :is(.story-lens,.story-tag).market-glass-surface {
+    background: var(--surface); color: var(--ink); border-color: currentColor;
+    box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .market-store-page :is(.story-lens,.story-tag).market-glass-surface::before,
+  .market-store-page :is(.story-lens,.story-tag).market-glass-surface::after { content: none; }
+}
+
+/* Directional navigation icons follow the current locale. */
+html[dir=rtl] .market-store-page :is(.story-view,.story-back,.story-more button) > svg:not(.ys-clear-glass-filter),
+.market-store-page [dir=rtl] :is(.story-view,.story-back,.story-more button) > svg:not(.ys-clear-glass-filter) { transform: scaleX(-1); }
