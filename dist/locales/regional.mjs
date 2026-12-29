@@ -1,3 +1,4 @@
+import '../concept-02/cookie-consent.mjs?v=ys-cookie-v4';
 import {getMarket, routeFor} from './markets.mjs?v=2';
 import {mountOrderPreview, mountProjectBrief} from './project-brief.mjs?v=1';
 import {wireLocaleChoices} from './locale-preference.mjs?v=2';

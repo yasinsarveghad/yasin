@@ -1,4 +1,5 @@
 (() => {
+  void import('/concept-02/cookie-consent.mjs?v=ys-cookie-v4').catch(() => {});
   const regional = window.PortfolioRegional;
   if (!regional) return;
   void import('/concept-02/store-growth.mjs?v=1').then(({rememberStoreArrival}) => rememberStoreArrival()).catch(() => {});

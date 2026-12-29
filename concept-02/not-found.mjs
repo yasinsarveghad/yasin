@@ -1,3 +1,4 @@
+void import('/concept-02/cookie-consent.mjs?v=ys-cookie-v4').catch(() => {});
 import {detectMarket} from '../locales/locale-detection.mjs?v=2';
 import {preferredLocale, sessionLocale} from '../locales/locale-preference.mjs?v=2';
 import {directoryLanguages, getMarket, routeFor} from '../locales/markets.mjs?v=2';

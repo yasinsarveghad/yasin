@@ -1,3 +1,4 @@
+void import('/concept-02/cookie-consent.mjs?v=ys-cookie-v4').catch(() => {});
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const nativeScroll = matchMedia('(pointer: coarse), (max-width: 809px)');
 const scrollAreas = 'dialog, textarea, select, [data-lenis-prevent], [role="dialog"]';
