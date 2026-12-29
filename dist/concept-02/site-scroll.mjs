@@ -71,6 +71,11 @@ document.addEventListener('click', event => {
   smooth.scrollTo(target, {offset: -margin, duration});
 });
 
+// The Store owns category and pagination destinations. Cancel any previous
+// Lenis wheel animation before its own layout-aware scroll starts.
+if (document.body.classList?.contains('market-store-page')) {
+  window.addEventListener('yasin-store-scroll-intent', () => scrolling?.reset());
+}
 window.addEventListener('hashchange', () => scrolling?.reset());
 window.addEventListener('popstate', () => scrolling?.reset());
 window.addEventListener('keydown', event => {

@@ -510,7 +510,8 @@ function renderServicePage(slug) {
         </a>
       </div>
       <dl class="ys-offer-facts">
-        <div><dt>${t('Pricing','قیمت‌گذاری')}</dt><dd data-service-cms-field="price">${t('By quote','پس از برآورد')}</dd></div>
+        ${compact ? `<div><dt>${t('Pricing','قیمت‌گذاری')}</dt><dd data-service-cms-field="price">${t('By quote','پس از برآورد')}</dd></div>` :
+          `<div><dt>${t('Pricing','قیمت‌گذاری')}</dt><dd translate="no" data-service-start-price="${entry[0]}"><bdi>${t('By quote','پس از برآورد')}</bdi></dd></div>`}
         <div><dt>${t('You get','خروجی شما')}</dt><dd data-service-cms-field="output">${output(entry)}</dd></div>
       </dl>
       <p class="ys-offer-description" data-service-cms-field="summary">${description(entry)}</p>
@@ -682,6 +683,35 @@ function serviceCmsPrice(value) {
 // The same market seed shown by the dashboard is the public fallback until
 // the CMS publishes a plan override. Never substitute a different market amount.
 let servicePricingModule;
+function refreshServiceStartingPrices(page) {
+  const prices = [...page.querySelectorAll('[data-service-start-price]')];
+  if (!prices.length) return;
+  const locale = window.PortfolioRegional?.code ?? (document.documentElement.lang === 'fa' ? 'fa-IR' : document.documentElement.lang || 'en-US');
+  const code = String(locale).toLowerCase();
+  const language = code.startsWith('zh-tw') ? 'zh-tw' : code.split('-')[0];
+  const starting = {en:'Starting',fa:'شروع قیمت',es:'Desde',de:'Ab',ar:'ابتداءً من',zh:'起价','zh-tw':'起價'}[language] ?? 'Starting';
+  for (const node of prices) {
+    setServiceCmsText(node.previousElementSibling, starting);
+    if (!node.dataset.startPriceLoaded) node.querySelector('bdi').textContent = '—';
+  }
+  servicePricingModule ??= import('/concept-02/service-pricing.mjs?v=service-plans-1');
+  return servicePricingModule.then(({servicePlanPrice,formatServicePlanPrice}) => {
+    if (!page.isConnected) return;
+    for (const node of prices) {
+      const slug = node.dataset.serviceStartPrice;
+      const price = servicePlanPrice(slug,'essential',locale,serviceCmsRecord(slug));
+      const value = formatServicePlanPrice(price,locale)?.amount ?? serviceCmsLabel('By quote','با برآورد');
+      const text = node.querySelector('bdi');
+      if (text.textContent !== value) text.textContent = value;
+      node.dataset.startPriceLoaded = 'true';
+    }
+  }).catch(() => {
+    servicePricingModule = undefined;
+    for (const node of prices) {
+      if (node.querySelector('bdi').textContent === '—') node.querySelector('bdi').textContent = serviceCmsLabel('By quote','با برآورد');
+    }
+  });
+}
 function refreshServicePlanPrices(page) {
   const slug=page.dataset.serviceDetail;
   if (!slug || !page.querySelector('[data-service-plan-price]')) return;
@@ -1059,6 +1089,7 @@ function mountServicePage(root) {
   const refreshRelated = mountRelatedServices(page, reduceMotion);
   mountServicePlans(page);
   refreshServicePlanPrices(page);
+  refreshServiceStartingPrices(page);
   if (page.querySelector('[data-service-guide]')) mountServiceGlassActions(page);
   function serviceCount(number) {
     const formatted = new Intl.NumberFormat(regional?.code || (persian ? 'fa' : 'en')).format(number);
@@ -1085,6 +1116,7 @@ function mountServicePage(root) {
   refreshServiceCms = () => {
     if (!page.isConnected || !window.YasinCMS) return;
     updateServiceCmsCards(page);
+    refreshServiceStartingPrices(page);
     if (page.dataset.serviceDetail) {
       updateServiceCmsDetail(page, serviceCmsRecord(page.dataset.serviceDetail));
       refreshServicePlanPrices(page);

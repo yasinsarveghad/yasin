@@ -69,10 +69,9 @@
       active = current;
     });
   } else {
+    // The Store's category controller handles all initial fragment destinations.
+    // Avoid a competing second scroll to the old website shelf.
     store.mount(root, slug, category, inquiry);
-    if (regional && !slug && !inquiry && ['#catalog', '#market-catalog'].includes(location.hash)) {
-      requestAnimationFrame(() => root.querySelector('#market-catalog')?.scrollIntoView({behavior:'instant'}));
-    }
   }
   }
   // Load pricing before rendering cards. Reuse the approved product/checkout module on reference slugs.
