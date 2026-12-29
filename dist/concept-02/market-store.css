@@ -1580,3 +1580,31 @@ img[src*="/concept-02/store-assets/offerings/workflow-three-way-invoice-match.we
 img[src*="/concept-02/store-assets/offerings/workflow-three-way-invoice-match-detail-"] {
   filter: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cfilter%20id%3D%22p%22%20color-interpolation-filters%3D%22sRGB%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20-32%2032%200%200%20-.2%22%20result%3D%22gr%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%2060%20-60%200%20-.3%22%20result%3D%22gb%22%2F%3E%3CfeComposite%20in%3D%22gr%22%20in2%3D%22gb%22%20operator%3D%22in%22%20result%3D%22mask%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220.675676%200.324324%200%200%200%200.445946%200.554054%200%200%200%20-0.351351%200.351351%201%200%200%200%200%200%201%200%22%20result%3D%22tone%22%2F%3E%3CfeComposite%20in%3D%22tone%22%20in2%3D%22mask%22%20operator%3D%22in%22%20result%3D%22accent%22%2F%3E%3CfeComposite%20in%3D%22accent%22%20in2%3D%22SourceGraphic%22%20operator%3D%22over%22%2F%3E%3C%2Ffilter%3E%3C%2Fsvg%3E#p") !important;
 }
+
+/* Related carousel only: English/Persian price values stay on a single baseline
+   inside the existing paired control width (other locales retain natural wrapping). */
+.market-store-page:is(:lang(en),:lang(fa)) .ap-product .ap-related-products .market-card:has(.market-card-buy) .market-price {
+  font-size: clamp(11.5px,.9vw,12.5px);
+  padding-inline: 4px;
+}
+.market-store-page:is(:lang(en),:lang(fa)) .ap-product .ap-related-products .market-card .market-price bdi {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+/* The existing carousel track is explicitly LTR; anchor its wide track to
+   the start of the clipping viewport even on RTL pages. Card copy remains local. */
+.market-store-page .ap-product .ap-related-products .av-related-window {
+  direction: ltr;
+}
+html[dir=rtl] .market-store-page .ap-product .ap-related-products .market-card {
+  direction: rtl;
+}
+/* Keep the paired price and absolute Buy control on the same side; local
+   title/description still use RTL text direction in the existing left column. */
+html[dir=rtl] .market-store-page .ap-product .ap-related-products .market-card-top {
+  direction: ltr;
+}
+html[dir=rtl] .market-store-page .ap-product .ap-related-products .market-card-body :is(h2,p) {
+  direction: rtl;
+  text-align: left;
+}

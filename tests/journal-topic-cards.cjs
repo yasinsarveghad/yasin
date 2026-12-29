@@ -23,6 +23,10 @@ test('Journal topic cards are home-only, keep existing link semantics and locale
   assert.equal(pages.length,22);
   for(const page of pages){
     const h=read(page);assert.match(h,/journal-page journal-home/);
+    // Keep all four approved responsive cover references when changing only topic cards.
+    const covers=[...h.matchAll(/<div class="journal-cover" data-ys-cover><img[^>]+>/g)];
+    assert.equal(covers.length,4,page);
+    for(const cover of covers) {assert.match(cover[0],/srcset="[^"]*-480\.webp[^"]*-960\.webp[^"]*1440w"/);assert.match(cover[0],/width="1440" height="960"/);}
     const nav=h.match(/<nav class="journal-topics"[^>]*>(.*?)<\/nav>/s)?.[1];
     assert.ok(nav,page);
     const links=[...nav.matchAll(/href="([^"]+)"/g)].map(x=>x[1]);
