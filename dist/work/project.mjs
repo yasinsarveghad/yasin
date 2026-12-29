@@ -1,4 +1,5 @@
 import {mountClearGlass} from '../concept-02/clear-glass.mjs?v=3';
+import {glassActionContent, mountGlassAction} from '../concept-02/glass-action.mjs?v=1';
 
 const persian = document.documentElement.lang === 'fa';
 const t = (en, fa) => persian ? fa : en;
@@ -45,6 +46,21 @@ for (const card of main.querySelectorAll('.wk-related-card')) {
   }
   art.append(brand,headline);
   previousArtwork.replaceChildren(art);
+}
+
+// Use the exact header Explore Store glass content/optics without adding a
+// nested button or link. Preserve the localized direction label and SVG arrow.
+for (const card of main.querySelectorAll('.wk-related-card')) {
+  const previousControl = card.querySelector('.wk-related-action');
+  const previousLabel = previousControl?.querySelector('.wk-related-action-label');
+  const arrow = previousLabel?.querySelector('svg');
+  if (!previousControl || !previousLabel || !arrow) continue;
+  const action = document.createElement('span');
+  action.className = 'wk-related-glass entry-store market-glass-surface';
+  action.innerHTML = glassActionContent('', arrow.outerHTML);
+  action.lastElementChild.textContent = previousLabel.textContent.trim();
+  previousControl.replaceWith(action);
+  mountGlassAction(action).catch(() => {});
 }
 const gallery = main.querySelector('.wk-gallery');
 if (typeof CSS !== 'undefined') main.querySelectorAll('.wk-optical-lens').forEach(mountClearGlass);
