@@ -221,6 +221,9 @@
   .te-tray::before, .te-tray::after { content: none; }
 }
 @media (max-width: 599px) {
+  /* The approved mobile-only cutout is square and has transparent space above the portrait. */
+  .te-scene[data-scene='portraits'] > picture { margin-block-start: clamp(-96px, -18vw, -56px); }
+  .te-scene .te-person-right { aspect-ratio: 1 / 1; object-fit: contain; }
   .te-tray { padding: 14px 26px 24px; gap: 10px; }
   .te-preview { aspect-ratio: 1.22; border-radius: 10px; }
 }
