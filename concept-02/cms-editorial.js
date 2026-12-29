@@ -210,7 +210,7 @@ function updateLibrary(library, entries, section) {
   const bySlug = new Map(entries.map(entry => [entry.slug, entry]));
   const topic = library.dataset.cmsTopic;
   const labels = new Map([...library.querySelectorAll('.journal-topics [data-cms-category]')]
-    .map(link => [link.dataset.cmsCategory, link.textContent.trim()]));
+    .map(link => [link.dataset.cmsCategory, (link.querySelector('.ys-topic-title') || link).textContent.trim()]));
   const shown = new Set();
   for (const card of library.querySelectorAll('[data-cms-slug]')) {
     const record = bySlug.get(card.dataset.cmsSlug);
