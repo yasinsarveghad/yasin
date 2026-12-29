@@ -7,122 +7,98 @@
   const heading = hero.querySelector('h1');
   const tray = hero.querySelector('.te-tray');
   const copy = hero.querySelector('.te-copy');
-  const playback = hero.querySelector('.te-playback');
-  const previews = [...tray.querySelectorAll('.te-preview')];
-  const scenes = [...hero.querySelectorAll('.te-scene')];
-  const videos = [...hero.querySelectorAll('video')].map(video => ({
-    video,
-    scene: video.closest('.te-scene')?.dataset.scene,
-  }));
+  const studio = tray.querySelector('[data-preview="studio"]');
+  const portraitScene = hero.querySelector('[data-scene="portraits"]');
+  const studioScene = hero.querySelector('[data-scene="studio"]');
+  const previewVideo = studio.querySelector('video');
+  const studioVideo = studioScene.querySelector('video');
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   const compact = matchMedia('(pointer: coarse), (max-width: 1199.98px)');
   const connection = navigator.connection;
   const lightweight = () => compact.matches || connection?.saveData || /2g/.test(connection?.effectiveType || '');
-  let playing = !preference.matches && !lightweight();
-  let playSelectedScene = false;
   let visible = false;
   let previewsReady = false;
-  let active = 'portraits';
+  let studioSelected = false;
+  let previewStopped = false;
   let scrollFrame = 0;
 
   const persian = () => (window.PortfolioHome && (window.PortfolioLanguage?.current ?? document.documentElement.lang) === 'fa');
   const regional = window.PortfolioRegional;
   const t = (english, farsi) => regional?.t?.(english, farsi) ?? (persian() ? farsi : english);
-  const playbackRequested = () => playing || (playSelectedScene && videos.some(({scene}) => scene === active));
-  function labelPlayback() {
-    const requested = playbackRequested();
-    playback.setAttribute('aria-pressed', String(requested));
-    playback.setAttribute('aria-label', requested
-      ? t('Pause hero previews', 'توقف پیش‌نمایش‌ها')
-      : t('Play hero previews', 'پخش پیش‌نمایش‌ها'));
-    playback.querySelector('path').setAttribute('d', requested ? 'M7 5v10M13 5v10' : 'M7 4l8 6-8 6Z');
+  function labelStudio() {
+    // A native toggle button has a stable accessible name and its actual pressed state.
+    studio.setAttribute('aria-label', t('Show the studio film', 'نمایش ویدئوی استودیو'));
+    studio.setAttribute('aria-pressed', String(studioSelected));
   }
   function setIdentity() {
     name.textContent = t('Yasin', 'یاسین');
     heading.textContent = t('AI & Product Development', 'توسعهٔ هوش مصنوعی و محصول');
     hero.setAttribute('aria-label', t('Yasin Sarveghad', 'یاسین سروقد'));
-    hero.querySelector('.te-tray').setAttribute('aria-label', t('Choose a hero scene', 'انتخاب صحنه'));
-    const labels = [['Show the portrait scene', 'نمایش تصویر یاسین'],
-      ['Show the studio film', 'نمایش ویدئوی استودیو'], ['Show the plant scene', 'نمایش صحنهٔ گیاه']];
-    previews.forEach((button, index) => button.setAttribute('aria-label', t(...labels[index])));
-    labelPlayback();
+    tray.setAttribute('aria-label', t('Choose a hero scene', 'انتخاب صحنه'));
+    labelStudio();
   }
   setIdentity();
   new MutationObserver(setIdentity).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
-  playback.hidden = false;
 
-  for (const {video, scene} of videos) {
-    if (scene) continue;
-    video.addEventListener('playing', () => video.classList.add('is-playing'));
-    video.addEventListener('error', () => video.classList.remove('is-playing'));
+  previewVideo.addEventListener('playing', () => previewVideo.classList.add('is-playing'));
+  for (const event of ['pause', 'error']) previewVideo.addEventListener(event, () => previewVideo.classList.remove('is-playing'));
+
+  function setVideo(video, eligible) {
+    if (eligible) {
+      const source = lightweight() && video.dataset.mobileSrc ? video.dataset.mobileSrc : video.dataset.src;
+      if (video.getAttribute('src') !== source) video.src = source;
+      video.muted = true;
+      video.play().catch(() => {});
+    } else if (!video.paused) video.pause();
   }
   function sync() {
-    for (const {video, scene} of videos) {
-      const eligible = visible && !document.hidden && (scene
-        ? scene === active && (playing || playSelectedScene)
-        : previewsReady && playing);
-      if (eligible) {
-        if (!video.getAttribute('src')) video.src = lightweight() && video.dataset.mobileSrc
-          ? video.dataset.mobileSrc : video.dataset.src;
-        video.muted = true;
-        video.play().catch(() => {});
-      } else if (!video.paused) video.pause();
-    }
-    labelPlayback();
+    const canPlay = visible && !document.hidden;
+    setVideo(studioVideo, canPlay && studioSelected);
+    setVideo(previewVideo, canPlay && !preference.matches && !studioSelected && previewsReady && !previewStopped && !lightweight());
+    labelStudio();
   }
-  previews.forEach(button => button.addEventListener('click', () => {
-    active = button.dataset.preview;
-    playSelectedScene = !preference.matches;
-    previews.forEach(element => element.setAttribute('aria-pressed', String(element === button)));
-    scenes.forEach(scene => {
-      const selected = scene.dataset.scene === active;
-      scene.classList.toggle('is-active', selected);
-      if (selected) scene.removeAttribute('aria-hidden');
-      else scene.setAttribute('aria-hidden', 'true');
-      if (!selected) return;
-      const image = scene.querySelector('img[data-src]');
-      if (image && !image.hasAttribute('src')) image.src = image.dataset.src;
-      const video = scene.querySelector('video[data-poster]');
-      if (video && !video.poster) video.poster = video.dataset.poster;
-    });
+  function selectStudio(selected) {
+    studioSelected = selected;
+    // The Studio tile itself replaces the removed play/pause button: clicking it again restores
+    // the portraits and stops motion. The initial decorative preview never restarts after that.
+    previewStopped = true;
+    portraitScene.classList.toggle('is-active', !selected);
+    studioScene.classList.toggle('is-active', selected);
+    if (selected) {
+      studioScene.removeAttribute('aria-hidden');
+      portraitScene.setAttribute('aria-hidden', 'true');
+      if (!studioVideo.poster) studioVideo.poster = studioVideo.dataset.poster;
+    } else {
+      portraitScene.removeAttribute('aria-hidden');
+      studioScene.setAttribute('aria-hidden', 'true');
+    }
     sync();
-  }));
-  playback.addEventListener('click', () => {
-    playing = !playbackRequested();
-    playSelectedScene = false;
-    previewsReady = true;
-    sync();
+  }
+  studio.addEventListener('click', () => selectStudio(!studioSelected));
+  hero.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      if (studioSelected) selectStudio(false);
+      else { previewStopped = true; sync(); }
+    }
   });
-  const startPreviews = () => {
-    previewsReady = true;
-    sync();
-  };
+  const startPreviews = () => { previewsReady = true; sync(); };
   const deferPreviews = () => {
-    if (!playing) return;
+    if (preference.matches || lightweight() || previewStopped) return;
     if ('requestIdleCallback' in window) requestIdleCallback(startPreviews, {timeout: 2500});
     else setTimeout(startPreviews, 1200);
   };
   if (document.readyState === 'complete') deferPreviews();
   else addEventListener('load', deferPreviews, {once: true});
-  const updatePlaybackPreference = () => {
-    playing = !preference.matches && !lightweight();
-    playSelectedScene = false;
-    sync();
-    paint();
-  };
+  const updatePlaybackPreference = () => { deferPreviews(); sync(); paint(); };
   preference.addEventListener('change', updatePlaybackPreference);
   compact.addEventListener('change', updatePlaybackPreference);
   document.addEventListener('visibilitychange', sync);
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      sync();
-    }, {threshold: .02}).observe(hero);
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }, {threshold: .02}).observe(hero);
   } else {
     visible = true;
     sync();
   }
-  labelPlayback();
 
   function paint() {
     scrollFrame = 0;

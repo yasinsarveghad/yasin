@@ -1,4 +1,4 @@
-import {featuredProducts} from './home-offers-data.mjs?v=1';
+import {featuredProducts} from './home-offers-data.mjs?v=poster-reconcile-v54';
 import {mountClearGlass} from './clear-glass.mjs?v=3';
 import {mountConnectSwitchLens} from './connect-switch.mjs';
 import {glassActionContent, mountGlassAction} from './glass-action.mjs?v=1';
@@ -222,6 +222,10 @@ function selectTab(next, animate = true) {
     exit.onfinish = finishExit;
   } else from.hidden = true;
   to.hidden = false;
+  // All nine approved, optimized posters total only ~348 KB. Start fetching them
+  // only when Products opens; later offscreen carousel pages must not remain lazy
+  // while a user navigates or autoplay advances.
+  if (next === 1) cards.forEach(card => { card.querySelector('img').loading = 'eager'; });
   if (duration) {
     const newHeight = to.getBoundingClientRect().height;
     if (oldHeight && newHeight) height = to.animate(
