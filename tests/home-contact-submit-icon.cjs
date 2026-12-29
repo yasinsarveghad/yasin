@@ -13,8 +13,10 @@ test('Home contact uses a permanently visible real submit icon instead of the ma
  assert.ok(rules);
  assert.ok(rules.includes(scope+'::after {\n  content: none !important;\n  display: none;'));
  assert.ok(rules.includes(scope+' > .entry-store-icon {\n  order: 1;\n  inline-size: 19px;'));
- assert.ok(rules.includes('opacity: 1;\n  transform: none;\n  stroke: currentColor;'));
+ assert.ok(rules.includes('opacity: 1;\n  transform: none;\n  color: inherit !important;\n  stroke: currentColor !important;'));
  assert.ok(rules.includes('padding-inline-start: 38px !important;'));
+ assert.ok(rules.includes(scope+' > span:not([aria-hidden]),'));
+ assert.ok(rules.includes(scope+' > .entry-store-icon > svg > path'));
  assert.ok(rules.includes(scope+':hover > .entry-store-icon > svg'));
  assert.ok(rules.includes('@media (prefers-reduced-motion: reduce)'));
  // This correction must not alter other Store, service, form or navigation icons.

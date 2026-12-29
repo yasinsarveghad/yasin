@@ -93,7 +93,7 @@ html:dir(rtl) #main #contact .connect-card { font-family: Vazirmatn, system-ui, 
   flex: 0 0 19px;
   overflow: visible;
   justify-content: center;
-  color: inherit;
+  color: inherit !important;
   pointer-events: none;
   transition: none;
 }
@@ -102,9 +102,19 @@ html:dir(rtl) #main #contact .connect-card { font-family: Vazirmatn, system-ui, 
   block-size: 20px;
   opacity: 1;
   transform: none;
-  stroke: currentColor;
+  color: inherit !important;
+  stroke: currentColor !important;
   stroke-width: 1.9;
   transition: transform var(--action-duration) var(--action-ease);
+}
+/* Appearance may annotate newly rendered form controls as page text.
+   The existing monochrome button's own foreground is authoritative. */
+#main #contact .connect-card button.connect-primary[type="submit"] > span:not([aria-hidden]),
+#main #contact .connect-card button.connect-primary[type="submit"] > .entry-store-icon > svg > path {
+  color: inherit !important;
+}
+#main #contact .connect-card button.connect-primary[type="submit"] > .entry-store-icon > svg > path {
+  stroke: currentColor !important;
 }
 @media (hover: hover) and (pointer: fine) {
   #main #contact .connect-card button.connect-primary[type="submit"]:hover > .entry-store-icon > svg {
