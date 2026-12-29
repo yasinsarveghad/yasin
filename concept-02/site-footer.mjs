@@ -1,3 +1,4 @@
+import './cookie-consent.mjs?v=ys-cookie-v4';
 import {glassActionContent, mountGlassAction} from './glass-action.mjs?v=1';
 
 const footer = document.querySelector('[data-yasin-footer]');
