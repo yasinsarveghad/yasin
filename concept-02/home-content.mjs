@@ -31,6 +31,15 @@ const regional = window.PortfolioRegional;
 let observedBadge;
 let releaseGlass;
 let queued = false;
+const expectedHomeImage = new WeakMap();
+function keepHomeImage(image, source, srcset = null) {
+  expectedHomeImage.set(image, {source, srcset});
+}
+function isStaleHomeImage(record) {
+  const expected = expectedHomeImage.get(record.target);
+  return Boolean(expected && (record.target.getAttribute('src') !== expected.source ||
+    record.target.getAttribute('srcset') !== expected.srcset));
+}
 const t = (en, fa) => regional?.t?.(en, fa) ??
   ((window.PortfolioLanguage?.current ?? document.documentElement.lang) === 'fa' ? fa : en);
 
@@ -70,11 +79,11 @@ function artworkFor(anchor, covers, alt = []) {
     const source = covers[index] ?? covers[0];
     const description = alt[index] ?? '';
     if (image.alt !== description) image.alt = description;
-    if (image.getAttribute('src') === source) return;
-    image.removeAttribute('srcset');
-    image.removeAttribute('sizes');
+    keepHomeImage(image, source);
+    if (image.hasAttribute('srcset')) image.removeAttribute('srcset');
+    if (image.hasAttribute('sizes')) image.removeAttribute('sizes');
     image.loading = 'lazy';
-    image.src = source;
+    if (image.getAttribute('src') !== source) image.src = source;
   });
 }
 
@@ -107,8 +116,10 @@ function updateProject(anchor, data) {
     if (image.getAttribute('height') !== '1200') image.setAttribute('height', '1200');
     if (slot === 'Cover') {
       const srcset = `${root}${id}-hero-480.webp 480w, ${source} 960w`;
+      keepHomeImage(image, source, srcset);
       if (image.getAttribute('srcset') !== srcset) image.setAttribute('srcset', srcset);
     } else {
+      keepHomeImage(image, source);
       image.removeAttribute('srcset');
       image.removeAttribute('sizes');
     }
@@ -188,6 +199,7 @@ function journalDetails(note) {
 function journalArtwork(root,details,decorative=false) {
   const variants=journalCoverVariants(details.cover);
   for(const image of root.querySelectorAll('img')){
+    keepHomeImage(image, details.cover, variants?.srcset ?? null);
     const alt=decorative?'':details.alt;
     if(image.alt!==alt)image.alt=alt;
     if(image.getAttribute('src')!==details.cover)image.src=details.cover;
@@ -611,9 +623,9 @@ function start() {
   new MutationObserver(records => {
     // Framer can restore its template hrefs after a breakpoint or hover update.
     // Reconcile those before the next pointer or keyboard event is delivered.
-    if (records.some(record => record.type === 'attributes')) sync();
-    else schedule();
-  }).observe(main, {childList:true, subtree:true, attributes:true, attributeFilter:['href']});
+    if (records.some(record => record.type === 'attributes' && record.attributeName === 'href')) sync();
+    else if (records.some(record => record.type === 'childList' || isStaleHomeImage(record))) schedule();
+  }).observe(main, {childList:true, subtree:true, attributes:true, attributeFilter:['href','src','srcset']});
   new MutationObserver(schedule).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
 }
 

@@ -3,83 +3,82 @@ const {readFileSync} = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const test = require('node:test');
-
 const source = readFileSync(process.env.HERO_SOURCE || path.join(__dirname, '..', 'kaviyan-concept', 'tecreate-hero.js'), 'utf8');
 
 function fixture({compact = false, reduced = false} = {}) {
   function node(initial = {}) {
+    const classes = new Set(initial.classes || []);
     return {
       style: {setProperty() {}}, dataset: {}, listeners: {}, attrs: {},
-      classList: {add() {}, remove() {}, toggle() {}},
+      classList: {add(n) {classes.add(n);}, remove(n) {classes.delete(n);}, toggle(n,v) {if(v)classes.add(n);else classes.delete(n);}, contains(n) {return classes.has(n);}},
       setAttribute(n,v) { this.attrs[n] = v; }, getAttribute(n) { return this.attrs[n] ?? null; },
       removeAttribute(n) { delete this.attrs[n]; },
       addEventListener(n, f) { this.listeners[n] = f; }, click() { this.listeners.click(); },
       ...initial,
     };
   }
-  const buttons = ['portraits', 'studio', 'plant'].map(preview => node({dataset:{preview}}));
-  const scenes = buttons.map(button => node({dataset:{scene:button.dataset.preview},querySelector:()=>null}));
-  const videoNode = scene => node({
-    paused:true, dataset:{src:'video.mp4', mobileSrc:'video-mobile.mp4'},
-    closest:()=>scene ? scenes[1] : null,
-    set src(v) { this.attrs.src = v; },
-    play() { this.paused = false; return Promise.resolve(); }, pause() { this.paused = true; }
-  });
-  const videos = [videoNode(true), videoNode(false), videoNode(false)];
-  const playback = node({querySelector:()=>node()});
-  const tray = node({querySelectorAll:()=>buttons});
+  const videoNode = () => { const video = node({
+    paused:true, dataset:{src:'video.mp4', mobileSrc:'video-mobile.mp4',poster:'studio.webp'},
+    play() { this.paused = false; this.listeners.playing?.(); return Promise.resolve(); },
+    pause() { this.paused = true; this.listeners.pause?.(); }
+  }); Object.defineProperty(video,'src',{set(v){this.attrs.src=v;}}); return video; };
+  const sceneVideo = videoNode(), previewVideo = videoNode();
+  const button = node({querySelector:()=>previewVideo});
+  const portraits = node({classes:['is-active']}), scene = node({querySelector:()=>sceneVideo});
+  const tray = node({querySelector:()=>button});
   const copy = node();
   const hero = node({
-    querySelector(sel) { return ({'.te-word':node(),'h1':node(),'.te-tray':tray,'.te-copy':copy,'.te-playback':playback})[sel]; },
-    querySelectorAll(sel) { return sel === 'video' ? videos : scenes; },
+    querySelector(sel) { return ({'.te-word':node(),'h1':node(),'.te-tray':tray,'.te-copy':copy,'[data-scene="portraits"]':portraits,'[data-scene="studio"]':scene})[sel]; },
     getBoundingClientRect(){return {top:0};}
   });
+  let observer;
+  const document = {getElementById:()=>hero,documentElement:{lang:'en'},hidden:false,readyState:'complete',listeners:{},addEventListener(n,f){this.listeners[n]=f;}};
   const context = {
-    document:{getElementById:()=>hero,documentElement:{lang:'en'},hidden:false,readyState:'complete',addEventListener(){}},
-    window:{}, navigator:{},
+    document, window:{}, navigator:{},
     matchMedia:q=>({matches:q.includes('prefers-reduced-motion')?reduced:compact,addEventListener(){}}),
     MutationObserver:class{observe(){}},
-    IntersectionObserver:class{constructor(f){this.callback=f;}observe(){this.callback([{isIntersecting:true}]);}},
+    IntersectionObserver:class{constructor(f){observer=f;}observe(){observer([{isIntersecting:true}]);}},
     addEventListener(){}, innerHeight:800, requestIdleCallback:f=>f(), setTimeout:f=>f(),
   };
   context.window.requestIdleCallback = context.requestIdleCallback;
+  context.window.IntersectionObserver = context.IntersectionObserver;
   vm.runInNewContext(source,context);
-  return {buttons,videos,playback};
+  return {button,sceneVideo,previewVideo,hero,scene,portraits,document,visible(v){observer([{isIntersecting:v}]);}};
 }
-function state(f, playing) {
-  assert.equal(f.playback.getAttribute('aria-pressed'), String(playing));
-  assert.match(f.playback.getAttribute('aria-label'), playing ? /^Pause/ : /^Play/);
+function state(f, selected) {
+  assert.equal(f.button.getAttribute('aria-pressed'), String(selected));
+  assert.equal(f.button.getAttribute('aria-label'), 'Show the studio film');
+  assert.equal(f.scene.classList.contains('is-active'), selected);
+  assert.equal(f.portraits.classList.contains('is-active'), !selected);
 }
-function paused(f) { assert.ok(f.videos.every(v=>v.paused)); }
-
-test('compact scene selection starts only Studio; first control press pauses it without starting previews', () => {
+test('compact tile selects Studio on first click and returns to portrait on next, no background preview', () => {
   const f=fixture({compact:true});
-  state(f,false); paused(f);
-  f.buttons[1].click(); state(f,true);
-  assert.equal(f.videos[0].paused,false);
-  assert.ok(f.videos.slice(1).every(v=>v.paused&&!v.attrs.src));
-  f.playback.click(); state(f,false); paused(f);
-  assert.ok(f.videos.slice(1).every(v=>!v.attrs.src));
+  state(f,false); assert.ok(f.sceneVideo.paused&&f.previewVideo.paused);
+  f.button.click(); state(f,true);
+  assert.equal(f.sceneVideo.paused,false); assert.equal(f.sceneVideo.attrs.src,'video-mobile.mp4');
+  assert.equal(f.previewVideo.attrs.src,undefined);
+  f.button.click(); state(f,false); assert.ok(f.sceneVideo.paused&&f.previewVideo.paused);
 });
-test('desktop paused before choosing Studio: first press pauses Studio again', () => {
+test('desktop original preview starts, tile switches to Studio, then stops all motion on return', () => {
   const f=fixture();
-  state(f,true); assert.equal(f.videos[1].paused,false);
-  f.playback.click(); state(f,false); paused(f);
-  f.buttons[1].click(); state(f,true);
-  assert.equal(f.videos[0].paused,false);
-  f.playback.click(); state(f,false); paused(f);
+  state(f,false); assert.equal(f.previewVideo.paused,false);
+  f.button.click(); state(f,true); assert.equal(f.sceneVideo.paused,false); assert.equal(f.previewVideo.paused,true);
+  f.button.click(); state(f,false); assert.ok(f.sceneVideo.paused&&f.previewVideo.paused);
 });
-test('reduced motion stays static on scene selection until explicit playback', () => {
-  const f=fixture({compact:true,reduced:true});
-  f.buttons[1].click(); state(f,false); paused(f);
-  assert.ok(f.videos.every(v=>!v.attrs.src));
-  f.playback.click(); state(f,true);
-  assert.ok(f.videos.every(v=>!v.paused));
-  f.playback.click(); state(f,false); paused(f);
+test('reduced motion is static until explicitly selecting the film, then toggles off', () => {
+  const f=fixture({reduced:true});
+  state(f,false); assert.ok(f.sceneVideo.paused&&f.previewVideo.paused);
+  assert.equal(f.previewVideo.attrs.src,undefined);
+  f.button.click(); state(f,true); assert.equal(f.sceneVideo.paused,false);
+  f.button.click(); state(f,false); assert.ok(f.sceneVideo.paused&&f.previewVideo.paused);
 });
-test('switching from selected Studio to a still scene updates control without enabling previews', () => {
-  const f=fixture({compact:true});
-  f.buttons[1].click(); state(f,true);
-  f.buttons[2].click(); state(f,false); paused(f);
-  assert.ok(f.videos.slice(1).every(v=>!v.attrs.src));
+test('Escape stops motion and returns to portraits; background visibility suspends and resumes selected film', () => {
+  const f=fixture();
+  f.hero.listeners.keydown({key:'Escape'}); assert.equal(f.previewVideo.paused,true);
+  f.button.click(); state(f,true); assert.equal(f.sceneVideo.paused,false);
+  f.visible(false); assert.ok(f.sceneVideo.paused&&f.previewVideo.paused);
+  f.visible(true); assert.equal(f.sceneVideo.paused,false);
+  f.document.hidden=true; f.document.listeners.visibilitychange(); assert.equal(f.sceneVideo.paused,true);
+  f.document.hidden=false; f.document.listeners.visibilitychange(); assert.equal(f.sceneVideo.paused,false);
+  f.hero.listeners.keydown({key:'Escape'}); state(f,false); assert.ok(f.sceneVideo.paused&&f.previewVideo.paused);
 });
