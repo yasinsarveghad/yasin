@@ -1,18 +1,16 @@
+import {serviceEntries} from './home-offers-data.mjs?v=1';
+import {servicePlanPrice,formatServicePlanPrice} from './service-pricing.mjs?v=service-plans-1';
 import {homeFaq} from './home-faq-copy.mjs';
 import {mountClearGlass} from './clear-glass.mjs?v=3';
 import {whenHomeReady} from './home-ready.mjs?v=1';
 import {editorialImage, editorialText} from './cms-editorial.js?v=media-alt-1';
+import {journalCover,journalCoverVariants} from '../journal/cover-art.mjs';
+import {homeJournalCopy} from './home-journal-data.mjs?v=1';
 
 const artwork = '/concept-02/work-assets/artwork/';
 const portfolio = route => '/' + route + '/';
-const projects = [
-  ['ys-ai-syndicate', 'ys', 'AI operations workspace', 'فضایی برای هماهنگی ابزارهای هوش مصنوعی، اعضای تیم و تأییدها.', 'A workspace for coordinating AI tools, people and approvals.', 'محیط مدیریت عملیات هوش مصنوعی'],
-  ['workflow-automation', 'automation', 'Workflow automation', 'اتصال کارهای تکراری به ابزارها و افراد مسئول.', 'Connect repetitive tasks to the tools and people that keep work moving.', 'اتوماسیون گردش‌کار'],
-  ['ai-systems-and-assistants', 'ai', 'AI systems & assistants', 'طراحی دستیار متناسب با کاری که باید انجام بدهد.', 'Design the assistant around the work it needs to do.', 'سیستم‌ها و دستیارهای هوش مصنوعی'],
-  ['websites-and-interfaces', 'web', 'Websites & interfaces', 'مسیر روشن از اولین برخورد تا اقدام بعدی.', 'Give visitors a clear path from first impression to the next useful step.', 'وب‌سایت و رابط کاربری'],
-  ['business-systems-strategy', 'strategy', 'Business systems strategy', 'تعریف مسئلهٔ کسب‌وکار پیش از انتخاب راه‌حل.', 'Define the business problem before deciding what to build.', 'استراتژی سیستم‌های کسب‌وکار'],
-  ['apis-and-integrations', 'integrations', 'APIs & integrations', 'اتصال سیستم‌ها با مسیر داده و تحویل روشن.', 'Connect systems with clear data flows and predictable handoffs.', 'رابط‌های API و یکپارچه‌سازی'],
-];
+const projects = [{"id":"ys","slug":"ys-ai-syndicate","copy":{"en":{"title":"Titana Intelligence Hub","intro":"A bilingual business workspace where people, AI assistants and operational information come together under deliberate human oversight.","kind":"Internal business platform"},"fa":{"title":"مرکز هوشمندی تیتانا","intro":"یک فضای کاری دوزبانه که افراد، دستیارهای هوش مصنوعی و اطلاعات عملیاتی را در کنار نظارت انسانی به هم متصل می‌کند.","kind":"پلتفرم داخلی کسب‌وکار"},"es":{"title":"Titana Intelligence Hub","intro":"Un espacio de trabajo que integra inteligencia artificial, operaciones y decisiones en una experiencia coherente.","kind":"Producto interno de IA"},"de":{"title":"Titana Intelligence Hub","intro":"Ein gemeinsamer Arbeitsbereich für künstliche Intelligenz, operative Aufgaben und Entscheidungen.","kind":"Internes KI-Produkt"},"ar":{"title":"Titana Intelligence Hub","intro":"مساحة عمل تجمع بين الأشخاص والذكاء الاصطناعي.","kind":"منصة أعمال داخلية"},"zh-cn":{"title":"Titana Intelligence Hub","intro":"让人与人工智能协同工作的空间。","kind":"内部业务平台"},"zh-tw":{"title":"Titana Intelligence Hub","intro":"讓人與人工智慧協作的工作空間。","kind":"內部業務平台"}}},{"id":"automation","slug":"workflow-automation","copy":{"en":{"title":"Titana Data","intro":"A private data management platform and machine-oriented API designed around reliable ingestion, source identity and controlled access.","kind":"Data infrastructure & integration platform"},"fa":{"title":"تیتانا دیتا","intro":"پلتفرم خصوصی مدیریت داده و API ارتباط سیستمی، با تمرکز بر ورود قابل‌اعتماد داده، هویت منبع و کنترل دسترسی.","kind":"زیرساخت داده و یکپارچه‌سازی"},"es":{"title":"Titana Data","intro":"Una base de datos operativa con interfaces para conectar, validar y ofrecer información de forma controlada.","kind":"Infraestructura de datos y automatización"},"de":{"title":"Titana Data","intro":"Eine Dateninfrastruktur zum kontrollierten Verbinden, Validieren und Bereitstellen von Informationen.","kind":"Dateninfrastruktur und Automatisierung"},"ar":{"title":"Titana Data","intro":"مصدر بيانات منظم للأنظمة المتصلة.","kind":"منصة بيانات وتكامل"},"zh-cn":{"title":"Titana Data","intro":"为相互连接的系统提供统一、结构化的数据来源。","kind":"数据平台与集成系统"},"zh-tw":{"title":"Titana Data","intro":"為相互連結的系統提供統一、結構化的資料來源。","kind":"資料平台與整合系統"}}},{"id":"ai","slug":"ai-systems-and-assistants","copy":{"en":{"title":"ASIDAAT","intro":"A multilingual agricultural B2B website that connects product discovery, educational content and purchase inquiries.","kind":"Business website & content platform"},"fa":{"title":"ASIDAAT","intro":"وب‌سایت چندزبانه B2B در حوزه کشاورزی که کشف محصولات، محتوای آموزشی و درخواست خرید را به یکدیگر متصل می‌کند.","kind":"وب‌سایت کسب‌وکار و پلتفرم محتوا"},"es":{"title":"ASIDAAT","intro":"Una presencia digital multilingüe para descubrir productos agrícolas y facilitar consultas comerciales B2B.","kind":"Sitio web comercial y sistema editorial"},"de":{"title":"ASIDAAT","intro":"Ein mehrsprachiger digitaler Auftritt zur Entdeckung landwirtschaftlicher Produkte und für B2B-Anfragen.","kind":"Geschäftswebsite und Redaktionssystem"},"ar":{"title":"ASIDAAT","intro":"تجربة رقمية أوضح للمنتجات الزراعية.","kind":"موقع أعمال ومنصة محتوى"},"zh-cn":{"title":"ASIDAAT","intro":"更清晰的农业产品数字体验。","kind":"商业网站与内容平台"},"zh-tw":{"title":"ASIDAAT","intro":"更清晰的農業產品數位體驗。","kind":"商業網站與內容平台"}}},{"id":"web","slug":"websites-and-interfaces","copy":{"en":{"title":"Moein Abdi","intro":"A bilingual athlete-brand website combining editorial storytelling, photography and a clear coaching inquiry experience.","kind":"Athlete portfolio & personal-brand website"},"fa":{"title":"معین عبدی","intro":"وب‌سایت دوزبانه برند شخصی یک ورزشکار، با ترکیب روایت تصویری، عکاسی و مسیری روشن برای درخواست مربیگری.","kind":"پورتفولیو و وب‌سایت برند شخصی ورزشکار"},"es":{"title":"Moein Abdi","intro":"Una identidad digital centrada en la fotografía, la narrativa y el contacto para una marca personal deportiva.","kind":"Identidad y sitio web personal"},"de":{"title":"Moein Abdi","intro":"Eine digitale Identität für eine sportliche Personal Brand, geprägt von Fotografie, Erzählung und Kontakt.","kind":"Identität und persönliche Website"},"ar":{"title":"Moein Abdi","intro":"هوية رياضي تتحول إلى تجربة رقمية.","kind":"موقع علامة شخصية ومحفظة رياضية"},"zh-cn":{"title":"Moein Abdi","intro":"将运动员的身份转化为数字体验。","kind":"个人品牌网站与运动员作品集"},"zh-tw":{"title":"Moein Abdi","intro":"將運動員的身分轉化為數位體驗。","kind":"個人品牌網站與運動員作品集"}}},{"id":"strategy","slug":"business-systems-strategy","copy":{"en":{"title":"YS Publishing Studio","intro":"An editorial system designed to turn structured writing, visuals and interactive demonstrations into coherent public articles.","kind":"Independent publishing product"},"fa":{"title":"استودیوی انتشار YS","intro":"یک سیستم ادیتوریال برای تبدیل نوشته‌های ساختاریافته، عناصر بصری و نمایش‌های تعاملی به مقالات هماهنگ و قابل انتشار.","kind":"محصول مستقل انتشار محتوا"},"es":{"title":"YS Publishing Studio","intro":"Una infraestructura editorial que conecta la creación de contenidos con su publicación y lectura en HelloYasin.","kind":"Producto editorial independiente"},"de":{"title":"YS Publishing Studio","intro":"Eine redaktionelle Infrastruktur, die Inhaltserstellung, Veröffentlichung und Lesen auf HelloYasin verbindet.","kind":"Eigenständiges Redaktionsprodukt"},"ar":{"title":"YS Publishing Studio","intro":"من الفكرة التحريرية إلى مقال منظم وتفاعلي.","kind":"منتج مستقل وبنية نشر HelloYasin"},"zh-cn":{"title":"YS Publishing Studio","intro":"从编辑创意到结构化、可交互的文章。","kind":"独立产品与 HelloYasin 发布基础设施"},"zh-tw":{"title":"YS Publishing Studio","intro":"從編輯構想到結構化、可互動的文章。","kind":"獨立產品與 HelloYasin 發布基礎設施"}}},{"id":"integrations","slug":"apis-and-integrations","copy":{"en":{"title":"YS Sales Intelligence","intro":"A controlled internal research workspace for organizing prospect evidence, evaluating business fit and preparing a reviewable CRM handoff.","kind":"Independent internal research system"},"fa":{"title":"سیستم هوشمندی فروش YS","intro":"فضای کاری خصوصی برای سازمان‌دهی شواهد تحقیقاتی، ارزیابی تناسب کسب‌وکارها و آماده‌سازی انتقال قابل بازبینی به CRM.","kind":"سیستم مستقل تحقیقاتی داخلی"},"es":{"title":"YS Sales Intelligence","intro":"Un entorno de investigación comercial que organiza evidencias, cualificación y decisiones de contacto.","kind":"Producto interno de investigación comercial"},"de":{"title":"YS Sales Intelligence","intro":"Ein Recherchebereich für die strukturierte Aufbereitung von Nachweisen, Qualifizierung und Kontaktentscheidungen.","kind":"Internes Vertriebsrechercheprodukt"},"ar":{"title":"YS Sales Intelligence","intro":"نظام بحث يحول استكشاف العملاء المحتملين إلى قرارات واضحة.","kind":"نظام مبيعات داخلي مستقل"},"zh-cn":{"title":"YS Sales Intelligence","intro":"将潜在客户研究转化为清晰决策的系统。","kind":"独立内部销售系统"},"zh-tw":{"title":"YS Sales Intelligence","intro":"把潛在客戶研究轉為清晰決策的系統。","kind":"獨立內部銷售系統"}}}];
+const workSectionCopy = {"en":["Selected work","Selected case studies","Explore six projects across AI systems, data infrastructure, web experiences and digital products."],"fa":["نمونه‌کارهای منتخب","مطالعات موردی منتخب","شش پروژه در حوزهٔ سیستم‌های هوش مصنوعی، زیرساخت داده، تجربه‌های وب و محصولات دیجیتال را بررسی کنید."],"es":["Trabajos seleccionados","Casos de estudio seleccionados","Explora seis proyectos de sistemas de IA, infraestructura de datos, experiencias web y productos digitales."],"de":["Ausgewählte Arbeiten","Ausgewählte Fallstudien","Entdecken Sie sechs Projekte zu KI-Systemen, Dateninfrastruktur, Web-Erlebnissen und digitalen Produkten."],"ar":["أعمال مختارة","دراسات حالة مختارة","استكشف ستة مشاريع في أنظمة الذكاء الاصطناعي والبنية التحتية للبيانات وتجارب الويب والمنتجات الرقمية."],"zh-cn":["精选作品","精选案例研究","探索六个涵盖人工智能系统、数据基础设施、网页体验和数字产品的项目。"],"zh-tw":["精選作品","精選案例研究","探索六個涵蓋人工智慧系統、資料基礎設施、網頁體驗和數位產品的專案。"]};
 const projectKeys = ['fit-for-any-forecast', 'glow-serum-launch', 'running-kit', 'sodas-back-but-better', 'watermelon-rind', 'pastel-drop'];
 const serviceKeys = ['motion-systems', 'campaign-production', 'template-design', 'brand-kit-setup', 'localization-at-scale', 'team-onboarding'];
 const serviceSlugs = ['motion', 'websites', 'interface-design', 'dashboards', 'automation', 'ai-systems'];
@@ -80,66 +78,139 @@ function artworkFor(anchor, covers, alt = []) {
   });
 }
 
+function homeWorkLanguage() {
+  const language = (regional?.language || document.documentElement.lang || 'en').toLowerCase();
+  return workSectionCopy[language] ? language : (workSectionCopy[language.split('-')[0]] ? language.split('-')[0] : 'en');
+}
+
 function updateProject(anchor, data) {
-  const [slug, prefix, title, faSummary, summary, faTitle] = data;
+  const {slug, id} = data;
+  const copy = data.copy[homeWorkLanguage()] || data.copy.en;
   const record = window.YasinCMS?.document('work', slug);
-  const label = editorialText(record, 'title');
-  const lead = editorialText(record, 'summary');
   const card = anchor.closest('[data-framer-name="Project List"] > *') ?? anchor;
   card.toggleAttribute('data-home-hidden', record?.enabled === false);
   destination(anchor, `/work/${slug}/`, 'project');
-  content(anchor, 'Title', label || t(title, faTitle ?? title), Boolean(label));
-  content(anchor, 'Summary', lead || t(summary, faSummary), Boolean(lead));
+  content(anchor, 'Title', copy.title, true);
+  content(anchor, 'Summary', copy.intro, true);
   anchor.querySelectorAll('[data-framer-name="Client"],[data-framer-name="Year"]').forEach(el => el.setAttribute('data-home-hidden', ''));
-  anchor.querySelectorAll('[data-framer-name="Label"]').forEach(el => {
-    if (!el.closest('[data-framer-name="Stat"]')) text(el.querySelector('.framer-text'), t('Case study', 'مطالعهٔ موردی'));
-  });
-  const cover = editorialImage(record?.cover);
-  const overrides = [editorialImage(record?.gallery?.[0]), editorialImage(record?.gallery?.[1]), cover];
-  const covers = ['platform', 'tool', 'hero'].map((type, index) => overrides[index] || artwork + prefix + '-' + type + '.webp');
-  artworkFor(anchor, covers, ['', '', cover && editorialText(record, 'coverAlt', true)]);
+  const category = anchor.querySelector('[data-framer-name="Category"] [data-framer-name="Label"] .framer-text');
+  category?.setAttribute('translate', 'no');
+  text(category, copy.kind);
+  const root = '/concept-02/work-assets/cases/';
+  const slots = [['Detail Back', `typography/${id}-left.webp`], ['Detail Mid', `typography/${id}-right.webp`], ['Cover', `${id}-hero.webp`]];
+  for (const [slot, asset] of slots) {
+    const image = anchor.querySelector(`[data-framer-name="${slot}"] img`);
+    if (!image) continue;
+    const source = root + asset;
+    if (image.getAttribute('src') !== source) image.setAttribute('src', source);
+    if (image.getAttribute('width') !== '960') image.setAttribute('width', '960');
+    if (image.getAttribute('height') !== '1200') image.setAttribute('height', '1200');
+    if (slot === 'Cover') {
+      const srcset = `${root}${id}-hero-480.webp 480w, ${source} 960w`;
+      if (image.getAttribute('srcset') !== srcset) image.setAttribute('srcset', srcset);
+    } else {
+      image.removeAttribute('srcset');
+      image.removeAttribute('sizes');
+    }
+  }
 }
 
+function serviceLocale() {
+  const code=(regional?.code || document.documentElement.lang || 'en-US').toLowerCase();
+  return code.startsWith('zh') ? (/^zh-(tw|hk|hant)/.test(code) ? 'zh-tw' : 'zh-cn') : code.split('-')[0];
+}
+const serviceLabels = {
+  en:['Timeline','Starting price','After scoping','By quote'],
+  fa:['زمان اجرا','قیمت شروع','بعد از تعیین محدوده','با برآورد'],
+  es:['Plazo','Precio inicial','Tras definir el alcance','Según presupuesto'],
+  de:['Zeitrahmen','Ab-Preis','Nach Klärung des Umfangs','Auf Anfrage'],
+  ar:['المدة','السعر المبدئي','بعد تحديد النطاق','حسب عرض السعر'],
+  'zh-cn':['周期','起价','确定范围后','按报价'],
+  'zh-tw':['時程','起價','確認範圍後','依報價'],
+};
 function updateService(anchor, slug) {
   const service = serviceCatalog.find(item => item[0] === slug);
+  if(!service) return;
   destination(anchor, portfolio('services/' + slug), 'service');
-  content(anchor, 'Title', t(service[1], service[2]));
-  content(anchor, 'Tagline', t(service[3], service[4]));
+  const locale=serviceLocale(), localized=serviceEntries[slug][locale] ?? serviceEntries[slug].en;
+  const normalize=regional?.code==='de-CH' ? value=>value.replaceAll('ß','ss').replaceAll('ẞ','SS') : value=>value;
+  content(anchor, 'Title', normalize(localized[0]), true);
+  content(anchor, 'Tagline', normalize(localized[1]), true);
+  const number=anchor.querySelector('[data-framer-name="Number"] .framer-text');
+  text(number,String(serviceSlugs.indexOf(slug)+1).padStart(2,'0'));
   const labels = anchor.querySelectorAll('[data-framer-name="Label"] .framer-text');
   const values = anchor.querySelectorAll('[data-framer-name="Value"] .framer-text');
-  text(labels[0], t('Timeline', 'زمان اجرا'));
-  text(labels[1], t('Starting price', 'قیمت شروع'));
-  text(values[0], t('After scoping', 'بعد از تعیین محدوده'));
-  text(values[1], t('By quote', 'با برآورد'));
-  artworkFor(anchor, [artwork + service[6] + '-hero.webp']);
+  const words=serviceLabels[locale] ?? serviceLabels.en;
+  [labels[0], labels[1], values[0], values[1]].forEach(el=>el?.setAttribute('translate','no'));
+  text(labels[0], words[0]);
+  text(labels[1], words[1]);
+  text(values[0], words[2]);
+  const region=regional?.code || document.documentElement.lang || 'en-US';
+  const cms=window.YasinCMS?.document?.('services',slug);
+  const price=formatServicePlanPrice(servicePlanPrice(slug,'essential',region,cms),region);
+  text(values[1], price?.amount ?? words[3]);
+  artworkFor(anchor, ['/concept-02/service-artwork/'+slug+'.webp']);
 }
 
-const notes = {
-  'start-with-the-process': [
-    'Start with the process.',
-    '/journal/start-with-the-process/', 'ys-hero', ['AI systems','هوش مصنوعی'],
-    ['Start with the process.', 'از فرایند شروع کنید.'],
-    ['A useful AI system starts with a task you can explain and examples you can test.', 'یک سیستم هوش مصنوعی مفید از کاری شروع می‌شود که بتوانید توضیحش بدهید و نمونه‌هایش را تست کنید.'],
-  ],
-  'connect-with-intention': [
-    'Connect with intention.',
-    '/journal/connect-with-intention/', 'automation-hero', ['Automation','اتوماسیون'],
-    ['Connect with intention.', 'ابزارها را هدفمند به هم وصل کنید.'],
-    ['Clarify what moves between tools and who handles it when the usual process breaks.', 'مشخص کنید چه اطلاعاتی بین ابزارها جابه‌جا می‌شود و چه کسی موارد استثنا را پیگیری می‌کند.'],
-  ],
-  'make-the-next-step-clear': [
-    'Make the next step clear.',
-    '/journal/make-the-next-step-clear/', 'web-hero', ['Interface design','طراحی رابط'],
-    ['Make the next step clear.', 'قدم بعدی را روشن کنید.'],
-    ['Help people understand what you offer and know what will happen when they act.', 'به مخاطب کمک کنید پیشنهادتان را بفهمد و بداند بعد از هر اقدام چه اتفاقی می‌افتد.'],
-  ],
-  'field-notes': [
-    'Explore the journal.',
-    '/journal/', 'strategy-hero', ['Journal','مجله'],
-    ['Explore the journal.', 'یادداشت‌های مجله را بخوانید.'],
-    ['Practical notes on AI systems, automation and digital design.', 'یادداشت‌های کاربردی دربارهٔ هوش مصنوعی، اتوماسیون و طراحی دیجیتال.'],
-  ],
+const notes = Object.fromEntries(['start-with-the-process','connect-with-intention','make-the-next-step-clear','field-notes']
+  .map((slug,index)=>[slug,{slug,index}]));
+const oldJournalArtwork=['6f32cc67dfddaf4a.jpg','6da3646081d4c317.jpg','61003d43209c7522.jpg','846e1dce3cd456d8.jpg'];
+const journalTopics=['ai-systems','automation','interface-design'];
+const journalTopicAliases={
+  'ai-systems':'ai-systems','ai-assistants-&-systems':'ai-systems','ai-assistants-and-systems':'ai-systems','ai-assistants':'ai-systems',
+  'automation':'automation','workflow-automation':'automation','ai-&-automation':'automation','ai-and-automation':'automation','ai-automation':'automation','workflow-design':'automation',
+  'interface-design':'interface-design','ui/ux-design':'interface-design','ui-ux-design':'interface-design'
 };
+function journalLanguage() {
+  const code=(regional?.language ?? document.documentElement.lang ?? 'en').toLowerCase();
+  return code.startsWith('zh-tw')?'zh-tw':code.startsWith('zh')?'zh-cn':code.split('-')[0];
+}
+function journalDetails(note) {
+  const code=journalLanguage(), data=homeJournalCopy[code]??homeJournalCopy.en;
+  const record=note.index<3?window.YasinCMS?.document('articles',note.slug):null;
+  const browse=note.index===3 || record?.enabled===false;
+  const base=browse?data.browse:data.entries[note.index];
+  const art=journalCover(browse?'ai-workflow-automation-pilot':note.slug);
+  const ownCover=browse?'':editorialImage(record?.cover);
+  const title=browse?base.title:editorialText(record,'title')||base.title;
+  const summary=browse?base.summary:editorialText(record,'summary')||base.summary;
+  const topicKey=value=>String(value??'').trim().toLowerCase().replace(/[\s_]+/g,'-');
+  const rawCategory=String(record?.category??'').trim();
+  const topic=journalTopicAliases[topicKey(rawCategory)] ||
+    (record?.tags??[]).map(tag=>journalTopicAliases[topicKey(tag)]).find(Boolean) || journalTopics[note.index];
+  const topicIndex=journalTopics.indexOf(topic);
+  const category=browse?base.category:rawCategory&&!journalTopicAliases[topicKey(rawCategory)]?rawCategory:
+    topicIndex>=0?data.categories[topicIndex]:base.category;
+  return {title,summary,category,browse,href:browse?'/journal/':'/journal/'+note.slug+'/',
+    cover:ownCover||art.src,alt:record?.coverDecorative?'':ownCover?editorialText(record,'coverAlt',true):art.alt,
+    action:data.actions[browse?0:1],author:editorialText(record,'byline',true)};
+}
+function journalArtwork(root,details,decorative=false) {
+  const variants=journalCoverVariants(details.cover);
+  for(const image of root.querySelectorAll('img')){
+    const alt=decorative?'':details.alt;
+    if(image.alt!==alt)image.alt=alt;
+    if(image.getAttribute('src')!==details.cover)image.src=details.cover;
+    if(variants){
+      if(image.getAttribute('srcset')!==variants.srcset)image.srcset=variants.srcset;
+      image.width=variants.width;image.height=variants.height;
+    }else{
+      image.removeAttribute('srcset');image.removeAttribute('sizes');
+    }
+  }
+}
+function journalRowNote(row) {
+  const key=row.dataset.homeJournalSlug;
+  if(notes[key])return notes[key];
+  const src=row.querySelector('img')?.getAttribute('src')??'';
+  const index=oldJournalArtwork.findIndex(name=>src.endsWith(name));
+  if(index>=0)return Object.values(notes)[index];
+  const title=row.querySelector('[data-framer-name="Title"] .framer-text')?.textContent.trim();
+  return Object.values(notes).find(note=> {
+    if(journalDetails(note).title===title)return true;
+    return Object.values(homeJournalCopy).some(data=>(note.index===3?[data.browse.title,data.browse.title+'.','Explore the journal.']:[data.entries[note.index].title]).includes(title));
+  });
+}
 
 const sectionCopy = [
   ['#hero-track [data-framer-name="Line 1"] .framer-text', 'Better experiences', 'تجربهٔ بهتر'],
@@ -244,26 +315,30 @@ function syncCustomerCopy() {
     content(slot,'Label',t(copy[2],copy[3]));
   });
   main.querySelectorAll('section[data-framer-name="Stories"] [data-framer-name="Story Row"]').forEach(row => {
-    const label = row.querySelector('[data-framer-name="Title"] .framer-text');
-    if (!label) return;
-    const note = Object.values(notes).find(([old, , , , title]) => [old,...title,t(...title)].includes(label.textContent.trim()));
-    if (!note) return;
-    const [,,cover,category,title] = note;
-    text(label,t(...title));
-    content(row,'Category',t(...category));
-    artworkFor(row,[artwork + cover + '.webp']);
+    const note=journalRowNote(row);
+    if(!note)return;
+    row.dataset.homeJournalSlug=note.slug;
+    const details=journalDetails(note);
+    content(row,'Title',details.title,true);
+    content(row,'Category',details.category,true);
+    journalArtwork(row,details,true);
   });
   syncHomeFaq();
 }
 
-function updateNote(anchor, [, href, cover, category, title, excerpt]) {
-  destination(anchor,href,'note');
-  const card = anchor.closest('.framer-EvHxh');
-  if (!card) return;
-  content(card,'Title',t(...title));
-  content(card,'Excerpt',t(...excerpt));
-  content(card,'Category',t(...category));
-  artworkFor(card,[artwork + cover + '.webp']);
+function updateNote(anchor,note) {
+  const details=journalDetails(note);
+  destination(anchor,details.href,'note');
+  const card=anchor.closest('.framer-EvHxh');
+  if(!card)return;
+  content(card,'Title',details.title,true);
+  content(card,'Excerpt',details.summary,true);
+  content(card,'Category',details.category,true);
+  if(details.author)content(card,'Author',details.author,true);
+  content(anchor,'Label',details.action,true);
+  content(anchor,'Label Hover',details.action,true);
+  anchor.setAttribute('aria-label',details.action);
+  journalArtwork(card,details);
 }
 
 function setCopy() {
@@ -273,8 +348,12 @@ function setCopy() {
     avatar.src = '/sidefolio/dist/assets/yasin-sarveghad.webp';
     avatar.removeAttribute('srcset');
   }
-  text(main.querySelector('#projects .framer-styles-preset-z1nl8f'), t('Selected work in AI, automation and digital design.', 'نمونه‌کارهای منتخب در هوش مصنوعی، اتوماسیون و طراحی دیجیتال.'));
-  text(main.querySelector('#projects [data-framer-name="Body"] .framer-text'), t('Explore how each project frames the problem and develops a solution.', 'ببینید هر پروژه چطور مسئله را تعریف می‌کند و به راه‌حل می‌رسد.'));
+  const workCopy = workSectionCopy[homeWorkLanguage()];
+  for (const [selector, value] of [['#projects [data-framer-name="Header"] [data-framer-name="Eyebrow"] [data-framer-name="Label"] .framer-text', workCopy[0]], ['#projects .framer-styles-preset-z1nl8f', workCopy[1]], ['#projects [data-framer-name="Header"] [data-framer-name="Body"] .framer-text', workCopy[2]]]) {
+    const field = main.querySelector(selector);
+    field?.setAttribute('translate', 'no');
+    text(field, value);
+  }
   text(main.querySelector('#services .framer-styles-preset-z1nl8f'), t('Design and build for how you work.', 'طراحی و ساخت برای شیوهٔ کار شما.'));
   text(main.querySelector('#services [data-framer-name="Body"] .framer-text'), t('Explore website design, AI systems, automation and digital product services.', 'خدمات طراحی وب، هوش مصنوعی، اتوماسیون و محصول دیجیتال را بررسی کنید.'));
   text(main.querySelector('#contact .framer-177w5ta [data-framer-name="Body"] p'), t('We’d like to simplify how our team handles incoming requests.', 'می‌خواهیم رسیدگی تیم به درخواست‌های ورودی ساده‌تر شود.'));
@@ -283,9 +362,191 @@ function setCopy() {
   syncCustomerCopy();
 }
 
+/* The five example assistants are information controls, never navigation links. */
+const assistantSelector = '#main #timeline [id^="chip-tile-"]';
+let assistantOpen;
+let assistantPress;
+let assistantHandledTap;
+let assistantFrame = 0;
+
+function assistantControl(target) {
+  if (!(target instanceof Element)) return null;
+  const tile = target.closest(assistantSelector);
+  return tile && /^chip-tile-[1-5]$/.test(tile.id) ? tile : null;
+}
+function assistantTip(tile) {
+  return main.querySelector('#timeline #chip-tip-' + tile.id.split('-').at(-1));
+}
+function removeAssistantDestination(el) {
+  for (const attribute of ['href','data-nested-link','data-original-home-href','data-home-destination','data-home-action']) {
+    if (el.hasAttribute(attribute)) el.removeAttribute(attribute);
+  }
+}
+function syncAssistantTiles() {
+  const timeline = main.querySelector('#timeline');
+  if (timeline) timeline.setAttribute('data-home-assistant-ready','');
+  for (const tile of main.querySelectorAll(assistantSelector)) {
+    if (!assistantControl(tile)) continue;
+    const tip = assistantTip(tile);
+    if (!tip) continue;
+    const label = tip.querySelector('[data-framer-name="Name"] p')?.textContent.trim();
+    if (!label) continue;
+    tile.setAttribute('data-home-assistant','');
+    tile.setAttribute('role','button');
+    tile.setAttribute('tabindex','0');
+    tile.setAttribute('aria-label',label);
+    tile.setAttribute('aria-describedby',tip.id);
+    tip.setAttribute('role','tooltip');
+    for (const el of [tile,...tile.querySelectorAll('a[href], [data-nested-link], [data-home-destination]')]) {
+      removeAssistantDestination(el);
+      if (el !== tile && el.matches('a')) el.setAttribute('tabindex','-1');
+    }
+  }
+  if (assistantOpen && (!assistantOpen.tile.isConnected || !assistantOpen.tip.isConnected)) closeAssistantTip();
+}
+function closeAssistantTip() {
+  if (!assistantOpen) return;
+  assistantOpen.portal.remove();
+  main.querySelector('#timeline')?.removeAttribute('data-home-assistant-active');
+  assistantOpen = undefined;
+}
+function positionAssistantTip() {
+  assistantFrame = 0;
+  if (!assistantOpen) return;
+  const {tile,tip,portal,pointer} = assistantOpen;
+  if (!tile.isConnected || !tip.isConnected || !portal.isConnected || getComputedStyle(tile).visibility === 'hidden') {
+    closeAssistantTip();
+    return;
+  }
+  const anchor = tile.getBoundingClientRect();
+  if (!anchor.width || anchor.bottom < 10 || anchor.top > innerHeight - 10) {
+    closeAssistantTip();
+    return;
+  }
+  const w = portal.offsetWidth, h = portal.offsetHeight;
+  const vw = Math.min(innerWidth, document.documentElement.clientWidth, window.visualViewport?.width || innerWidth);
+  const vh = Math.min(innerHeight, window.visualViewport?.height || innerHeight);
+  const targetX = pointer ? pointer.x + 16 : anchor.left + (anchor.width - w)/2;
+  const targetY = pointer
+    ? (pointer.y + 20 + h > vh - 12 ? pointer.y - h - 14 : pointer.y + 20)
+    : (anchor.top >= h + 22 ? anchor.top - h - 10 : anchor.bottom + 10);
+  const x = Math.max(12, Math.min(vw - w - 12, targetX));
+  const y = Math.max(12, Math.min(vh - h - 12, targetY));
+  portal.style.left = x+'px';
+  portal.style.top = y+'px';
+}
+function openAssistantTip(tile, mode, pointer) {
+  const tip = assistantTip(tile);
+  const content = tip?.firstElementChild;
+  if (!content) return;
+  closeAssistantTip();
+  // The Framer runtime owns the old wrapper's inline opacity and translate.
+  // Present the exact localized copy/icon in an independent viewport overlay.
+  const portal = document.createElement('div');
+  portal.className = 'home-assistant-tooltip';
+  portal.setAttribute('role','tooltip');
+  portal.setAttribute('aria-hidden','true'); // The original tip supplies aria-describedby.
+  portal.setAttribute('data-home-assistant-open',mode);
+  portal.setAttribute('data-home-assistant-for',tip.id);
+  portal.append(content.cloneNode(true));
+  document.body.append(portal);
+  main.querySelector('#timeline')?.setAttribute('data-home-assistant-active','');
+  assistantOpen = {tile,tip,portal,mode,pointer};
+  positionAssistantTip();
+  requestAnimationFrame(() => { if (portal.isConnected) portal.setAttribute('data-positioned',''); });
+}
+function toggleAssistantTip(tile, mode) {
+  if (assistantOpen?.tile === tile && assistantOpen.mode === mode) closeAssistantTip();
+  else openAssistantTip(tile, mode);
+}
+function scheduleAssistantTip() {
+  if (assistantOpen && !assistantFrame) assistantFrame = requestAnimationFrame(positionAssistantTip);
+}
+function mountAssistantControls() {
+  // Match the original mouse-follow offsets and keep Framer's flying-cloud
+  // animation intact; keyboard and touch anchor the same tooltip to the tile.
+  window.addEventListener('pointerdown', event => {
+    const tile = assistantControl(event.target);
+    assistantHandledTap = undefined;
+    if (!tile) { assistantPress = undefined; closeAssistantTip(); return; }
+    assistantPress = {tile,id:event.pointerId,x:event.clientX,y:event.clientY};
+    event.stopImmediatePropagation();
+  }, true);
+  window.addEventListener('pointerup', event => {
+    const pressed = assistantPress;
+    assistantPress = undefined;
+    const tile = assistantControl(event.target);
+    if (!tile) return;
+    event.stopImmediatePropagation();
+    if (pressed?.id === event.pointerId && pressed.tile === tile &&
+        event.pointerType !== 'mouse' && Math.hypot(event.clientX-pressed.x,event.clientY-pressed.y) <= 12) {
+      assistantHandledTap = tile;
+      toggleAssistantTip(tile,'touch');
+    }
+  }, true);
+  window.addEventListener('pointercancel', () => { assistantPress = undefined; }, true);
+  window.addEventListener('click', event => {
+    const tile = assistantControl(event.target);
+    if (!tile) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    // Native touch click fallback when a browser retargets pointerup.
+    if ((event.pointerType === 'touch' || event.sourceCapabilities?.firesTouchEvents) && assistantHandledTap !== tile) {
+      toggleAssistantTip(tile,'touch');
+    }
+    assistantHandledTap = undefined;
+  }, true);
+  window.addEventListener('auxclick', event => {
+    if (!assistantControl(event.target)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
+  document.addEventListener('pointerover', event => {
+    const tile = assistantControl(event.target);
+    if (!tile || event.pointerType !== 'mouse' || tile.contains(event.relatedTarget)) return;
+    openAssistantTip(tile,'mouse',{x:event.clientX,y:event.clientY});
+  }, {passive:true});
+  document.addEventListener('pointermove', event => {
+    if (event.pointerType !== 'mouse') return;
+    const tile = assistantControl(event.target);
+    if (!tile) {
+      if (assistantOpen?.mode === 'mouse') closeAssistantTip();
+      return;
+    }
+    const pointer = {x:event.clientX,y:event.clientY};
+    if (assistantOpen?.mode === 'mouse' && assistantOpen.tile === tile) {
+      assistantOpen.pointer = pointer;
+      scheduleAssistantTip();
+    } else openAssistantTip(tile,'mouse',pointer);
+  }, {passive:true});
+  document.addEventListener('pointerout', event => {
+    const tile = assistantControl(event.target);
+    if (tile && assistantOpen?.mode === 'mouse' && assistantOpen.tile === tile && !tile.contains(event.relatedTarget)) closeAssistantTip();
+  }, {passive:true});
+  document.addEventListener('focusin', event => {
+    const tile = assistantControl(event.target);
+    if (tile?.matches(':focus-visible')) openAssistantTip(tile,'keyboard');
+  });
+  document.addEventListener('focusout', event => {
+    const tile = assistantControl(event.target);
+    if (tile && assistantOpen?.mode === 'keyboard' && assistantOpen.tile === tile && !tile.contains(event.relatedTarget)) closeAssistantTip();
+  });
+  window.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && assistantOpen) { closeAssistantTip(); return; }
+    const tile = assistantControl(event.target);
+    if (!tile || !['Enter',' '].includes(event.key)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    openAssistantTip(tile,'keyboard');
+  }, true);
+  window.addEventListener('scroll', scheduleAssistantTip, {passive:true});
+  window.addEventListener('resize', scheduleAssistantTip, {passive:true});
+}
+
 function sync() {
   queued = false;
   for (const anchor of main.querySelectorAll('a[href], a[data-original-home-href]')) {
+    if (assistantControl(anchor)) { removeAssistantDestination(anchor); continue; }
     const href = anchor.dataset.originalHomeHref ?? anchor.getAttribute('href').replace(/^(?:\.\.?\/)+/, './');
     if (/^\.\/(legal\/|about#careers)/.test(href)) {
       anchor.dataset.originalHomeHref = href;
@@ -297,7 +558,7 @@ function sync() {
     const projectIndex = href.startsWith('./projects/') ? projectKeys.indexOf(slug) : -1;
     const serviceIndex = href.startsWith('./services/') ? serviceKeys.indexOf(slug) : -1;
     const note = anchor.closest('section[data-framer-name="Stories"]') &&
-      (notes[slug] || (href === '/journal/' && anchor.closest('.framer-EvHxh') ? notes['field-notes'] : undefined));
+      (notes[slug] || (/\/journal\/$/.test(href) && anchor.closest('.framer-EvHxh') ? notes['field-notes'] : undefined));
     if (note) {
       anchor.dataset.originalHomeHref = href;
       updateNote(anchor,note);
@@ -316,6 +577,7 @@ function sync() {
     }
   }
   setCopy();
+  syncAssistantTiles();
   const badge = main.querySelector('#process-badge');
   if (badge !== observedBadge) {
     releaseGlass?.();
@@ -332,6 +594,7 @@ function schedule() {
 
 function start() {
   sync();
+  mountAssistantControls();
   window.addEventListener('yasin-cms-ready', schedule);
   main.addEventListener('click', event => {
     const anchor = event.target.closest('a[data-home-destination]');

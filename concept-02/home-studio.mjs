@@ -1,3 +1,4 @@
+import {featuredProducts} from './home-offers-data.mjs?v=1';
 import {mountClearGlass} from './clear-glass.mjs?v=3';
 import {mountConnectSwitchLens} from './connect-switch.mjs';
 import {glassActionContent, mountGlassAction} from './glass-action.mjs?v=1';
@@ -7,23 +8,14 @@ const main = document.getElementById('main');
 const regional = window.PortfolioRegional;
 const indexSelector = '#services [data-framer-name="Service Index"]';
 const storeIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l1 12H3L4 8Zm4 0V6a4 4 0 0 1 8 0v2"/></svg>';
-const products = [
-  [
-    ['Aspectly Pro', 'aspectly-pro', 'Storefront layouts', 'چیدمان فروشگاه', 'phone'],
-    ['MindSpring', 'mindspring', 'Software website template', 'قالب وب‌سایت نرم‌افزار', 'mac'],
-    ['MarketlyPro', 'marketlypro', 'SaaS landing page', 'صفحهٔ فرود نرم‌افزار'],
-  ],
-  [
-    ['Eldaro', 'eldaro', 'Service layouts in Figma', 'چیدمان خدمات در فیگما', 'airpods'],
-    ['Shoply Pro', 'shoply-pro', 'Webflow storefront', 'فروشگاه وب‌فلو'],
-    ['Coachly', 'coachly', 'Coaching website template', 'قالب وب‌سایت کوچینگ'],
-  ],
-  [
-    ['Avelio Premium', 'avelio-premium', 'Service and portfolio layouts', 'چیدمان خدمات و نمونه‌کار'],
-    ['Yogast', 'yogast', 'Wellness website template', 'قالب وب‌سایت سلامت'],
-    ['StorlyPro Premium', 'storlypro-premium', 'E-commerce template', 'قالب فروشگاه آنلاین'],
-  ],
-].flat();
+const products = featuredProducts;
+const productLocale=()=>{
+ const code=(regional?.code||document.documentElement.lang||'en').toLowerCase();
+ return /^zh-(tw|hk|hant)(-|$)/.test(code)?'zh-TW':code.split('-')[0];
+};
+const productDescription=p=>p.description[productLocale()]??p.description.en;
+const productURL=id=>regional?.href('templates/product',{item:id})??'/templates/product/?item='+encodeURIComponent(id);
+const escapeHTML=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
 const translate = (en, fa) => regional?.t?.(en, fa) ?? (document.documentElement.lang === 'fa' ? fa : en);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const compactProducts = matchMedia('(max-width: 1199px)');
@@ -46,12 +38,12 @@ panel.setAttribute('aria-labelledby', tabs[1].id);
 panel.innerHTML = `
   <div class="home-studio-window" tabindex="0" role="region" dir="ltr">
     <div class="home-studio-rail">
-      ${products.map(([title, slug, en, , image]) => `
+      ${products.map(product => `
             <article class="home-studio-slide">
-              <img src="/concept-02/${image ? 'assets/studio-products/' + image + '.webp' : 'store-assets/' + slug + '.webp'}" alt="" draggable="false" loading="lazy" decoding="async">
-              <div class="home-studio-copy"><h3>${title}</h3><p>${en}</p></div>
+              <img src="/concept-02/${escapeHTML(product.image.replace('/concept-02/',''))}" alt="" draggable="false" loading="lazy" decoding="async">
+              <div class="home-studio-copy"><h3>${escapeHTML(product.name)}</h3><p>${escapeHTML(productDescription(product))}</p></div>
               <div class="home-studio-actions">
-                <a class="entry-contact entry-contact--standalone home-action" data-home-action="connect" href="${regional?.href('templates/' + slug) ?? '/templates/' + slug + '/'}"><span>View product</span></a>
+                <a class="entry-contact entry-contact--standalone home-action" data-home-action="connect" href="${escapeHTML(productURL(product.id))}"><span>View product</span></a>
                 <a class="entry-store market-glass-surface home-action" data-home-action="explore" href="${regional?.href('templates') ?? '/templates/'}">${glassActionContent('Store', storeIcon)}</a>
               </div>
             </article>`).join('')}
@@ -113,7 +105,10 @@ function localize() {
   dotsContainer.setAttribute('aria-label', translate('Product pages', 'صفحه‌های محصولات'));
   cards.forEach((card, index) => {
     card.dir = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
-    card.querySelector('p').textContent = translate(products[index][2], products[index][3]);
+    card.querySelector('p').textContent = productDescription(products[index]);
+    card.querySelector('p').setAttribute('translate','no');
+    card.querySelector('h3').setAttribute('translate','no');
+    card.querySelector('.entry-contact').href = productURL(products[index].id);
     card.querySelector('.entry-contact > span').textContent = translate('View product', 'مشاهدهٔ محصول');
     card.querySelector('.entry-store > span:nth-child(3)').textContent = translate('Store', 'فروشگاه');
   });

@@ -107,3 +107,135 @@ body > canvas[style*="position: fixed"][style*="pointer-events: none"][style*="z
 @media (width < 810px) {
   #main section#timeline[data-framer-name="Timeline"] { padding-block:24px 28px; }
 }
+
+/* Home assistant deck: keep the existing flying-cloud animation and tooltip positions. */
+#main #timeline [id^="chip-tip-"] > [data-framer-name="Default"],
+body > .home-assistant-tooltip > [data-framer-name="Default"] {
+  box-sizing:border-box!important;
+  display:flex!important;
+  align-items:center!important;
+  width:max-content!important;
+  max-width:min(260px,calc(100vw - 24px))!important;
+  gap:11px!important;
+  padding:12px 16px!important;
+  border:1px solid #ffffff61!important;
+  border-radius:18px!important;
+  corner-shape:round!important;
+  background:var(--dock-lens-dark-fill,linear-gradient(160deg,#ffffff19,#ffffff02 60%,#ffffff19)),rgb(35 36 42 / .94)!important;
+  box-shadow:var(--dock-lens-dark-shadow,inset 0 1px 1px #ffffff80,inset 0 -1px 1px #ffffff55,0 3px 6px #0005),0 12px 28px -12px #000c!important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.3);
+  backdrop-filter:blur(18px) saturate(1.3);
+  color:#f4f4f6!important;
+}
+#main #timeline [id^="chip-tip-"] > [data-framer-name="Default"]::after,
+body > .home-assistant-tooltip > [data-framer-name="Default"]::after {
+  display:none!important;
+}
+#main #timeline [id^="chip-tip-"] [data-framer-name="Text"],
+body > .home-assistant-tooltip [data-framer-name="Text"] {
+  display:flex!important;
+  flex-direction:column!important;
+  gap:2px!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+  width:auto!important;
+  align-items:flex-start!important;
+}
+#main #timeline [id^="chip-tip-"] :is([data-framer-name="Label"],[data-framer-name="Name"]),
+body > .home-assistant-tooltip :is([data-framer-name="Label"],[data-framer-name="Name"]) {
+  white-space:normal!important;
+  max-width:100%!important;
+}
+#main #timeline [id^="chip-tip-"] [data-framer-name="Label"] p,
+body > .home-assistant-tooltip [data-framer-name="Label"] p {
+  color:#d6d7df!important;
+  --framer-text-color:#d6d7df!important;
+  --locale-color:#d6d7df!important;
+  font-size:12px!important;
+  line-height:1.3!important;
+}
+#main #timeline [id^="chip-tip-"] [data-framer-name="Name"] p,
+body > .home-assistant-tooltip [data-framer-name="Name"] p {
+  color:#fff!important;
+  --framer-text-color:#fff!important;
+  --locale-color:#fff!important;
+  font-size:16px!important;
+  line-height:1.25!important;
+  font-weight:600!important;
+}
+#main #timeline [id^="chip-tip-"] [data-framer-name="Icon"],
+body > .home-assistant-tooltip [data-framer-name="Icon"] {
+  --21h8s6:#e8e9f1!important;
+  color:#e8e9f1!important;
+  flex-shrink:0!important;
+  width:20px!important;
+  height:20px!important;
+}
+/* Framer still owns cloud motion; only its old tooltip wrapper is hidden. */
+#main #timeline[data-home-assistant-active] [id^="chip-tip-"] {
+  opacity:0!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+body > .home-assistant-tooltip {
+  position:fixed;
+  top:0;
+  left:0;
+  z-index:109;
+  width:max-content;
+  max-width:min(260px,calc(100vw - 24px));
+  pointer-events:none;
+}
+body > .home-assistant-tooltip[data-home-assistant-open="mouse"][data-positioned] {
+  transition:left 70ms ease-out,top 70ms ease-out;
+}
+body > .home-assistant-tooltip > [data-framer-name="Default"] {
+  animation:home-assistant-tip-appear .22s cubic-bezier(.2,.9,.3,1.2) both;
+  transform-origin:0 0;
+}
+@keyframes home-assistant-tip-appear {
+  from {opacity:0;transform:scale(.96);}
+  to {opacity:1;transform:scale(1);}
+}
+#main #timeline [id^="chip-tile-"][data-home-assistant] {cursor:help;}
+#main #timeline [id^="chip-tile-"][data-home-assistant]:focus-visible {
+  outline:2px solid #a7b1c5;
+  outline-offset:4px;
+  border-radius:20px;
+}
+#main #timeline [data-framer-name="Status Layer"] {
+  background:#e4e5e9!important;
+  background-image:none!important;
+  color:#484851!important;
+}
+#main #timeline [data-framer-name="Status Layer"] :is(p,[data-framer-name="Icon"]) {
+  color:#484851!important;
+  --framer-text-color:#484851!important;
+  --locale-color:#484851!important;
+  --21h8s6:#484851!important;
+}
+html[data-theme="dark"] #main #timeline [data-framer-name="Status Layer"] {
+  background:#36373e!important;
+  background-image:none!important;
+  color:#ebebef!important;
+}
+html[data-theme="dark"] #main #timeline [data-framer-name="Status Layer"] :is(p,[data-framer-name="Icon"]) {
+  color:#ebebef!important;
+  --framer-text-color:#ebebef!important;
+  --locale-color:#ebebef!important;
+  --21h8s6:#ebebef!important;
+}
+html[dir="rtl"] #main #timeline [id^="chip-tip-"] > [data-framer-name="Default"],
+html[dir="rtl"] body > .home-assistant-tooltip > [data-framer-name="Default"] {
+  direction:rtl!important;
+}
+html[dir="rtl"] #main #timeline [id^="chip-tip-"] p,
+html[dir="rtl"] body > .home-assistant-tooltip p {
+  text-align:right!important;
+  --framer-text-alignment:right!important;
+}
+@media (prefers-reduced-motion:reduce) {
+  #main #timeline [id^="chip-tip-"] {transition:none!important;}
+  body > .home-assistant-tooltip {transition:none!important;}
+  body > .home-assistant-tooltip > [data-framer-name="Default"] {animation:none!important;}
+}
