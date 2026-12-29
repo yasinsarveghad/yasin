@@ -2075,6 +2075,100 @@ function relatedProductItems(item) {
     .map((entry,index)=>({entry,index,score:entry.category===item.category?1:0}))
     .sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,9).map(({entry})=>entry);
 }
+// Standalone product-detail gallery. Keep the legacy lightbox path for the
+// other Store views, but turn this gallery into an in-place, native slide rail.
+function inlineGalleryMarkup(frames) {
+  const total=frames.length;
+  const image=(frame,i,main)=>`<img src="${esc(frame.src)}" alt="${esc(frame.alt)}" width="800" height="1200" decoding="async" ${main&&i===0?'fetchpriority="high"':'loading="lazy"'} draggable="false">`;
+  const label=(frame,i)=>`${formatNumber(i+1)} / ${formatNumber(total)} · ${frame.label}`;
+  return `<div class="ap-gallery-stage" data-ap-gallery-stage dir="ltr" role="region" aria-label="${esc(t('Product image gallery','گالری تصاویر محصول'))}" tabindex="0">${frames.map((frame,i)=>`<div class="ap-photo ap-gallery-slide" data-ap-gallery-slide="${i}" aria-hidden="${i!==0}">${image(frame,i,true)}</div>`).join('')}</div>
+    <div class="ap-thumbnails" role="group" aria-label="${esc(t('Choose an image','انتخاب تصویر'))}" style="--ap-gallery-columns:${Math.min(total,4)}"${total<2?' hidden':''}>${frames.map((frame,i)=>`<button class="ap-photo ap-gallery-thumb" type="button" data-ap-gallery-thumb="${i}" aria-pressed="${i===0}" aria-label="${esc(t('Show {name}','نمایش {name}').replace('{name}',label(frame,i)))}">${image(frame,i,false)}</button>`).join('')}</div>
+    <span class="ap-gallery-status" data-ap-gallery-status role="status" aria-live="polite" aria-atomic="true">${esc(label(frames[0],0))}</span>`;
+}
+let inlineGalleryCleanup;
+function mountInlineProductGallery(root,item) {
+  if(!standalone||!item)return;
+  const gallery=root?.querySelector('.ap-product .ap-gallery');
+  if(!gallery)return;
+  const frames=productFrames(item);
+  if(!frames.length)return;
+  const signature=JSON.stringify(frames);
+  if(gallery.dataset.inlineGallery===signature)return;
+  const oldActive=gallery.querySelector('[data-ap-gallery-thumb][aria-pressed=true] img')?.getAttribute('src');
+  let active=Math.max(0,frames.findIndex(frame=>frame.src===oldActive));
+  inlineGalleryCleanup?.();inlineGalleryCleanup=undefined;
+  // Preserve the existing image nodes wherever possible. The template is
+  // inert until mounted, and identical main/thumb URLs share browser cache.
+  const oldImages=[...gallery.querySelectorAll('img')];
+  const template=document.createElement('template');
+  template.innerHTML=inlineGalleryMarkup(frames);
+  const targets=[template.content.querySelector('[data-ap-gallery-slide="0"] img'),...template.content.querySelectorAll('[data-ap-gallery-thumb] img'),...template.content.querySelectorAll('[data-ap-gallery-slide]:not([data-ap-gallery-slide="0"]) img')];
+  for(const target of targets){
+    const i=oldImages.findIndex(img=>img.getAttribute('src')===target.getAttribute('src'));
+    if(i<0)continue;
+    const image=oldImages.splice(i,1)[0];
+    for(const attr of ['alt','width','height','decoding','loading','fetchpriority','draggable']){
+      if(target.hasAttribute(attr))image.setAttribute(attr,target.getAttribute(attr));
+      else image.removeAttribute(attr);
+    }
+    target.replaceWith(image);
+  }
+  gallery.classList.add('ap-inline-gallery');
+  gallery.dataset.inlineGallery=signature;
+  gallery.replaceChildren(template.content);
+  const stage=gallery.querySelector('[data-ap-gallery-stage]'),slides=[...stage.children],thumbs=[...gallery.querySelectorAll('[data-ap-gallery-thumb]')],status=gallery.querySelector('[data-ap-gallery-status]');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const controller=new AbortController(),{signal}=controller;
+  let settle,width=stage.clientWidth;
+  function select(index){
+    active=Math.max(0,Math.min(index,frames.length-1));
+    slides.forEach((slide,i)=>slide.setAttribute('aria-hidden',String(i!==active)));
+    thumbs.forEach((thumb,i)=>thumb.setAttribute('aria-pressed',String(i===active)));
+    const text=`${formatNumber(active+1)} / ${formatNumber(frames.length)} · ${frames[active].label}`;
+    if(status.textContent!==text)status.textContent=text;
+  }
+  function show(index,smooth=true){
+    select(index);
+    stage.scrollTo({left:slides[active].offsetLeft,behavior:smooth&&!reduced.matches?'smooth':'instant'});
+  }
+  function syncFromScroll(){
+    clearTimeout(settle);
+    settle=setTimeout(()=>{
+      if(!stage.isConnected||!stage.clientWidth)return;
+      const left=stage.scrollLeft;
+      let nearest=0,distance=Infinity;
+      slides.forEach((slide,i)=>{
+        const delta=Math.abs(left-slide.offsetLeft);
+        if(delta<distance){distance=delta;nearest=i;}
+      });
+      select(nearest);
+    },120);
+  }
+  gallery.addEventListener('click',event=>{
+    const thumb=event.target.closest('[data-ap-gallery-thumb]');
+    if(thumb&&gallery.contains(thumb))show(Number(thumb.dataset.apGalleryThumb));
+  },{signal});
+  gallery.addEventListener('keydown',event=>{
+    if(!event.target.closest('[data-ap-gallery-stage],[data-ap-gallery-thumb]')||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+    event.preventDefault();
+    const index=event.key==='Home'?0:event.key==='End'?frames.length-1:active+(event.key==='ArrowRight'?1:-1);
+    show(index);
+    if(event.target.closest('[data-ap-gallery-thumb]'))thumbs[active]?.focus({preventScroll:true});
+  },{signal});
+  stage.addEventListener('scroll',syncFromScroll,{passive:true,signal});
+  const resize=new ResizeObserver(()=>{
+    if(width!==stage.clientWidth){width=stage.clientWidth;show(active,false);}
+  });
+  resize.observe(stage);
+  reduced.addEventListener('change',()=>show(active,false),{signal});
+  inlineGalleryCleanup=()=>{clearTimeout(settle);resize.disconnect();controller.abort();};
+  show(active,false);
+}
+function mountProductDetailInteractions(root,item) {
+  mountInlineProductGallery(root,item);
+  mountRelatedProducts(root,item);
+}
+
 let relatedProductCleanup;
 function mountRelatedProducts(root,item) {
   const page=root?.querySelector('.ap-product');
@@ -2157,7 +2251,7 @@ function renderPublishedDetail() {
     if((item.external||item.offering)&&window.AspectlyCheckout)window.AspectlyCheckout.mountFAQ(host,restoredContent(item));
     productMetadata(item);
     recordVisibleProduct(item.id);
-    mountRelatedProducts(host,item);
+    mountProductDetailInteractions(host,item);
   }
 }
 function refreshCatalogFilters() {
@@ -2196,7 +2290,7 @@ function refreshPublished() {
     const detail = host.querySelector('.market-published-product');
     const item = displayedProduct(activeItem);
     if (!detail || !item) renderPublishedDetail();
-    else if (item.offering || detail.querySelector('[data-ap-start]')) {mountRelatedProducts(host,item);return;}
+    else if (item.offering || detail.querySelector('[data-ap-start]')) {mountProductDetailInteractions(host,item);return;}
     else if (item?.inquiry) {
       const category = detail.querySelector('[data-product-category-label]');
       const type = detail.querySelector('[data-product-type-label]');
@@ -2223,7 +2317,7 @@ function refreshPublished() {
       window.AspectlyCheckout?.updateProduct(item, productFrames(item), stockContent(item));
       if (item.seoTitle || item.summary || item.body) productMetadata(item);
     }
-    mountRelatedProducts(host,item);
+    mountProductDetailInteractions(host,item);
     return;
   }
   const grid = host.querySelector('#market-grid');
@@ -2322,7 +2416,7 @@ function mount(el,id,initialCategory='',inquiry=false){
     const item = displayedProduct(id);
     if (item) {
       window.AspectlyCheckout.mountFAQ(host, stockContent(item));
-      mountRelatedProducts(host,item);
+      mountProductDetailInteractions(host,item);
       if (item.seoTitle || item.summary || item.body) productMetadata(item);
     }
   }
@@ -2380,7 +2474,7 @@ function handleKey(e){
     return;
   }
   if(!e.target.matches('[data-faq-tab]')||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const tabs=[...host.querySelectorAll('[data-faq-tab]')],i=tabs.indexOf(e.target);const delta=(e.key==='ArrowRight'?1:-1)*(getComputedStyle(e.target.parentElement).direction==='rtl'?-1:1);const n=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+delta+tabs.length)%tabs.length;tabs[n].click();tabs[n].focus()}
-function unmount(){relatedProductCleanup?.();relatedProductCleanup=undefined;stopProjectCategories?.();stopProjectCategories=undefined;storyGlassMounted.forEach(cleanup=>cleanup?.());storyGlassMounted.clear();clearTimeout(loadMoreTimer);clearTimeout(settledSearchTimer);clearStoreLenses.forEach(cleanup => cleanup?.());clearStoreLenses = [];faqLens?.destroy();faqLens = undefined;document.removeEventListener('click', closeGlassFilters);stopSpotlight?.();stopSpotlight=null;observer?.disconnect();if(host){host.removeEventListener('click',handleClick);host.removeEventListener('input',handleInput);host.removeEventListener('compositionend',handleInput);host.removeEventListener('change',handleChange);host.removeEventListener('keydown',handleKey)}host=undefined;if(modal?.open)modal.close();}
+function unmount(){inlineGalleryCleanup?.();inlineGalleryCleanup=undefined;relatedProductCleanup?.();relatedProductCleanup=undefined;stopProjectCategories?.();stopProjectCategories=undefined;storyGlassMounted.forEach(cleanup=>cleanup?.());storyGlassMounted.clear();clearTimeout(loadMoreTimer);clearTimeout(settledSearchTimer);clearStoreLenses.forEach(cleanup => cleanup?.());clearStoreLenses = [];faqLens?.destroy();faqLens = undefined;document.removeEventListener('click', closeGlassFilters);stopSpotlight?.();stopSpotlight=null;observer?.disconnect();if(host){host.removeEventListener('click',handleClick);host.removeEventListener('input',handleInput);host.removeEventListener('compositionend',handleInput);host.removeEventListener('change',handleChange);host.removeEventListener('keydown',handleKey)}host=undefined;if(modal?.open)modal.close();}
 window.addEventListener?.('yasin-cms-ready', refreshPublished);
 window.addEventListener?.('yasin-intake-config-change', refreshPublished);
 window.PortfolioStore=Object.freeze({mount,unmount,catalog,productFrames,product:displayedProduct,refreshPublished});
