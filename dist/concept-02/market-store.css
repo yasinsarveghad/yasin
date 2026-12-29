@@ -931,12 +931,19 @@ html[data-theme=dark] .market-store-page .market-card[data-offering-card] {
   min-inline-size: 0; gap: 10px; white-space: normal; cursor: pointer;
   line-height: 1.25; text-align: center;
 }
-.market-store-page .story-view {
-  flex: 0 1 auto; padding: 13px 19px; min-block-size: 45px;
-  font-size: 14px; font-weight: 650;
+/* Same shared Explore Store action and motion; only the payload and shelf layout differ. */
+.market-store-page .story-view.entry-store {
+  --entry-store: var(--surface); --entry-ink: var(--ink);
+  flex: 0 1 auto; justify-content: center; min-inline-size: 0; max-inline-size: 100%;
+  border: 0; cursor: pointer;
+  font-family: inherit; font-size: 15px; font-weight: 550; line-height: 1.2;
+  text-align: center; white-space: normal;
 }
-.market-store-page .story-view .story-n { font-size: 12px; color: var(--secondary); font-weight: 500; }
-.market-store-page .story-view svg:not(.ys-clear-glass-filter) { inline-size: 17px; block-size: 17px; flex: none; }
+.market-store-page .story-view-copy { display: inline-flex; align-items: center; gap: 9px; min-inline-size: 0; }
+.market-store-page .story-view-label { min-inline-size: 0; overflow-wrap: anywhere; }
+.market-store-page .story-view .story-n {
+  flex: none; font-size: 12px; color: var(--secondary); font-weight: 500; font-variant-numeric: tabular-nums;
+}
 .market-store-page .story-back {
   display: inline-flex; align-items: center; gap: 8px; border: 0;
   color: var(--secondary); background: transparent; padding: 0 0 18px;
@@ -1097,8 +1104,8 @@ html[data-theme=dark] .market-store-page .story-active { color: #b6dafe; --clear
   .market-store-page .story-header { gap: 10px; margin-block-end: 16px; }
   .market-store-page .story-title h2 { font-size: 27px; }
   .market-store-page .story-title p { font-size: 12px; }
-  .market-store-page .story-view { gap: 5px; font-size: 12px; padding: 10px 12px; }
-  .market-store-page .story-view .story-n { display: none; }
+  .market-store-page .story-view.entry-store { font-size: 12px; padding-inline: 12px; }
+  .market-store-page .story-view-copy { gap: 6px; }
   .market-store-page .story-filter-set { gap: 8px; }
   .market-store-page .story-filter-set .story-lens { min-block-size: 46px; font-size: 12px; padding-inline: 13px; }
   .market-store-page .story-filter-set svg:not(.ys-clear-glass-filter) { inline-size: 16px; block-size: 16px; }
@@ -1178,8 +1185,8 @@ html[data-theme=dark] .market-store-page .story-card-tags .story-tag.market-glas
 }
 
 /* Directional navigation icons follow the current locale. */
-html[dir=rtl] .market-store-page :is(.story-view,.story-back,.story-more button) > svg:not(.ys-clear-glass-filter),
-.market-store-page [dir=rtl] :is(.story-view,.story-back,.story-more button) > svg:not(.ys-clear-glass-filter) { transform: scaleX(-1); }
+html[dir=rtl] .market-store-page :is(.story-back,.story-more button) > svg:not(.ys-clear-glass-filter),
+.market-store-page [dir=rtl] :is(.story-back,.story-more button) > svg:not(.ys-clear-glass-filter) { transform: scaleX(-1); }
 
 /* Store V46: make the pagination lens size to its single-line label and icon.
    The shared bottom-dock glass optics and existing click behavior stay unchanged. */
@@ -1399,4 +1406,177 @@ html[dir=rtl] .market-store-page :is(.story-view,.story-back,.story-more button)
   .market-store-page .story-panel .market-card[data-offering-card=automation] .market-photo img {
     transform: translateY(-5.5%) scale(.90);
   }
+}
+
+/* Preserve the total and label on narrow/RTL shelves; do not change focused headers. */
+@media (max-width: 430px) {
+  .market-store-page .story-panel[data-story-mode="overview"] .story-header { flex-wrap: wrap; }
+  .market-store-page .story-panel[data-story-mode="overview"] .story-title { flex: 1 1 135px; }
+  .market-store-page .story-view.entry-store { flex: 0 1 auto; }
+}
+
+/* V57: compact related-product cards on product detail pages only. The existing
+   carousel track, three/two/one-card breakpoints, hover lens and links stay intact.
+   The poster has a dedicated, contained frame above its content (no decorative
+   cover crop or footer mask over the artwork). */
+.market-store-page .ap-product .ap-related-products .market-card:has(.market-card-buy) {
+  --card-inset: clamp(12px,1.15vw,17px);
+  --card-price-width: clamp(102px,8.5vw,120px);
+  --story-column-gap: 9px;
+  --story-footer-gap: 7px;
+}
+.market-store-page .ap-product .ap-related-products .market-card:has(.market-card-buy) .market-card-link {
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: auto;
+  min-block-size: 0;
+  block-size: 100%;
+  padding-block-start: 52px;
+}
+.market-store-page .ap-product .ap-related-products .market-card .market-photo {
+  position: relative;
+  inset: auto;
+  flex: none;
+  inline-size: auto;
+  aspect-ratio: 10 / 9;
+  margin-inline: var(--card-inset);
+  border-radius: 0;
+  overflow: visible;
+}
+.market-store-page .ap-product .ap-related-products .market-card .market-photo img {
+  position: absolute;
+  inset: 0;
+  object-fit: contain;
+  object-position: center;
+  transform: none;
+}
+.market-store-page .ap-product .ap-related-products .market-card-link::after { content: none; }
+.market-store-page .ap-product .ap-related-products .market-card:has(.market-card-buy) .market-card-body {
+  position: relative;
+  inset: auto;
+  flex: 1;
+  grid-template-rows: minmax(44px,max-content) minmax(44px,max-content);
+  align-content: end;
+  padding: 10px var(--card-inset) var(--card-inset);
+  background: none;
+}
+.market-store-page .ap-product .ap-related-products .market-card-top h2 {
+  font-size: clamp(16px,1.3vw,19px);
+}
+.market-store-page .ap-product .ap-related-products .market-card:has(.market-card-buy) .market-card-body p {
+  font-size: clamp(12px,1vw,14px);
+  min-block-size: 44px;
+  align-content: center;
+}
+.market-store-page .ap-product .ap-related-products .market-card:has(.market-card-buy) a.market-card-buy {
+  bottom: calc(var(--card-inset) + (50% - var(--card-inset))*var(--card-hover,0));
+}
+@media (max-width: 699px) {
+  .market-store-page .ap-product .ap-related-products .market-card:has(.market-card-buy) {
+    --card-price-width: clamp(102px,29vw,120px);
+  }
+  .market-store-page .ap-product .ap-related-products .market-card .market-photo { aspect-ratio: 10 / 9; }
+}
+
+/* V57 — automation artwork only. Luminosity-preserving selective accent recolor.
+   Exact asset paths keep unrelated imagery, Home carousel and category lenses intact. */
+/* Ocean blue · #2279CF */
+img[src*="/concept-02/store-assets/offerings/workflow-inbox-classifier.webp"],
+img[src*="/concept-02/store-assets/offerings/workflow-inbox-classifier-detail-"] {
+  filter: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cfilter%20id%3D%22p%22%20color-interpolation-filters%3D%22sRGB%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20-32%2032%200%200%20-.2%22%20result%3D%22gr%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%2060%20-60%200%20-.3%22%20result%3D%22gb%22%2F%3E%3CfeComposite%20in%3D%22gr%22%20in2%3D%22gb%22%20operator%3D%22in%22%20result%3D%22mask%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220.864865%200.135135%200%200%200%200.277027%200.722973%200%200%200%20-0.506757%200.506757%201%200%200%200%200%200%201%200%22%20result%3D%22tone%22%2F%3E%3CfeComposite%20in%3D%22tone%22%20in2%3D%22mask%22%20operator%3D%22in%22%20result%3D%22accent%22%2F%3E%3CfeComposite%20in%3D%22accent%22%20in2%3D%22SourceGraphic%22%20operator%3D%22over%22%2F%3E%3C%2Ffilter%3E%3C%2Fsvg%3E#p") !important;
+}
+/* Coral · #C95039 */
+img[src*="/concept-02/store-assets/offerings/workflow-landing-page-audit.webp"],
+img[src*="/concept-02/store-assets/offerings/workflow-landing-page-audit-detail-"] {
+  filter: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cfilter%20id%3D%22p%22%20color-interpolation-filters%3D%22sRGB%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20-32%2032%200%200%20-.2%22%20result%3D%22gr%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%2060%20-60%200%20-.3%22%20result%3D%22gb%22%2F%3E%3CfeComposite%20in%3D%22gr%22%20in2%3D%22gb%22%20operator%3D%22in%22%20result%3D%22mask%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%22-0.263514%201.263514%200%200%200%200.554054%200.445946%200%200%200%200.506757%20-0.506757%201%200%200%200%200%200%201%200%22%20result%3D%22tone%22%2F%3E%3CfeComposite%20in%3D%22tone%22%20in2%3D%22mask%22%20operator%3D%22in%22%20result%3D%22accent%22%2F%3E%3CfeComposite%20in%3D%22accent%22%20in2%3D%22SourceGraphic%22%20operator%3D%22over%22%2F%3E%3C%2Ffilter%3E%3C%2Fsvg%3E#p") !important;
+}
+/* Deep violet · #7853C2 */
+img[src*="/concept-02/store-assets/offerings/workflow-seo-rank-monitor.webp"],
+img[src*="/concept-02/store-assets/offerings/workflow-seo-rank-monitor-detail-"] {
+  filter: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cfilter%20id%3D%22p%22%20color-interpolation-filters%3D%22sRGB%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20-32%2032%200%200%20-.2%22%20result%3D%22gr%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%2060%20-60%200%20-.3%22%20result%3D%22gb%22%2F%3E%3CfeComposite%20in%3D%22gr%22%20in2%3D%22gb%22%20operator%3D%22in%22%20result%3D%22mask%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220.283784%200.716216%200%200%200%200.533784%200.466216%200%200%200%20-0.418919%200.418919%201%200%200%200%200%200%201%200%22%20result%3D%22tone%22%2F%3E%3CfeComposite%20in%3D%22tone%22%20in2%3D%22mask%22%20operator%3D%22in%22%20result%3D%22accent%22%2F%3E%3CfeComposite%20in%3D%22accent%22%20in2%3D%22SourceGraphic%22%20operator%3D%22over%22%2F%3E%3C%2Ffilter%3E%3C%2Fsvg%3E#p") !important;
+}
+/* Royal indigo · #475AC4 */
+img[src*="/concept-02/store-assets/offerings/workflow-crm-lead-sync.webp"],
+img[src*="/concept-02/store-assets/offerings/workflow-crm-lead-sync-detail-"] {
+  filter: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cfilter%20id%3D%22p%22%20color-interpolation-filters%3D%22sRGB%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20-32%2032%200%200%20-.2%22%20result%3D%22gr%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%2060%20-60%200%20-.3%22%20result%3D%22gb%22%2F%3E%3CfeComposite%20in%3D%22gr%22%20in2%3D%22gb%22%20operator%3D%22in%22%20result%3D%22mask%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220.614865%200.385135%200%200%200%200.486486%200.513514%200%200%200%20-0.432432%200.432432%201%200%200%200%200%200%201%200%22%20result%3D%22tone%22%2F%3E%3CfeComposite%20in%3D%22tone%22%20in2%3D%22mask%22%20operator%3D%22in%22%20result%3D%22accent%22%2F%3E%3CfeComposite%20in%3D%22accent%22%20in2%3D%22SourceGraphic%22%20operator%3D%22over%22%2F%3E%3C%2Ffilter%3E%3C%2Fsvg%3E#p") !important;
+}
+/* Rose · #C24478 */
+img[src*="/concept-02/store-assets/offerings/workflow-appointment-followup.webp"],
+img[src*="/concept-02/store-assets/offerings/workflow-appointment-followup-detail-"] {
+  filter: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cfilter%20id%3D%22p%22%20color-interpolation-filters%3D%22sRGB%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20-32%2032%200%200%20-.2%22%20result%3D%22gr%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%2060%20-60%200%20-.3%22%20result%3D%22gb%22%2F%3E%3CfeComposite%20in%3D%22gr%22%20in2%3D%22gb%22%20operator%3D%22in%22%20result%3D%22mask%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%22-0.216216%201.216216%200%200%200%200.635135%200.364865%200%200%200%200.081081%20-0.081081%201%200%200%200%200%200%201%200%22%20result%3D%22tone%22%2F%3E%3CfeComposite%20in%3D%22tone%22%20in2%3D%22mask%22%20operator%3D%22in%22%20result%3D%22accent%22%2F%3E%3CfeComposite%20in%3D%22accent%22%20in2%3D%22SourceGraphic%22%20operator%3D%22over%22%2F%3E%3C%2Ffilter%3E%3C%2Fsvg%3E#p") !important;
+}
+/* Berry plum · #99499C */
+img[src*="/concept-02/store-assets/offerings/workflow-churn-risk-monitor.webp"],
+img[src*="/concept-02/store-assets/offerings/workflow-churn-risk-monitor-detail-"] {
+  filter: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cfilter%20id%3D%22p%22%20color-interpolation-filters%3D%22sRGB%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20-32%2032%200%200%20-.2%22%20result%3D%22gr%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%2060%20-60%200%20-.3%22%20result%3D%22gb%22%2F%3E%3CfeComposite%20in%3D%22gr%22%20in2%3D%22gb%22%20operator%3D%22in%22%20result%3D%22mask%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220.060811%200.939189%200%200%200%200.601351%200.398649%200%200%200%20-0.162162%200.162162%201%200%200%200%200%200%201%200%22%20result%3D%22tone%22%2F%3E%3CfeComposite%20in%3D%22tone%22%20in2%3D%22mask%22%20operator%3D%22in%22%20result%3D%22accent%22%2F%3E%3CfeComposite%20in%3D%22accent%22%20in2%3D%22SourceGraphic%22%20operator%3D%22over%22%2F%3E%3C%2Ffilter%3E%3C%2Fsvg%3E#p") !important;
+}
+/* Saffron · #AD701D */
+img[src*="/concept-02/store-assets/offerings/workflow-competitor-price-monitor.webp"],
+img[src*="/concept-02/store-assets/offerings/workflow-competitor-price-monitor-detail-"] {
+  filter: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cfilter%20id%3D%22p%22%20color-interpolation-filters%3D%22sRGB%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20-32%2032%200%200%20-.2%22%20result%3D%22gr%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%2060%20-60%200%20-.3%22%20result%3D%22gb%22%2F%3E%3CfeComposite%20in%3D%22gr%22%20in2%3D%22gb%22%20operator%3D%22in%22%20result%3D%22mask%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%22-0.074324%201.074324%200%200%200%200.337838%200.662162%200%200%200%200.695946%20-0.695946%201%200%200%200%200%200%201%200%22%20result%3D%22tone%22%2F%3E%3CfeComposite%20in%3D%22tone%22%20in2%3D%22mask%22%20operator%3D%22in%22%20result%3D%22accent%22%2F%3E%3CfeComposite%20in%3D%22accent%22%20in2%3D%22SourceGraphic%22%20operator%3D%22over%22%2F%3E%3C%2Ffilter%3E%3C%2Fsvg%3E#p") !important;
+}
+/* Aqua blue · #137F9D */
+img[src*="/concept-02/store-assets/offerings/workflow-event-ticket-delivery.webp"],
+img[src*="/concept-02/store-assets/offerings/workflow-event-ticket-delivery-detail-"] {
+  filter: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cfilter%20id%3D%22p%22%20color-interpolation-filters%3D%22sRGB%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20-32%2032%200%200%20-.2%22%20result%3D%22gr%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%2060%20-60%200%20-.3%22%20result%3D%22gb%22%2F%3E%3CfeComposite%20in%3D%22gr%22%20in2%3D%22gb%22%20operator%3D%22in%22%20result%3D%22mask%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220.966216%200.033784%200%200%200%200.236486%200.763514%200%200%200%20-0.168919%200.168919%201%200%200%200%200%200%201%200%22%20result%3D%22tone%22%2F%3E%3CfeComposite%20in%3D%22tone%22%20in2%3D%22mask%22%20operator%3D%22in%22%20result%3D%22accent%22%2F%3E%3CfeComposite%20in%3D%22accent%22%20in2%3D%22SourceGraphic%22%20operator%3D%22over%22%2F%3E%3C%2Ffilter%3E%3C%2Fsvg%3E#p") !important;
+}
+/* Bronze · #A8633D */
+img[src*="/concept-02/store-assets/offerings/workflow-expense-capture.webp"],
+img[src*="/concept-02/store-assets/offerings/workflow-expense-capture-detail-"] {
+  filter: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cfilter%20id%3D%22p%22%20color-interpolation-filters%3D%22sRGB%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20-32%2032%200%200%20-.2%22%20result%3D%22gr%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%2060%20-60%200%20-.3%22%20result%3D%22gb%22%2F%3E%3CfeComposite%20in%3D%22gr%22%20in2%3D%22gb%22%20operator%3D%22in%22%20result%3D%22mask%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%22-0.040541%201.040541%200%200%200%200.425676%200.574324%200%200%200%200.479730%20-0.479730%201%200%200%200%200%200%201%200%22%20result%3D%22tone%22%2F%3E%3CfeComposite%20in%3D%22tone%22%20in2%3D%22mask%22%20operator%3D%22in%22%20result%3D%22accent%22%2F%3E%3CfeComposite%20in%3D%22accent%22%20in2%3D%22SourceGraphic%22%20operator%3D%22over%22%2F%3E%3C%2Ffilter%3E%3C%2Fsvg%3E#p") !important;
+}
+/* Iris · #6257CE */
+img[src*="/concept-02/store-assets/offerings/workflow-inbound-lead-qualifier.webp"],
+img[src*="/concept-02/store-assets/offerings/workflow-inbound-lead-qualifier-detail-"] {
+  filter: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cfilter%20id%3D%22p%22%20color-interpolation-filters%3D%22sRGB%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20-32%2032%200%200%20-.2%22%20result%3D%22gr%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%2060%20-60%200%20-.3%22%20result%3D%22gb%22%2F%3E%3CfeComposite%20in%3D%22gr%22%20in2%3D%22gb%22%20operator%3D%22in%22%20result%3D%22mask%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220.432432%200.567568%200%200%200%200.506757%200.493243%200%200%200%20-0.500000%200.500000%201%200%200%200%200%200%201%200%22%20result%3D%22tone%22%2F%3E%3CfeComposite%20in%3D%22tone%22%20in2%3D%22mask%22%20operator%3D%22in%22%20result%3D%22accent%22%2F%3E%3CfeComposite%20in%3D%22accent%22%20in2%3D%22SourceGraphic%22%20operator%3D%22over%22%2F%3E%3C%2Ffilter%3E%3C%2Fsvg%3E#p") !important;
+}
+/* Steel blue · #28799B */
+img[src*="/concept-02/store-assets/offerings/workflow-inventory-forecast.webp"],
+img[src*="/concept-02/store-assets/offerings/workflow-inventory-forecast-detail-"] {
+  filter: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cfilter%20id%3D%22p%22%20color-interpolation-filters%3D%22sRGB%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20-32%2032%200%200%20-.2%22%20result%3D%22gr%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%2060%20-60%200%20-.3%22%20result%3D%22gb%22%2F%3E%3CfeComposite%20in%3D%22gr%22%20in2%3D%22gb%22%20operator%3D%22in%22%20result%3D%22mask%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220.824324%200.175676%200%200%200%200.277027%200.722973%200%200%200%20-0.155405%200.155405%201%200%200%200%200%200%201%200%22%20result%3D%22tone%22%2F%3E%3CfeComposite%20in%3D%22tone%22%20in2%3D%22mask%22%20operator%3D%22in%22%20result%3D%22accent%22%2F%3E%3CfeComposite%20in%3D%22accent%22%20in2%3D%22SourceGraphic%22%20operator%3D%22over%22%2F%3E%3C%2Ffilter%3E%3C%2Fsvg%3E#p") !important;
+}
+/* Amber · #AE691B */
+img[src*="/concept-02/store-assets/offerings/workflow-invoice-intake.webp"],
+img[src*="/concept-02/store-assets/offerings/workflow-invoice-intake-detail-"] {
+  filter: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cfilter%20id%3D%22p%22%20color-interpolation-filters%3D%22sRGB%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20-32%2032%200%200%20-.2%22%20result%3D%22gr%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%2060%20-60%200%20-.3%22%20result%3D%22gb%22%2F%3E%3CfeComposite%20in%3D%22gr%22%20in2%3D%22gb%22%20operator%3D%22in%22%20result%3D%22mask%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%22-0.081081%201.081081%200%200%200%200.385135%200.614865%200%200%200%200.709459%20-0.709459%201%200%200%200%200%200%201%200%22%20result%3D%22tone%22%2F%3E%3CfeComposite%20in%3D%22tone%22%20in2%3D%22mask%22%20operator%3D%22in%22%20result%3D%22accent%22%2F%3E%3CfeComposite%20in%3D%22accent%22%20in2%3D%22SourceGraphic%22%20operator%3D%22over%22%2F%3E%3C%2Ffilter%3E%3C%2Fsvg%3E#p") !important;
+}
+/* Crimson · #B53E55 */
+img[src*="/concept-02/store-assets/offerings/workflow-invoice-recovery.webp"],
+img[src*="/concept-02/store-assets/offerings/workflow-invoice-recovery-detail-"] {
+  filter: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cfilter%20id%3D%22p%22%20color-interpolation-filters%3D%22sRGB%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20-32%2032%200%200%20-.2%22%20result%3D%22gr%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%2060%20-60%200%20-.3%22%20result%3D%22gb%22%2F%3E%3CfeComposite%20in%3D%22gr%22%20in2%3D%22gb%22%20operator%3D%22in%22%20result%3D%22mask%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%22-0.128378%201.128378%200%200%200%200.675676%200.324324%200%200%200%200.317568%20-0.317568%201%200%200%200%200%200%201%200%22%20result%3D%22tone%22%2F%3E%3CfeComposite%20in%3D%22tone%22%20in2%3D%22mask%22%20operator%3D%22in%22%20result%3D%22accent%22%2F%3E%3CfeComposite%20in%3D%22accent%22%20in2%3D%22SourceGraphic%22%20operator%3D%22over%22%2F%3E%3C%2Ffilter%3E%3C%2Fsvg%3E#p") !important;
+}
+/* Purple · #8850BF */
+img[src*="/concept-02/store-assets/offerings/workflow-marketing-reports.webp"],
+img[src*="/concept-02/store-assets/offerings/workflow-marketing-reports-detail-"] {
+  filter: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cfilter%20id%3D%22p%22%20color-interpolation-filters%3D%22sRGB%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20-32%2032%200%200%20-.2%22%20result%3D%22gr%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%2060%20-60%200%20-.3%22%20result%3D%22gb%22%2F%3E%3CfeComposite%20in%3D%22gr%22%20in2%3D%22gb%22%20operator%3D%22in%22%20result%3D%22mask%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220.175676%200.824324%200%200%200%200.554054%200.445946%200%200%200%20-0.398649%200.398649%201%200%200%200%200%200%201%200%22%20result%3D%22tone%22%2F%3E%3CfeComposite%20in%3D%22tone%22%20in2%3D%22mask%22%20operator%3D%22in%22%20result%3D%22accent%22%2F%3E%3CfeComposite%20in%3D%22accent%22%20in2%3D%22SourceGraphic%22%20operator%3D%22over%22%2F%3E%3C%2Ffilter%3E%3C%2Fsvg%3E#p") !important;
+}
+/* Electric blue · #2867CF */
+img[src*="/concept-02/store-assets/offerings/workflow-proposal-generator.webp"],
+img[src*="/concept-02/store-assets/offerings/workflow-proposal-generator-detail-"] {
+  filter: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cfilter%20id%3D%22p%22%20color-interpolation-filters%3D%22sRGB%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20-32%2032%200%200%20-.2%22%20result%3D%22gr%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%2060%20-60%200%20-.3%22%20result%3D%22gb%22%2F%3E%3CfeComposite%20in%3D%22gr%22%20in2%3D%22gb%22%20operator%3D%22in%22%20result%3D%22mask%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220.824324%200.175676%200%200%200%200.398649%200.601351%200%200%200%20-0.506757%200.506757%201%200%200%200%200%200%201%200%22%20result%3D%22tone%22%2F%3E%3CfeComposite%20in%3D%22tone%22%20in2%3D%22mask%22%20operator%3D%22in%22%20result%3D%22accent%22%2F%3E%3CfeComposite%20in%3D%22accent%22%20in2%3D%22SourceGraphic%22%20operator%3D%22over%22%2F%3E%3C%2Ffilter%3E%3C%2Fsvg%3E#p") !important;
+}
+/* Orchid · #A44BA6 */
+img[src*="/concept-02/store-assets/offerings/workflow-review-monitor.webp"],
+img[src*="/concept-02/store-assets/offerings/workflow-review-monitor-detail-"] {
+  filter: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cfilter%20id%3D%22p%22%20color-interpolation-filters%3D%22sRGB%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20-32%2032%200%200%20-.2%22%20result%3D%22gr%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%2060%20-60%200%20-.3%22%20result%3D%22gb%22%2F%3E%3CfeComposite%20in%3D%22gr%22%20in2%3D%22gb%22%20operator%3D%22in%22%20result%3D%22mask%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%22-0.013514%201.013514%200%200%200%200.587838%200.412162%200%200%200%20-0.229730%200.229730%201%200%200%200%200%200%201%200%22%20result%3D%22tone%22%2F%3E%3CfeComposite%20in%3D%22tone%22%20in2%3D%22mask%22%20operator%3D%22in%22%20result%3D%22accent%22%2F%3E%3CfeComposite%20in%3D%22accent%22%20in2%3D%22SourceGraphic%22%20operator%3D%22over%22%2F%3E%3C%2Ffilter%3E%3C%2Fsvg%3E#p") !important;
+}
+/* Pink · #C34682 */
+img[src*="/concept-02/store-assets/offerings/workflow-social-content-scheduler.webp"],
+img[src*="/concept-02/store-assets/offerings/workflow-social-content-scheduler-detail-"] {
+  filter: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cfilter%20id%3D%22p%22%20color-interpolation-filters%3D%22sRGB%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20-32%2032%200%200%20-.2%22%20result%3D%22gr%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%2060%20-60%200%20-.3%22%20result%3D%22gb%22%2F%3E%3CfeComposite%20in%3D%22gr%22%20in2%3D%22gb%22%20operator%3D%22in%22%20result%3D%22mask%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%22-0.222973%201.222973%200%200%200%200.621622%200.378378%200%200%200%200.013514%20-0.013514%201%200%200%200%200%200%201%200%22%20result%3D%22tone%22%2F%3E%3CfeComposite%20in%3D%22tone%22%20in2%3D%22mask%22%20operator%3D%22in%22%20result%3D%22accent%22%2F%3E%3CfeComposite%20in%3D%22accent%22%20in2%3D%22SourceGraphic%22%20operator%3D%22over%22%2F%3E%3C%2Ffilter%3E%3C%2Fsvg%3E#p") !important;
+}
+/* Jade · #168363 */
+img[src*="/concept-02/store-assets/offerings/workflow-supplier-rfp-review.webp"],
+img[src*="/concept-02/store-assets/offerings/workflow-supplier-rfp-review-detail-"] {
+  filter: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cfilter%20id%3D%22p%22%20color-interpolation-filters%3D%22sRGB%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20-32%2032%200%200%20-.2%22%20result%3D%22gr%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%2060%20-60%200%20-.3%22%20result%3D%22gb%22%2F%3E%3CfeComposite%20in%3D%22gr%22%20in2%3D%22gb%22%20operator%3D%22in%22%20result%3D%22mask%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220.945946%200.054054%200%200%200%200.209459%200.790541%200%200%200%200.222973%20-0.222973%201%200%200%200%200%200%201%200%22%20result%3D%22tone%22%2F%3E%3CfeComposite%20in%3D%22tone%22%20in2%3D%22mask%22%20operator%3D%22in%22%20result%3D%22accent%22%2F%3E%3CfeComposite%20in%3D%22accent%22%20in2%3D%22SourceGraphic%22%20operator%3D%22over%22%2F%3E%3C%2Ffilter%3E%3C%2Fsvg%3E#p") !important;
+}
+/* Lagoon · #13899C */
+img[src*="/concept-02/store-assets/offerings/workflow-support-enquiry-triage.webp"],
+img[src*="/concept-02/store-assets/offerings/workflow-support-enquiry-triage-detail-"] {
+  filter: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cfilter%20id%3D%22p%22%20color-interpolation-filters%3D%22sRGB%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20-32%2032%200%200%20-.2%22%20result%3D%22gr%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%2060%20-60%200%20-.3%22%20result%3D%22gb%22%2F%3E%3CfeComposite%20in%3D%22gr%22%20in2%3D%22gb%22%20operator%3D%22in%22%20result%3D%22mask%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220.966216%200.033784%200%200%200%200.168919%200.831081%200%200%200%20-0.162162%200.162162%201%200%200%200%200%200%201%200%22%20result%3D%22tone%22%2F%3E%3CfeComposite%20in%3D%22tone%22%20in2%3D%22mask%22%20operator%3D%22in%22%20result%3D%22accent%22%2F%3E%3CfeComposite%20in%3D%22accent%22%20in2%3D%22SourceGraphic%22%20operator%3D%22over%22%2F%3E%3C%2Ffilter%3E%3C%2Fsvg%3E#p") !important;
+}
+/* Cobalt · #3E60B8 */
+img[src*="/concept-02/store-assets/offerings/workflow-three-way-invoice-match.webp"],
+img[src*="/concept-02/store-assets/offerings/workflow-three-way-invoice-match-detail-"] {
+  filter: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cfilter%20id%3D%22p%22%20color-interpolation-filters%3D%22sRGB%22%20x%3D%220%22%20y%3D%220%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20-32%2032%200%200%20-.2%22%20result%3D%22gr%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%2060%20-60%200%20-.3%22%20result%3D%22gb%22%2F%3E%3CfeComposite%20in%3D%22gr%22%20in2%3D%22gb%22%20operator%3D%22in%22%20result%3D%22mask%22%2F%3E%3CfeColorMatrix%20in%3D%22SourceGraphic%22%20type%3D%22matrix%22%20values%3D%220.675676%200.324324%200%200%200%200.445946%200.554054%200%200%200%20-0.351351%200.351351%201%200%200%200%200%200%201%200%22%20result%3D%22tone%22%2F%3E%3CfeComposite%20in%3D%22tone%22%20in2%3D%22mask%22%20operator%3D%22in%22%20result%3D%22accent%22%2F%3E%3CfeComposite%20in%3D%22accent%22%20in2%3D%22SourceGraphic%22%20operator%3D%22over%22%2F%3E%3C%2Ffilter%3E%3C%2Fsvg%3E#p") !important;
 }

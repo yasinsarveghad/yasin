@@ -1027,7 +1027,10 @@ const cloudImage = key => `<img src="${root}store-assets/category-cloud-${key}.w
 // The catalog's editorial shelves and focused category views share the same product records.
 // Facets are derived from existing records, not guessed integrations, prices or sales counts.
 const storyWords = {
-  view:['View all products','مشاهدهٔ همه محصولات','Ver todos los productos','Alle Produkte ansehen','عرض جميع المنتجات','查看全部产品','查看全部產品'],
+  websiteView:['Explore websites','دیدن وب‌سایت‌ها','Explorar sitios web','Websites entdecken','استكشف المواقع','探索网站','探索網站'],
+  agentView:['Explore AI agents','دیدن ایجنت‌ها','Explorar agentes IA','KI-Agenten entdecken','استكشف وكلاء الذكاء الاصطناعي','探索智能体','探索智慧代理'],
+  automationView:['Explore workflows','دیدن گردش‌کارها','Explorar flujos','Workflows entdecken','استكشف سير العمل','探索工作流','探索工作流程'],
+  platformView:['Explore platforms','دیدن پلتفرم‌ها','Explorar plataformas','Plattformen entdecken','استكشف المنصات','探索平台','探索平台'],
   explore:['Explore {count} products','مشاهدهٔ {count} محصول','Explora {count} productos','{count} Produkte entdecken','استكشف {count} منتجًا','探索 {count} 件产品','探索 {count} 件產品'],
   viewCount:['{visible} of {count} products','{visible} از {count} محصول','{visible} de {count} productos','{visible} von {count} Produkten','{visible} من {count} منتج','{visible} / {count} 件产品','{visible} / {count} 件產品'],
   websiteSearch:['Search websites, SaaS, storefronts…','جست‌وجوی وب‌سایت، نرم‌افزار، فروشگاه…','Buscar sitios, SaaS, tiendas…','Websites, SaaS, Shops suchen…','ابحث عن المواقع والمتاجر…','搜索网站、SaaS、网店…','搜尋網站、SaaS、網店…'],
@@ -1194,7 +1197,7 @@ function storyPanelMarkup(key){
   const items=storyItems(key),id=storyId(key),count=items.length;
   return '<section class="market-catalog story-panel'+(key==='website'?'':' market-offering-catalog')+'" id="'+id+'" data-story-family="'+key+'"'+(key==='website'?'':' data-offering-category="'+key+'"')+' data-story-mode="overview" tabindex="-1" aria-labelledby="'+id+'-title">'+
     '<div class="story-ui"><button type="button" class="story-back" data-story-back hidden>'+storyIcon('back')+esc(catalogLabel('all'))+'</button><div class="story-header"><div class="story-title"><h2 id="'+id+'-title">'+esc(familyLabel(key))+'</h2><p data-story-title-count>'+esc(storyWord('explore').replace('{count}',formatNumber(count)))+'</p></div>'+
-    '<button type="button" class="story-view story-lens market-glass-surface" data-story-view="'+key+'" aria-controls="'+id+'">'+esc(storyWord('view'))+' <span class="story-n" data-story-view-count>'+formatNumber(count)+'</span>'+storyIcon('arrow')+'</button>'+
+    '<button type="button" class="story-view entry-store market-glass-surface" data-story-view="'+key+'" aria-controls="'+id+'" aria-label="'+esc(storyWord(key+'View')+' · '+countLabel(count))+'"><span class="story-view-copy"><span class="story-view-label">'+esc(storyWord(key+'View'))+'</span> <span class="story-n" data-story-view-count>'+formatNumber(count)+'</span></span></button>'+
     storyKaiButton(key)+'</div>'+
     '<div data-story-controls hidden>'+storyFilterMarkup(key,items,storyFresh())+'</div></div>'+
     '<div class="market-grid"'+(key==='website'?' id="market-grid"':' data-offer-grid')+'>'+items.map((item,index)=>card(item,index,index>=3)).join('')+
@@ -1228,9 +1231,11 @@ function storyRenderPanel(panel,key,mode,items=storyItems(key)){
   controls.hidden=!focus;
   if(!focus)controls.querySelectorAll('details[open]').forEach(node=>node.open=false);
   panel.querySelector('[data-story-back]').hidden=!focus;
-  panel.querySelector('[data-story-view]').hidden=focus;
+  const viewAction=panel.querySelector('[data-story-view]');
+  viewAction.hidden=focus;
   panel.querySelector('[data-ask-kai-category]').hidden=!focus;
   panel.querySelector('[data-story-view-count]').textContent=formatNumber(items.length);
+  viewAction.setAttribute('aria-label',storyWord(key+'View')+' · '+countLabel(items.length));
   panel.querySelector('[data-story-title-count]').textContent=focus?countLabel(items.length):storyWord('explore').replace('{count}',formatNumber(items.length));
   const matches=focus?storyMatches(items,key,state):items;
   const limit=focus?state.limit:3, shown=new Set(matches.slice(0,limit).map(item=>item.id));
@@ -1290,11 +1295,34 @@ function storySyncCards(store){
   observe();
 }
 let storyGlassMounted=new Map();
+// Use the exact Explore Store header action for the four overview CTAs.
+function mountStoryViewActions(store) {
+  import('/concept-02/glass-action.mjs?v=1').then(({glassActionContent,mountGlassAction})=>{
+    if(host!==store||!store.isConnected)return;
+    for(const button of store.querySelectorAll('.story-panel [data-story-view]')){
+      if(!button.querySelector('.entry-starfield')){
+        button.innerHTML=glassActionContent(button.innerHTML,storyIcon(button.dataset.storyView));
+      }
+      if(storyGlassMounted.has(button)||!button.getClientRects().length)continue;
+      // A route may close while the shared component module is mounting.
+      let cleanup,disposed=false;
+      const stop=()=>{disposed=true;cleanup?.();};
+      storyGlassMounted.set(button,stop);
+      mountGlassAction(button).then(disposer=>{
+        if(disposed||!button.isConnected)disposer?.();
+        else cleanup=disposer;
+      }).catch(()=>{
+        if(storyGlassMounted.get(button)===stop)storyGlassMounted.delete(button);
+      });
+    }
+  }).catch(()=>{});
+}
 function mountStoryLenses(store) {
+  mountStoryViewActions(store);
   import('/concept-02/clear-glass.mjs?v=4').then(({mountClearGlass})=>{
     if(host!==store||!store.isConnected)return;
     for(const [control,cleanup] of storyGlassMounted)if(!control.isConnected){cleanup?.();storyGlassMounted.delete(control);}
-    for(const control of store.querySelectorAll('.story-panel :is(.market-card-glass,.market-glass-surface)')){
+    for(const control of store.querySelectorAll('.story-panel :is(.market-card-glass,.market-glass-surface):not([data-story-view])')){
       // Mount the real optical lens only while a control is displayed; off-shelf cards
       // and closed filter menus avoid unnecessary canvas work and ResizeObservers.
       if(storyGlassMounted.has(control)||!control.getClientRects().length)continue;

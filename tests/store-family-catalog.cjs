@@ -125,3 +125,33 @@ test('product detail recommendations use only the approved current family, exclu
     }
   }
 });
+
+test('overview CTAs reuse Explore Store and retain localized per-category counts',()=>{
+  for(const code of ['en-US','fa-IR','es-ES','de-DE','ar-AE','zh-CN','zh-TW']){
+    const f=open(code),html=f.catalogMarkup();
+    for(const [family,count] of Object.entries({...f.catalogCounts()})){
+      const btn=html.match(new RegExp('<button[^>]*data-story-view="'+family+'"[^>]*>[\\s\\S]*?</button>'))?.[0];
+      assert.ok(btn,family);
+      assert.match(btn,/class="story-view entry-store market-glass-surface"/);
+      assert.doesNotMatch(btn,/story-lens|View all products/);
+      assert.ok(btn.includes(f.storyWord(family+'View')));
+      assert.match(btn,/data-story-view-count>[^<]+<\/span>/);
+      const countText=btn.match(/data-story-view-count>([^<]+)<\/span>/)[1];
+      assert.equal(countText,new Intl.NumberFormat(code).format(count));
+      assert.ok(btn.includes('aria-label="'));
+    }
+  }
+  const html=open('en-US',[{slug:'framer-nouva',enabled:false},{slug:'workflow-inbox-classifier',enabled:false}]).catalogMarkup();
+  assert.match(html,/<button[^>]*data-story-view="website"[^>]*>[\s\S]*?data-story-view-count>39<\/span>/);
+  assert.match(html,/<button[^>]*data-story-view="automation"[^>]*>[\s\S]*?data-story-view-count>19<\/span>/);
+});
+
+test('overview CTAs mount the authentic header glass action without a second optical lens',()=>{
+  assert.match(source,/function mountStoryViewActions\(store\)/);
+  assert.match(source,/glassActionContent\(button.innerHTML,storyIcon\(button.dataset.storyView\)\)/);
+  assert.match(source,/mountGlassAction\(button\)\.then/);
+  assert.ok(source.includes(".story-panel :is(.market-card-glass,.market-glass-surface):not([data-story-view])"));
+  const css=fs.readFileSync('concept-02/market-store.css','utf8');
+  assert.match(css,/\.story-view\.entry-store/);
+  assert.doesNotMatch(css,/\.story-view\s+\.story-n\s*\{\s*display:\s*none/);
+});
