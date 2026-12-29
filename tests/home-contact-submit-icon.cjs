@@ -13,6 +13,11 @@ test('Home submit escapes only the legacy submit skin and keeps the original nav
  const exception=':where(:not(#contact .connect-card .connect-primary))';
  assert.equal(buttons.split(old+exception).length-1,13);
  assert.equal(buttons.split(old).length-1,13);
+ const kit=read('kaviyan-concept/kit-polish.css');
+ assert.equal(kit,read('dist/kaviyan-concept/kit-polish.css'));
+ const oldKit='#main button[type=submit]:not(.home-action)';
+ assert.equal(kit.split(oldKit+exception).length-1,2);
+ assert.equal(kit.split(oldKit).length-1,2);
  const scope='#main #contact .connect-card button.connect-primary[type="submit"]';
  const variant=(css.match(/\/\* Home contact uses the same native glass action[\s\S]*?(?=#main #projects)/)||[])[0];
  assert.ok(variant);
