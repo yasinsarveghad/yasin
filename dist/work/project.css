@@ -384,3 +384,52 @@
 [data-theme="dark"] .wk-related-card.wk-strategy .wk-related-art{--wk-poster-gradient:linear-gradient(135deg,#dfb6ff,#a499ff 53%,#a9c6ff);}
 @supports not ((background-clip:text) or (-webkit-background-clip:text)){.wk-related-script{background:none;color:var(--wk-ink);}}
 @media(forced-colors:active){.wk-related-script{background:none;color:CanvasText;}}
+
+/* V59 — Use the same shared Explore Store action in each related Work card.
+ * The entire card stays its one accessible link; this child is visual only.
+ * Shared glass-action.css targets a/button for optics, so mirror only that
+ * surface rule for this non-interactive span. The stars, icon and animations
+ * are the original shared component markup, properties and keyframes. */
+.wk-related-card .wk-related-glass.entry-store.market-glass-surface{
+  --entry-store:var(--wk-card);--entry-ink:var(--wk-ink);
+  position:relative;isolation:isolate;min-block-size:46px;max-inline-size:100%;
+  inline-size:fit-content;justify-content:center;align-items:center;
+  padding:8px clamp(12px,1.45vw,20px);border:0;color:var(--entry-ink);
+  font-family:inherit;font-size:15px;font-weight:550;line-height:1.2;
+  white-space:nowrap;background:transparent;
+  -webkit-backdrop-filter:saturate(1.15);backdrop-filter:var(--clear-glass-refraction,saturate(1.15));
+  box-shadow:inset 0 1px 2px #ffffff70,inset 0 -2px 4px #ffffff30,0 3px 10px #14141624;
+  transition:translate 320ms cubic-bezier(.22,1,.36,1),box-shadow 320ms ease;
+}
+.wk-related-card .wk-related-glass.entry-store.market-glass-surface.ys-clear-glass::after{content:none;}
+.wk-related-card[rel="next"] .wk-related-glass .entry-store-icon{order:1;justify-content:flex-end;}
+.wk-related-card[rel="next"] .wk-related-glass .entry-store-icon svg{transform:translateX(8px) scale(.88);}
+.wk-main[dir="rtl"] .wk-related-glass .entry-store-icon svg{scale:-1 1;}
+.wk-related-card:focus-visible .wk-related-glass.entry-store.market-glass-surface{
+  translate:0 -1px;box-shadow:inset 0 1px 4px #ffffff85,inset 0 -2px 5px #ffffff35,0 7px 15px #14141645;
+}
+.wk-related-card:focus-visible .wk-related-glass .entry-store-icon{inline-size:38px;}
+.wk-related-card:focus-visible .wk-related-glass .entry-store-icon svg{opacity:1;transform:none;}
+.wk-related-card:focus-visible .wk-related-glass::before{animation:entry-rim-sweep 1.65s linear infinite;}
+.wk-related-card:focus-visible .wk-related-glass .entry-starfield{opacity:1;}
+.wk-related-card:focus-visible .wk-related-glass .entry-starfield i{animation:entry-star-twinkle 1.25s var(--delay) cubic-bezier(.25,.1,.3,1) infinite alternate;}
+@media(hover:hover) and (pointer:fine){
+  .wk-related-card:hover .wk-related-glass.entry-store.market-glass-surface{translate:0 -1px;box-shadow:inset 0 1px 4px #ffffff85,inset 0 -2px 5px #ffffff35,0 7px 15px #14141645;}
+  .wk-related-card:hover .wk-related-glass .entry-store-icon{inline-size:38px;}
+  .wk-related-card:hover .wk-related-glass .entry-store-icon svg{opacity:1;transform:none;}
+  .wk-related-card:hover .wk-related-glass::before{animation:entry-rim-sweep 1.65s linear infinite;}
+  .wk-related-card:hover .wk-related-glass .entry-starfield{opacity:1;}
+  .wk-related-card:hover .wk-related-glass .entry-starfield i{animation:entry-star-twinkle 1.25s var(--delay) cubic-bezier(.25,.1,.3,1) infinite alternate;}
+}
+@media(hover:none),(pointer:coarse){
+  .wk-related-card .wk-related-glass .entry-store-icon{inline-size:30px;}
+  .wk-related-card[rel] .wk-related-glass .entry-store-icon svg{opacity:1;transform:none;}
+}
+@media(prefers-reduced-motion:reduce){
+  .wk-related-card .wk-related-glass,.wk-related-card .wk-related-glass .entry-store-icon,.wk-related-card .wk-related-glass .entry-starfield,.wk-related-card .wk-related-glass .entry-store-icon svg{transition:none!important;}
+  .wk-related-card .wk-related-glass::before,.wk-related-card .wk-related-glass .entry-starfield i{animation:none!important;}
+  .wk-related-card .wk-related-glass{translate:none!important;}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  .wk-related-card .wk-related-glass.entry-store.market-glass-surface{background:var(--wk-card);border:1px solid currentColor;backdrop-filter:none;-webkit-backdrop-filter:none;}
+}
