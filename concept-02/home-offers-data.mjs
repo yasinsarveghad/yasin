@@ -285,7 +285,7 @@ export const featuredProducts = [
       "zh-TW": "工業製造與 B2B"
     },
     "category": "website",
-    "image": "/concept-02/store-assets/reference/framer-manufact.webp"
+    "image": "/concept-02/assets/home-featured/framer-manufact-v2.webp"
   },
   {
     "id": "agent-sales-qualification",
@@ -300,7 +300,7 @@ export const featuredProducts = [
       "zh-TW": "銷售線索篩選"
     },
     "category": "agent",
-    "image": "/concept-02/store-assets/offerings/agent-sales-qualification.webp"
+    "image": "/concept-02/assets/home-featured/agent-sales-qualification-v2.webp"
   },
   {
     "id": "ys-platform-analytics",
@@ -315,7 +315,7 @@ export const featuredProducts = [
       "zh-TW": "商業智慧與分析"
     },
     "category": "platform",
-    "image": "/concept-02/store-assets/offerings/ys-platform-analytics.webp"
+    "image": "/concept-02/assets/home-featured/ys-platform-analytics-v2.webp"
   },
   {
     "id": "framer-carina",
@@ -330,7 +330,7 @@ export const featuredProducts = [
       "zh-TW": "家具與室內裝飾"
     },
     "category": "website",
-    "image": "/concept-02/store-assets/reference/framer-carina.webp"
+    "image": "/concept-02/assets/home-featured/framer-carina-v2.webp"
   },
   {
     "id": "workflow-inbound-lead-qualifier",
@@ -345,7 +345,7 @@ export const featuredProducts = [
       "zh-TW": "入站銷售"
     },
     "category": "automation",
-    "image": "/concept-02/store-assets/offerings/workflow-inbound-lead-qualifier.webp"
+    "image": "/concept-02/assets/home-featured/workflow-inbound-lead-qualifier-v2.webp"
   },
   {
     "id": "agent-customer-support",
@@ -360,7 +360,7 @@ export const featuredProducts = [
       "zh-TW": "客戶支援"
     },
     "category": "agent",
-    "image": "/concept-02/store-assets/offerings/agent-customer-support.webp"
+    "image": "/concept-02/assets/home-featured/agent-customer-support-v2.webp"
   },
   {
     "id": "framer-nouva",
@@ -375,7 +375,7 @@ export const featuredProducts = [
       "zh-TW": "AI 寫作和效率工具"
     },
     "category": "website",
-    "image": "/concept-02/store-assets/reference/framer-nouva.webp"
+    "image": "/concept-02/assets/home-featured/framer-nouva-v2.webp"
   },
   {
     "id": "workflow-invoice-intake",
@@ -390,7 +390,7 @@ export const featuredProducts = [
       "zh-TW": "應付帳款"
     },
     "category": "automation",
-    "image": "/concept-02/store-assets/offerings/workflow-invoice-intake.webp"
+    "image": "/concept-02/assets/home-featured/workflow-invoice-intake-v2.webp"
   },
   {
     "id": "ys-platform-local-menu",
@@ -405,6 +405,6 @@ export const featuredProducts = [
       "zh-TW": "在地商戶與菜單"
     },
     "category": "platform",
-    "image": "/concept-02/store-assets/offerings/ys-platform-local-menu.webp"
+    "image": "/concept-02/assets/home-featured/ys-platform-local-menu-v2.webp"
   }
 ];
