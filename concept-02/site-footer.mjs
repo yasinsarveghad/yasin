@@ -1,5 +1,5 @@
-import './cookie-consent.mjs?v=ys-cookie-v4';
 import {glassActionContent, mountGlassAction} from './glass-action.mjs?v=1';
+if (typeof window !== 'undefined' && window.document) void import('./cookie-consent.mjs?v=ys-cookie-v4').catch(() => {});
 
 const footer = document.querySelector('[data-yasin-footer]');
 if (footer && !window.PortfolioRegional) {
