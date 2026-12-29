@@ -11,6 +11,41 @@ if (persian) {
 }
 document.querySelector('#wk-persian').remove();
 const main = document.querySelector('#work-main');
+
+// Decorative, full-bleed project navigation art. The project links and localized
+// captions remain the accessible text; only the old preview image is replaced.
+const relatedPosterLines = Object.freeze({
+  ys: ["Intelligence,", "in sync."],
+  automation: ["Data,", "in focus."],
+  ai: ["Discover", "with ease."],
+  web: ["Move with", "purpose."],
+  strategy: ["Ideas,", "published."],
+  integrations: ["Find the", "right fit."],
+});
+for (const card of main.querySelectorAll('.wk-related-card')) {
+  const projectId = Object.keys(relatedPosterLines).find(id => card.classList.contains('wk-' + id));
+  const previousArtwork = card.querySelector('.wk-related-image');
+  const caption = card.querySelector('.wk-related-caption h2');
+  if (!projectId || !previousArtwork || !caption) continue;
+  const art = document.createElement('div');
+  art.className = 'wk-related-art';
+  art.setAttribute('aria-hidden','true');
+  const brand = document.createElement('span');
+  brand.className = 'wk-related-brand';
+  brand.dir = 'auto';
+  brand.textContent = caption.textContent;
+  const headline = document.createElement('span');
+  headline.className = 'wk-related-script';
+  headline.dir = 'ltr';
+  headline.lang = 'en';
+  for (const line of relatedPosterLines[projectId]) {
+    const text = document.createElement('span');
+    text.textContent = line;
+    headline.append(text);
+  }
+  art.append(brand,headline);
+  previousArtwork.replaceChildren(art);
+}
 const gallery = main.querySelector('.wk-gallery');
 if (typeof CSS !== 'undefined') main.querySelectorAll('.wk-optical-lens').forEach(mountClearGlass);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
