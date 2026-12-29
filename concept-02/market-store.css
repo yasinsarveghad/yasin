@@ -1608,3 +1608,75 @@ html[dir=rtl] .market-store-page .ap-product .ap-related-products .market-card-b
   direction: rtl;
   text-align: left;
 }
+
+/* Standalone product detail: the same full-size gallery art, now an inline
+   horizontally snapping rail rather than an enlarged blocking overlay. */
+.market-store-page .ap-product .ap-inline-gallery .ap-gallery-stage {
+  position: relative;
+  display: flex;
+  inline-size: 100%;
+  min-inline-size: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  direction: ltr;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+  border-radius: 24px;
+  background: var(--ap-panel);
+}
+.market-store-page .ap-product .ap-inline-gallery .ap-gallery-stage::-webkit-scrollbar { display: none; }
+.market-store-page .ap-product .ap-inline-gallery .ap-gallery-slide {
+  flex: 0 0 100%;
+  min-inline-size: 0;
+  border-radius: 0;
+  scroll-snap-align: start;
+}
+.market-store-page .ap-product .ap-inline-gallery .ap-gallery-slide img {
+  transform: none;
+  object-fit: contain;
+}
+.market-store-page .market-reference-product .ap-inline-gallery .ap-gallery-stage {
+  background: #fff;
+  max-block-size: none;
+}
+.market-store-page .market-reference-product .ap-inline-gallery .ap-gallery-slide img {
+  aspect-ratio: 2.15;
+  object-fit: contain;
+  max-block-size: 650px;
+}
+.market-store-page .ap-product .ap-inline-gallery .ap-thumbnails {
+  grid-template-columns: repeat(var(--ap-gallery-columns,4),minmax(0,1fr));
+}
+.market-store-page .ap-product .ap-inline-gallery .ap-thumbnails[hidden] { display: none; }
+.market-store-page .ap-product .ap-inline-gallery .ap-gallery-thumb {
+  position: relative;
+  cursor: pointer;
+}
+.market-store-page .ap-product .ap-inline-gallery .ap-gallery-thumb[aria-pressed=true] {
+  outline: 2px solid var(--ap-blue,#0071e3);
+  outline-offset: -2px;
+}
+.market-store-page .ap-product .ap-inline-gallery .ap-gallery-status {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media(max-width:600px) {
+  .market-store-page .market-reference-product .ap-inline-gallery .ap-gallery-slide img {
+    aspect-ratio: 1.55;
+    max-block-size: 64svh;
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .market-store-page .ap-product .ap-inline-gallery .ap-gallery-stage { scroll-behavior: auto; }
+}
+@media(max-width:720px) {
+  .market-store-page .ap-product:not(.market-reference-product) .ap-inline-gallery .ap-gallery-slide img {
+    aspect-ratio: 2 / 3;
+    max-block-size: min(68svh,32rem);
+  }
+}

@@ -76,57 +76,36 @@
 html:dir(rtl) #main #contact .connect-card { font-family: Vazirmatn, system-ui, sans-serif; }
 #main #contact .connect-card :is(button, a):focus-visible { outline: 2px solid var(--connect-focus); outline-offset: 2px; }
 
-/* The Home contact submit has its own real action icon. The shared Store
-   reveal collapsed it at rest, while the generic arrow reused the masked
-   glass-rim pseudo-element. Keep the existing button box and action motion. */
+/* Home contact uses the same native glass action as Explore Store.
+   Only the monochrome surface/ink palette changes. Its shared starfield,
+   leading-icon reveal, rim sweep and glass mounting stay authoritative. */
 #main #contact .connect-card button.connect-primary[type="submit"] {
-  /* Preserve the original hidden leading slot's one 14px flex gap. */
-  padding-inline-start: 38px !important;
+  --entry-ink: #fff;
+  --entry-store: #171719;
+  color: var(--entry-ink) !important;
+  background: var(--entry-store) !important;
+  padding-block: 0;
 }
-#main #contact .connect-card button.connect-primary[type="submit"]::after {
-  content: none !important;
-  display: none;
+:is(html[data-theme="dark"], body.dark) #main #contact .connect-card button.connect-primary[type="submit"] {
+  --entry-ink: #171719;
+  --entry-store: #fff;
 }
-#main #contact .connect-card button.connect-primary[type="submit"] > .entry-store-icon {
-  order: 1;
-  inline-size: 19px;
-  flex: 0 0 19px;
-  overflow: visible;
-  justify-content: center;
-  color: inherit !important;
-  pointer-events: none;
-  transition: none;
-}
-#main #contact .connect-card button.connect-primary[type="submit"] > .entry-store-icon > svg {
-  inline-size: 20px;
-  block-size: 20px;
-  opacity: 1;
-  transform: none;
-  color: inherit !important;
-  stroke: currentColor !important;
-  stroke-width: 1.9;
-  transition: transform var(--action-duration) var(--action-ease);
-}
-/* Appearance may annotate newly rendered form controls as page text.
-   The existing monochrome button's own foreground is authoritative. */
-#main #contact .connect-card button.connect-primary[type="submit"] > span:not([aria-hidden]),
+/* The page appearance observer can annotate newly rendered form content.
+   Keep the action's own contrasting ink for its real label and icon. */
+#main #contact .connect-card button.connect-primary[type="submit"] > span:not(.entry-starfield),
+#main #contact .connect-card button.connect-primary[type="submit"] > .entry-store-icon > svg,
 #main #contact .connect-card button.connect-primary[type="submit"] > .entry-store-icon > svg > path {
   color: inherit !important;
 }
+#main #contact .connect-card button.connect-primary[type="submit"] > .entry-store-icon > svg,
 #main #contact .connect-card button.connect-primary[type="submit"] > .entry-store-icon > svg > path {
   stroke: currentColor !important;
 }
-@media (hover: hover) and (pointer: fine) {
-  #main #contact .connect-card button.connect-primary[type="submit"]:hover > .entry-store-icon > svg {
-    transform: translate(2px, -2px);
-  }
+#main #contact .connect-card button.connect-primary[type="submit"] > .entry-starfield i {
+  background: var(--entry-ink) !important;
 }
-@media (prefers-reduced-motion: reduce) {
-  #main #contact .connect-card button.connect-primary[type="submit"] > .entry-store-icon > svg,
-  #main #contact .connect-card button.connect-primary[type="submit"]:hover > .entry-store-icon > svg {
-    transition: none;
-    transform: none;
-  }
+:is(html[data-theme="dark"], body.dark) #main #contact .connect-card button.connect-primary[type="submit"]::before {
+  background: conic-gradient(from var(--entry-glint-angle), #171719 0%, #17171922 15%, #17171955 42%, #171719 57%, #17171940 73%, #171719 100%);
 }
 
 #main #projects [data-home-action="project"] [data-framer-name="Stat"] { display: none; }
