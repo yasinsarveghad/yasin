@@ -278,11 +278,49 @@ html[data-theme=dark] .market-store-page .market-card {
 .market-store-page .market-faq header p { font-size: 18px; line-height: 1.5; }
 .market-store-page .market-faq-switch {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  inline-size: min(460px, 100%);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  box-sizing: border-box;
+  inline-size: min(950px, 100%);
   margin-block-end: clamp(30px, 5vw, 56px);
 }
-.market-faq-switch button { padding-inline: 4px; min-height: 44px; }
+.market-store-page .market-faq-switch [role="tab"] {
+  display: grid;
+  place-items: center;
+  min-inline-size: 0;
+  inline-size: 100%;
+  block-size: 48px;
+  min-block-size: 44px;
+  padding: 0 5px;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.2;
+  letter-spacing: normal;
+  white-space: nowrap;
+  text-align: center;
+}
+.market-store-page .market-faq-switch [role="tab"] > span {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.market-faq-switch :is(.market-faq-label-short,.market-faq-label-compact) { display:none; }
+@media (max-width: 1040px) {
+  .market-faq-switch .market-faq-label-full { display:none; }
+  .market-faq-switch .market-faq-label-short { display:block; }
+  .market-store-page .market-faq-switch [role="tab"] { font-size: clamp(11px,1.9vw,14px); }
+}
+@media (max-width: 599px) {
+  .market-faq-switch .market-faq-label-short { display:none; }
+  .market-faq-switch .market-faq-label-compact { display:block; }
+  .market-store-page .market-faq-switch [role="tab"] {
+    block-size: 44px;
+    padding-inline: 2px;
+    font-size: clamp(10px,2.7vw,12px);
+  }
+}
+.market-store-page .market-promo-inline { text-decoration: underline; text-underline-offset: .17em; font-weight:550; }
 
 .market-store-page .market-faq .concept-faq-item { border-color: var(--line); }
 .market-store-page .market-faq .concept-faq-item button { color: var(--ink); }

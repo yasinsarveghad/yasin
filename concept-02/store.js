@@ -341,6 +341,31 @@ function select(label, key, items) {
   </details>`;
 }
 const search=()=>`<label class="market-search filter-search market-glass-surface"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><span class="sr-only">${t('Search templates','جست‌وجوی قالب‌ها')}</span><input type="search" data-market-search placeholder="${t('Try searching SaaS, startup, business…','جست‌وجوی قالب، فروشگاه، کسب‌وکار…')}" value="${esc(query)}" autocomplete="off"></label>`;
+const storePromoCopy = {
+  website:{
+    heading:{en:'Find your website direction',fa:'مسیر طراحی وب‌سایت خود را پیدا کنید',es:'Encuentra el enfoque para tu sitio web',de:'Die passende Website-Richtung finden',ar:'اختر اتجاه موقعك الإلكتروني',zh:'找到适合的网站设计方向','zh-TW':'找到適合的網站設計方向'},
+    description:{en:'Compare design references for storefronts, service businesses and SaaS, then define a custom-coded website for your brand.',fa:'مراجع طراحی فروشگاه، سایت خدماتی و SaaS را مقایسه کنید و وب‌سایت اختصاصی برندتان را تعریف کنید.',es:'Compara referencias para tiendas, servicios y SaaS, y define un sitio con código propio para tu marca.',de:'Vergleichen Sie Referenzen für Shops, Dienstleistungen und SaaS und definieren Sie eine individuell programmierte Website für Ihre Marke.',ar:'قارن مراجع المتاجر والخدمات وSaaS، ثم حدّد موقعًا ببرمجة مخصصة لعلامتك التجارية.',zh:'比较商城、服务企业和 SaaS 的设计参考，并定义符合品牌的定制代码网站。','zh-TW':'比較商店、服務企業和 SaaS 的設計參考，並定義符合品牌的客製程式網站。'},
+    action:{en:'Explore websites',fa:'مشاهدهٔ وب‌سایت‌ها',es:'Explorar sitios web',de:'Websites entdecken',ar:'استكشف المواقع',zh:'探索网站','zh-TW':'探索網站'},
+  },
+  agent:{
+    heading:{en:'AI agents & workflow automation',fa:'ایجنت هوش مصنوعی و اتوماسیون',es:'Agentes de IA y automatización',de:'KI-Agenten und Automatisierung',ar:'وكلاء الذكاء الاصطناعي والأتمتة',zh:'AI 智能体与工作流自动化','zh-TW':'AI 智慧代理與工作流程自動化'},
+    description:{en:'Find an AI agent for a defined assistance task, or explore {automation} for repeatable operations.',fa:'برای یک وظیفه مشخص، ایجنت هوش مصنوعی پیدا کنید یا {automation} را برای عملیات تکراری بررسی کنید.',es:'Encuentra un agente de IA para una tarea definida, o explora {automation} para operaciones repetibles.',de:'Finden Sie einen KI-Agenten für eine definierte Aufgabe oder entdecken Sie {automation} für wiederkehrende Abläufe.',ar:'اعثر على وكيل ذكاء اصطناعي لمهمة محددة، أو استكشف {automation} للعمليات المتكررة.',zh:'为明确的辅助任务选择 AI 智能体，或探索 {automation} 处理重复操作。','zh-TW':'為明確的協助任務選擇 AI 智慧代理，或探索 {automation} 處理重複操作。'},
+    automation:{en:'workflow automation',fa:'اتوماسیون گردش‌کار',es:'la automatización de flujos',de:'Workflow-Automatisierung',ar:'أتمتة سير العمل',zh:'工作流自动化','zh-TW':'工作流程自動化'},
+    action:{en:'Explore AI agents',fa:'مشاهدهٔ ایجنت‌ها',es:'Explorar agentes de IA',de:'KI-Agenten entdecken',ar:'استكشف وكلاء الذكاء',zh:'探索 AI 智能体','zh-TW':'探索 AI 智慧代理'},
+  },
+  platform:{
+    heading:{en:'Build a dedicated digital product',fa:'محصول دیجیتال اختصاصی بسازید',es:'Crea un producto digital propio',de:'Ein eigenes digitales Produkt entwickeln',ar:'أنشئ منتجًا رقميًا مخصصًا',zh:'构建专属数字产品','zh-TW':'打造專屬數位產品'},
+    description:{en:'Explore platform and web-app concepts for dashboards, operations and customer workflows, and define the features your product needs.',fa:'کانسپت پلتفرم و وب‌اپلیکیشن برای داشبورد، عملیات و فرایند مشتری را بررسی و امکانات موردنیاز محصولتان را تعریف کنید.',es:'Explora conceptos de plataformas y apps web para paneles, operaciones y flujos de clientes, y define las funciones que necesitas.',de:'Entdecken Sie Plattform- und Web-App-Konzepte für Dashboards, Betriebsabläufe und Kundenprozesse und definieren Sie die benötigten Funktionen.',ar:'استكشف تصورات المنصات وتطبيقات الويب للوحات المعلومات والعمليات وتدفقات العملاء، وحدّد الوظائف التي يحتاجها منتجك.',zh:'探索面向仪表板、业务运营和客户流程的平台及 Web 应用概念，并定义产品所需功能。','zh-TW':'探索面向儀表板、業務營運和客戶流程的平台及 Web 應用概念，並定義產品所需功能。'},
+    action:{en:'Explore platforms',fa:'مشاهدهٔ پلتفرم‌ها',es:'Explorar plataformas',de:'Plattformen entdecken',ar:'استكشف المنصات',zh:'探索平台','zh-TW':'探索平台'},
+  },
+};
+function storePromoDescription(key) {
+  const promo=storePromoCopy[key];
+  const text=esc(referenceText(promo.description));
+  if(key!=='agent')return text;
+  return text.replace('{automation}',`<a class="market-promo-inline" data-collection-family="automation" href="#products-automation" aria-controls="products-automation">${esc(referenceText(promo.automation))}</a>`);
+}
+
 function collections() {
   const sets = [
     ['Framer', [4, 2, 5, 8], [5, 7, 6, 0]],
@@ -358,14 +383,16 @@ function collections() {
     ${sets.map(([platformName, first, second], index) => {
       const name = standalone ? collectionTopicsInOrder[index] : platformName;
       const topic = collectionTopics[name];
+      const promoFamily=standalone?['website','agent','platform'][index]:null;
+      const promo=promoFamily&&storePromoCopy[promoFamily];
       const images = standalone ? catalog.flatMap((item,i) => item.category === name ? [i] : []) : [];
       const sequence = images.length === 3 ? [images[0], images[1], images[2], images[1]] : images;
       const rowFor = (row,offset) => standalone ? row.map((_,i) => sequence[(i+offset)%sequence.length]) : row;
       return `<article class="collection-feature ys-reveal"${!standalone || second.length ? ' data-market-reel' : ''}>
       <div class="collection-copy">
-        <h2>${topic ? t(...topic.heading) : t(`Explore ${name} Templates`, `قالب‌های ${name} را ببینید`)}</h2>
-        <p>${topic ? t(...topic.description) : t(`Browse the ${name} collection and find a starting point for your next website.`, `مجموعهٔ ${name} را مرور کنید و برای وب‌سایت بعدی خود قالبی پیدا کنید.`)}</p>
-        ${standalone ? `<button type="button" class="entry-store market-glass-surface market-collection-action" data-collection="${name}" aria-controls="market-catalog">${t(...topic.action)}</button>`
+        <h2>${promo ? esc(referenceText(promo.heading)) : topic ? t(...topic.heading) : t(`Explore ${name} Templates`, `قالب‌های ${name} را ببینید`)}</h2>
+        <p>${promo ? storePromoDescription(promoFamily) : topic ? t(...topic.description) : t(`Browse the ${name} collection and find a starting point for your next website.`, `مجموعهٔ ${name} را مرور کنید و برای وب‌سایت بعدی خود قالبی پیدا کنید.`)}</p>
+        ${standalone ? `<button type="button" class="entry-store market-glass-surface market-collection-action" data-collection-family="${promoFamily}" aria-controls="${storyId(promoFamily)}">${esc(referenceText(promo.action))}</button>`
           : action(t('Explore templates', 'مشاهدهٔ قالب‌ها'), `data-collection="${name}"`)}
       </div>
       <div class="collection-art ${second.length ? '' : 'collection-still'}" aria-hidden="true" dir="ltr">
@@ -382,6 +409,299 @@ function collections() {
     }).join('')}
   </section>`;
 }
+// Store FAQs distinguish product families from website sectors. Each answer is
+// written for independent project implementation, not third-party resale.
+const storeFaqTabs = ['General','website','agent','automation','platform'];
+const storeFaqUi = {
+  title:{en:'Frequently Asked Questions',fa:'پرسش‌های متداول',es:'Preguntas frecuentes',de:'Häufig gestellte Fragen',ar:'الأسئلة الشائعة',zh:'常见问题','zh-TW':'常見問題'},
+  category:{en:'Question category',fa:'دسته پرسش‌ها',es:'Categoría de preguntas',de:'Fragenkategorie',ar:'فئة الأسئلة',zh:'问题类别','zh-TW':'問題類別'},
+  General:{en:'General',fa:'عمومی',es:'General',de:'Allgemein',ar:'عام',zh:'通用','zh-TW':'一般'},
+};
+const storeFaqShort = {
+  General:{en:'General',fa:'عمومی',es:'General',de:'Allgemein',ar:'عام',zh:'通用','zh-TW':'一般'},
+  website:{en:'Websites',fa:'وب‌سایت',es:'Sitios web',de:'Websites',ar:'مواقع الويب',zh:'网站','zh-TW':'網站'},
+  agent:{en:'AI agents',fa:'ایجنت هوش مصنوعی',es:'Agentes IA',de:'KI-Agenten',ar:'وكلاء الذكاء',zh:'AI 智能体','zh-TW':'AI 代理'},
+  automation:{en:'Automation',fa:'اتوماسیون',es:'Automatización',de:'Automatisierung',ar:'الأتمتة',zh:'自动化','zh-TW':'自動化'},
+  platform:{en:'Web apps',fa:'وب‌اپلیکیشن',es:'Apps web',de:'Web-Apps',ar:'تطبيقات الويب',zh:'Web 应用','zh-TW':'Web 應用'},
+};
+const storeFaqCompact = {
+  General:storeFaqShort.General,
+  website:{en:'Web',fa:'وب‌سایت',es:'Web',de:'Web',ar:'مواقع',zh:'网站','zh-TW':'網站'},
+  agent:{en:'AI agents',fa:'ایجنت',es:'IA',de:'KI',ar:'وكلاء',zh:'AI', 'zh-TW':'AI'},
+  automation:{en:'Flows',fa:'اتوماسیون',es:'Flujos',de:'Abläufe',ar:'أتمتة',zh:'自动化','zh-TW':'自動化'},
+  platform:{en:'Apps',fa:'وب‌اپ',es:'Apps',de:'Apps',ar:'تطبيقات',zh:'应用','zh-TW':'應用'},
+};
+const storeFaqCopy = {
+  General:{
+    en:[
+      ['Which product category should I start with?','Choose a website for a public-facing presence, an AI agent for a defined assistance task, workflow automation for repeatable operations, or a platform for a dedicated business application.'],
+      ['What will I receive?','Each listing describes the proposed scope, capabilities and visual concept. Your implementation, deliverables, access and acceptance criteria are agreed for your project.'],
+      ['Are the displayed prices final?','The Store shows starting prices or a quote where applicable. Final cost depends on scope, integrations, data and any third-party services; the estimate and terms are confirmed before implementation.'],
+      ['Can I tailor a product to my business or a client?','Yes. Choose the appropriate project path and share your brand, tools, data and requirements. Third-party reference designs and workflows are not resold.'],
+      ['What happens after I submit a request?','The form sends a project request for review. It does not process a payment or confirm an order. Scope, pricing, schedule and next steps are agreed separately.'],
+      ['What information should I prepare?','Share your main goal, business context, existing tools and relevant references. Do not enter passwords, API keys or private data in the request; arrange access separately if needed.'],
+    ],
+    fa:[
+      ['از کدام دستهٔ محصول شروع کنم؟','برای حضور عمومی در وب، وب‌سایت؛ برای یک وظیفه مشخصِ دستیار، ایجنت هوش مصنوعی؛ برای عملیات تکراری، اتوماسیون؛ و برای یک نرم‌افزار اختصاصی کسب‌وکار، پلتفرم را انتخاب کنید.'],
+      ['چه چیزی تحویل می‌گیرم؟','هر محصول محدوده پیشنهادی، قابلیت‌ها و طرح بصری را توضیح می‌دهد. پیاده‌سازی، اقلام تحویلی، دسترسی‌ها و معیار پذیرش متناسب با پروژه شما توافق می‌شود.'],
+      ['آیا قیمت‌های نمایش‌داده‌شده نهایی هستند؟','فروشگاه قیمت شروع یا در صورت نیاز برآورد را نمایش می‌دهد. هزینه نهایی به محدوده، اتصال ابزارها، داده‌ها و خدمات شخص ثالث وابسته است؛ برآورد و شرایط پیش از پیاده‌سازی تأیید می‌شوند.'],
+      ['می‌توانم محصول را برای کسب‌وکار یا مشتری خود شخصی‌سازی کنم؟','بله؛ مسیر مناسب پروژه را انتخاب کنید و برند، ابزارها، داده‌ها و نیازهایتان را شرح دهید. طرح‌ها و ورک‌فلوهای مرجع شخص ثالث بازفروش نمی‌شوند.'],
+      ['بعد از ارسال درخواست چه اتفاقی می‌افتد؟','فرم، درخواست پروژه را برای بررسی ارسال می‌کند؛ پرداختی پردازش یا سفارشی تأیید نمی‌شود. محدوده، قیمت، زمان‌بندی و قدم‌های بعدی جداگانه توافق می‌شوند.'],
+      ['چه اطلاعاتی را آماده کنم؟','هدف اصلی، زمینه کسب‌وکار، ابزارهای فعلی و مراجع مرتبط را توضیح دهید. رمز عبور، کلید API یا داده خصوصی را در فرم وارد نکنید؛ در صورت نیاز، دسترسی جداگانه هماهنگ می‌شود.'],
+    ],
+    es:[
+      ['¿Con qué categoría debería empezar?','Elige un sitio web para tu presencia pública, un agente de IA para una tarea de asistencia definida, automatización para operaciones repetibles o una plataforma para una aplicación empresarial propia.'],
+      ['¿Qué recibiré?','Cada ficha describe el alcance, las funciones y el concepto visual propuestos. La implementación, las entregas, los accesos y los criterios de aceptación se acuerdan para tu proyecto.'],
+      ['¿Son definitivos los precios mostrados?','La tienda muestra precios iniciales o una cotización cuando corresponda. El coste depende del alcance, las integraciones, los datos y servicios externos; la estimación y condiciones se confirman antes de implementar.'],
+      ['¿Puedo adaptar el producto a mi negocio o cliente?','Sí. Elige la ruta adecuada y comparte tu marca, herramientas, datos y necesidades. No se revenden diseños ni flujos de referencia de terceros.'],
+      ['¿Qué ocurre al enviar una solicitud?','El formulario envía una solicitud de proyecto para revisión. No procesa pagos ni confirma un pedido. El alcance, precio, calendario y próximos pasos se acuerdan por separado.'],
+      ['¿Qué información debo preparar?','Comparte el objetivo principal, contexto, herramientas y referencias relevantes. No introduzcas contraseñas, claves API ni datos privados en el formulario; el acceso se coordina por separado si hace falta.'],
+    ],
+    de:[
+      ['Mit welcher Produktkategorie sollte ich anfangen?','Wählen Sie eine Website für Ihren öffentlichen Auftritt, einen KI-Agenten für eine definierte Assistenzaufgabe, Automatisierung für wiederkehrende Abläufe oder eine Plattform für eine eigene Geschäftsanwendung.'],
+      ['Was erhalte ich?','Jedes Angebot beschreibt den vorgeschlagenen Umfang, die Funktionen und das visuelle Konzept. Umsetzung, Lieferumfang, Zugriff und Abnahmekriterien werden für Ihr Projekt vereinbart.'],
+      ['Sind die angezeigten Preise endgültig?','Der Store zeigt Einstiegspreise oder eine Preisermittlung nach Aufwand. Die Kosten hängen von Umfang, Integrationen, Daten und Drittanbieterdiensten ab; Schätzung und Bedingungen werden vor der Umsetzung bestätigt.'],
+      ['Kann ich ein Produkt für mein Unternehmen oder Kunden anpassen?','Ja. Wählen Sie den passenden Projektweg und teilen Sie Marke, Tools, Daten und Anforderungen mit. Referenzdesigns und Workflows Dritter werden nicht weiterverkauft.'],
+      ['Was passiert nach dem Absenden einer Anfrage?','Das Formular sendet eine Projektanfrage zur Prüfung. Es verarbeitet keine Zahlung und bestätigt keine Bestellung. Umfang, Preis, Zeitplan und nächste Schritte werden separat vereinbart.'],
+      ['Welche Informationen sollte ich vorbereiten?','Nennen Sie Ziel, Geschäftskontext, vorhandene Tools und relevante Referenzen. Geben Sie keine Passwörter, API-Schlüssel oder privaten Daten im Formular ein; der Zugriff wird bei Bedarf separat abgestimmt.'],
+    ],
+    ar:[
+      ['بأي فئة منتجات أبدأ؟','اختر موقعًا للظهور أمام الجمهور، أو وكيل ذكاء اصطناعي لمهمة مساعدة محددة، أو الأتمتة للعمليات المتكررة، أو منصة لتطبيق أعمال مخصص.'],
+      ['ماذا سأستلم؟','يوضح كل منتج النطاق المقترح والقدرات والتصور البصري. يتم الاتفاق على التنفيذ والتسليمات والوصول ومعايير القبول لمشروعك.'],
+      ['هل الأسعار المعروضة نهائية؟','يعرض المتجر أسعار البداية أو عرض سعر عند الحاجة. تعتمد التكلفة على النطاق والتكاملات والبيانات وخدمات الأطراف الأخرى؛ ويتم تأكيد التقدير والشروط قبل التنفيذ.'],
+      ['هل يمكن تخصيص المنتج لنشاطي أو لعميل؟','نعم. اختر مسار المشروع المناسب وشارك العلامة التجارية والأدوات والبيانات والمتطلبات. لا تتم إعادة بيع التصاميم أو سير العمل المرجعي للأطراف الأخرى.'],
+      ['ماذا يحدث بعد إرسال الطلب؟','يرسل النموذج طلب مشروع للمراجعة؛ ولا يعالج دفعة أو يؤكد طلب شراء. يتم الاتفاق على النطاق والسعر والجدول والخطوات التالية بشكل منفصل.'],
+      ['ما المعلومات التي أجهزها؟','شارك الهدف الأساسي وسياق العمل والأدوات الحالية والمراجع المناسبة. لا تدخل كلمات المرور أو مفاتيح API أو البيانات الخاصة في النموذج؛ يتم تنسيق الوصول بشكل منفصل عند الحاجة.'],
+    ],
+    zh:[
+      ['我应该从哪个产品类别开始？','面向公众展示选择网站；特定辅助任务选择 AI 智能体；重复操作选择工作流自动化；独立业务应用选择平台。'],
+      ['我会获得什么？','每个产品均说明建议的范围、功能和视觉概念。项目实施、交付物、访问权限和验收标准按你的项目约定。'],
+      ['显示的价格是最终价格吗？','商店显示起价，适用时提供报价。最终费用取决于范围、集成、数据和第三方服务；实施前确认估算及条款。'],
+      ['可以为我的业务或客户定制产品吗？','可以。选择合适的项目路径，并提供品牌、工具、数据和需求。我们不转售第三方参考设计或工作流。'],
+      ['提交申请之后会怎样？','表单会发送项目申请供审核，不会处理付款或确认订单。范围、价格、时间安排及后续步骤另行约定。'],
+      ['需要准备哪些信息？','说明主要目标、业务背景、现有工具及相关参考。请勿在表单填写密码、API 密钥或私密数据；如需访问权限，将另行协调。'],
+    ],
+    'zh-TW':[
+      ['我應該從哪個產品類別開始？','面向大眾展示選擇網站；特定協助任務選擇 AI 智慧代理；重複操作選擇工作流程自動化；獨立商業應用選擇平台。'],
+      ['我會獲得什麼？','每個產品均說明建議的範圍、功能和視覺概念。專案實作、交付項目、存取權限和驗收標準依你的專案約定。'],
+      ['顯示的價格是最終價格嗎？','商店顯示起價，適用時提供報價。最終費用取決於範圍、整合、資料和第三方服務；實作前確認估算及條款。'],
+      ['可以為我的業務或客戶客製產品嗎？','可以。選擇合適的專案路徑，並提供品牌、工具、資料和需求。我們不轉售第三方參考設計或工作流程。'],
+      ['送出申請之後會怎樣？','表單會傳送專案申請供審查，不會處理付款或確認訂單。範圍、價格、時程及後續步驟另行約定。'],
+      ['需要準備哪些資訊？','說明主要目標、業務背景、現有工具及相關參考。請勿在表單填寫密碼、API 金鑰或私人資料；若需存取權限，將另行協調。'],
+    ],
+  },
+  website:{
+    en:[
+      ['Are these website templates ready-made files?','The website listings are design references, not downloadable template licenses. YS scopes and builds an independent, custom-coded website inspired by the direction you choose.'],
+      ['Can my website match my own brand?','Share your logo, colors, typography, content and page needs. Adaptations to the reference, page count and design direction are defined in the project scope.'],
+      ['How will the website work on phones and tablets?','Include desktop, tablet and phone requirements in your brief. The responsive layouts and the screen sizes to review are agreed for your implementation.'],
+      ['Can I add a CMS, forms, booking or e-commerce?','Describe the functions and existing services you need to connect. Content editing, transactions, integrations and payment setup are scoped and tested as separate requirements.'],
+      ['What about my domain, hosting and ongoing changes?','Tell us whether you have a domain or hosting already. Hosting setup, management access, maintenance and future changes are agreed before implementation.'],
+    ],
+    fa:[
+      ['آیا این قالب‌های وب‌سایت فایل آماده هستند؟','محصولات وب‌سایت، مرجع طراحی‌اند نه مجوز دانلود قالب. YS متناسب با مسیر بصری انتخابی شما، وب‌سایتی مستقل و اختصاصی با کدنویسی پیاده‌سازی می‌کند.'],
+      ['وب‌سایت می‌تواند با برند خودم هماهنگ باشد؟','لوگو، رنگ‌ها، تایپوگرافی، محتوا و صفحاتی که نیاز دارید را معرفی کنید. میزان تغییر مرجع، تعداد صفحات و مسیر طراحی در محدوده پروژه تعیین می‌شود.'],
+      ['وب‌سایت روی موبایل و تبلت چگونه کار می‌کند؟','نیازهای دسکتاپ، تبلت و موبایل را در توضیحات پروژه بنویسید. چیدمان واکنش‌گرا و اندازه‌های صفحه مورد بررسی برای پیاده‌سازی شما توافق می‌شوند.'],
+      ['می‌توانم CMS، فرم، رزرو یا فروشگاه اضافه کنم؟','قابلیت‌ها و سرویس‌های فعلی موردنیاز برای اتصال را شرح دهید. مدیریت محتوا، تراکنش‌ها، یکپارچه‌سازی و تنظیم پرداخت به‌عنوان نیازهای جداگانه بررسی و تست می‌شوند.'],
+      ['تکلیف دامنه، هاست و تغییرات آینده چیست؟','اگر دامنه یا هاست دارید، مشخص کنید. راه‌اندازی هاست، دسترسی مدیریتی، نگهداری و تغییرات آینده پیش از پیاده‌سازی توافق می‌شوند.'],
+    ],
+    es:[
+      ['¿Son estas plantillas web archivos listos para usar?','Las fichas web son referencias de diseño, no licencias descargables. YS define y desarrolla un sitio independiente con código propio, inspirado en la dirección que elijas.'],
+      ['¿Puede mi sitio reflejar mi propia marca?','Comparte logotipo, colores, tipografía, contenido y páginas necesarias. Los cambios respecto a la referencia, el número de páginas y la dirección visual se definen en el alcance.'],
+      ['¿Cómo funcionará el sitio en móviles y tabletas?','Incluye las necesidades para escritorio, tableta y móvil. Los diseños adaptables y tamaños de pantalla que se revisarán se acuerdan para tu implementación.'],
+      ['¿Puedo añadir un CMS, formularios, reservas o comercio electrónico?','Describe las funciones y servicios que hay que conectar. Edición de contenido, transacciones, integraciones y configuración de pagos se definen y prueban como requisitos separados.'],
+      ['¿Qué sucede con el dominio, alojamiento y cambios futuros?','Indica si ya tienes dominio o alojamiento. Su configuración, acceso de gestión, mantenimiento y cambios futuros se acuerdan antes de implementar.'],
+    ],
+    de:[
+      ['Sind diese Website-Vorlagen fertige Dateien?','Die Website-Angebote sind Designreferenzen, keine herunterladbaren Vorlagenlizenzen. YS plant und entwickelt eine eigenständige Website mit individuellem Code, inspiriert von Ihrer gewählten Designrichtung.'],
+      ['Kann meine Website meiner eigenen Marke entsprechen?','Teilen Sie Logo, Farben, Typografie, Inhalte und benötigte Seiten mit. Anpassungen der Referenz, Seitenanzahl und Designrichtung werden im Projektumfang definiert.'],
+      ['Wie funktioniert die Website auf Smartphones und Tablets?','Nennen Sie die Anforderungen für Desktop, Tablet und Smartphone. Responsive Layouts und zu prüfende Bildschirmgrößen werden für Ihre Umsetzung vereinbart.'],
+      ['Kann ich CMS, Formulare, Buchung oder E-Commerce ergänzen?','Beschreiben Sie die benötigten Funktionen und vorhandenen Dienste. Inhaltsbearbeitung, Transaktionen, Integrationen und Zahlungseinrichtung werden als eigene Anforderungen geplant und getestet.'],
+      ['Was ist mit Domain, Hosting und späteren Änderungen?','Teilen Sie mit, ob Domain oder Hosting bereits vorhanden sind. Einrichtung, Verwaltungszugriff, Wartung und spätere Änderungen werden vor der Umsetzung vereinbart.'],
+    ],
+    ar:[
+      ['هل قوالب المواقع هذه ملفات جاهزة؟','المنتجات المعروضة للمواقع مراجع تصميم وليست تراخيص قوالب قابلة للتنزيل. تحدد YS نطاق موقع مستقل وتطوره ببرمجة مخصصة مستلهمة من الاتجاه الذي تختاره.'],
+      ['هل يمكن أن يتوافق الموقع مع علامتي التجارية؟','شارك الشعار والألوان والخطوط والمحتوى والصفحات المطلوبة. يتم تحديد تعديلات المرجع وعدد الصفحات واتجاه التصميم ضمن نطاق المشروع.'],
+      ['كيف سيعمل الموقع على الهواتف والأجهزة اللوحية؟','أدرج متطلبات الحاسوب والجهاز اللوحي والهاتف في ملخص المشروع. يتم الاتفاق على التخطيطات المتجاوبة وأحجام الشاشات المطلوب مراجعتها في التنفيذ.'],
+      ['هل يمكن إضافة CMS أو نماذج أو حجوزات أو متجر؟','صف الوظائف والخدمات الحالية المطلوب ربطها. تُحدد وتُختبر إدارة المحتوى والمعاملات والتكاملات وإعداد الدفع كمتطلبات منفصلة.'],
+      ['ماذا عن النطاق والاستضافة والتغييرات المستقبلية؟','أخبرنا إن كان لديك نطاق أو استضافة. يتم الاتفاق على إعداد الاستضافة والوصول الإداري والصيانة والتغييرات المستقبلية قبل التنفيذ.'],
+    ],
+    zh:[
+      ['这些网站模板是可直接使用的文件吗？','网站产品是设计参考，并非可下载的模板许可证。YS 会参考你选择的设计方向，独立规划并编写定制网站。'],
+      ['网站能符合我自己的品牌吗？','提供标志、颜色、字体、内容和所需页面。参考调整、页面数量和设计方向在项目范围内确定。'],
+      ['网站在手机和平板电脑上如何工作？','请在需求中注明桌面、平板和手机的要求。响应式布局及需审核的屏幕尺寸会按你的实施约定。'],
+      ['可以加入 CMS、表单、预约或电商吗？','说明所需功能及需连接的现有服务。内容编辑、交易、集成和付款设置作为独立需求规划及测试。'],
+      ['域名、托管和后续更改如何处理？','说明是否已有域名或托管。托管设置、管理权限、维护和后续更改在实施前约定。'],
+    ],
+    'zh-TW':[
+      ['這些網站範本是可直接使用的檔案嗎？','網站產品是設計參考，並非可下載的範本授權。YS 會參考你選擇的設計方向，獨立規劃並編寫客製網站。'],
+      ['網站能符合我自己的品牌嗎？','提供標誌、顏色、字體、內容和所需頁面。參考調整、頁面數量和設計方向在專案範圍內確定。'],
+      ['網站在手機和平板電腦上如何運作？','請在需求中註明桌面、平板和手機的要求。響應式版面及需檢視的螢幕尺寸會依你的實作約定。'],
+      ['可以加入 CMS、表單、預約或電商嗎？','說明所需功能及需連接的現有服務。內容編輯、交易、整合和付款設定作為獨立需求規劃及測試。'],
+      ['網域、主機和後續更改如何處理？','說明是否已有網域或主機。主機設定、管理權限、維護和後續更改在實作前約定。'],
+    ],
+  },
+  agent:{
+    en:[
+      ['What can a YS AI agent help my team do?','Choose a defined task such as support, knowledge retrieval, lead qualification or assisted tool use. The agent’s role, allowed tools and expected outputs are agreed for your project.'],
+      ['Can the agent use my business knowledge and existing tools?','Describe your documents, knowledge sources and approved systems. Eligible connections, data quality, access permissions and update processes are checked when the scope is defined.'],
+      ['Can the agent take actions automatically?','Action-taking can be scoped alongside read-only assistance. Define permitted actions, approval steps, limits and a human handoff before any automation is implemented.'],
+      ['How do we check answer quality and reliability?','Agree on realistic test cases, sources, expected outputs and situations that require human review. AI can make errors, so evaluation and monitoring needs are defined for your use case.'],
+      ['What about model, API and hosting costs?','Model selection and hosting depend on your use case. Any external API or provider charges, usage limits and ongoing support are discussed separately with the implementation estimate.'],
+    ],
+    fa:[
+      ['ایجنت هوش مصنوعی YS در چه کاری به تیم من کمک می‌کند؟','یک وظیفه مشخص مانند پشتیبانی، بازیابی دانش، ارزیابی سرنخ فروش یا استفاده کمکی از ابزارها را انتخاب کنید. نقش ایجنت، ابزارهای مجاز و خروجی مورد انتظار برای پروژه شما توافق می‌شود.'],
+      ['ایجنت می‌تواند از دانش کسب‌وکار و ابزارهای فعلی من استفاده کند؟','اسناد، منابع دانش و سیستم‌های مجاز را معرفی کنید. اتصال‌های ممکن، کیفیت داده، دسترسی‌ها و فرایند به‌روزرسانی هنگام تعیین محدوده بررسی می‌شوند.'],
+      ['ایجنت می‌تواند به‌صورت خودکار اقدام کند؟','قابلیت اقدام در کنار دستیار فقط‌خواندنی قابل بررسی است. اقدامات مجاز، مراحل تأیید، محدودیت‌ها و ارجاع به انسان را پیش از پیاده‌سازی مشخص می‌کنیم.'],
+      ['کیفیت پاسخ‌ها و قابلیت اطمینان را چطور بررسی می‌کنیم؟','نمونه‌های آزمون واقعی، منابع، خروجی مورد انتظار و موارد نیازمند بازبینی انسانی را توافق کنید. هوش مصنوعی ممکن است اشتباه کند؛ نیازهای ارزیابی و پایش برای کاربرد شما تعیین می‌شوند.'],
+      ['هزینه مدل، API و میزبانی چگونه است؟','انتخاب مدل و میزبانی به کاربرد شما بستگی دارد. هزینه خدمات خارجی، محدودیت مصرف و پشتیبانی مستمر جداگانه در کنار برآورد پیاده‌سازی بررسی می‌شوند.'],
+    ],
+    es:[
+      ['¿En qué puede ayudar un agente de IA de YS a mi equipo?','Elige una tarea definida, como soporte, consulta de conocimiento, calificación de oportunidades o uso asistido de herramientas. El papel, herramientas permitidas y resultados esperados se acuerdan para tu proyecto.'],
+      ['¿Puede usar el conocimiento y las herramientas de mi negocio?','Describe documentos, fuentes de conocimiento y sistemas autorizados. Al definir el alcance se comprueban las conexiones posibles, calidad de datos, permisos y actualización.'],
+      ['¿Puede realizar acciones automáticamente?','Las acciones pueden definirse junto con la asistencia de solo lectura. Acordamos acciones permitidas, aprobaciones, límites y derivación a una persona antes de implementar la automatización.'],
+      ['¿Cómo comprobamos la calidad y fiabilidad de las respuestas?','Acuerda casos de prueba realistas, fuentes, resultados esperados y situaciones que requieran revisión humana. La IA puede equivocarse; la evaluación y supervisión se definen para tu caso.'],
+      ['¿Qué costes tienen el modelo, la API y el alojamiento?','El modelo y alojamiento dependen del caso de uso. Los cargos externos, límites de consumo y soporte continuo se revisan por separado con la estimación de implementación.'],
+    ],
+    de:[
+      ['Wobei kann ein KI-Agent von YS meinem Team helfen?','Wählen Sie eine definierte Aufgabe wie Support, Wissensabruf, Lead-Qualifizierung oder unterstützte Tool-Nutzung. Rolle, erlaubte Tools und erwartete Ergebnisse werden für Ihr Projekt vereinbart.'],
+      ['Kann der Agent mein Unternehmenswissen und vorhandene Tools nutzen?','Beschreiben Sie Dokumente, Wissensquellen und freigegebene Systeme. Mögliche Verbindungen, Datenqualität, Zugriffsrechte und Aktualisierung werden bei der Umfangsdefinition geprüft.'],
+      ['Kann der Agent automatisch Aktionen ausführen?','Aktionen können ebenso wie reine Leseassistenz eingeplant werden. Erlaubte Aktionen, Freigaben, Grenzen und menschliche Übergaben werden vor der Automatisierung festgelegt.'],
+      ['Wie prüfen wir Antwortqualität und Zuverlässigkeit?','Vereinbaren Sie realistische Testfälle, Quellen, erwartete Ergebnisse und Fälle für menschliche Prüfung. KI kann Fehler machen; Evaluation und Überwachung werden für Ihren Anwendungsfall definiert.'],
+      ['Was ist mit Modell-, API- und Hostingkosten?','Modell und Hosting hängen vom Anwendungsfall ab. Externe Gebühren, Nutzungslimits und laufender Support werden separat mit der Umsetzungsschätzung besprochen.'],
+    ],
+    ar:[
+      ['بماذا يمكن لوكيل ذكاء اصطناعي من YS مساعدة فريقي؟','اختر مهمة محددة مثل الدعم أو استرجاع المعرفة أو تأهيل العملاء المحتملين أو استخدام الأدوات بمساعدة. يتم الاتفاق على الدور والأدوات المسموح بها والمخرجات المتوقعة لمشروعك.'],
+      ['هل يمكن للوكيل استخدام معرفة نشاطي وأدواته الحالية؟','صف المستندات ومصادر المعرفة والأنظمة المصرح بها. تُراجع الاتصالات الممكنة وجودة البيانات والصلاحيات والتحديثات عند تحديد النطاق.'],
+      ['هل يمكن للوكيل تنفيذ إجراءات تلقائيًا؟','يمكن تحديد الإجراءات إلى جانب المساعدة للقراءة فقط. حدد الإجراءات المسموحة والموافقات والحدود والتحويل إلى إنسان قبل تنفيذ الأتمتة.'],
+      ['كيف نتحقق من جودة الإجابات والموثوقية؟','اتفق على اختبارات واقعية ومصادر ومخرجات متوقعة وحالات تستلزم مراجعة بشرية. قد يخطئ الذكاء الاصطناعي، لذا يتم تحديد التقييم والمراقبة حسب استخدامك.'],
+      ['ماذا عن تكاليف النموذج وواجهة API والاستضافة؟','يعتمد النموذج والاستضافة على الاستخدام. تتم مناقشة الرسوم الخارجية وحدود الاستخدام والدعم المستمر بشكل منفصل مع تقدير التنفيذ.'],
+    ],
+    zh:[
+      ['YS AI 智能体可以帮助我的团队做什么？','选择明确的任务，如支持、知识检索、潜在客户筛选或辅助工具使用。智能体的角色、授权工具和预期输出按项目约定。'],
+      ['智能体可以利用我的业务知识和现有工具吗？','说明文档、知识来源和已批准系统。确定范围时审核可用连接、数据质量、访问权限和更新流程。'],
+      ['智能体可以自动执行操作吗？','可以在只读辅助之外规划操作权限。实施自动化前确定允许的操作、审批步骤、限制及转交人工的方式。'],
+      ['怎样检查回答质量和可靠性？','约定真实测试场景、来源、预期输出及需人工审核的情况。AI 可能出错，因此按用例确定评估和监控需求。'],
+      ['模型、API 和托管的费用如何？','模型和托管取决于用例。外部服务费用、使用限制和持续支持将与实施估算分开讨论。'],
+    ],
+    'zh-TW':[
+      ['YS AI 智慧代理可以協助我的團隊做什麼？','選擇明確的任務，如支援、知識檢索、潛在客戶篩選或輔助工具使用。代理的角色、授權工具和預期輸出依專案約定。'],
+      ['代理可以運用我的業務知識和現有工具嗎？','說明文件、知識來源和已核准系統。確定範圍時審查可用連線、資料品質、存取權限和更新流程。'],
+      ['代理可以自動執行操作嗎？','可以在唯讀協助之外規劃操作權限。實作自動化前確定允許的操作、核准步驟、限制及轉交人工的方式。'],
+      ['怎樣檢查回答品質和可靠性？','約定真實測試情境、來源、預期輸出及需人工審查的情況。AI 可能出錯，因此依使用情境確定評估和監控需求。'],
+      ['模型、API 和主機的費用如何？','模型和主機取決於使用情境。外部服務費用、使用限制和持續支援將與實作估算分開討論。'],
+    ],
+  },
+  automation:{
+    en:[
+      ['Which processes can workflow automation handle?','Start with a repeatable process and a clear outcome, such as lead routing, reporting, document handling or internal alerts. Define the trigger, rules, inputs and destination before building.'],
+      ['Can I connect my existing applications?','Name the CRM, email, forms, databases or other tools you use. Connections depend on available APIs, credentials and permissions, which are reviewed during scoping.'],
+      ['Are these n8n workflows ready to download?','The listings describe implementation concepts; where a workflow is inspired by an external reference, its source is credited. YS scopes and configures the appropriate workflow for your environment rather than reselling third-party files.'],
+      ['What happens if a step fails or needs approval?','Identify exceptions, retries, alerts and human approval points in your brief. Error handling, logs and rollback requirements are agreed and tested for the specific process.'],
+      ['Do I need hosting or ongoing maintenance?','Cloud or self-hosted options depend on your tools and requirements. Access, provider fees, monitoring and ongoing maintenance are agreed separately before implementation.'],
+    ],
+    fa:[
+      ['اتوماسیون گردش‌کار چه فرایندهایی را پوشش می‌دهد؟','با یک فرایند تکراری و نتیجه مشخص شروع کنید؛ مثل مسیردهی سرنخ فروش، گزارش‌گیری، مدیریت اسناد یا اعلان داخلی. محرک، قواعد، ورودی‌ها و مقصد را پیش از ساخت تعیین کنید.'],
+      ['می‌توانم برنامه‌های فعلی خود را متصل کنم؟','CRM، ایمیل، فرم‌ها، پایگاه داده یا ابزارهای مورد استفاده را معرفی کنید. اتصال‌ها به API، اعتبارنامه و سطح دسترسی موجود وابسته‌اند و در مرحله تعیین محدوده بررسی می‌شوند.'],
+      ['آیا این ورک‌فلوهای n8n آماده دانلود هستند؟','محصولات، مفهوم پیاده‌سازی را توضیح می‌دهند و اگر از مرجع خارجی الهام گرفته شده باشند، منبع ذکر می‌شود. YS ورک‌فلوی مناسب محیط شما را طراحی و پیکربندی می‌کند، نه اینکه فایل شخص ثالث را بازفروش کند.'],
+      ['اگر مرحله‌ای خطا بدهد یا نیاز به تأیید داشته باشد چه می‌شود؟','حالت‌های استثنا، تلاش مجدد، اعلان‌ها و نقاط تأیید انسانی را در توضیحات پروژه مشخص کنید. مدیریت خطا، ثبت رخداد و نیازهای بازگشت برای فرایند مشخص توافق و تست می‌شوند.'],
+      ['آیا به میزبانی یا نگهداری مستمر نیاز دارم؟','انتخاب بین سرویس ابری و میزبانی شخصی به ابزارها و نیازهایتان بستگی دارد. دسترسی، هزینه ارائه‌دهنده، پایش و نگهداری مستمر جداگانه توافق می‌شوند.'],
+    ],
+    es:[
+      ['¿Qué procesos puede cubrir la automatización de flujos?','Empieza por un proceso repetible y un resultado claro, como asignación de leads, informes, gestión documental o alertas. Define el disparador, reglas, entradas y destino antes de construirlo.'],
+      ['¿Puedo conectar mis aplicaciones actuales?','Indica qué CRM, correo, formularios, bases de datos u otras herramientas utilizas. Las conexiones dependen de API, credenciales y permisos disponibles, que se revisan al definir el alcance.'],
+      ['¿Estos flujos de n8n están listos para descargar?','Las fichas describen conceptos de implementación y citan la fuente si el flujo se inspira en una referencia externa. YS define y configura el flujo apropiado para tu entorno en lugar de revender archivos de terceros.'],
+      ['¿Qué pasa si un paso falla o necesita aprobación?','Identifica excepciones, reintentos, alertas y puntos de aprobación humana. Se acuerdan y prueban el tratamiento de errores, registros y requisitos de reversión del proceso.'],
+      ['¿Necesito alojamiento o mantenimiento continuo?','Las opciones en la nube o autogestionadas dependen de tus herramientas y requisitos. Acceso, cargos externos, supervisión y mantenimiento se acuerdan por separado antes de implementar.'],
+    ],
+    de:[
+      ['Welche Prozesse kann Workflow-Automatisierung abdecken?','Beginnen Sie mit einem wiederkehrenden Prozess und einem klaren Ergebnis, etwa Lead-Zuordnung, Berichte, Dokumentenbearbeitung oder interne Meldungen. Definieren Sie Auslöser, Regeln, Eingaben und Ziel vor der Umsetzung.'],
+      ['Kann ich meine vorhandenen Anwendungen verbinden?','Nennen Sie CRM, E-Mail, Formulare, Datenbanken oder andere Tools. Verbindungen hängen von verfügbaren APIs, Zugangsdaten und Berechtigungen ab, die bei der Umfangsplanung geprüft werden.'],
+      ['Sind diese n8n-Workflows direkt herunterladbar?','Die Angebote beschreiben Umsetzungskonzepte; externe Vorbilder werden als Quelle genannt. YS plant und konfiguriert den passenden Workflow für Ihre Umgebung und verkauft keine Dateien Dritter weiter.'],
+      ['Was passiert, wenn ein Schritt fehlschlägt oder Freigabe erfordert?','Definieren Sie Ausnahmen, Wiederholungsversuche, Meldungen und menschliche Freigaben. Fehlerbehandlung, Protokolle und Rücksetzanforderungen werden für den jeweiligen Prozess vereinbart und getestet.'],
+      ['Benötige ich Hosting oder laufende Wartung?','Cloud- oder selbstverwaltete Optionen hängen von Tools und Anforderungen ab. Zugriff, Anbietergebühren, Überwachung und Wartung werden vor der Umsetzung separat vereinbart.'],
+    ],
+    ar:[
+      ['ما العمليات التي يمكن أن تشملها أتمتة سير العمل؟','ابدأ بعملية متكررة ونتيجة واضحة مثل توجيه العملاء المحتملين أو التقارير أو المستندات أو التنبيهات. حدد المشغّل والقواعد والمدخلات والوجهة قبل البناء.'],
+      ['هل يمكن ربط تطبيقاتي الحالية؟','اذكر CRM والبريد والنماذج وقواعد البيانات والأدوات الأخرى التي تستخدمها. تعتمد الاتصالات على واجهات API وبيانات الاعتماد والصلاحيات المتاحة، وتُراجع عند تحديد النطاق.'],
+      ['هل تدفقات n8n هذه جاهزة للتنزيل؟','تصف المنتجات مفاهيم التنفيذ وتذكر المصدر إذا استُلهم التدفق من مرجع خارجي. تحدد YS نطاق سير العمل المناسب لبيئتك وتضبطه بدلاً من إعادة بيع ملفات الغير.'],
+      ['ماذا يحدث إذا فشلت خطوة أو تطلبت موافقة؟','حدد الاستثناءات وإعادة المحاولة والتنبيهات ونقاط الموافقة البشرية. يتم الاتفاق على معالجة الأخطاء والسجلات ومتطلبات التراجع واختبارها للعملية المحددة.'],
+      ['هل أحتاج إلى استضافة أو صيانة مستمرة؟','تعتمد خيارات السحابة أو الاستضافة الذاتية على أدواتك ومتطلباتك. يتم الاتفاق على الوصول ورسوم المزود والمراقبة والصيانة بشكل منفصل قبل التنفيذ.'],
+    ],
+    zh:[
+      ['工作流自动化能处理哪些流程？','从有明确结果的重复流程开始，如线索分配、报告、文档处理或内部提醒。构建前确定触发器、规则、输入和目标。'],
+      ['能连接我现有的应用程序吗？','列出所用的 CRM、电子邮件、表单、数据库及其他工具。连接取决于可用 API、凭据和权限，这些在确定范围时审核。'],
+      ['这些 n8n 工作流可以直接下载吗？','产品说明的是实施概念；如借鉴外部参考，会注明来源。YS 为你的环境规划及配置适合的工作流，而非转售第三方文件。'],
+      ['如果某一步失败或需要审批怎么办？','在需求中标明异常、重试、提醒和人工审批环节。错误处理、日志及回滚需求按具体流程约定并测试。'],
+      ['需要托管或持续维护吗？','云端或自托管选项取决于工具和需求。访问权限、服务商费用、监控及维护在实施前另行约定。'],
+    ],
+    'zh-TW':[
+      ['工作流程自動化能處理哪些流程？','從有明確結果的重複流程開始，如名單分派、報表、文件處理或內部提醒。建置前確定觸發器、規則、輸入和目標。'],
+      ['能連接我現有的應用程式嗎？','列出所用的 CRM、電子郵件、表單、資料庫及其他工具。連線取決於可用 API、憑證和權限，這些在確定範圍時審查。'],
+      ['這些 n8n 工作流程可以直接下載嗎？','產品說明的是實作概念；如借鑑外部參考，會註明來源。YS 為你的環境規劃及設定合適的工作流程，而非轉售第三方檔案。'],
+      ['如果某一步失敗或需要核准怎麼辦？','在需求中標明例外、重試、提醒和人工核准環節。錯誤處理、記錄及回復需求依具體流程約定並測試。'],
+      ['需要主機或持續維護嗎？','雲端或自架主機選項取決於工具和需求。存取權限、服務商費用、監控及維護在實作前另行約定。'],
+    ],
+  },
+  platform:{
+    en:[
+      ['What is the difference between a platform and a website?','A website primarily presents information to visitors. A platform or web app supports ongoing work with dedicated user flows, data and interactions; the required capabilities are agreed in the scope.'],
+      ['Can we start with a prototype or MVP?','Yes. Define the main user, core task and first release requirements. A clickable prototype or a working first release with agreed features can be planned as a separate project path.'],
+      ['Can a platform include dashboards, accounts and access roles?','Tell us what people need to see and do, and who should have access. Screens, authentication, user roles, data permissions and reports are scoped to those needs.'],
+      ['Can I integrate existing systems or migrate data?','List the existing databases, APIs and services. Migration, validation, security and integration constraints are reviewed separately before the implementation estimate is agreed.'],
+      ['How are launch, hosting and future changes handled?','Agree on the target environments, testing and acceptance criteria, deployment responsibilities, hosting costs and ongoing support requirements before implementation.'],
+    ],
+    fa:[
+      ['پلتفرم با وب‌سایت چه تفاوتی دارد؟','وب‌سایت عمدتاً اطلاعات را به بازدیدکننده نمایش می‌دهد. پلتفرم یا وب‌اپلیکیشن با مسیر کاربر، داده و تعامل اختصاصی، بخشی از عملیات مستمر را پشتیبانی می‌کند؛ قابلیت‌های لازم در محدوده پروژه توافق می‌شوند.'],
+      ['می‌توانیم با پروتوتایپ یا MVP شروع کنیم؟','بله. کاربر اصلی، وظیفه کلیدی و نیازهای نسخه اول را مشخص کنید. نمونه تعاملی یا نسخه اولیه قابل‌استفاده با امکانات توافق‌شده، مسیر اجرایی جداگانه‌ای محسوب می‌شود.'],
+      ['پلتفرم می‌تواند داشبورد، حساب کاربری و نقش دسترسی داشته باشد؟','بگویید کاربران چه چیزی باید ببینند، چه کاری انجام دهند و چه کسانی دسترسی داشته باشند. صفحات، احراز هویت، نقش‌ها، مجوز داده و گزارش‌ها متناسب با نیازها طراحی می‌شوند.'],
+      ['می‌توانم سیستم‌های موجود را یکپارچه کنم یا داده منتقل کنم؟','پایگاه داده، API و سرویس‌های فعلی را مشخص کنید. مهاجرت داده، اعتبارسنجی، امنیت و محدودیت‌های اتصال جداگانه و پیش از توافق برآورد پیاده‌سازی بررسی می‌شوند.'],
+      ['راه‌اندازی، میزبانی و تغییرات آینده چطور مدیریت می‌شوند؟','محیط‌های هدف، تست و معیار پذیرش، مسئولیت انتشار، هزینه میزبانی و نیازهای پشتیبانی مستمر را پیش از پیاده‌سازی تعیین و توافق می‌کنیم.'],
+    ],
+    es:[
+      ['¿En qué se diferencia una plataforma de un sitio web?','Un sitio muestra principalmente información a visitantes. Una plataforma o app web apoya operaciones continuas con recorridos de usuario, datos e interacciones específicos; las capacidades necesarias se acuerdan en el alcance.'],
+      ['¿Podemos empezar por un prototipo o MVP?','Sí. Define el usuario principal, tarea central y necesidades de la primera versión. Un prototipo interactivo o una primera versión funcional con prestaciones acordadas pueden plantearse como rutas distintas.'],
+      ['¿Puede incluir paneles, cuentas y roles de acceso?','Indica lo que las personas deben ver y hacer y quién debe tener acceso. Pantallas, autenticación, roles, permisos de datos e informes se definen según esas necesidades.'],
+      ['¿Puedo integrar sistemas existentes o migrar datos?','Enumera bases de datos, API y servicios actuales. Migración, validación, seguridad y limitaciones de integración se revisan antes de acordar el presupuesto de implementación.'],
+      ['¿Cómo se gestionan lanzamiento, alojamiento y cambios futuros?','Antes de implementar se acuerdan los entornos objetivo, pruebas y aceptación, responsabilidades de despliegue, costes de alojamiento y necesidades de soporte continuo.'],
+    ],
+    de:[
+      ['Was unterscheidet eine Plattform von einer Website?','Eine Website zeigt Besuchern vor allem Informationen. Eine Plattform oder Web-App unterstützt laufende Arbeit mit eigenen Benutzerabläufen, Daten und Interaktionen; erforderliche Funktionen werden im Umfang vereinbart.'],
+      ['Können wir mit einem Prototyp oder MVP beginnen?','Ja. Definieren Sie die Hauptnutzer, Kernaufgabe und Anforderungen der ersten Version. Ein interaktiver Prototyp oder eine funktionsfähige Erstversion mit vereinbarten Funktionen sind unterschiedliche Projektwege.'],
+      ['Kann die Plattform Dashboards, Konten und Zugriffsrollen enthalten?','Beschreiben Sie, was Personen sehen und tun sollen und wer Zugriff braucht. Ansichten, Authentifizierung, Rollen, Datenrechte und Berichte werden entsprechend geplant.'],
+      ['Kann ich bestehende Systeme integrieren oder Daten migrieren?','Nennen Sie vorhandene Datenbanken, APIs und Dienste. Migration, Validierung, Sicherheit und Integrationsgrenzen werden vor der Vereinbarung der Umsetzungsschätzung separat geprüft.'],
+      ['Wie erfolgen Start, Hosting und spätere Änderungen?','Zielumgebungen, Tests und Abnahmekriterien, Deployment-Verantwortung, Hostingkosten und laufender Support werden vor der Umsetzung vereinbart.'],
+    ],
+    ar:[
+      ['ما الفرق بين المنصة والموقع الإلكتروني؟','يعرض الموقع المعلومات للزوار بشكل أساسي. تدعم المنصة أو تطبيق الويب الأعمال المستمرة بتدفقات مستخدم وبيانات وتفاعلات مخصصة؛ ويتم الاتفاق على القدرات المطلوبة في النطاق.'],
+      ['هل يمكن البدء بنموذج أولي أو MVP؟','نعم. حدد المستخدم الرئيسي والمهمة الأساسية ومتطلبات الإصدار الأول. يمكن التخطيط لنموذج تفاعلي أو إصدار أول عامل بميزات متفق عليها كمسارات مشروع مختلفة.'],
+      ['هل يمكن أن تشمل المنصة لوحات معلومات وحسابات وأدوار وصول؟','حدد ما يجب أن يراه المستخدمون ويفعلوه ومن يحتاج إلى الوصول. تُحدد الشاشات والمصادقة والأدوار وصلاحيات البيانات والتقارير حسب هذه الاحتياجات.'],
+      ['هل يمكن دمج الأنظمة الحالية أو ترحيل البيانات؟','اذكر قواعد البيانات وواجهات API والخدمات الحالية. تتم مراجعة الترحيل والتحقق والأمان وقيود التكامل بشكل منفصل قبل الاتفاق على تقدير التنفيذ.'],
+      ['كيف تتم إدارة الإطلاق والاستضافة والتغييرات المستقبلية؟','يتم الاتفاق قبل التنفيذ على البيئات المستهدفة والاختبارات ومعايير القبول ومسؤوليات النشر وتكاليف الاستضافة ومتطلبات الدعم المستمر.'],
+    ],
+    zh:[
+      ['平台与网站有什么区别？','网站主要向访客展示信息。平台或 Web 应用通过独立用户流程、数据和交互支持持续业务；所需功能在项目范围内约定。'],
+      ['可以从原型或 MVP 开始吗？','可以。确定主要用户、核心任务和首发需求。交互原型或具备约定功能的可用首版可以规划为不同项目路径。'],
+      ['平台可以包含仪表板、账户和访问角色吗？','说明用户需查看、执行什么以及谁需要访问权限。页面、身份验证、角色、数据权限及报表按需求规划。'],
+      ['可以集成现有系统或迁移数据吗？','列出数据库、API 和现有服务。迁移、验证、安全及集成限制在确认实施估算前独立审核。'],
+      ['上线、托管及后续更改如何处理？','实施前约定目标环境、测试及验收标准、部署职责、托管费用和持续支持需求。'],
+    ],
+    'zh-TW':[
+      ['平台與網站有什麼區別？','網站主要向訪客展示資訊。平台或 Web 應用透過獨立使用者流程、資料和互動支援持續業務；所需功能在專案範圍內約定。'],
+      ['可以從原型或 MVP 開始嗎？','可以。確定主要使用者、核心任務和首發需求。互動原型或具備約定功能的可用首版可以規劃為不同專案路徑。'],
+      ['平台可以包含儀表板、帳戶和存取角色嗎？','說明使用者需檢視、執行什麼以及誰需要存取權限。頁面、身分驗證、角色、資料權限及報表依需求規劃。'],
+      ['可以整合現有系統或移轉資料嗎？','列出資料庫、API 和現有服務。移轉、驗證、安全及整合限制在確認實作估算前獨立審查。'],
+      ['上線、主機及後續更改如何處理？','實作前約定目標環境、測試及驗收標準、部署職責、主機費用和持續支援需求。'],
+    ],
+  },
+};
+function storeFaqEntries(key) {
+  return referenceText(storeFaqCopy[key] || storeFaqCopy.General);
+}
+function storeFaqFullLabel(key) {
+  return key==='General' ? referenceText(storeFaqUi.General) : familyLabel(key);
+}
+
 const faqItems=()=>[
 [t('What is in this collection?','این مجموعه چیست؟'),t('Explore the templates and compare their preview prices and license options. Checkout saves a draft on this device.','قالب‌ها، قیمت‌های نمایش‌داده‌شده و گزینه‌های مجوز را مقایسه کنید. در مرحلهٔ تسویه می‌توانید پیش‌نویس سفارش را روی همین دستگاه ذخیره کنید.')],
 [t('What is included with a template?','همراه هر قالب چه چیزی دریافت می‌کنم؟'),t('Each product page shows its preview, platform, layouts and sample license options. Final downloadable files will be connected when the store is ready to sell.','در صفحه هر محصول پیش‌نمایش، پلتفرم، چیدمان و مجوزهای نمونه را می‌بینید. فایل قابل دانلود هنگام فعال‌شدن فروشگاه متصل می‌شود.')],
@@ -391,27 +711,27 @@ const faqItems=()=>[
 [t('Can I ask for help choosing?','برای انتخاب می‌توانم کمک بگیرم؟'),t('Open the companion in the corner for a guided local demo, or use the contact page to prepare a project inquiry.','دستیار گوشه صفحه را برای راهنمای نمونه باز کنید، یا در صفحه تماس متن درخواست پروژه را آماده کنید.')]
 ];
 function faqMarkup() {
-  const tabs = ['General', ...(standalone ? collectionTopicsInOrder : ['Framer','Webflow','Figma'])];
+  const tabs = standalone ? storeFaqTabs : ['General','Framer','Webflow','Figma'];
+  if (!tabs.includes(faq)) faq='General';
   const intro = standalone
     ? offeringLabel('storeFaqIntro')
     : t('A little clarity before you start.','قبل از شروع، کمی شفاف‌تر ببینید.');
   const buttons = tabs.map((key,i) => {
-    const label = key === 'General' ? t('General','عمومی') : standalone ? t(...collectionTopics[key].label) : key;
-    return `<button type="button" role="tab" id="faq-tab-${i}" aria-controls="market-faq-panel" aria-selected="${faq===key}" tabindex="${faq===key?0:-1}" data-faq-tab="${key}">${label}</button>`;
+    const label = standalone ? storeFaqFullLabel(key) : key === 'General' ? t('General','عمومی') : key;
+    const visible = standalone ? `<span class="market-faq-label-full">${esc(label)}</span><span class="market-faq-label-short" aria-hidden="true">${esc(referenceText(storeFaqShort[key]))}</span><span class="market-faq-label-compact" aria-hidden="true">${esc(referenceText(storeFaqCompact[key]))}</span>` : esc(label);
+    return `<button type="button" role="tab" id="faq-tab-${i}" aria-controls="market-faq-panel" aria-label="${esc(label)}" aria-selected="${faq===key}" tabindex="${faq===key?0:-1}" data-faq-tab="${key}">${visible}</button>`;
   }).join('');
-  return `<section class="market-faq ys-reveal"><header><h2>${t('Frequently Asked Questions','پرسش‌های متداول')}</h2><p>${intro}</p></header><div><div class="${standalone ? 'market-faq-switch connect-switch' : 'faq-tabs'}" role="tablist" aria-label="${t('Question category','دسته پرسش‌ها')}">${standalone ? '<span class="connect-lens" aria-hidden="true"></span>' : ''}${buttons}</div><div id="market-faq-panel" role="tabpanel" aria-labelledby="faq-tab-${tabs.indexOf(faq)}">${standalone ? '' : faqRows(faqEntries())}</div></div></section>`;
+  const title=standalone?referenceText(storeFaqUi.title):t('Frequently Asked Questions','پرسش‌های متداول');
+  const categoryLabel=standalone?referenceText(storeFaqUi.category):t('Question category','دسته پرسش‌ها');
+  return `<section class="market-faq ys-reveal"><header><h2>${esc(title)}</h2><p>${esc(intro)}</p></header><div><div class="${standalone ? 'market-faq-switch connect-switch' : 'faq-tabs'}" role="tablist" aria-label="${esc(categoryLabel)}">${standalone ? '<span class="connect-lens" aria-hidden="true"></span>' : ''}${buttons}</div><div id="market-faq-panel" role="tabpanel" aria-labelledby="faq-tab-${tabs.indexOf(faq)}">${standalone ? '' : faqRows(faqEntries())}</div></div></section>`;
 }
 function faqEntries() {
+  if (standalone) return storeFaqEntries(faq);
   const items = faqItems();
-  if (standalone) {
-    const topic = collectionTopics[faq];
-    if (topic) return topic.questions.map(([question, answer]) => [t(...question), t(...answer)]);
-    return [[offeringLabel('faqStart'),offeringLabel('faqStartAnswer')],[offeringLabel('faqReceive'),offeringLabel('faqReceiveAnswer')], ...items.slice(2).map(([q,a],i)=>[q,i===0?offeringLabel('faqClientAll'):i===1?offeringLabel('faqCustomizeAll'):i===2?offeringLabel('faqOrderAll'):a])];
-  }
   if (faq === 'General') return items;
   return [[t(`Why choose ${faq}?`,`چرا ${faq}؟`),t(`${faq} products have their platform clearly listed on the product page. Filter the catalog to see this collection, and check the editable files before ordering.`,`پلتفرم ${faq} در صفحه محصول مشخص شده است. برای دیدن این مجموعه، از فیلتر پلتفرم استفاده کنید و قبل از سفارش فایل قابل ویرایش را بررسی کنید.`)],...items.slice(1,5)];
 }
-function faqRows(items){return items.map(([q,a],i)=>`<details class="market-question" name="market-questions" ${i===0?'open':''}><summary><span class="market-question-number">${i+1}.</span>${q}<b aria-hidden="true">+</b></summary><div><p>${a}</p></div></details>`).join('');}
+function faqRows(items){return items.map(([q,a],i)=>`<details class="market-question" name="market-questions" ${i===0?'open':''}><summary><span class="market-question-number">${i+1}.</span>${esc(q)}<b aria-hidden="true">+</b></summary><div><p>${esc(a)}</p></div></details>`).join('');}
 function spotlightRow({label, icon, product}) {
   return `<span class="market-spotlight-row"><svg viewBox="0 0 24 24">${icon}</svg><span>${t(...label)} · <strong><bdi>${esc(product.name)}</bdi></strong></span></span>`;
 }
@@ -989,6 +1309,7 @@ function storyClick(button){
   if(button.hasAttribute('data-story-view')){selectProjectFamily?.(key,true);return true;}
   if(button.hasAttribute('data-story-back')){selectProjectFamily?.('',true);return true;}
   if(button.hasAttribute('data-story-more')){
+    window.dispatchEvent(new Event('yasin-store-scroll-intent'));
     state.limit+=catalogPageSize;
     const next=storyRenderPanel(panel,key,storyMode);observe();
     if(next)moveStoreDestination?.(next,next.querySelector('a'));
@@ -1109,6 +1430,7 @@ function mountProjectCategories(store) {
   function moveTo(destination,focusTarget=destination,instant=false) {
     if(!destination)return;
     stopMove();
+    window.dispatchEvent(new Event('yasin-store-scroll-intent'));
     // Category changes and new rows may move the target while images/fonts and the CMS settle.
     // Avoid browser scroll anchoring fighting this one intentional scroll.
     const scroller=document.scrollingElement,previous=scroller.style.getPropertyValue('overflow-anchor'),priority=scroller.style.getPropertyPriority('overflow-anchor');
@@ -1129,7 +1451,7 @@ function mountProjectCategories(store) {
       // Recompute the final target, not a stale pre-render coordinate; release once stable.
       const stable=Math.abs((lastTo??Infinity)-to)<1&&Math.abs(window.scrollY-to)<2;
       settled=progress===1&&stable?settled+1:0;lastTo=to;
-      if((now-started>=duration+240&&settled>=3)||now-started>=duration+650){stopMove();return;}
+      if((now-started>=duration+320&&settled>=4)||now-started>=duration+1200){stopMove();return;}
       moveFrame=requestAnimationFrame(step);
     }
     moveFrame=requestAnimationFrame(step);
@@ -1150,9 +1472,11 @@ function mountProjectCategories(store) {
     return key?panels.find(p=>p.dataset.storyFamily===key):nav;
   }
   selectProjectFamily=(key,scroll=true)=>{
+    stopMove();
+    window.dispatchEvent(new Event('yasin-store-scroll-intent'));
     const link=links.find(item=>item.dataset.productCategory===key),hash=link?.hash||'';
     const target=new URL(location.href);target.searchParams.delete('category');target.hash=hash;
-    if(location.hash!==hash||location.search!==target.search)history.pushState(null,'',target.pathname+target.search+target.hash);
+    if(location.hash!==hash||location.search!==target.search)history.pushState(history.state,'',target.pathname+target.search+target.hash);
     activatedLink=link;const destination=syncSelection(key);if(scroll)moveTo(destination);
   };
   nav.addEventListener('click',event=>{
@@ -1170,17 +1494,35 @@ function mountProjectCategories(store) {
   store.addEventListener('toggle',event=>{if(event.target.matches?.('[data-story-filter]')&&event.target.open)mountStoryLenses(store);},{capture:true,...options});
   window.addEventListener('wheel',stopMove,{passive:true,...options});window.addEventListener('touchstart',stopMove,{passive:true,...options});
   window.addEventListener('keydown',event=>{if(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(event.key))stopMove();},options);
-  const onHistory=()=>{const key=selectedFromHash();if(key!==storyMode){stopMove();moveTo(syncSelection(key));}};
+  // Coalesce hashchange and popstate, and reposition even for same-family
+  // history entries. Browser restoration from a taller, previously focused
+  // shelf must not land the viewer in the promo section.
+  let historyFrame,historyDestination;
+  const onHistory=()=>{
+    const hash=location.hash,key=selectedFromHash();
+    if(hash&&!key&&hash!=='#project-categories')return;
+    if(historyDestination===location.href&&historyFrame!==undefined)return;
+    historyDestination=location.href;
+    cancelAnimationFrame(historyFrame);stopMove();
+    window.dispatchEvent(new Event('yasin-store-scroll-intent'));
+    historyFrame=requestAnimationFrame(()=>{
+      historyFrame=undefined;
+      const current=selectedFromHash();
+      activatedLink=links.find(link=>link.dataset.productCategory===current);
+      const destination=syncSelection(current);
+      moveTo(destination,destination,true);
+    });
+  };
   window.addEventListener('hashchange',onHistory,options);window.addEventListener('popstate',onHistory,options);
   let initialKey=selectedFromHash();
   // Preserve former collection query routes, including a direct ?category=service entry.
   if(!initialKey&&(category||requestedCategory)){
     initialKey='website';
-    history.replaceState(null,'',location.pathname+location.search+'#market-catalog');
+    history.replaceState(history.state,'',location.pathname+location.search+'#market-catalog');
   }
   const initial=syncSelection(initialKey);
   if(initialKey)moveTo(initial,initial,true);
-  return ()=>{selectProjectFamily=undefined;moveStoreDestination=undefined;events.abort();stopMove();};
+  return ()=>{selectProjectFamily=undefined;moveStoreDestination=undefined;cancelAnimationFrame(historyFrame);events.abort();stopMove();};
 }
 
 function catalogMarkup() {
@@ -1559,6 +1901,14 @@ function renderFaqPanel() {
   }
 }
 function handleClick(e){
+const promo=e.target.closest('[data-collection-family]');
+if(standalone && promo && host.querySelector('[data-story-family]')){
+  if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();
+  const family=promo.dataset.collectionFamily;
+  if(Object.hasOwn(storyFieldMap,family)){storyStates[family]=storyFresh();selectProjectFamily?.(family,true);}
+  return;
+}
 const enquiry=e.target.closest('[data-product-enquiry]');
 if (enquiry && e.isTrusted) {
   const slug=enquiry.dataset.productEnquiry;
@@ -1913,7 +2263,7 @@ function mount(el,id,initialCategory='',inquiry=false){
     import('/concept-02/glass-action.mjs?v=1').then(({glassActionContent}) => {
       if (host !== el) return;
       el.querySelectorAll('.market-collection-action').forEach(button => {
-        const icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${collectionTopics[button.dataset.collection].icon}</svg>`;
+        const icon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${storyIcons[button.dataset.collectionFamily]||collectionTopics[button.dataset.collection]?.icon||storyIcons.website}</svg>`;
         button.innerHTML = glassActionContent(button.textContent,icon);
       });
       const kaiIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.2-3.6A8.5 8.5 0 1 1 20.5 11.5Z"/><path d="M8 11.5h.01m4 0h.01m4 0h.01" stroke-width="2.25"/></svg>';
