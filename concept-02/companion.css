@@ -130,3 +130,5 @@
 .chat-retry{background:transparent;cursor:pointer;font:inherit;font-size:12px}
 .chat-retry:disabled{opacity:.5;cursor:default}
 .chat-footnote a:focus-visible,.chat-message-link:focus-visible{outline:2px solid #2686a9;outline-offset:3px}
+
+.chat-reply-mode{color:var(--chat-muted);font-size:11px;line-height:1.35;padding-inline:4px;overflow-wrap:anywhere;text-align:start}
