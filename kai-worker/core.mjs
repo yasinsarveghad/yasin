@@ -26,18 +26,19 @@ function intentOf(message){
 }
 async function classify(input,evidence,env,fetchImpl){
  if(env.KAI_INFERENCE_ENABLED!=='true'||env.KAI_MODEL!=='openrouter/free'||!env.OPENROUTER_API_KEY)return null;
- const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),6500);
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
  try{
   const result=await fetchImpl('https://openrouter.ai/api/v1/chat/completions',{
    method:'POST',redirect:'error',signal:controller.signal,
    headers:{Authorization:'Bearer '+env.OPENROUTER_API_KEY,'Content-Type':'application/json'},
-   body:JSON.stringify({model:'openrouter/free',stream:false,max_tokens:180,temperature:0.1,provider:{allow_fallbacks:false,data_collection:'deny',zdr:true,max_price:{prompt:0,completion:0,request:0},require_parameters:true},messages:[{role:'system',content:SYSTEM_PROMPT},{role:'user',content:JSON.stringify({intent:intentOf(input.message),language:input.language,sources:evidence.map(({id,title,excerpt,kind})=>({id,title,excerpt,kind}))})}]})
+   body:JSON.stringify({model:'openrouter/free',stream:false,max_tokens:300,messages:[{role:'system',content:SYSTEM_PROMPT},{role:'user',content:JSON.stringify({intent:intentOf(input.message),language:input.language,sources:evidence.map(({id,title,excerpt,kind})=>({id,title,excerpt,kind}))})}]})
   });
   if(!result.ok)return null;
   const parsed=await boundedJSON(result,65536),model=normalize(parsed.model);
   if(model!=='openrouter/free'&&!model.endsWith(':free'))return null;
   if(parsed.usage?.cost!=null&&(!Number.isFinite(Number(parsed.usage.cost))||Number(parsed.usage.cost)!==0))return null;
-  const answer=JSON.parse(parsed.choices?.[0]?.message?.content??'');
+  const raw=normalize(parsed.choices?.[0]?.message?.content);const json=raw.startsWith('```')?raw.replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,''):raw;
+  const answer=JSON.parse(json);
   if(!['answer','recommend','clarify','contact','unknown'].includes(answer.mode)||!Array.isArray(answer.sourceIds)||answer.sourceIds.length>3)return null;
   const ids=new Set(evidence.map(e=>e.id));
   if(answer.sourceIds.some(id=>typeof id!=='string'||!ids.has(id)))return null;
