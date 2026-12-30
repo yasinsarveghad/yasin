@@ -48,6 +48,8 @@ try {
       },
     });
   }
+  // Reference blocks share the same stylesheet source as the Studio.
+  for(const name of ['data','editorial','process']) await cp(join(source,'dashboard/ui/article-reference-'+name+'.css'),join(generated,'journal/article-reference-'+name+'.css'));
   await configureStaticOrigin(generated);
   for (const entry of await readdir(generated)) {
     await cp(join(generated, entry), join(output, entry), {recursive: true, force: false, errorOnExist: true});
