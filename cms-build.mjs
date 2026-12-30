@@ -30,6 +30,8 @@ await Promise.all([
   cp('dashboard/ui/article-blocks.js', join(server, 'article-blocks.mjs')),
   cp('cms-worker/operations.mjs', join(server, 'operations.mjs')),
   cp('cms-worker/site-settings.mjs', join(server, 'site-settings.mjs')),
+  cp('cms-worker/kai-gateway.mjs',join(server,'kai-gateway.mjs')),
+  cp('cms-worker/kai-protocol.mjs',join(server,'kai-protocol.mjs')),
   cp('cms-worker/growth.mjs', join(server, 'growth.mjs')),
   cp('cms-worker/telegram.mjs', join(server, 'telegram.mjs')),
   cp('cms-worker/drizzle', join(server, 'drizzle'), {recursive:true}),
@@ -45,7 +47,7 @@ const editorialPaths = ['', ...markets.map(market => '/' + market.code.toLowerCa
 const assetPaths = editorialSections.map(section => `!/${section}/assets/*`);
 await writeFile(join(server, 'wrangler.json'), JSON.stringify({
   name:'yasin-portfolio', main:'index.js', compatibility_date:'2026-08-20',
-  assets:{directory:'../client', binding:'ASSETS', html_handling:'auto-trailing-slash', not_found_handling:'none', run_worker_first:['/cms/*', '/sitemap.xml', ...editorialPaths, ...assetPaths]},
+  assets:{directory:'../client', binding:'ASSETS', html_handling:'auto-trailing-slash', not_found_handling:'none', run_worker_first:['/cms/*','/api/kai/*', '/sitemap.xml', ...editorialPaths, ...assetPaths]},
   vars:{SITE_ORIGIN:siteOrigin},
   d1_databases:[{binding:'DB', database_name:'yasin-content', database_id:'00000000-0000-0000-0000-000000000000', migrations_dir:'drizzle'}],
 }, null, 2));
