@@ -379,3 +379,11 @@
 @media(prefers-reduced-motion:reduce){
   .ys-ref-editorial .ys-ref-cite-chip,.ys-ref-editorial .ys-ref-cite-pop{transition:none!important;animation:none!important}
 }
+
+/* The shared Studio anchor rule must not underline the native floating preview
+   title while idle; its real link remains obvious on hover and keyboard focus. */
+.ys-ref-editorial .ys-ref-source-title a{text-decoration:none!important}
+.ys-ref-editorial .ys-ref-source-title a:is(:hover,:focus-visible){text-decoration:underline!important}
+@media(forced-colors:active){
+ .ys-ref-editorial.ys-ref-tabs .ys-ref-tab-track > button[aria-selected="true"]{background:Highlight;color:HighlightText}
+}
