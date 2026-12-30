@@ -1472,7 +1472,7 @@
   "tests/journal-topic-cards.cjs": "46cf156025da6431119b7a522c907d41d862b166dc8edc7309f17bea6fffc022",
   "tests/kai-core.cjs": "367f8479d8428d4f46ab1ae8b503580384e3316c5270a925a6f8fe039e2664bf",
   "tests/kai-core.test.mjs": "8656c9e318e24b6fde2de11fd8d0ef5afa81647ca497cf2f4cd490736c468ff4",
-  "tests/kai-frontend.cjs": "c00a1387f4446f0954353dcbd7a083c63ca86519788cd9d7f7c5253a41809a96",
+  "tests/kai-frontend.cjs": "6de409f2252dd6a14c39091331357fe4ed700fbd73b3f88a69a4f19192235137",
   "tests/kai-knowledge.cjs": "e2255b480d6e772a426adfeb6deb519e3116b2696cb0ac7f5ed0314ff3624ad0",
   "tests/legacy-market-route.cjs": "49df795c9b23dcd51beba26b0149b74918bae89b10b1a2b5bce1fe71a624c78c",
   "tests/locale-detection.cjs": "cdba2c9e0acb25a6c0f8d54de8a0f1bf17945125a98951f0a933216d5a650abf",
