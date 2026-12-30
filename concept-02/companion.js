@@ -50,6 +50,8 @@ const copy={
   'zh-tw':{note:'Kai 可能出錯。您的訊息不會傳送給外部人工智慧服務供應商。請勿分享敏感資訊。',fallback:'網站公開資訊 · 非人工智慧生成',assisted:'人工智慧輔助 · 公開來源',privacy:'隱私權',retry:'重試',unavailable:'暫時無法連線，請稍後重試。',limited:'請求過多，請稍後再試。',invalid:'無法讀取訊息，請控制在 600 個字元內。',cancelled:'回覆已暫停，您可以稍後重試。',source:'來源',max:'請將訊息控制在 600 個字元內。',verification:'目前需要驗證。請稍後再試或使用聯絡頁面。'}
 };
 const words=()=>copy[language()]||copy.en;
+const conversationLabels={"en":{"assisted":"AI-assisted conversation","fallback":"Conversation fallback · not AI-generated"},"fa":{"assisted":"گفتگو با کمک هوش مصنوعی","fallback":"پاسخ جایگزین گفتگو · بدون تولید هوش مصنوعی"},"ar":{"assisted":"محادثة بمساعدة الذكاء الاصطناعي","fallback":"رد بديل للمحادثة · غير مولّد بالذكاء الاصطناعي"},"es":{"assisted":"Conversación asistida por IA","fallback":"Respuesta alternativa · sin IA generativa"},"de":{"assisted":"KI-unterstütztes Gespräch","fallback":"Ausweichantwort · nicht KI-generiert"},"zh-cn":{"assisted":"AI 辅助对话","fallback":"对话备用回复 · 非 AI 生成"},"zh-tw":{"assisted":"AI 輔助對話","fallback":"對話備用回覆 · 非 AI 生成"}};
+const modeWords=()=>conversationLabels[language()]||conversationLabels.en;
 const charCount=word=>Array.from(word).length;
 const tidy=(value,max)=>typeof value==='string'?Array.from(value.trim()).slice(0,max).join(''):'';
 function syncReplyMode(){
@@ -190,7 +192,7 @@ function message(role,text,citations=[],save=true,status){
   const row=document.createElement('div');row.className='message-row '+role;
   const bubble=document.createElement('div');bubble.className='chat-bubble';bubble.dir='auto';bubble.textContent=text;row.append(bubble);
   if(role==='assistant'&&['grounded_fallback','answered'].includes(status)){
-    const mode=document.createElement('small');mode.className='chat-reply-mode';mode.dir='auto';mode.textContent=status==='grounded_fallback'?words().fallback:words().assisted;row.append(mode);
+    const mode=document.createElement('small');mode.className='chat-reply-mode';mode.dir='auto';mode.textContent=citations.length?(status==='grounded_fallback'?words().fallback:words().assisted):(status==='grounded_fallback'?modeWords().fallback:modeWords().assisted);row.append(mode);
   }
   if(role==='assistant'&&citations.length){
     const links=document.createElement('nav');links.className='chat-citations';links.setAttribute('aria-label',words().source);
