@@ -47,7 +47,7 @@ export function normalizeProcessReference(block,result){
  case 'refTimeline':result.milestones=list(block.milestones,16,r=>({date:str(r.date,48),title:str(r.title,120),text:str(r.text,1000)}));break;
  case 'refChecklist':result.tasks=list(block.tasks,24,r=>({label:str(r.label,240),priority:enumValue(r.priority,['high','medium','low'],'medium'),checked:enumValue(r.checked,['open','done'],'open')}));break;
  case 'refCodePanel':{
-  result.filename=str(block.filename,120);result.language=str(block.language,32);result.highlightLines=str(block.highlightLines,240);
+  result.filename=str(block.filename,120);result.language=str(block.language,32);if(!/^[a-zA-Z0-9_+-]{0,32}$/.test(result.language))return invalid();result.highlightLines=str(block.highlightLines,240);
   if(result.highlightLines&&!/^[\d,\s-]*$/.test(result.highlightLines))return invalid();
   result.typing=enumValue(block.typing,['off','on'],'off');break;}
  case 'refCollaborationHub':
@@ -78,15 +78,15 @@ function forecastPlot(rows,esc,labels){
  const low=Math.min(0,...rows.map(r=>r.value)),high=Math.max(1,...rows.map(r=>r.value)),diff=high-low||1;
  const coords=rows.map((r,i)=>[L+(R-L)*(rows.length===1?.5:i/(rows.length-1)),B-(B-T)*(r.value-low)/diff]);
  const path=coords.map(([x,y],i)=>{if(!i)return 'M'+x+' '+y;const [px,py]=coords[i-1],m=(px+x)/2;return 'C'+m+' '+py+' '+m+' '+y+' '+x+' '+y;}).join(' ');
- const first=coords[0],last=coords.at(-1),firstForecast=rows.findIndex(r=>r.kind==='forecast'),divider=firstForecast>0?coords[firstForecast][0]:null;
+ const first=coords[0],last=coords[coords.length-1],firstForecast=rows.findIndex(r=>r.kind==='forecast'),divider=firstForecast>0?coords[firstForecast][0]:null;
  const points=coords.map(([x,y],i)=>'<circle class="ys-ref-forecast-point" data-ref-forecast-point="'+i+'" data-ref-x="'+x+'" data-ref-y="'+y+'" data-ref-label="'+esc(rows[i].label)+'" data-ref-value="'+esc(String(rows[i].value))+'" cx="'+x+'" cy="'+y+'" r="3" />').join('');
  const grid=[49,88,127].map(y=>'<path d="M'+L+' '+y+'H'+R+'" class="ys-ref-grid"/>').join('');
  const table='<details class="ys-ref-data"><summary>'+esc(labels.data)+'</summary><table><thead><tr><th>'+esc(labels.period)+'</th><th>'+esc(labels.value)+'</th></tr></thead><tbody>'+rows.map(r=>'<tr><th scope="row">'+esc(r.label)+'</th><td>'+esc(String(r.value))+'</td></tr>').join('')+'</tbody></table></details>';
- return '<svg class="ys-ref-forecast-plot" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(labels.forecast)+'" data-ref-forecast-svg>'+grid+'<path class="ys-ref-area" d="'+path+'V'+B+'H'+first[0]+'Z"/><path class="ys-ref-forecast-line" d="'+path+'"/>'+(divider!==null?'<path class="ys-ref-forecast-divider" d="M'+divider+' '+T+'V'+B+'"/><text class="ys-ref-svg-label" x="'+Math.max(L,divider-45)+'" y="'+(B-4)+'">'+esc(labels.forecast)+'</text>':'')+points+'<circle data-ref-forecast-active class="ys-ref-marker" cx="'+last[0]+'" cy="'+last[1]+'" r="7"/></svg><output class="ys-ref-forecast-badge" data-ref-forecast-output>'+esc(rows.at(-1).label+' '+String(rows.at(-1).value))+'</output><label class="ys-ref-scrub"><span class="ys-component-sr">'+esc(labels.period)+'</span><input data-ref-forecast-range type="range" min="0" max="'+Math.max(0,rows.length-1)+'" step="1" value="'+(rows.length-1)+'"></label>'+table;
+ return '<svg class="ys-ref-forecast-plot" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(labels.forecast)+'" data-ref-forecast-svg>'+grid+'<path class="ys-ref-area" d="'+path+'V'+B+'H'+first[0]+'Z"/><path class="ys-ref-forecast-line" d="'+path+'"/>'+(divider!==null?'<path class="ys-ref-forecast-divider" d="M'+divider+' '+T+'V'+B+'"/><text class="ys-ref-svg-label" x="'+Math.max(L,divider-45)+'" y="'+(B-4)+'">'+esc(labels.forecast)+'</text>':'')+points+'<circle data-ref-forecast-active class="ys-ref-marker" cx="'+last[0]+'" cy="'+last[1]+'" r="7"/></svg><output class="ys-ref-forecast-badge" data-ref-forecast-output>'+esc(rows[rows.length-1].label+' '+String(rows[rows.length-1].value))+'</output><label class="ys-ref-scrub"><span class="ys-component-sr">'+esc(labels.period)+'</span><input data-ref-forecast-range type="range" min="0" max="'+Math.max(0,rows.length-1)+'" step="1" value="'+(rows.length-1)+'"></label>'+table;
 }
 export function renderProcessReference(b,h){
  const {origin,previewMediaOrigin,lang,escapeHTML:esc,richInline,paragraphs,safeURL}=h;
- const labels=L[lang]||L.en,rt=v=>richInline(v||'',origin),p=v=>paragraphs(v||'',origin);
+ const labels=L[String(lang).toLowerCase().split('-')[0]]||L.en,rt=v=>richInline(v||'',origin),p=v=>paragraphs(v||'',origin);
  const head=()=> (b.title?'<h3>'+rt(b.title)+'</h3>':'')+(b.text?'<div class="ys-ref-intro">'+p(b.text)+'</div>':'');
  const wrap=(cls,html)=>'<section class="ys-ref-process '+cls+'" data-ref-accent="'+esc(b.accent||'blue')+'">'+html+'</section>';
  const mediaImg=(a,cls)=>{const src=safeURL(a?.url||'',origin,true,previewMediaOrigin);return src?'<img class="'+cls+'" src="'+esc(src)+'" alt="'+esc(a.alt||'')+'" decoding="async" loading="lazy" referrerpolicy="no-referrer">':'';};

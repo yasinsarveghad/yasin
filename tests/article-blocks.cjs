@@ -49,7 +49,7 @@ test('chart presets preserve v1 points and reject unsafe options and mismatched 
 
 test('all twenty registered block kinds normalize and render without evaluating authored data',async()=>{
  const {BLOCK_TYPES,cleanArticleBlocks,renderArticleBlocks,blocksMarkdown,mountArticleInteractions}=await shared;
- assert.equal(Object.keys(BLOCK_TYPES).length,20);
+ assert.equal(Object.keys(BLOCK_TYPES).length,44);
  const image='/journal/assets/ai-human-review-480.webp';
  const newBlocks=[
  {type:'calculator',id:'calc',title:'Savings',requests:120,minutes:6,adoption:55},

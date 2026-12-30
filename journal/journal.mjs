@@ -92,7 +92,7 @@ if (topicNav && !topicNav.classList.contains('ys-topic-cards')) {
 // A persistent reading outline for desktop articles, independent of authored component blocks.
 function mountStickyArticleOutline(){
  const host=document.querySelector('.journal-post .journal-prose');if(!host||host.querySelector('.ys-sticky-article-toc'))return;
- const headings=[...host.querySelectorAll('h2,h3')].filter(el=>!el.closest('.ys-article-block,nav,details')&&el.textContent.trim());
+ const headings=[...host.querySelectorAll('h2,h3')].filter(el=>!el.closest('nav,details')&&(!el.closest('.ys-article-block')||el.closest('.ys-block-text')||el===el.closest('.ys-article-block').querySelector('h2,h3'))&&el.textContent.trim());
  const items=headings.length?headings:[host];
  const title={fa:'در این مقاله',ar:'في هذا المقال',de:'In diesem Artikel',es:'En este artículo',zh:'本文目录'}[document.documentElement.lang.split('-')[0]]||'In this article';
  const aside=document.createElement('aside');aside.className='ys-sticky-article-toc';const nav=document.createElement('nav');nav.setAttribute('aria-label',title);
