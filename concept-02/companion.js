@@ -1,4 +1,4 @@
-/* Kai uses built-in answers unless live replies are enabled. */
+/* Kai: bounded, private-in-memory conversation through the same-origin chat gateway. */
 (()=>{'use strict';
 if(document.getElementById('yasin-companion'))return;
 const host=document.createElement('div');host.id='yasin-companion';document.body.append(host);const shadow=host.attachShadow({mode:'open'});
@@ -7,15 +7,13 @@ const mobile=matchMedia("(max-width:699px)"), reduced=matchMedia('(prefers-reduc
 const fa=()=>document.documentElement.lang==='fa';
 const t=(en,per=en)=>regional?.t?.(en,per)??(fa()?per:en);
 const format=(en,per,values)=>t(en,per).replace(/\{(\w+)\}/g, (_, name)=>values[name] ?? '');
-const historyKey='yasin-companion-demo'+(regional&&regional.language!=='en'?':'+regional.language:'');
-const routeURL=route=>regional?.href(route==='store'?'templates':route)??'/concept-02/index.html#/'+route;
 const character=()=>window.CloudCompanions?.character(window.CloudCompanions.cast.find(x=>x.id==='kai'),'/design-system/cloud-companions/assets/')||'<img src="/design-system/cloud-companions/assets/kai.webp" alt="">';
 const launcherHints={
   catalog: ['Looking for a template? Start with your platform.', 'دنبال قالب می‌گردید؟ از پلتفرمتان شروع کنید.'],
   filtered: ['Open a preview to see what the template includes.', 'پیش‌نمایش را باز کنید تا ببینید قالب چه بخش‌هایی دارد.'],
   noMatches: ['No matches? Clear one filter and try again.', 'نتیجه‌ای نیست؟ یکی از فیلترها را بردارید و دوباره امتحان کنید.'],
-  product: ['Check which license fits the projects you have in mind.', 'ببینید کدام مجوز برای پروژه‌هایتان مناسب‌تر است.'],
-  license: ['Personal covers one project. Studio covers multiple.', 'مجوز شخصی برای یک پروژه است و استودیو برای چند پروژه.'],
+  product: ['Review the product details for your project.', 'جزئیات محصول را برای پروژه‌تان بررسی کنید.'],
+  license: ['Review what the selected product includes.', 'موارد موجود در محصول انتخاب‌شده را بررسی کنید.'],
   services: ['Browse each service to see what you’ll get.', 'هر خدمت را باز کنید تا ببینید چه چیزی تحویل می‌گیرید.'],
   service: ['Have a project in mind? Start by checking the deliverables.', 'پروژه‌ای در ذهن دارید؟ اول خروجی‌های خدمت را بررسی کنید.'],
   plan: ['Check what’s included before requesting this plan.', 'پیش از درخواست، ببینید این پلن چه چیزهایی را پوشش می‌دهد.'],
@@ -31,45 +29,97 @@ function pageHint() {
   if (/^services\/[^/]+$/.test(path) && !path.endsWith('/request')) return 'service';
   return 'fallback';
 }
-shadow.innerHTML=`<link rel="stylesheet" href="/concept-02/companion.css?v=context-hints-223"><link rel="stylesheet" href="/design-system/cloud-companions/characters.css"><div class="companion-shell"><div class="chat-scrim" aria-hidden="true"></div><section class="chat-panel" id="companion-panel" role="dialog" tabindex="-1" aria-labelledby="companion-title" inert><header class="chat-header"><span class="chat-avatar" data-name="kai" aria-hidden="true">${character()}</span><div><h2 id="companion-title">Yasin’s companion</h2><p class="chat-status"><i></i><span></span></p></div><button class="chat-icon" data-chat-reset aria-label="Start a new conversation"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button><button class="chat-icon" data-chat-close aria-label="Close chat"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><div class="chat-scroll"><div class="chat-day"></div><div class="chat-messages" role="log" aria-live="polite" aria-relevant="additions text"></div><div class="chat-suggestions"></div></div><footer class="chat-footer"><form class="chat-composer"><label class="visually-hidden" for="companion-input">Your message</label><textarea id="companion-input" rows="1" maxlength="2000" enterkeyhint="send"></textarea><button type="submit" class="chat-send" aria-label="Send message" disabled><svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></form><div class="chat-footnote"></div></footer></section><span class="launcher-caption"></span><button class="chat-launcher" aria-expanded="false" aria-controls="companion-panel"><span class="launcher-gradient"></span><span class="launcher-avatar" data-name="kai" aria-hidden="true">${character()}</span></button></div>`;
+shadow.innerHTML=`<link rel="stylesheet" href="/concept-02/companion.css?v=kai-live-v1"><link rel="stylesheet" href="/design-system/cloud-companions/characters.css"><div class="companion-shell"><div class="chat-scrim" aria-hidden="true"></div><section class="chat-panel" id="companion-panel" role="dialog" tabindex="-1" aria-labelledby="companion-title" inert><header class="chat-header"><span class="chat-avatar" data-name="kai" aria-hidden="true">${character()}</span><div><h2 id="companion-title">Yasin’s companion</h2><p class="chat-status"><i></i><span></span></p></div><button class="chat-icon" data-chat-reset aria-label="Start a new conversation"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button><button class="chat-icon" data-chat-close aria-label="Close chat"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><div class="chat-scroll"><div class="chat-day"></div><div class="chat-messages" role="log" aria-live="polite" aria-relevant="additions text"></div><div class="chat-suggestions"></div></div><footer class="chat-footer"><form class="chat-composer"><label class="visually-hidden" for="companion-input">Your message</label><textarea id="companion-input" rows="1" maxlength="1200" enterkeyhint="send"></textarea><button type="submit" class="chat-send" aria-label="Send message" disabled><svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></form><div class="chat-footnote"></div></footer></section><span class="launcher-caption"></span><button class="chat-launcher" aria-expanded="false" aria-controls="companion-panel"><span class="launcher-gradient"></span><span class="launcher-avatar" data-name="kai" aria-hidden="true">${character()}</span></button></div>`;
 const panel=shadow.querySelector('.chat-panel'),launcher=shadow.querySelector('.chat-launcher'),log=shadow.querySelector('.chat-messages'),scroll=shadow.querySelector('.chat-scroll'),form=shadow.querySelector('form'),input=shadow.querySelector('textarea'),send=shadow.querySelector('.chat-send'),suggestions=shadow.querySelector('.chat-suggestions');
 const caption=shadow.querySelector('.launcher-caption');
 caption.id='launcher-hint';
 caption.dir='auto';
 launcher.setAttribute('aria-describedby',caption.id);
-let opened=false,busy=false,timer,history=[];
-let liveStatus, liveReplies=false, activeReply;
-const liveNotes={
-  en:'Live replies send your typed message to OpenAI. Avoid sharing sensitive information.',
-  fa:'برای پاسخ زنده، پیام تایپ‌شده به OpenAI ارسال می‌شود. اطلاعات حساس وارد نکنید.',
-  ar:'تُرسل رسالتك المكتوبة إلى OpenAI للردّ المباشر. لا تشارك معلومات حساسة.',
-  es:'Las respuestas en directo envían tu mensaje a OpenAI. Evita compartir información sensible.',
-  de:'Für Live-Antworten wird deine Nachricht an OpenAI gesendet. Teile keine sensiblen Daten.',
-  'zh-cn':'实时回复会将您输入的消息发送给 OpenAI。请勿分享敏感信息。',
-  'zh-tw':'即時回覆會將您輸入的訊息傳送給 OpenAI。請勿分享敏感資訊。',
+let opened=false,busy=false,history=[],transcript=[],failed,activeReply,rateUntil=0,rateTimer;
+let serviceContext, categoryContext, returnFocus, activity, statusPromise;
+const MAX_MESSAGE=600, MAX_HISTORY=6, MAX_HISTORY_CHARS=2000, MAX_REPLY=4000;
+const locale=()=>regional?.code||document.documentElement.lang||'en-US';
+const language=()=>regional?.language||locale().toLowerCase().split('-')[0];
+const copy={
+  en:{note:'Kai is AI and may make mistakes. Messages are processed by an external AI provider. Avoid sensitive details.',privacy:'Privacy',retry:'Try again',unavailable:'I couldn’t connect just now. Please try again shortly.',limited:'I’m receiving too many requests. Please wait a moment before trying again.',invalid:'I couldn’t read that message. Please keep it to 600 characters and try again.',cancelled:'Reply paused. You can try again when you’re ready.',source:'Sources',max:'Please keep your message to 600 characters.',verification:'Verification is currently required. Please try another time or use the contact page.'},
+  fa:{note:'کای هوش مصنوعی است و ممکن است اشتباه کند. پیام‌ها توسط ارائه‌دهندهٔ خارجی هوش مصنوعی پردازش می‌شوند. اطلاعات حساس وارد نکنید.',privacy:'حریم خصوصی',retry:'تلاش دوباره',unavailable:'الان نتوانستم متصل شوم. لطفاً کمی بعد دوباره امتحان کنید.',limited:'در حال حاضر درخواست‌ها زیادند. لطفاً کمی صبر کنید و دوباره امتحان کنید.',invalid:'نتوانستم این پیام را بخوانم. لطفاً پیام را در ۶۰۰ نویسه بفرستید.',cancelled:'پاسخ متوقف شد. هر زمان آماده بودید دوباره امتحان کنید.',source:'منابع',max:'لطفاً پیام را حداکثر در ۶۰۰ نویسه بنویسید.',verification:'در حال حاضر تأیید لازم است. لطفاً بعداً امتحان کنید یا از صفحهٔ تماس استفاده کنید.'},
+  ar:{note:'كاي ذكاء اصطناعي وقد يخطئ. تُعالَج الرسائل لدى مزوّد خارجي للذكاء الاصطناعي. لا تشارك معلومات حساسة.',privacy:'الخصوصية',retry:'إعادة المحاولة',unavailable:'تعذّر الاتصال الآن. حاول مجددًا بعد قليل.',limited:'الطلبات كثيرة الآن. انتظر قليلًا قبل المحاولة مجددًا.',invalid:'تعذّرت قراءة الرسالة. اجعلها في حدود 600 حرف.',cancelled:'توقّف الرد. يمكنك المحاولة عندما تكون مستعدًا.',source:'المصادر',max:'اجعل رسالتك في حدود 600 حرف.',verification:'التحقق مطلوب حاليًا. حاول لاحقًا أو استخدم صفحة الاتصال.'},
+  es:{note:'Kai es IA y puede equivocarse. Un proveedor externo de IA procesa los mensajes. Evita información sensible.',privacy:'Privacidad',retry:'Reintentar',unavailable:'No pude conectarme. Inténtalo de nuevo en un momento.',limited:'Hay demasiadas solicitudes. Espera un momento e inténtalo de nuevo.',invalid:'No pude leer el mensaje. Limítalo a 600 caracteres.',cancelled:'Respuesta pausada. Puedes volver a intentarlo.',source:'Fuentes',max:'Limita tu mensaje a 600 caracteres.',verification:'Se requiere verificación. Inténtalo más tarde o usa la página de contacto.'},
+  de:{note:'Kai ist KI und kann Fehler machen. Ein externer KI-Anbieter verarbeitet die Nachrichten. Teile keine sensiblen Daten.',privacy:'Datenschutz',retry:'Erneut versuchen',unavailable:'Ich konnte gerade keine Verbindung herstellen. Versuch es gleich noch einmal.',limited:'Zu viele Anfragen. Warte kurz und versuche es erneut.',invalid:'Ich konnte die Nachricht nicht lesen. Bitte höchstens 600 Zeichen.',cancelled:'Antwort pausiert. Du kannst es erneut versuchen.',source:'Quellen',max:'Bitte höchstens 600 Zeichen eingeben.',verification:'Eine Verifizierung ist erforderlich. Versuch es später oder nutze die Kontaktseite.'},
+  'zh-cn':{note:'Kai 是人工智能，可能出错。消息由外部人工智能服务提供商处理。请勿分享敏感信息。',privacy:'隐私',retry:'重试',unavailable:'暂时无法连接，请稍后重试。',limited:'请求过多，请稍后再试。',invalid:'无法读取消息，请控制在 600 个字符内。',cancelled:'回复已暂停，您可以稍后重试。',source:'来源',max:'请将消息控制在 600 个字符内。',verification:'目前需要验证。请稍后再试或使用联系页面。'},
+  'zh-tw':{note:'Kai 是人工智慧，可能出錯。訊息由外部人工智慧服務供應商處理。請勿分享敏感資訊。',privacy:'隱私權',retry:'重試',unavailable:'暫時無法連線，請稍後重試。',limited:'請求過多，請稍後再試。',invalid:'無法讀取訊息，請控制在 600 個字元內。',cancelled:'回覆已暫停，您可以稍後重試。',source:'來源',max:'請將訊息控制在 600 個字元內。',verification:'目前需要驗證。請稍後再試或使用聯絡頁面。'}
 };
+const words=()=>copy[language()]||copy.en;
+const charCount=word=>Array.from(word).length;
+const tidy=(value,max)=>typeof value==='string'?Array.from(value.trim()).slice(0,max).join(''):'';
 function syncReplyMode(){
-  shadow.querySelector('.chat-footnote').textContent=liveReplies
-    ? liveNotes[regional?.language || (fa()?'fa':'en')] || liveNotes.en
-    : t('Demo guide · messages stay in this browser session','راهنمای نمونه · پیام‌ها در همین نشست مرورگر می‌مانند');
+  const foot=shadow.querySelector('.chat-footnote');
+  const link=document.createElement('a');link.href='/privacy/';link.textContent=words().privacy;
+  foot.replaceChildren(document.createTextNode(words().note+' '),link);
 }
-function checkLiveReplies(){
-  liveStatus ??= fetch('/cms/kai/status',{credentials:'omit',signal:AbortSignal.timeout(2200)})
-    .then(res=>res.ok?res.json():null).then(data=>{
-      liveReplies=data?.enabled===true;
-      syncReplyMode();
-    }).catch(()=>{});
+// Delete only this widget's old persisted conversation keys. New chat never reads/writes storage.
+try{for(let i=sessionStorage.length-1;i>=0;i--){const key=sessionStorage.key(i);if(key==='yasin-companion-demo'||key?.startsWith('yasin-companion-demo:'))sessionStorage.removeItem(key);}}catch{}
+function safeCitation(source){
+  if(!source||typeof source.url!=='string'||source.url.length>500)return null;
+  try{
+    const url=new URL(source.url,'https://helloyasin.com/');
+    if(url.protocol!=='https:'||url.hostname!=='helloyasin.com'||url.port||url.username||url.password)return null;
+    // The gateway verifies real sources. Never accept arbitrary redirects, admin or API paths.
+    if(!/^\/(?:[a-z]{2}(?:-[a-z0-9]{2,8})?\/)?(?:(?:services|templates|work|journal|guides|about|contact|privacy)(?:\/[a-z0-9-]+)*\/?)?$/.test(url.pathname))return null;
+    if([...url.searchParams.keys()].some(k=>k!=='item')||url.searchParams.has('item')&&(!/^\/(?:[a-z]{2}(?:-[a-z0-9]{2,8})?\/)?templates\/product\/?$/.test(url.pathname)||url.searchParams.getAll('item').length!==1||!(/^[a-z0-9-]{1,100}$/).test(url.searchParams.get('item'))))return null;
+    if(url.hash&&!/^#[a-z0-9-]{1,100}$/i.test(url.hash))return null;
+    const title=tidy(source.title,100);return title?{title,url:url.href}:null;
+  }catch{return null;}
 }
-function liveReply(text, controller){
-  const locale=regional?.code ?? (fa()?'fa-IR':'en-US');
-  return fetch('/cms/kai/chat',{
-    method:'POST',credentials:'omit',headers:{'content-type':'application/json'},
-    signal:AbortSignal.any([controller.signal,AbortSignal.timeout(8000)]),body:JSON.stringify({message:text,locale}),
-  }).then(res=>res.ok?res.json():null)
-    .then(data=>typeof data?.text==='string' && data.text.trim()?{text:data.text.slice(0,2000)}:undefined)
-    .catch(()=>undefined);
+function boundedHistory(){
+  const chosen=[];let count=0;
+  // Preserve complete user/assistant turns; never send failed or pending text.
+  for(let i=history.length-2;i>=0&&chosen.length+2<=MAX_HISTORY;i-=2){
+    const user=history[i],assistant=history[i+1];
+    const remaining=MAX_HISTORY_CHARS-count-charCount(user.text);
+    if(remaining<120)break;
+    const pair=[{role:'user',content:user.text},{role:'assistant',content:tidy(assistant.text,Math.min(remaining,950))}];
+    chosen.unshift(...pair);count+=pair.reduce((s,x)=>s+charCount(x.content),0);
+  }
+  return chosen;
 }
-let serviceContext, categoryContext, returnFocus, activity, queuedIntro;try{history=JSON.parse(sessionStorage.getItem(historyKey)||'[]');if(!Array.isArray(history))history=[];history=history.filter(x=>x&&['user','assistant'].includes(x.role)&&typeof x.text==='string').slice(-24).map(x=>({role:x.role,text:x.text.slice(0,2000),route:['store','work','contact'].includes(x.route)?x.route:undefined}))}catch{}
+function checkStatus(){
+  if(statusPromise)return statusPromise;
+  const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),3500);
+  statusPromise=fetch('/api/kai/status',{credentials:'omit',cache:'no-store',redirect:'error',signal:controller.signal,headers:{accept:'application/json'}})
+    .then(res=>res.ok?res.json():null).then(data=>data&&typeof data.enabled==='boolean'?data:null).catch(()=>null).finally(()=>{clearTimeout(timeout);statusPromise=undefined;});
+  return statusPromise;
+}
+async function liveReply(text,controller){
+  let timedOut=false;
+  const timeout=setTimeout(()=>{timedOut=true;controller.abort();},18000);
+  try{
+    const status=await checkStatus();
+    if(controller.signal.aborted)return {error:'cancelled'};
+    if(status?.challengeRequired===true)return {error:'verification'};
+    if(status?.enabled===false)return {error:'unavailable'};
+    const res=await fetch('/api/kai/chat',{
+      method:'POST',credentials:'omit',cache:'no-store',redirect:'error',
+      headers:{'content-type':'application/json','accept':'application/json'},signal:controller.signal,
+      body:JSON.stringify({message:text,language:locale(),history:boundedHistory()})
+    });
+    const contentType=res.headers.get('content-type')||'';
+    let data;
+    if(contentType.includes('application/json')){
+      const payload=await res.text();
+      if(payload.length<=30000)try{data=JSON.parse(payload)}catch{}
+    }
+    if(res.status===429||data?.status==='limited'){
+      const seconds=Number(data?.retryAfter??res.headers.get('retry-after'));
+      return {error:'limited',retryAfter:Number.isFinite(seconds)&&seconds>0?Math.min(3600,seconds):30};
+    }
+    if(res.status===400||data?.status==='invalid')return {error:'invalid'};
+    if(!res.ok||data?.ok!==true||!['answered','grounded_fallback'].includes(data.status)||typeof data.reply!=='string'||!data.reply.trim())return {error:'unavailable'};
+    const sources=Array.isArray(data.citations)?data.citations.slice(0,8).map(safeCitation).filter(Boolean):[];
+    return {text:tidy(data.reply,MAX_REPLY),citations:sources.filter((x,i)=>sources.findIndex(y=>y.url===x.url)===i).slice(0,4)};
+  }catch{return {error:controller.signal.aborted&&!timedOut?'cancelled':'unavailable'};}
+  finally{clearTimeout(timeout);}
+}
 
 const inviteKey='yasin-kai-hints';
 const takesText='textarea,input:not([type="radio"]):not([type="checkbox"]):not([type="button"]):not([type="submit"]),[contenteditable="true"]';
@@ -136,91 +186,46 @@ function hintFromAction(event) {
   }
 }
 function bottom(){requestAnimationFrame(()=>scroll.scrollTo({top:scroll.scrollHeight,behavior:reduced.matches?'instant':'smooth'}));}
-function persist(){try{sessionStorage.setItem(historyKey,JSON.stringify(history.slice(-24)))}catch{}}
-function message(role,text,route,save=true){const row=document.createElement('div');row.className='message-row '+role;const bubble=document.createElement('div');bubble.className='chat-bubble';bubble.dir='auto';bubble.textContent=text;row.append(bubble);if(route){const link=document.createElement('a');link.href=routeURL(route);link.className='chat-message-link';link.textContent=route==='store'?t('Explore the collection ↗','مشاهده فروشگاه ↗'):route==='work'?t('See selected work ↗','مشاهده نمونه‌کارها ↗'):t('Prepare a project inquiry ↗','آماده‌کردن درخواست پروژه ↗');row.append(link)}log.append(row);if(save){history.push({role,text,route});history=history.slice(-24);persist()}if(log.children.length>30)log.firstElementChild.remove();bottom();}
-function welcome(){if(categoryContext){message('assistant',categoryOverview(categoryContext),null,false);return}if(serviceContext){message('assistant',serviceOverview(serviceContext),null,false);return}message('assistant',t('A little curious? You’re in the right place. I’m Kai, Yasin’s companion. What would you like to explore?','کمی کنجکاوید؟ جای درستی آمده‌اید. من کای هستم، همراه یاسین. دوست دارید از کجا شروع کنیم؟'),null,false);}
-function renderHistory(){log.replaceChildren();if(history.length)history.forEach(x=>message(x.role,x.text,x.route,false));else welcome();renderSuggestions();}
-function renderSuggestions(){suggestions.replaceChildren();const choices=categoryContext?categorySuggestions():serviceContext?serviceSuggestions():[[t('See selected work','دیدن نمونه‌کارها'),t('Show me your work','نمونه‌کارها را نشان بده'),'work'],[t('Start a project','شروع یک پروژه'),t('I want to start a project','می‌خواهم یک پروژه شروع کنم'),'contact'],[t('Find a template','انتخاب قالب'),t('Help me choose a template','برای انتخاب قالب کمک کن'),'store']];choices.forEach(([label,text,intent])=>{const b=document.createElement('button');b.type='button';b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+(suggestions.children.length===0?'m12 4 8 4-8 4-8-4 8-4Zm-8 8 8 4 8-4m-16 4 8 4 8-4':suggestions.children.length===1?'M5 12h14m-6-6 6 6-6 6':'M4 5h16v14H4zM4 10h16')+'"/></svg><span></span><svg class="chat-chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';b.querySelector('span').textContent=label;b.addEventListener('click',()=>submit(text,undefined,intent));suggestions.append(b)});}
-function serviceOverview(service) {
-  return format(
-    '{service} is part of {group}. {description} Ask me what’s included or what you’ll need to get started.',
-    '«{service}» در دستهٔ «{group}» قرار دارد. {description} می‌توانید دربارهٔ خروجی‌ها یا چیزهایی که برای شروع لازم است بپرسید.',
-    {service:t(service.name), group:t(service.group), description:t(service.description)});
+function message(role,text,citations=[],save=true){
+  const row=document.createElement('div');row.className='message-row '+role;
+  const bubble=document.createElement('div');bubble.className='chat-bubble';bubble.dir='auto';bubble.textContent=text;row.append(bubble);
+  if(role==='assistant'&&citations.length){
+    const links=document.createElement('nav');links.className='chat-citations';links.setAttribute('aria-label',words().source);
+    for(const source of citations){const link=document.createElement('a');link.href=source.url;link.className='chat-message-link';link.dir='auto';link.textContent=source.title+' ↗';links.append(link);}
+    row.append(links);
+  }
+  log.append(row);
+  if(save){transcript.push({role,text,citations});transcript=transcript.slice(-24);}
+  while(log.children.length>26)log.firstElementChild.remove();bottom();
 }
+function welcome(){message('assistant',t('A little curious? You’re in the right place. I’m Kai, Yasin’s companion. What would you like to explore?','کمی کنجکاوید؟ جای درستی آمده‌اید. من کای هستم، همراه یاسین. دوست دارید از کجا شروع کنیم؟'),[],false);}
+function renderHistory(){log.replaceChildren();if(transcript.length)transcript.forEach(x=>message(x.role,x.text,x.citations,false));else welcome();if(failed)showFailure(failed);renderSuggestions();}
+function renderSuggestions(){suggestions.replaceChildren();const choices=categoryContext?categorySuggestions():serviceContext?serviceSuggestions():[[t('See selected work','دیدن نمونه‌کارها'),t('Show me your work','نمونه‌کارها را نشان بده'),'work'],[t('Start a project','شروع یک پروژه'),t('I want to start a project','می‌خواهم یک پروژه شروع کنم'),'contact'],[t('Find a template','انتخاب قالب'),t('Help me choose a template','برای انتخاب قالب کمک کن'),'store']];choices.forEach(([label,text,intent])=>{const b=document.createElement('button');b.type='button';b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+(suggestions.children.length===0?'m12 4 8 4-8 4-8-4 8-4Zm-8 8 8 4 8-4m-16 4 8 4 8-4':suggestions.children.length===1?'M5 12h14m-6-6 6 6-6 6':'M4 5h16v14H4zM4 10h16')+'"/></svg><span></span><svg class="chat-chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';b.querySelector('span').textContent=label;b.addEventListener('click',()=>submit(text));suggestions.append(b)});}
+const contextCopy={
+  en:['What’s included in {topic}?','What do I need to get started with {topic}?','What outcome can I expect from {topic}?','Which {topic} option fits my project?','Where should I start with {topic}?','Can you tell me about {topic} and what’s included?','What is {topic}, and how do I choose the right option?'],
+  fa:['در خدمت «{topic}» چه چیزی تحویل می‌گیرم؟','برای شروع «{topic}» چه چیزهایی لازم است؟','از «{topic}» چه نتیجه‌ای می‌توانم انتظار داشته باشم؟','کدام گزینه از «{topic}» به پروژه‌ام می‌خورد؟','برای «{topic}» از کجا شروع کنم؟','دربارهٔ «{topic}» توضیح می‌دهی و می‌گویی چه چیزهایی تحویل می‌گیرم؟','«{topic}» چیه و چطور گزینهٔ مناسب پروژه‌ام رو انتخاب کنم؟'],
+  ar:['ما الذي تتضمنه خدمة {topic}؟','ماذا أحتاج للبدء مع {topic}؟','ما النتيجة المتوقعة من {topic}؟','أي خيار في {topic} يناسب مشروعي؟','من أين أبدأ مع {topic}؟','هل يمكنك شرح {topic} وما الذي يشمله؟','ما هو {topic}، وكيف أختار الخيار المناسب؟'],
+  es:['¿Qué incluye {topic}?','¿Qué necesito para empezar con {topic}?','¿Qué resultado puedo esperar de {topic}?','¿Qué opción de {topic} encaja en mi proyecto?','¿Por dónde empiezo con {topic}?','¿Puedes explicarme {topic} y qué incluye?','¿Qué es {topic} y cómo elijo la opción adecuada?'],
+  de:['Was ist in {topic} enthalten?','Was brauche ich für den Einstieg in {topic}?','Welches Ergebnis kann ich von {topic} erwarten?','Welche Option für {topic} passt zu meinem Projekt?','Wie beginne ich mit {topic}?','Kannst du mir {topic} erklären und sagen, was enthalten ist?','Was ist {topic} und wie wähle ich die passende Option?'],
+  'zh-cn':['{topic} 包含哪些内容？','开始使用 {topic} 需要什么？','{topic} 能带来什么结果？','{topic} 的哪个选项适合我的项目？','我应该如何开始使用 {topic}？','能介绍 {topic} 及其包含的内容吗？','什么是 {topic}，如何选择合适的选项？'],
+  'zh-tw':['{topic} 包含哪些內容？','開始使用 {topic} 需要什麼？','{topic} 能帶來什麼結果？','{topic} 的哪個選項適合我的專案？','我應該如何開始使用 {topic}？','能介紹 {topic} 及其包含的內容嗎？','什麼是 {topic}，如何選擇合適的選項？']
+};
+const contextQuestion=(i,name)=>(contextCopy[language()]||contextCopy.en)[i].replace('{topic}',name);
 function serviceSuggestions() {
+  const name=t(serviceContext.name);
   return [
-    [t('What’s included?', 'چه چیزی تحویل می‌گیرم؟'), t('What’s included in this service?', 'چه چیزی در این خدمت تحویل می‌گیرم؟'), 'deliverables'],
-    [t('How do I start?', 'چطور شروع کنم؟'), t('What do I need to get started?', 'برای شروع چه چیزهایی لازم است؟'), 'start'],
-    [t('Expected outcome', 'نتیجهٔ مورد انتظار'), t('What outcome can I expect?', 'چه نتیجه‌ای می‌توانم انتظار داشته باشم؟'), 'outcome'],
+    [t('What’s included?', 'چه چیزی تحویل می‌گیرم؟'),contextQuestion(0,name)],
+    [t('How do I start?', 'چطور شروع کنم؟'),contextQuestion(1,name)],
+    [t('Expected outcome', 'نتیجهٔ مورد انتظار'),contextQuestion(2,name)],
   ];
 }
-function serviceResponse(question, service, intent) {
-  const name=t(service.name);
-  if (/price|cost|budget|time|how long|quote|precio|presupuesto|plazo|preis|kosten|dauer|قیمت|هزینه|بودجه|زمان|چقدر|سعر|تكلفة|الميزانية|مدة|价格|價格|报价|報價|多少錢|多少钱|多久/.test(question)) {
-    return {text:format(
-      'Pricing and timing for {service} depend on the scope. Share your goal and constraints with Yasin so you can discuss both.',
-      'هزینه و زمان «{service}» به محدودهٔ پروژه بستگی دارد. هدف و محدودیت‌هایتان را با یاسین در میان بگذارید تا دربارهٔ هر دو صحبت کنید.',
-      {service:name}),route:'contact'};
-  }
-  if (intent==='start'||/get started|start|need|prepare|empez|iniciar|einstieg|anfangen|شروع|آماده|لازم|أبدأ|للبدء|开始|開始|准备|準備/.test(question)) {
-    return {text:format(
-      'For {service}, start with {first} and {second}.',
-      'برای شروع «{service}» این موارد را آماده کنید: {first} و {second}.',
-      {service:name, first:t(service.brief[0]), second:t(service.brief[1])}),route:'contact'};
-  }
-  if (intent==='outcome'||/outcome|expect|result|resultado|ergebnis|هدف|نتیجه|نتيجة|成果|结果|結果/.test(question)) {
-    const outcome=format('The intended outcome is {outcome}.', 'نتیجهٔ مورد انتظار {outcome} است.', {outcome:t(service.brief[2])});
-    return {text:t(service.description)+' '+outcome};
-  }
-  if (intent==='deliverables'||/includ|deliver|what do i get|incluy|entreg|enthalten|خروجی|تحویل|شامل|تتضم|مخرجات|包含|包括/.test(question)) {
-    return {text:format(
-      '{service} includes {deliverables}.', 'خروجی‌های «{service}» شامل {deliverables} است.',
-      {service:name, deliverables:service.deliverables.map(item=>t(item)).join(fa()||regional?.language==='ar'?'، ':', ')})};
-  }
-  return {text:serviceOverview(service)};
-}
-function categoryOverview(category) {
-  return [category.description,category.advice,category.next].map(phrase=>t(phrase)).join(' ');
-}
 function categorySuggestions() {
+  const name=t(categoryContext.name);
   return [
-    t('What fits my project?', 'چه گزینه‌ای به پروژه‌ام می‌خوره؟'),
-    t('Where should I start?', 'از کجا شروع کنم؟'),
-  ].map(question=>[question,question]);
+    [t('What fits my project?', 'چه گزینه‌ای به پروژه‌ام می‌خوره؟'),contextQuestion(3,name)],
+    [t('Where should I start?', 'از کجا شروع کنم؟'),contextQuestion(4,name)],
+  ];
 }
-function categoryResponse(question, category) {
-  if (category.key === 'website') {
-    if (/webflow/i.test(question)) return t(
-      'For a Webflow storefront, start with Shoply Pro. For a service site or portfolio, look at Avelio Premium.',
-      'برای فروشگاه Webflow، ابتدا Shoply Pro رو ببین. برای سایت خدماتی یا نمونه‌کار، Avelio Premium رو بررسی کن.'
-    );
-    if (/figma|فیگما/i.test(question)) return t(
-      'If you want to customize the design in Figma, compare Eldaro and CoachlyPro. Both are service-site layouts.',
-      'اگه می‌خوای چیدمان رو در Figma شخصی‌سازی کنی، Eldaro و CoachlyPro رو مقایسه کن. هر دو برای سایت خدماتی هستن.'
-    );
-    if (/software|saas|نرم‌افزار|نرم افزار/i.test(question)) return t(
-      'MindSpring is a Framer option for a software landing page. Compare it with Avelio if you want another Framer layout.',
-      'MindSpring یک گزینهٔ Framer برای معرفی نرم‌افزاره. برای مقایسهٔ چیدمان، Avelio رو هم ببین.'
-    );
-  }
-  if (category.key === 'agent' && /support|faq|knowledge|پشتیبانی|پرتکرار|دانش/i.test(question)) return t(
-    'Start with a support assistant connected to your help articles. Collect five typical questions, test the answers, and send uncertain cases to a person.',
-    'با دستیار پشتیبانی متصل به راهنمای محصول شروع کن. پنج سؤال معمول جمع کن، جواب‌ها رو بسنج و سؤال‌های مبهم رو به پشتیبان ارجاع بده.'
-  );
-  if (category.key === 'automation' && /crm|form|فرم|درخواست/i.test(question)) return t(
-    'Start with a form-to-CRM workflow. Validate the required fields, check for an existing record, and send incomplete entries to a review queue.',
-    'از یک گردش‌کار فرم به CRM شروع کن. فیلدهای ضروری رو بررسی کن، جلوی ثبت تکراری رو بگیر و درخواست‌های ناقص رو برای بررسی بفرست.'
-  );
-  if (category.key === 'platform' && /dashboard|internal|approval|داشبورد|داخلی|تأیید|تایید/i.test(question)) return t(
-    'For an internal tool, prototype one workflow first. List what operators need to view or change, and where a manager needs to approve something.',
-    'برای ابزار داخلی، اول نمونهٔ تعاملی یک گردش‌کار رو بساز. مشخص کن اپراتورها چه چیزهایی رو می‌بینن یا تغییر می‌دن و مدیر کجا باید تأیید بده.'
-  );
-  return [category.advice,category.next].map(phrase=>t(phrase)).join(' ');
-}
-function response(q, service, category, intent){
-  if(category)return {text:categoryResponse(q,category)};
-  if(service)return serviceResponse(q.toLowerCase(),service,intent);
-const s=q.toLowerCase();if(intent==='store'||(!intent&&/template|store|shop|price|buy|order|plantilla|tienda|vorlag|onlineshop|قالب|فروشگاه|خرید|سفارش|قیمت|متجر|شراء|模板|範本|商店|购买|購買/.test(s)))return{text:t('The collection brings together website templates and design resources. You can filter by platform, explore a full product page and prepare an order draft. It’s a preview for now — payment and delivery aren’t connected.','در فروشگاه می‌توانید قالب‌ها را بر اساس پلتفرم فیلتر کنید، جزئیات کامل محصول را ببینید و پیش‌نویس سفارش بسازید. فعلاً نسخه نمایشی است؛ پرداخت و تحویل فایل هنوز متصل نیست.'),route:'store'};if(intent==='contact'||(!intent&&/contact|project|collabor|hire|service|proyect|kontakt|projekt|leistung|پروژه|همکاری|تماس|سرویس|خدمات|مشروع|تواصل|خدمة|项目|專案|联系|聯絡|服务|服務/.test(s)))return{text:t('Yasin works on AI systems, workflow automation, APIs and thoughtful web interfaces. Tell him what you’re building, what needs to work better and your timeframe. The contact page helps you prepare that inquiry.','تمرکز یاسین روی سیستم‌های هوش مصنوعی، اتوماسیون، اتصال API و رابط‌های وب است. برای شروع، بگویید چه می‌سازید، کدام بخش نیاز به بهبود دارد و چه زمانی در نظر دارید. صفحه تماس به آماده‌کردن درخواست کمک می‌کند.'),route:'contact'};if(intent==='work'||(!intent&&/work|portfolio|example|portafolio|trabajo|beispiel|نمونه|کارها|أعمال|作品|案例/.test(s)))return{text:t('Explore Yasin’s work in AI operations, automation, assistants, websites, business systems and API integrations.','نمونه‌کارهای یاسین را در زمینهٔ عملیات هوش مصنوعی، اتوماسیون، دستیارها، وب‌سایت‌ها، سیستم‌های کسب‌وکار و اتصال API ببینید.'),route:'work'};if(/yasin|about|who|über yasin|یاسین|درباره|کیست|تخصص|ياسين|关于|關於/.test(s))return{text:t('Yasin Sarveghad designs and develops AI systems, workflow automation and digital products. You can explore his projects and discuss yours on the contact page.','یاسین سروقد سیستم‌های هوش مصنوعی، اتوماسیون گردش‌کار و محصولات دیجیتال را طراحی و توسعه می‌دهد. می‌توانید نمونه‌کارهایش را ببینید و از صفحهٔ تماس دربارهٔ پروژهٔ خودتان گفت‌وگو کنید.'),route:'work'};if(/hello|hi\b|hey|hola|hallo|سلام|درود|مرحب|你好|您好/.test(s))return{text:t('Hello! Lovely to have you here. We can explore Yasin’s work, find a template or talk through how to start a project.','سلام! خوش آمدید. می‌توانیم نمونه‌کارهای یاسین را ببینیم، یک قالب پیدا کنیم یا درباره شروع پروژه صحبت کنیم.')};return{text:t('I’m a local preview guide, so I can help with Yasin’s background, the portfolio, templates and starting a project. I don’t have a live AI connection yet. Which of those would be useful?','من فعلاً یک راهنمای نمونه محلی هستم؛ می‌توانم درباره یاسین، نمونه‌کارها، قالب‌ها و شروع پروژه راهنمایی کنم. هنوز به مدل هوش مصنوعی متصل نیستم. کدام بخش برایتان مفید است؟')};}
 function activityLabel(){
   if(activity==='thinking')return t('Thinking…','در حال فکر کردن…');
   if(activity==='typing')return t('Typing…','در حال نوشتن…');
@@ -246,55 +251,60 @@ function typing(next){
   }
   shadow.querySelector('.chat-status span').textContent=activityLabel();
 }
-function submit(value, introReply, intent){
-  const text=(value??input.value).trim().slice(0,2000);
-  if(!text||busy)return;
-  const service=serviceContext;
-  const category=categoryContext;
-  busy=true;
-  if(!introReply){
-    input.value='';
-    input.style.height='auto';
+function updateComposer(){
+  const limited=Date.now()<rateUntil;
+  const text=input.value.trim(),tooLong=charCount(text)>MAX_MESSAGE;
+  input.setCustomValidity(tooLong?words().max:'');
+  send.disabled=busy||limited||!text||tooLong;
+  suggestions.hidden=busy||limited;
+  const retry=shadow.querySelector('.chat-retry');
+  if(retry)retry.disabled=busy||limited;
+}
+function showFailure(problem){
+  shadow.querySelector('.chat-error')?.remove();
+  const row=document.createElement('div');row.className='message-row assistant chat-error';
+  const bubble=document.createElement('div');bubble.className='chat-bubble';bubble.dir='auto';bubble.setAttribute('role','status');bubble.textContent=words()[problem.error]||words().unavailable;row.append(bubble);
+  if(problem.error!=='invalid'&&problem.error!=='verification'){
+    const retry=document.createElement('button');retry.className='chat-message-link chat-retry';retry.type='button';retry.textContent=words().retry;
+    retry.disabled=busy||Date.now()<rateUntil;
+    retry.addEventListener('click',()=>{if(!busy&&Date.now()>=rateUntil&&failed===problem){begin(problem.text,true);}});row.append(retry);
   }
-  send.disabled=true;
-  suggestions.hidden=true;
-
-  function finish(liveAnswer){
-    typing();
-    const reply=liveAnswer ?? (introReply ? {text:introReply} : response(text,service,category,intent));
-    message('assistant',reply.text,reply.route);
-    busy=false;
-    const next=queuedIntro;
-    queuedIntro=undefined;
-    if(next){
-      next();
-      return;
+  log.append(row);bottom();updateComposer();
+}
+function fail(text,result){
+  failed={text,error:result.error};
+  if(result.retryAfter){rateUntil=Date.now()+result.retryAfter*1000;clearTimeout(rateTimer);rateTimer=setTimeout(updateComposer,result.retryAfter*1000+50);}
+  showFailure(failed);
+}
+function abortPending(show=true){
+  const attempt=activeReply;if(!attempt)return;
+  activeReply=undefined;attempt.controller.abort();busy=false;typing();
+  if(show)fail(attempt.text,{error:'cancelled'});
+  updateComposer();
+}
+function begin(text,retry=false){
+  if(busy||Date.now()<rateUntil)return;
+  shadow.querySelector('.chat-error')?.remove();failed=undefined;
+  if(!retry)message('user',text);
+  const controller=new AbortController(),attempt={controller,text};
+  activeReply=attempt;busy=true;updateComposer();typing('thinking');
+  void liveReply(text,controller).then(answer=>{
+    if(activeReply!==attempt)return;
+    activeReply=undefined;busy=false;typing();
+    if(answer.error){fail(text,answer);if(answer.error==='invalid'){input.value=text;input.style.height='auto';}}
+    else{
+      message('assistant',answer.text,answer.citations);
+      history.push({role:'user',text},{role:'assistant',text:answer.text});history=history.slice(-MAX_HISTORY);
     }
-    send.disabled=!input.value.trim();
-    suggestions.hidden=false;
-  }
-
-  if(introReply){
-    timer=setTimeout(()=>{
-      message('user',text);
-      timer=setTimeout(()=>{
-        typing('thinking');
-        timer=setTimeout(finish,reduced.matches?500:1050);
-      },reduced.matches?0:220);
-    },reduced.matches?0:260);
-  }else{
-    message('user',text);
-    typing('typing');
-    if(liveReplies && value===undefined && text.length<=500){
-      const controller=new AbortController();
-      activeReply=controller;
-      void liveReply(text,controller).then(answer=>{
-        if(activeReply!==controller) return;
-        activeReply=undefined;
-        finish(answer);
-      });
-    }else timer=setTimeout(finish,reduced.matches?150:1050+Math.min(text.length*4,500));
-  }
+    updateComposer();
+  });
+}
+function submit(value){
+  const text=(value??input.value).trim();
+  if(!text||busy||Date.now()<rateUntil)return;
+  if(charCount(text)>MAX_MESSAGE){input.setCustomValidity(words().max);input.reportValidity();return;}
+  if(value===undefined){input.value='';input.style.height='auto';}
+  begin(text);
 }
 function fitViewport(){
   const viewport=window.visualViewport;
@@ -310,11 +320,12 @@ function setOpen(next, showWelcome=true){
   host.toggleAttribute('data-open',next);
   dismissInvite();
   if(next){
-    checkLiveReplies();
+    void checkStatus();
     if(!log.children.length && (showWelcome||history.length))renderHistory();
     panel.focus({preventScroll:true});
     bottom();
   }else {
+    abortPending();
     const target=returnFocus?.isConnected ? returnFocus : launcher;
     returnFocus=undefined;
     target.focus({preventScroll:true});
@@ -335,9 +346,10 @@ panel.addEventListener('keydown',event=>{
     event.preventDefault();first.focus();
   }
 });
-function sync(){const dark=document.documentElement.dataset.theme==='dark'||document.body.classList.contains('dark');host.toggleAttribute('data-dark',dark);panel.dir=regional?.dir??(fa()?'rtl':'ltr');shadow.querySelector('#companion-title').textContent=t('Kai','کای');shadow.querySelector('.chat-status span').textContent=activityLabel();const topic=categoryContext||serviceContext;shadow.querySelector('.chat-day').textContent=topic ? format('About {topic}','دربارهٔ {topic}',{topic:t(topic.name)}) : t('A little conversation, a good beginning.','یک گفت‌وگوی کوچک، یک شروع خوب.');syncReplyMode();syncCaption();launcher.setAttribute('aria-label',t('Open Yasin’s companion','باز کردن همراه یاسین'));shadow.querySelector('[data-chat-close]').setAttribute('aria-label',t('Close chat','بستن چت'));shadow.querySelector('[data-chat-reset]').setAttribute('aria-label',t('Start a new conversation','گفت‌وگوی تازه'));shadow.querySelector('.visually-hidden').textContent=t('Your message','پیام شما');input.placeholder=t('Ask Kai…','از کای بپرسید…');send.setAttribute('aria-label',t('Send message','ارسال پیام'));renderSuggestions();}
-launcher.addEventListener('click',()=>setOpen(!opened));shadow.querySelector('[data-chat-close]').addEventListener('click',()=>setOpen(false));shadow.querySelector('[data-chat-reset]').addEventListener('click',()=>{clearTimeout(timer);activeReply?.abort();activeReply=undefined;queuedIntro=undefined;busy=false;typing();history=[];persist();renderHistory();input.value='';send.disabled=true;input.focus()});form.addEventListener('submit',e=>{e.preventDefault();submit()});input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,104)+'px';send.disabled=busy||!input.value.trim()});input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit()}});shadow.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened){e.preventDefault();e.stopPropagation();setOpen(false)}});new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang','data-theme']});new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});window.addEventListener('portfolio-theme-change',sync);sync();
+function sync(){const dark=document.documentElement.dataset.theme==='dark'||document.body.classList.contains('dark');host.toggleAttribute('data-dark',dark);panel.dir=regional?.dir??(fa()?'rtl':'ltr');shadow.querySelector('#companion-title').textContent=t('Kai','کای');shadow.querySelector('.chat-status span').textContent=activityLabel();const topic=categoryContext||serviceContext;shadow.querySelector('.chat-day').textContent=topic ? format('About {topic}','دربارهٔ {topic}',{topic:t(topic.name)}) : t('A little conversation, a good beginning.','یک گفت‌وگوی کوچک، یک شروع خوب.');syncReplyMode();syncCaption();launcher.setAttribute('aria-label',t('Open Yasin’s companion','باز کردن همراه یاسین'));shadow.querySelector('[data-chat-close]').setAttribute('aria-label',t('Close chat','بستن چت'));shadow.querySelector('[data-chat-reset]').setAttribute('aria-label',t('Start a new conversation','گفت‌وگوی تازه'));shadow.querySelector('.visually-hidden').textContent=t('Your message','پیام شما');input.placeholder=t('Ask Kai…','از کای بپرسید…');send.setAttribute('aria-label',t('Send message','ارسال پیام'));renderSuggestions();updateComposer();}
+launcher.addEventListener('click',()=>setOpen(!opened));shadow.querySelector('[data-chat-close]').addEventListener('click',()=>setOpen(false));shadow.querySelector('[data-chat-reset]').addEventListener('click',()=>{abortPending(false);typing();history=[];transcript=[];failed=undefined;renderHistory();input.value='';input.style.height='auto';updateComposer();input.focus()});form.addEventListener('submit',e=>{e.preventDefault();submit()});input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,104)+'px';updateComposer()});input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit()}});shadow.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened){e.preventDefault();e.stopPropagation();setOpen(false)}});new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang','data-theme']});new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});window.addEventListener('portfolio-theme-change',sync);sync();
 function openService(service, trigger) {
+  if(!service||typeof service.name!=='string')return;
   returnFocus=trigger;
   if((opened||busy) && serviceContext?.name===service.name) {
     setOpen(true,false);
@@ -352,19 +364,11 @@ function openService(service, trigger) {
   panel.focus({preventScroll:true});
 
   const name=t(service.name);
-  const question=format(
-    'Can you tell me about {service} and what’s included?',
-    'دربارهٔ «{service}» توضیح می‌دهی و می‌گویی چه چیزهایی تحویل می‌گیرم؟',
-    {service:name});
-  const reply=format(
-    '{service} is part of {group}. {description} The service includes {deliverables}.',
-    '«{service}» در دستهٔ «{group}» قرار دارد. {description} خروجی‌های این خدمت شامل {deliverables} است.',
-    {service:name,group:t(service.group),description:t(service.description),
-      deliverables:service.deliverables.map(item=>t(item)).join(fa()||regional?.language==='ar'?'، ':', ')});
-  if(busy)queuedIntro=()=>submit(question,reply);
-  else submit(question,reply);
+  const question=contextQuestion(5,name);
+  abortPending(false);if(Date.now()<rateUntil){input.value=question;updateComposer();}else submit(question);
 }
 function openCategory(category, trigger) {
+  if(!category||typeof category.name!=='string')return;
   returnFocus=trigger;
   if ((opened||busy) && categoryContext?.key===category.key) {
     setOpen(true,false);
@@ -376,13 +380,8 @@ function openCategory(category, trigger) {
   sync();
   setOpen(true,false);
   panel.focus({preventScroll:true});
-  const question=format(
-    'What is {category}, and how do I choose the right option?',
-    '«{category}» چیه و چطور گزینهٔ مناسب پروژه‌ام رو انتخاب کنم؟',
-    {category:t(category.name)});
-  const reply=categoryOverview(category);
-  if(busy)queuedIntro=()=>submit(question,reply);
-  else submit(question,reply);
+  const question=contextQuestion(6,t(category.name));
+  abortPending(false);if(Date.now()<rateUntil){input.value=question;updateComposer();}else submit(question);
 }
 window.YasinCompanion=Object.freeze({
   open(trigger) {
@@ -404,6 +403,8 @@ document.addEventListener('focusin',event=>{
   if (event.target instanceof Element && event.target.matches(takesText)) dismissInvite();
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)dismissInvite()});
+window.addEventListener('pagehide',()=>{abortPending(false);history=[];transcript=[];failed=undefined;input.value='';log.replaceChildren();});
+window.addEventListener('pageshow',event=>{if(event.persisted&&opened){renderHistory();updateComposer();}});
 window.addEventListener('popstate',syncPageHint);
 window.addEventListener('hashchange',syncPageHint);
 window.addEventListener('portfolio-route-change',syncPageHint);
