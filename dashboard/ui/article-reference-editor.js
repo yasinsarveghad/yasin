@@ -17,7 +17,7 @@ export function referenceInspector(doc,block,definition,onChange,{mediaItems,ori
   }catch{return invalid();}
  }
  const displayName=key=>key.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^\w/,m=>m.toUpperCase());
- const textFields=new Map((definition.fields??[]).map(key=>[key,{key,label:displayName(key),kind:'text',maxLength:key==='text'?16000:2048}]));
+ const textFields=new Map((definition.fields??[]).map(key=>[key,{key,label:displayName(key),kind:'text',maxLength:key==='text'?16000:/^(?:title|filename|language|unit|.*Title|.*Label)$/.test(key)?240:2048}]));
  for(const desc of definition.inspector??[])textFields.set(desc.key,{...textFields.get(desc.key),...desc});
  function inputField(desc,value,change){
   const field=make('label','','field');field.append(make('span',desc.label??displayName(desc.key)));

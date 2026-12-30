@@ -19,7 +19,7 @@
 .ys-ref-milestone{position:relative;display:grid;grid-template-columns:1fr 1fr;min-width:0;list-style:none}
 .ys-ref-milestone-copy{grid-column:1;padding-inline-end:3rem;text-align:end;min-width:0;transition:opacity .7s ease,transform .7s ease}
 .ys-ref-milestone:nth-child(even) .ys-ref-milestone-copy{grid-column:2;padding-inline-start:3rem;padding-inline-end:0;text-align:start}
-.ys-ref-milestone-dot{position:absolute;z-index:1;inset-inline-start:50%;inset-block-start:5px;width:18px;height:18px;transform:translateX(-50%);border-radius:50%;background:var(--ref-paper);border:2px solid var(--ref-accent)}
+.ys-ref-milestone-dot{display:block;position:absolute;z-index:1;inset-inline-start:50%;inset-block-start:5px;width:18px;height:18px;transform:translateX(-50%);border-radius:50%;background:var(--ref-paper);border:2px solid var(--ref-accent)}
 [dir=rtl] .ys-ref-milestone-dot{transform:translateX(50%)}
 .ys-ref-date{display:inline-flex;font:500 .78rem/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.07em;padding:.35rem .65rem;border-radius:99px;background:var(--ref-paper);border:1px solid var(--ref-line);color:var(--ref-muted);margin-block-end:.65rem}
 .ys-ref-timeline-enhanced .ys-ref-milestone:not(.ys-ref-is-revealed) .ys-ref-milestone-copy{opacity:.33;transform:translateY(12px)}

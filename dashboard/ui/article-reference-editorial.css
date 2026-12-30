@@ -329,3 +329,7 @@
   .ys-ref-tabs .ys-ref-tab-track button[aria-selected="true"] {background:Highlight;color:HighlightText}
   .ys-ref-cite-chip[aria-expanded="true"]{background:Highlight;color:HighlightText}
 }
+
+/* One authored image has no neighboring strips to expand; use the full reading width. */
+.ys-ref-gallery .ys-ref-gallery-strip:only-child,.ys-ref-gallery .ys-ref-gallery-strip:only-child:is(:hover,:focus-within,.is-expanded){flex:1 1 100%;width:100%;height:auto;min-height:180px;aspect-ratio:16/10}
+.ys-ref-gallery .ys-ref-gallery-strip:only-child .ys-ref-gallery-caption{opacity:1}
