@@ -127,12 +127,12 @@ function miniSpark(b,lang){
 }
 function miniRing(b,lang){return svgOpen('0 0 80 80',b.title,'ys-ref-mini ys-ref-ring')+'<circle cx="40" cy="40" r="31" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="8"/><circle class="ys-ref-ring-trace" cx="40" cy="40" r="31" fill="none" stroke="var(--ys-ref-accent)" stroke-width="8" stroke-linecap="round" pathLength="100" stroke-dasharray="'+b.progress+' 100" transform="rotate(-90 40 40)"/><text x="40" y="45" text-anchor="middle" fill="currentColor" font-size="15" font-weight="650">'+E(fmt(b.progress,lang))+'%</text></svg>';}
 function metric(b,o){const visual=b.type==='refKpiRing'?miniRing(b,o.lang):!(b.rows||[]).length?empty(o.lang):b.type==='refKpiSpark'?miniSpark(b,o.lang):miniBar(b,o.lang);
- return titleHTML(b)+'<div class="ys-ref-kpi"><div><p class="ys-ref-value">'+E(b.value)+'</p><div class="ys-ref-change">'+deltaHTML(b)+' <span>'+E(b.comparison)+'</span></div></div><div class="ys-ref-mini-wrap">'+visual+'</div></div>'+link(b,o)+(b.type==='refKpiRing'?'':dataTable([msg(o.lang,'label'),msg(o.lang,'value')],(b.rows||[]).map(r=>[r.label,r.value]),o.lang));
+ return titleHTML(b)+'<div class="ys-ref-kpi"><div><p class="ys-ref-value" data-ref-count>'+E(b.value)+'</p><div class="ys-ref-change">'+deltaHTML(b)+' <span>'+E(b.comparison)+'</span></div></div><div class="ys-ref-mini-wrap">'+visual+'</div></div>'+link(b,o)+(b.type==='refKpiRing'?'':dataTable([msg(o.lang,'label'),msg(o.lang,'value')],(b.rows||[]).map(r=>[r.label,r.value]),o.lang));
 }
 function gauge(b,o){
  const x=160,y=157,r=118,ratio=pct(b.value,b.max),end=180+ratio*1.8,p=arc(x,y,r,end),id=chartUID(b)+'-gauge';
  const ticks=Array.from({length:37},(_,i)=>{let a=180+i*5,q=arc(x,y,137,a),z=arc(x,y,146,a);return '<path d="M'+q.join(' ')+'L'+z.join(' ')+'" stroke="currentColor" stroke-opacity="'+(i/36*100<=ratio?'.75':'.17')+'" stroke-width="2.7" stroke-linecap="round"/>';}).join('');
- return titleHTML(b)+svgOpen('0 0 320 178',b.title,'ys-ref-gauge-svg')+'<defs><linearGradient id="'+id+'" x1="0" x2="1"><stop stop-color="var(--ys-ref-accent-soft)"/><stop offset="1" stop-color="var(--ys-ref-accent)"/></linearGradient></defs>'+ticks+'<path d="'+arcPath(x,y,r,180,360)+'" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="20" stroke-linecap="round"/>'+(ratio?'<path class="ys-ref-trace" pathLength="1" d="'+arcPath(x,y,r,180,end)+'" fill="none" stroke="url(#'+id+')" stroke-width="20" stroke-linecap="round"/>':'')+'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="12" fill="var(--ys-ref-surface)" stroke="currentColor" stroke-width="4"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="currentColor"/><text x="160" y="145" font-size="40" font-weight="650" fill="currentColor" text-anchor="middle">'+E(fmt(b.value,o.lang))+'</text></svg><div class="ys-ref-gauge-label">'+deltaHTML(b)+' <span>'+E(msg(o.lang,'max'))+' '+E(fmt(b.max,o.lang))+'</span></div><div class="ys-ref-gauge-note"><strong>'+E(b.status)+'</strong><p>'+E(b.text)+'</p></div>'+link(b,o);
+ return titleHTML(b)+svgOpen('0 0 320 178',b.title,'ys-ref-gauge-svg')+'<defs><linearGradient id="'+id+'" x1="0" x2="1"><stop stop-color="var(--ys-ref-accent-soft)"/><stop offset="1" stop-color="var(--ys-ref-accent)"/></linearGradient></defs>'+ticks+'<path d="'+arcPath(x,y,r,180,360)+'" fill="none" stroke="currentColor" stroke-opacity=".12" stroke-width="20" stroke-linecap="round"/>'+(ratio?'<path class="ys-ref-trace" pathLength="1" d="'+arcPath(x,y,r,180,end)+'" fill="none" stroke="url(#'+id+')" stroke-width="20" stroke-linecap="round"/>':'')+'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="12" fill="var(--ys-ref-surface)" stroke="currentColor" stroke-width="4"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="currentColor"/><text data-ref-count x="160" y="145" font-size="40" font-weight="650" fill="currentColor" text-anchor="middle">'+E(fmt(b.value,o.lang))+'</text></svg><div class="ys-ref-gauge-label">'+deltaHTML(b)+' <span>'+E(msg(o.lang,'max'))+' '+E(fmt(b.max,o.lang))+'</span></div><div class="ys-ref-gauge-note"><strong>'+E(b.status)+'</strong><p>'+E(b.text)+'</p></div>'+link(b,o);
 }
 function periodNav(a,b,lang){return '<div class="ys-ref-segments" role="group" aria-label="'+E(msg(lang,'period'))+'"><button type="button" data-ref-period="0" aria-pressed="true">'+E(a)+'</button><button type="button" data-ref-period="1" aria-pressed="false">'+E(b)+'</button></div>';}
 const tooltip=(lang)=>'<output class="ys-ref-tooltip" data-ref-tooltip hidden aria-live="polite"></output>';
@@ -163,7 +163,7 @@ function donut(b,o){
  const arcs=rs.map((r,i)=>{const share=total?100*r.value/total:0,gap=share>1?Math.min(1.2,share*.1):0,at=offset;offset+=share;
  return '<circle class="ys-ref-donut-slice'+(i===selected?' is-selected':'')+'" data-ref-donut-slice="'+i+'" cx="90" cy="90" r="68" pathLength="100" stroke="'+safeToken(r.color)+'" stroke-width="23" stroke-dasharray="'+Math.max(0,share-gap)+' 100" stroke-dashoffset="'+(-at)+'" transform="rotate(-90 90 90)" fill="none"><title>'+E(r.label+' · '+fmt(r.value,lang))+'</title></circle>';}).join('');
  const rowsHTML=rs.map((r,i)=>{const share=total?r.value/total*100:0;return '<button class="ys-ref-donut-row" type="button" data-ref-donut="'+i+'" data-ref-label="'+E(r.label)+'" data-ref-share="'+E(fmt(Math.round(share),lang))+'%" aria-pressed="'+(i===selected)+'"><svg viewBox="0 0 12 12" aria-hidden="true"><rect width="12" height="12" rx="3" fill="'+safeToken(r.color)+'"/></svg><span>'+E(r.label)+'</span><strong>'+E(fmt(r.value,lang))+'</strong></button>'}).join('');
- return titleHTML(b)+'<div class="ys-ref-donut-layout"><div><p class="ys-ref-value">'+E(b.value||fmt(total,lang))+'</p><div class="ys-ref-change"><span>'+E(b.comparison)+'</span>'+deltaHTML(b)+'</div><div class="ys-ref-donut-list">'+rowsHTML+'</div></div>'+svgOpen('0 0 180 180',b.title,'ys-ref-donut-svg')+'<circle cx="90" cy="90" r="68" stroke="currentColor" stroke-opacity=".08" stroke-width="23" fill="none"/>'+arcs+'<text data-ref-donut-pct x="90" y="93" text-anchor="middle" font-size="26" font-weight="650" fill="currentColor">'+E(fmt(total?Math.round(rs[selected].value/total*100):0,lang))+'%</text><text data-ref-donut-name x="90" y="111" text-anchor="middle" font-size="10" fill="currentColor">'+E(Array.from(rs[selected].label).slice(0,14).join(''))+'</text></svg></div>'+dataTable([msg(lang,'source'),msg(lang,'value'),msg(lang,'share')],rs.map(r=>[r.label,r.value,(total?fmt(r.value/total*100,lang):'0')+'%']),lang);
+ return titleHTML(b)+'<div class="ys-ref-donut-layout"><div><p class="ys-ref-value" data-ref-count>'+E(b.value||fmt(total,lang))+'</p><div class="ys-ref-change"><span>'+E(b.comparison)+'</span>'+deltaHTML(b)+'</div><div class="ys-ref-donut-list">'+rowsHTML+'</div></div>'+svgOpen('0 0 180 180',b.title,'ys-ref-donut-svg')+'<circle cx="90" cy="90" r="68" stroke="currentColor" stroke-opacity=".08" stroke-width="23" fill="none"/>'+arcs+'<text data-ref-donut-pct x="90" y="93" text-anchor="middle" font-size="26" font-weight="650" fill="currentColor">'+E(fmt(total?Math.round(rs[selected].value/total*100):0,lang))+'%</text><text data-ref-donut-name x="90" y="111" text-anchor="middle" font-size="10" fill="currentColor">'+E(Array.from(rs[selected].label).slice(0,14).join(''))+'</text></svg></div>'+dataTable([msg(lang,'source'),msg(lang,'value'),msg(lang,'share')],rs.map(r=>[r.label,r.value,(total?fmt(r.value/total*100,lang):'0')+'%']),lang);
 }
 function trendPlot(b,o,wave=false){
  const rs=b.rows||[],lang=o.lang;if(!rs.length)return empty(lang);
@@ -187,7 +187,7 @@ function trendPlot(b,o,wave=false){
 function trend(b,o,wave=false){
  const legend=wave?'<div class="ys-ref-wave-legend"><span><i class="ys-ref-wave-desktop"></i>'+E(b.desktopLabel)+'</span><span><i class="ys-ref-wave-mobile"></i>'+E(b.mobileLabel)+'</span><span><i></i>'+E(b.priorLabel)+'</span></div>':'';
  const rs=b.rows||[];
- return '<div class="ys-ref-trend-layout"><div>'+titleHTML(b)+'<div class="ys-ref-change"><p class="ys-ref-value">'+E(b.value)+'</p>'+deltaHTML(b)+'</div><p>'+E(b.text)+'</p>'+legend+'</div>'+trendPlot(b,o,wave)+'</div>'+dataTable(wave?[msg(o.lang,'label'),b.desktopLabel,b.mobileLabel,b.priorLabel+' '+b.desktopLabel,b.priorLabel+' '+b.mobileLabel]:[msg(o.lang,'label'),msg(o.lang,'value')],rs.map(r=>wave?[r.label,r.desktop,r.mobile,r.priorDesktop,r.priorMobile]:[r.label,r.value]),o.lang);
+ return '<div class="ys-ref-trend-layout"><div>'+titleHTML(b)+'<div class="ys-ref-change"><p class="ys-ref-value" data-ref-count>'+E(b.value)+'</p>'+deltaHTML(b)+'</div><p>'+E(b.text)+'</p>'+legend+'</div>'+trendPlot(b,o,wave)+'</div>'+dataTable(wave?[msg(o.lang,'label'),b.desktopLabel,b.mobileLabel,b.priorLabel+' '+b.desktopLabel,b.priorLabel+' '+b.mobileLabel]:[msg(o.lang,'label'),msg(o.lang,'value')],rs.map(r=>wave?[r.label,r.desktop,r.mobile,r.priorDesktop,r.priorMobile]:[r.label,r.value]),o.lang);
 }
 // Binary area partition (not borrowed from preview). Stable tile ids and
 // coordinates for each period permit animated reflow with no layout JS library.
@@ -218,7 +218,7 @@ function radarPlot(b,o,prior){
  const cx=180,cy=168,r=119,max=Math.max(1,...rs.flatMap(x=>[x.value,x.prior])),key=prior?'prior':'value',angle=i=>-90+i*360/n,pts=rs.map((x,i)=>arc(cx,cy,r*x[key]/max,angle(i)));
  const grid=Array.from({length:4},(_,i)=>'<circle cx="'+cx+'" cy="'+cy+'" r="'+(r*(i+1)/4)+'" fill="none" stroke="currentColor" opacity=".16"/>').join('');
  const spokes=rs.map((p,i)=>{const a=angle(i),v=arc(cx,cy,r,a),t=arc(cx,cy,r+18,a);return '<path d="M'+cx+' '+cy+'L'+v.join(' ')+'" stroke="currentColor" opacity=".15"/><text x="'+t[0]+'" y="'+(t[1]+3)+'" text-anchor="middle" font-size="'+(n>12?8:10)+'" fill="currentColor" opacity=".74"><title>'+E(p.label)+'</title>'+E(Array.from(p.label).slice(0,n>12?4:10).join(''))+'</text>';}).join('');
- return '<div data-ref-panel="'+Number(prior)+'"'+(prior?' hidden':'')+'>'+svgOpen('0 0 360 336',b.title,'ys-ref-radar-svg')+grid+spokes+'<path class="ys-ref-trace" pathLength="1" d="'+smoothPath(pts,true)+'" stroke="var(--ys-ref-accent)" stroke-width="3.2" stroke-linecap="round" fill="none"/>'+pts.map((p,i)=>mark(rs[i].label+' · '+fmt(rs[i][key],lang),'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="var(--ys-ref-accent)" opacity="0" class="ys-ref-radar-dot"/>')).join('')+'<circle cx="'+cx+'" cy="'+cy+'" r="22" fill="var(--ys-ref-surface)" stroke="currentColor" stroke-opacity=".15"/><path d="M170 168l10-6 10 6-10 6zM180 162v12M170 168l10 0 10 0" fill="none" stroke="currentColor" stroke-opacity=".65" stroke-width="1.5"/></svg><div class="ys-ref-radar-summary"><div><span>'+E(b.averageLabel)+'</span><strong>'+E(prior?b.priorAverage:b.average)+'</strong></div><div><span>'+E(b.totalLabel)+'</span><strong>'+E(prior?b.priorTotal:b.total)+'</strong></div></div></div>';
+ return '<div data-ref-panel="'+Number(prior)+'"'+(prior?' hidden':'')+'>'+svgOpen('0 0 360 336',b.title,'ys-ref-radar-svg')+grid+spokes+'<path data-ref-radar-path data-ref-radar-d="'+E(smoothPath(pts,true))+'" class="ys-ref-trace" pathLength="1" d="'+smoothPath(pts,true)+'" stroke="var(--ys-ref-accent)" stroke-width="3.2" stroke-linecap="round" fill="none"/>'+pts.map((p,i)=>mark(rs[i].label+' · '+fmt(rs[i][key],lang),'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="var(--ys-ref-accent)" opacity="0" class="ys-ref-radar-dot"/>')).join('')+'<circle cx="'+cx+'" cy="'+cy+'" r="22" fill="var(--ys-ref-surface)" stroke="currentColor" stroke-opacity=".15"/><path d="M170 168l10-6 10 6-10 6zM180 162v12M170 168l10 0 10 0" fill="none" stroke="currentColor" stroke-opacity=".65" stroke-width="1.5"/></svg><div class="ys-ref-radar-summary"><div><span>'+E(b.averageLabel)+'</span><strong data-ref-count>'+E(prior?b.priorAverage:b.average)+'</strong></div><div><span>'+E(b.totalLabel)+'</span><strong data-ref-count>'+E(prior?b.priorTotal:b.total)+'</strong></div></div></div>';
 }
 function radar(b,o){return '<div class="ys-ref-heading-row">'+titleHTML(b)+periodNav(b.year,b.previousYear,o.lang)+'</div>'+radarPlot(b,o,false)+radarPlot(b,o,true)+dataTable([msg(o.lang,'label'),b.year,b.previousYear],(b.rows||[]).map(r=>[r.label,r.value,r.prior]),o.lang);}
 function media(b,o,cls=''){
@@ -252,6 +252,29 @@ export function mountDataReference(root,{staticPreview=false}={}){
  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
  const parse=(v)=>{try{return JSON.parse(v)}catch{return null}};
  const qs=(el,s)=>el.querySelector(s),all=(el,s)=>[...el.querySelectorAll(s)];
+ const motion=!staticPreview&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches&&typeof requestAnimationFrame==='function';
+ const animateNumber=el=>{
+  const final=el.textContent||'',m=/^([^\d-]*)(-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)([^\d]*)$/.exec(final);
+  if(!m)return;const value=Number(m[2].replace(/,/g,'')),digits=(m[2].split('.')[1]||'').length;
+  if(!Number.isFinite(value)||Math.abs(value)>1e12||digits>6)return;
+  const formatter=new Intl.NumberFormat('en-US',{useGrouping:m[2].includes(','),minimumFractionDigits:digits,maximumFractionDigits:digits});
+  let start=null;set(el,'aria-label',final);
+  const tick=time=>{if(start===null)start=time;const p=clamp((time-start)/850,0,1),e=1-(1-p)**3;
+   el.textContent=p===1?final:m[1]+formatter.format(value*e)+m[3];
+   if(p<1)requestAnimationFrame(tick);
+  };requestAnimationFrame(tick);
+ };
+ const pathNumbers=s=>s.match(/-?(?:\d*\.)?\d+(?:e[-+]?\d+)?/gi)?.map(Number)||[];
+ const morph=(el,from,to,allowed)=>{
+  const a=pathNumbers(from),b=pathNumbers(to);
+  if(!allowed||!a.length||a.length!==b.length||a.some(x=>!Number.isFinite(x))||b.some(x=>!Number.isFinite(x))){set(el,'d',to);return;}
+  let start=null;const job=(el._ysRadarJob||0)+1;el._ysRadarJob=job;
+  const tick=time=>{if(el._ysRadarJob!==job)return;if(start===null)start=time;const p=clamp((time-start)/580,0,1),e=p*p*(3-2*p);let i=0;
+   set(el,'d',p===1?to:to.replace(/-?(?:\d*\.)?\d+(?:e[-+]?\d+)?/gi,()=>String(a[i]+(b[i]-a[i++])*e)));
+   if(p<1)requestAnimationFrame(tick);
+  };set(el,'d',from);requestAnimationFrame(tick);
+ };
+
  const select=(buttons,index)=>buttons.forEach((b,i)=>set(b,'aria-pressed',i===index));
  const activateKey=(e,callback)=>{
   if(e.key==='Enter'||e.key===' '){e.preventDefault();callback();}
@@ -269,8 +292,13 @@ export function mountDataReference(root,{staticPreview=false}={}){
   block.dataset.refMounted='1';
   const periods=all(block,'[data-ref-period]');
   const panels=all(block,'[data-ref-panel]');
+  let activePeriod=0;
   const showPeriod=index=>{
+   const from=qs(panels[activePeriod]||block,'[data-ref-radar-path]')?.getAttribute('d');
    select(periods,index);panels.forEach((p,i)=>{p.hidden=i!==index});
+   const target=qs(panels[index]||block,'[data-ref-radar-path]');
+   if(target){const to=target.dataset.refRadarD;if(to){if(index!==activePeriod&&from)morph(target,from,to,motion);else set(target,'d',to);}}
+   activePeriod=index;
   };
   periods.forEach((btn,i)=>btn.addEventListener('click',()=>showPeriod(i)));
   if(periods.length)showPeriod(0);
@@ -351,13 +379,14 @@ export function mountDataReference(root,{staticPreview=false}={}){
    reveal.addEventListener('pointerup',stop);reveal.addEventListener('pointercancel',stop);reveal.addEventListener('lostpointercapture',stop);
   }
   // Native contents remain visible without JavaScript and in reduced motion.
-  if(!staticPreview&&typeof IntersectionObserver!=='undefined'&&!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+  if(motion&&typeof IntersectionObserver!=='undefined'){
    block.classList.add('ys-ref-motion-ready');
    const obs=new IntersectionObserver(entries=>{
-    for(const entry of entries)if(entry.isIntersecting){entry.target.classList.add('ys-ref-visible');obs.disconnect();}
+    for(const entry of entries)if(entry.isIntersecting){entry.target.classList.add('ys-ref-visible');for(const el of all(entry.target,'[data-ref-count]'))if(!el.closest('[hidden]'))animateNumber(el);obs.disconnect();}
    },{threshold:.12});
    obs.observe(block);
-  }
+  }else if(motion){for(const el of all(block,'[data-ref-count]'))if(!el.closest('[hidden]'))animateNumber(el);}
+
  }
 }
 /** Conservative text fallback for indexing, export and non-JS readers. */
