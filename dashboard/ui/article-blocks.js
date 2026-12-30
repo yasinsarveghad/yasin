@@ -51,6 +51,7 @@ export function cleanArticleBlocks(value) {
  return {version:1,blocks:value.blocks.map(block=>{
   if(!block || typeof block!=='object' || !Object.prototype.hasOwnProperty.call(BLOCK_TYPES,block.type) || typeof block.id!=='string' || !/^[a-zA-Z0-9-]{1,80}$/.test(block.id) || ids.has(block.id)) throw new Error('Invalid article block.');
   ids.add(block.id);const result={id:block.id,type:block.type};
+  if(block.example!==undefined){if(!owns(REFERENCE_TYPES,block.type)||typeof block.example!=='boolean')throw new Error('Invalid example flag.');if(block.example)result.example=true;}
   for(const key of BLOCK_TYPES[block.type].fields) { const v=block[key]??'';if(typeof v!=='string'||v.length>(key==='text'?16000:2048)) throw new Error('Invalid article block field.');result[key]=v; }
   const card=block.card;
   if(card!==undefined){
@@ -548,3 +549,4 @@ export function mountArticleInteractions(root,{staticPreview=false}={}) {
   if(blocks.length){const observer=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;observer.unobserve(entry.target);if(!reduce()&&!entry.target.matches(':focus-within'))entry.target.animate?.([{opacity:.65,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.22,1,.36,1)'});}},{threshold:.08});blocks.forEach(block=>{block.dataset.ysAppearanceMounted='1';observer.observe(block);});}
  }
 }
+

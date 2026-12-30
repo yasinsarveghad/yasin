@@ -111,10 +111,20 @@ export function renderEditorialReference(block,{origin,previewMediaOrigin='',lan
    (content?'<div class="ys-ref-gallery-row">'+content+'</div>':'<p class="ys-ref-empty">'+e(locale.noImage)+'</p>')+'</section>';
  }
  if(block.type==='reference-annotation'){
-  const text=(block.segments||[]).map(segment=>{
-   const value=e(segment.text||'');if(segment.annotation!=='circle'||!value.trim())return value;
-   // Original hand-drawn line shape, sized to its text; no imported artwork.
-   return '<span class="ys-ref-annotation-mark">'+value+'<svg aria-hidden="true" focusable="false" viewBox="0 0 160 58" preserveAspectRatio="none"><path pathLength="1" d="M76 5 C35 1 5 10 4 28 C1 49 43 56 84 55 C125 54 158 44 157 28 C156 8 118 1 76 5 C60 6 50 8 43 10" /></svg></span>';
+  const segments=block.segments||[];
+  const text=segments.map((segment,index)=>{
+   const punct=/^[.,!?;:)\]،؛؟]+/u;
+   const previous=segments[index-1],next=segments[index+1];
+   const raw=String(segment.text||'');
+   // Punctuation following an enclosing mark belongs to the same inline unit
+   // rather than the next line. It remains outside the drawn stroke.
+   if(segment.annotation!=='circle'||!raw.trim()){
+    const joined=previous?.annotation==='circle'&&String(previous.text||'').trim()?raw.replace(punct,''):raw;
+    return e(joined);
+   }
+   const punctuation=next?.annotation!=='circle'?(String(next?.text||'').match(punct)?.[0]||''):'';
+   const mark='<span class="ys-ref-annotation-mark">'+e(raw)+'<svg aria-hidden="true" focusable="false" viewBox="0 0 160 58" preserveAspectRatio="none"><path pathLength="1" d="M76 5 C35 1 5 10 4 28 C1 49 43 56 84 55 C125 54 158 44 157 28 C156 8 118 1 76 5 C60 6 50 8 43 10" /></svg></span>';
+   return punctuation?'<span class="ys-ref-annotation-unit">'+mark+e(punctuation)+'</span>':mark;
   }).join('');
   return '<div class="ys-ref-editorial ys-ref-annotation" data-editorial-reference="annotation"><p>'+text+'</p></div>';
  }
@@ -124,8 +134,8 @@ export function renderEditorialReference(block,{origin,previewMediaOrigin='',lan
   const initial=s=>Array.from(label(s).trim())[0]?.toUpperCase()||'•';
   const avatar=s=>'<span class="ys-ref-source-avatar" aria-hidden="true">'+e(initial(s))+'</span>';
   const link=s=>{const href=xurl(s.url);const title=e(s.title||s.publisher||locale.source);return href?'<a href="'+e(href)+'" rel="noopener noreferrer">'+title+'</a>':'<span>'+title+'</span>';};
-  const sourceRow=s=>'<span class="ys-ref-source-record">'+
-   '<span class="ys-ref-source-publisher">'+avatar(s)+e(label(s))+'</span>'+
+  const sourceRow=(s,number)=>'<span class="ys-ref-source-record">'+
+   '<span class="ys-ref-source-publisher">'+avatar(s)+'<span>'+e(label(s))+'</span>'+(number?'<span class="ys-ref-source-index">'+number+'</span>':'')+'</span>'+
    '<span class="ys-ref-source-title">'+link(s)+'</span>'+
    (s.description?'<span class="ys-ref-source-desc">'+e(s.description)+'</span>':'')+'</span>';
   const claims=(block.claims||[]).map((claim,i)=>{
@@ -136,7 +146,7 @@ export function renderEditorialReference(block,{origin,previewMediaOrigin='',lan
    const chip=avatar(one)+'<span>'+e(label(one))+'</span>'+(cited.length>1?'<span class="ys-ref-cite-more" aria-hidden="true">+'+(cited.length-1)+'</span>':'');
    return '<span class="ys-ref-claim">'+value+' <span class="ys-ref-cite-wrap" data-cite-wrap>'+
     '<button type="button" class="ys-ref-cite-chip" data-cite-chip aria-expanded="false" aria-controls="'+popId+'" aria-label="'+e(cited.map(label).join(', '))+'">'+chip+'</button>'+
-    '<span class="ys-ref-cite-pop" data-cite-pop role="group" id="'+popId+'" aria-label="'+e(locale.source)+'" hidden>'+cited.map(sourceRow).join('')+'</span></span></span>';
+    '<span class="ys-ref-cite-pop" data-cite-pop role="group" id="'+popId+'" aria-label="'+e(locale.source)+'" hidden>'+cited.map(s=>sourceRow(s,sources.indexOf(s)+1)).join('')+'</span></span></span>';
   }).join(' ');
   const disclosures=sources.length?'<details class="ys-ref-cite-sources"><summary><span class="ys-ref-source-stack" aria-hidden="true">'+sources.slice(0,4).map(avatar).join('')+'</span><span>'+sources.length+' '+e(locale.sources)+'</span><svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-linecap="round"/></svg></summary><ul>'+sources.map(s=>'<li>'+sourceRow(s)+'</li>').join('')+'</ul></details>':'';
   return '<section class="ys-ref-editorial ys-ref-citations" data-editorial-reference="citations"><p class="ys-ref-citation-body">'+claims+'</p>'+disclosures+'</section>';
@@ -165,6 +175,7 @@ export function mountEditorialReference(root,{staticPreview=false}={}){
  for(const block of blocks){
   if(block.dataset.editorialMounted==='true')continue;
   block.dataset.editorialMounted='true';
+  if(staticPreview)block.dataset.editorialStatic='true';
   if(block.dataset.editorialReference==='gallery'){
    if(staticPreview)continue;
    const items=[...block.querySelectorAll('[data-gallery-item]')];
@@ -176,10 +187,36 @@ export function mountEditorialReference(root,{staticPreview=false}={}){
    continue;
   }
   if(block.dataset.editorialReference==='annotation'){
-   // CSS renders the completed mark without JS; reveal only when it enters view.
-   if(reduce())continue;
+   // Measure the authored phrase after font/layout changes. The enclosing
+   // loop follows the observed reference proportions (1.2em glyph height,
+   // outward 0.4em/0.3em radii and a little overlapping hand-drawn stroke).
    const marks=[...block.querySelectorAll('.ys-ref-annotation-mark')];
-   if(!win.IntersectionObserver)continue;
+   const drawGeometry=mark=>{
+    const svg=mark.querySelector('svg'),path=svg?.querySelector('path');
+    const box=mark.getBoundingClientRect(),em=parseFloat(win.getComputedStyle(mark).fontSize);
+    if(!path||!box.width||!em)return;
+    const h=em*1.2,w=box.width,rx=w/2+h*.4,ry=h/2+h*.3,coords=[];
+    const tilt=.012+((mark.textContent||'').length%7)*.004;
+    for(let i=0;i<=48;i++){
+     const progress=i/48,a=-Math.PI*.62+progress*Math.PI*2.08;
+     const drift=.96+progress*.12+Math.sin(a*3)*.015;
+     const dx=Math.cos(a)*rx*drift,dy=Math.sin(a)*ry*drift;
+     coords.push((w/2+dx).toFixed(2)+' '+(h/2+dy+dx*tilt).toFixed(2));
+    }
+    svg.setAttribute('viewBox','0 0 '+w+' '+h);
+    path.setAttribute('d','M'+coords.join(' L'));
+    mark.style.setProperty('--ys-ref-pen-height',h+'px');
+    mark.style.setProperty('--ys-ref-pen-top',((box.height-h)/2)+'px');
+    mark.style.setProperty('--ys-ref-pen-width',Math.max(1.5,h*.075)+'px');
+    mark.dataset.ysRefPenMeasured='true';
+   };
+   for(const mark of marks)drawGeometry(mark);
+   if(win.ResizeObserver){
+    const resizer=new win.ResizeObserver(entries=>{for(const entry of entries){if(!entry.target.isConnected){resizer.unobserve(entry.target);continue;}drawGeometry(entry.target);}});
+    for(const mark of marks)resizer.observe(mark);
+   }
+   // CSS renders completed marks without JS/reduced motion; reveal on entry.
+   if(reduce()||!win.IntersectionObserver)continue;
    for(const mark of marks)mark.classList.add('ys-ref-draw-pending');
    const observer=new win.IntersectionObserver(entries=>{
     for(const entry of entries)if(entry.isIntersecting){
@@ -193,34 +230,69 @@ export function mountEditorialReference(root,{staticPreview=false}={}){
   }
   if(block.dataset.editorialReference==='citations'){
    if(staticPreview)continue;
-   const wraps=[...block.querySelectorAll('[data-cite-wrap]')];let open=null,pinned=false,suppressFocus=false;
-   function close(restore=false){
-    if(!open)return;
-    const btn=open.querySelector('[data-cite-chip]'),pop=open.querySelector('[data-cite-pop]');
-    btn.setAttribute('aria-expanded','false');pop.hidden=true;
-    open.closest('.ys-ref-claim')?.classList.remove('is-cited');
-    open=null;pinned=false;if(restore){suppressFocus=true;btn.focus({preventScroll:true});suppressFocus=false;}
+   const wraps=[...block.querySelectorAll('[data-cite-wrap]')];let open=null,pinned=false,suppressFocus=false,openTimer,closeTimer,lastClosed=0; 
+   const clear=()=>{win.clearTimeout(openTimer);win.clearTimeout(closeTimer);};
+   const ease='cubic-bezier(.23,1,.32,1)';
+   function close(restore=false,immediate=false){
+    clear();if(!open)return;
+    const wrap=open,btn=wrap.querySelector('[data-cite-chip]'),pop=wrap.querySelector('[data-cite-pop]');
+    btn.setAttribute('aria-expanded','false');wrap.closest('.ys-ref-claim')?.classList.remove('is-cited');
+    open=null;pinned=false;lastClosed=Date.now();
+    const hide=()=>{if(open!==wrap)pop.hidden=true;};
+    if(immediate||reduce()||!pop.animate)hide();
+    else pop.animate([{opacity:1,scale:1},{opacity:0,scale:.97}],{duration:100,easing:ease,fill:'forwards'}).finished.then(hide).catch(hide);
+    if(restore){suppressFocus=true;btn.focus({preventScroll:true});suppressFocus=false;}
    }
    function show(wrap,pin=false){
-    if(open!==wrap)close();
+    clear();if(!wrap.isConnected)return;
+    if(open===wrap){pinned=pinned||pin;return;}
+    const previous=open&&open!==wrap?open.querySelector('[data-cite-pop]').getBoundingClientRect():null;
+    if(open!==wrap)close(false,true);
     open=wrap;pinned=pin||pinned;
     const btn=wrap.querySelector('[data-cite-chip]'),pop=wrap.querySelector('[data-cite-pop]');
+    pop.getAnimations?.().forEach(a=>a.cancel());
     btn.setAttribute('aria-expanded','true');pop.hidden=false;wrap.closest('.ys-ref-claim')?.classList.add('is-cited');
     pop.style.setProperty('--ys-cite-shift','0px');pop.classList.remove('is-below');
     const bounds=pop.getBoundingClientRect(),viewport=doc.documentElement.clientWidth;
     const shift=bounds.left<12?12-bounds.left:bounds.right>viewport-12?viewport-12-bounds.right:0;
     pop.style.setProperty('--ys-cite-shift',shift+'px');
     if(bounds.top<12)pop.classList.add('is-below');
+    if(!reduce()&&pop.animate){
+     const next=pop.getBoundingClientRect();
+     if(previous?.width)pop.animate([{translate:(previous.left-next.left)+'px '+(previous.top-next.top)+'px'},{translate:'0 0'}],{duration:220,easing:ease});
+     else pop.animate([{opacity:0,scale:.97},{opacity:1,scale:1}],{duration:140,easing:ease});
+     pop.querySelectorAll('.ys-ref-source-record').forEach(r=>r.animate?.([{opacity:0,filter:'blur(2px)'},{opacity:1,filter:'blur(0px)'}],{duration:160,easing:ease}));
+    }
+   }
+   function schedule(wrap){
+    clear();
+    if(open===wrap)return;
+    if(open||Date.now()-lastClosed<400||reduce())show(wrap);
+    else openTimer=win.setTimeout(()=>show(wrap),120);
+   }
+   function scheduleClose(wrap){
+    clear();
+    if(open!==wrap||pinned)return;
+    closeTimer=win.setTimeout(()=>{if(open===wrap&&!wrap.contains(doc.activeElement))close();},reduce()?0:90);
    }
    for(const wrap of wraps){
     const btn=wrap.querySelector('[data-cite-chip]');
-    wrap.addEventListener('pointerenter',event=>{if(event.pointerType!=='touch'&&!pinned)show(wrap);});
-    wrap.addEventListener('pointerleave',()=>{if(open===wrap&&!pinned&&!wrap.contains(doc.activeElement))close();});
+    wrap.addEventListener('pointerenter',event=>{if(event.pointerType!=='touch'&&!pinned)schedule(wrap);});
+    wrap.addEventListener('pointerleave',()=>{if(open===wrap&&!pinned&&!wrap.contains(doc.activeElement))scheduleClose(wrap);else if(open!==wrap)clear();});
     wrap.addEventListener('focusin',()=>{if(!suppressFocus)show(wrap);});
     wrap.addEventListener('focusout',event=>{if(open===wrap&&!wrap.contains(event.relatedTarget))close();});
     btn.addEventListener('click',()=>{if(open===wrap&&pinned){close();return;}show(wrap,true);});
     wrap.addEventListener('keydown',event=>{if(event.key==='Escape'&&open===wrap){event.preventDefault();close(true);}});
    }
+   const detail=block.querySelector('.ys-ref-cite-sources'),summary=detail?.querySelector('summary'),list=detail?.querySelector('ul');let disclosureMotion;
+   if(summary&&list&&list.animate)summary.addEventListener('click',event=>{
+    if(reduce())return;
+    event.preventDefault();disclosureMotion?.cancel();const isOpen=detail.open;
+    if(!isOpen)detail.open=true;
+    const height=list.scrollHeight+'px';list.style.overflow='hidden';
+    disclosureMotion=list.animate(isOpen?[{height,opacity:1},{height:'0px',opacity:0}]:[{height:'0px',opacity:0},{height,opacity:1}],{duration:220,easing:ease});
+    disclosureMotion.finished.then(()=>{if(isOpen)detail.open=false;list.style.removeProperty('overflow');}).catch(()=>list.style.removeProperty('overflow'));
+   });
    block.addEventListener('pointerdown',event=>{if(open&&!event.target.closest('[data-cite-wrap]'))close();});
    continue;
   }

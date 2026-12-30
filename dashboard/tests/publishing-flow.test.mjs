@@ -55,6 +55,20 @@ test('authenticated admin drafts and publications reach public GET with privacy 
  for(const b of original.item.draft.localizations.fa.structuredBody.blocks)for(const img of referenceBlockImages(b))if(img.url)assert.equal(img.url,'/media/'+id);
 
 
+
+ // Explicit example insertion is saved as draft but cannot silently publish.
+ const {referenceExample}=await import('../ui/article-reference-examples.js');
+ const exampleRoute='/api/content/articles/demo-example-fixture';
+ const example=referenceExample('refChecklist','demo-checklist',true);
+ const demoData={title:'Synthetic example test',localizations:{fa:{title:'نمونه آزمایشی',structuredBody:{version:1,blocks:[example]}}}};
+ const saveDemo=await call(exampleRoute,{method:'PUT',cookie,body:{revision:0,data:demoData}});assert.equal(saveDemo.status,200,await saveDemo.clone().text());
+ const demoReload=(await (await call(exampleRoute,{cookie})).json()).item.draft;assert.equal(demoReload.localizations.fa.structuredBody.blocks[0].example,true);
+ const blockDemo=await call(exampleRoute+'/publish',{method:'POST',cookie,body:{revision:1}});assert.equal(blockDemo.status,409);assert.match(await blockDemo.text(),/example data/i);
+ assert.ok(!(await (await publicGet()).json()).items.some(x=>x.slug==='demo-example-fixture'));
+ demoData.localizations.fa.structuredBody.blocks[0].example=false;demoData.localizations.fa.structuredBody.blocks[0].title='Verified synthetic test';
+ assert.equal((await call(exampleRoute,{method:'PUT',cookie,body:{revision:1,data:demoData}})).status,200);
+ assert.equal((await call(exampleRoute+'/publish',{method:'POST',cookie,body:{revision:2}})).status,200);
+ assert.equal((await call(exampleRoute+'/unpublish',{method:'POST',cookie,body:{revision:3}})).status,200);
  const locales={en:'en-US',fa:'fa-IR',es:'es-ES',de:'de-DE',ar:'ar-AE','zh-cn':'zh-CN','zh-tw':'zh-TW'};
  const translations={en:'Reader',fa:'خواننده',es:'Lector',de:'Leser',ar:'القارئ','zh-cn':'读者','zh-tw':'讀者'};
  const fixture=lang=>({title:translations[lang],summary:'Summary '+lang,byline:'Author '+lang,body:'Body '+lang,seoTitle:'SEO '+lang,seoDescription:'Description '+lang,cover:'/media/'+id,coverAlt:'Cover '+lang,structuredBody:{version:1,blocks:[{id:'copy-'+lang,type:'text',text:'Content '+lang}]}});
@@ -86,3 +100,4 @@ test('authenticated admin drafts and publications reach public GET with privacy 
   assert.equal(json.inLanguage,tag);assert.equal(json.url,href);
  }
 });
+

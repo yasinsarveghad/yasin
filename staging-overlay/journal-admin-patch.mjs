@@ -1,6 +1,6 @@
 const adminOrigin = 'https://admin.helloyasin.com';
 const siteOrigin = 'https://helloyasin.com';
-const allowedEditorFiles = new Set(['admin.js', 'admin.css', 'articles.js', 'article-blocks.js', 'article-reference-data.js', 'article-reference-editorial.js', 'article-reference-process.js', 'article-reference-editor.js', 'article-reference-data.css', 'article-reference-editorial.css', 'article-reference-process.css']);
+const allowedEditorFiles = new Set(['admin.js', 'admin.css', 'articles.js', 'article-blocks.js', 'article-reference-data.js', 'article-reference-editorial.js', 'article-reference-process.js', 'article-reference-editor.js', 'article-reference-examples.js', 'article-reference-data.css', 'article-reference-editorial.css', 'article-reference-process.css']);
 
 // Article writes use the same admin entry point and session validation as before.
 // The existing Worker still serves the editor shell and every unrelated route.

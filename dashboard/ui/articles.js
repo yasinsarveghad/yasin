@@ -1,5 +1,6 @@
-import {CARD_PRESETS,CARD_TINTS,chartPoints,renderArticleBlocks,cleanArticleBlocks,mountArticleInteractions,mountReferenceInteractions,REFERENCE_TYPES} from './article-blocks.js?v=reference-1';
-import {referenceInspector} from './article-reference-editor.js?v=reference-1';
+import {CARD_PRESETS,CARD_TINTS,chartPoints,renderArticleBlocks,cleanArticleBlocks,mountArticleInteractions,mountReferenceInteractions,REFERENCE_TYPES} from './article-blocks.js?v=reference-2';
+import {referenceInspector} from './article-reference-editor.js?v=reference-2';
+import {referenceExample,referenceExampleWidth} from './article-reference-examples.js?v=reference-2';
 const fence = String.fromCharCode(96).repeat(3);
 const securityCharacters = /[\s<>"'\\\u0000-\u001f]/u;
 const uploadPath = /^\/(?:media|cms\/media)\/[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\.(?:webp|png|jpg|gif|avif)$/i;
@@ -373,7 +374,39 @@ export function articleBlockEditor(doc,registry,initial,onChange,lang='en',optio
  const addPreset=element(doc,'button',tr('Add card','افزودن کارت'),'button button--quiet');addPreset.type='button';
  const picker=doc.createElement('select');picker.setAttribute('aria-label',tr('Block type','نوع بلوک'));
  for(const [type,def] of Object.entries(registry)){const option=element(doc,'option',def.label);option.value=type;picker.append(option)}
- const add=element(doc,'button',tr('Add block','افزودن بلوک'),'button button--quiet');add.type='button';controls.append(presets,addPreset,picker,add);
+ const add=element(doc,'button',tr('Add blank block','افزودن بلوک خالی'),'button button--quiet');add.type='button';controls.append(presets,addPreset,picker,add);
+ const samplePanel=element(doc,'section','','studio-reference-example');samplePanel.hidden=true;
+ const sampleHeading=element(doc,'strong',tr('Editable example · demo data','نمونهٔ قابل ویرایش · دادهٔ آزمایشی'));
+ const samplePreview=element(doc,'div','','studio-reference-thumbnail');samplePreview.setAttribute('aria-hidden','true');samplePreview.setAttribute('inert','');
+ const sampleStage=element(doc,'div','','studio-reference-thumbnail-stage');samplePreview.append(sampleStage);
+ const previewExample=button(tr('Preview example','پیش‌نمایش نمونه'),()=>openExample());
+ const insertExample=button(tr('Insert editable example','افزودن نمونهٔ قابل ویرایش'),()=>{
+   const sample=referenceExample(picker.value,crypto.randomUUID(),true);if(sample&&data.blocks.length<100)addBlocks([sample]);
+ });
+ samplePanel.append(sampleHeading,samplePreview,previewExample,insertExample);controls.append(samplePanel);
+ const exampleDialog=doc.createElement('dialog');exampleDialog.className='studio-reference-dialog';exampleDialog.setAttribute('aria-label',tr('Interactive example preview','پیش‌نمایش تعاملی نمونه'));
+ const exampleDialogHead=element(doc,'header','','studio-reference-dialog-head');
+ const exampleTitle=element(doc,'strong','');const closeExample=button(tr('Close preview','بستن پیش‌نمایش'),()=>{if(typeof exampleDialog.close==='function')exampleDialog.close();else exampleDialog.removeAttribute('open')});
+ exampleDialogHead.append(exampleTitle,closeExample);
+ const exampleBody=element(doc,'div','','studio-reference-dialog-body preview-article-body');exampleBody.addEventListener('click',e=>{if(e.target.closest?.('a'))e.preventDefault()});
+ const exampleHint=element(doc,'p',tr('Demo content. Insert it to edit every field; publishing requires explicit confirmation.','محتوای نمونه؛ برای ویرایش همه فیلدها آن را اضافه کنید. انتشار نیاز به تأیید دارد.'),'studio-reference-example-hint');
+ const insertFromDialog=button(tr('Insert editable example','افزودن نمونهٔ قابل ویرایش'),()=>{closeExample.click();insertExample.click()});
+ exampleDialog.append(exampleDialogHead,exampleHint,exampleBody,insertFromDialog);
+ function openExample(){const sample=referenceExample(picker.value,'reference-dialog',false);if(!sample)return;
+  exampleTitle.textContent=registry[picker.value]?.label||'';exampleDialog.style.setProperty('--example-dialog-width',Math.max(480,Math.min(1280,referenceExampleWidth(picker.value)+48))+'px');exampleBody.innerHTML=renderArticleBlocks({version:1,blocks:[sample]},{...options,lang});
+  if(typeof exampleDialog.showModal==='function')exampleDialog.showModal();else exampleDialog.setAttribute('open','');
+  mountReferenceInteractions(exampleBody);
+ }
+ function updateExamplePreview(){const type=picker.value,sample=referenceExample(type,'reference-thumbnail',false);
+  samplePanel.hidden=!sample;add.textContent=sample?tr('Add blank block','افزودن بلوک خالی'):tr('Add block','افزودن بلوک');
+  if(!sample){sampleStage.replaceChildren();return;}
+  const w=referenceExampleWidth(type),space=samplePreview.clientWidth||210,ratio=Math.min(.65,space/w);
+  sampleStage.style.setProperty('--example-width',w+'px');sampleStage.style.setProperty('--example-scale',String(ratio));
+  sampleStage.innerHTML=renderArticleBlocks({version:1,blocks:[sample]},{...options,lang});
+  mountReferenceInteractions(sampleStage,{staticPreview:true});sampleStage.querySelectorAll('a,button,input,select,textarea,[tabindex]').forEach(el=>el.tabIndex=-1);
+  samplePreview.style.setProperty('--example-height',Math.min(170,Math.max(82,sampleStage.scrollHeight*ratio))+'px');
+ }
+
  const list=element(doc,'ol','','article-card-outline');const rail=element(doc,'aside','','studio-rail'),canvas=element(doc,'div','','studio-canvas');
  const inspector=element(doc,'aside','','studio-inspector'),header=element(doc,'div','','studio-meta');
  const outline=element(doc,'div','','studio-index'),library=element(doc,'details','','studio-library');
@@ -395,12 +428,12 @@ export function articleBlockEditor(doc,registry,initial,onChange,lang='en',optio
    if(group.children.length)picker.append(group);
   }
   if([...picker.querySelectorAll('option')].some(o=>o.value===previous))picker.value=previous;
-  add.disabled=!picker.children.length;
+  add.disabled=!picker.children.length;updateExamplePreview();
  }
- search.addEventListener('input',filter);search.value='';filter();picker.before(search);
+ search.addEventListener('input',filter);picker.addEventListener('change',updateExamplePreview);search.value='';filter();picker.before(search);
  library.append(element(doc,'summary',tr('＋ Add section','＋ افزودن بخش')),controls);
  rail.append(element(doc,'h3',tr('Sections','بخش‌ها')),outline,library,undo,redo);
- inspector.append(header,list);wrapper.append(rail,canvas,inspector);
+ inspector.append(header,list);wrapper.append(rail,canvas,inspector,exampleDialog);
  let selected=-1,drag=null,insertAt=null;
  const hero=element(doc,'div','','studio-hero');
  wrapper.attachFields=fields=>{header.append(element(doc,'h3',tr('Article header','مشخصات مقاله')),...fields);select(Math.min(options.selection??-1,groups().length-1),false)};
@@ -423,9 +456,10 @@ export function articleBlockEditor(doc,registry,initial,onChange,lang='en',optio
    // Namespace canvas IDs before mounting: the full reading preview may coexist.
    const canvasIds=new Map();
    body.querySelectorAll('[id]').forEach(el=>{const before=el.id;const next='canvas-'+before;canvasIds.set(before,next);el.id=next});
-   body.querySelectorAll('[aria-controls],[aria-labelledby],[aria-describedby],[marker-end]').forEach(el=>{
+   body.querySelectorAll('[aria-controls],[aria-labelledby],[aria-describedby],[marker-end],[marker-start],[marker-mid],[fill],[stroke],[clip-path],[mask],[filter],[href]').forEach(el=>{
     for(const attr of ['aria-controls','aria-labelledby','aria-describedby'])if(el.hasAttribute(attr))el.setAttribute(attr,el.getAttribute(attr).split(' ').map(id=>canvasIds.get(id)||id).join(' '));
-    if(el.hasAttribute('marker-end'))el.setAttribute('marker-end',el.getAttribute('marker-end').replace(/url\(#([^)]*)\)/g,(_,id)=>'url(#'+(canvasIds.get(id)||id)+')'));
+    for(const attr of ['marker-end','marker-start','marker-mid','fill','stroke','clip-path','mask','filter'])if(el.hasAttribute(attr))el.setAttribute(attr,el.getAttribute(attr).replace(/url\(#([^)]*)\)/g,(_,id)=>'url(#'+(canvasIds.get(id)||id)+')'));
+    const href=el.getAttribute('href');if(href?.startsWith('#')&&canvasIds.has(href.slice(1)))el.setAttribute('href','#'+canvasIds.get(href.slice(1)));
    });
    // Use the reader component initialization, without canvas scroll observers.
    if(typeof window!=='undefined'&&blocks.some(block=>['calculator','annotation','gallery','tabs','architecture'].includes(block.type)))mountArticleInteractions(body,{staticPreview:true});
@@ -450,10 +484,10 @@ export function articleBlockEditor(doc,registry,initial,onChange,lang='en',optio
     for(const point of points){const bar=element(doc,'i');bar.style.height=Math.max(4,point.value*100/max)+'%';thumb.append(bar)}
    }else if(body.querySelector('img'))thumb.append(body.querySelector('img').cloneNode());
    else if(body.querySelector('.ys-flow-diagram'))thumb.append(body.querySelector('.ys-flow-diagram').cloneNode(true));
-   else thumb.textContent=body.textContent.trim().slice(0,110);
+   else thumb.textContent=(Object.prototype.hasOwnProperty.call(REFERENCE_TYPES,first.type)?(body.innerText||body.textContent).replace(/\s+/g,' '):body.textContent).trim().slice(0,110);
   });
  }
- library.addEventListener('toggle',()=>{if(!library.open)insertAt=null});
+ library.addEventListener('toggle',()=>{if(!library.open)insertAt=null;else updateExamplePreview()});
  function addBlocks(blocks){
   const pos=insertAt??data.blocks.length;
   selected=groups().filter(c=>c.start<pos).length;
@@ -664,3 +698,4 @@ export function articleBlockEditor(doc,registry,initial,onChange,lang='en',optio
  add.addEventListener('click',()=>{if(data.blocks.length>=100)return;addBlocks([{id:crypto.randomUUID(),type:picker.value}])});
  render();return wrapper;
 }
+

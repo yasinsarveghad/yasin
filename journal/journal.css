@@ -1,6 +1,6 @@
-@import url('./article-reference-data.css?v=reference-1');
-@import url('./article-reference-editorial.css?v=reference-1');
-@import url('./article-reference-process.css?v=reference-1');
+@import url('./article-reference-data.css?v=reference-2');
+@import url('./article-reference-editorial.css?v=reference-2');
+@import url('./article-reference-process.css?v=reference-2');
 @import url("/concept-02/section-tags.css?v=1");
 
 @font-face {
@@ -622,3 +622,21 @@ html[data-theme="dark"] .ys-topic-cards .ys-topic {box-shadow:0 7px 22px #0004,0
 }
 
 @media (min-width:1200px){.journal-post .journal-prose.has-ys-sticky-outline .ys-index{display:none}}
+
+/* YS reference width parity: preserve approved card widths when the reading lane
+   is wide enough. The prose column and desktop sticky outline stay unchanged. */
+.journal-post .cms-editorial-copy>.ys-block-refTimeline{--ys-reference-width:896px}
+.journal-post .cms-editorial-copy>.ys-block-refCollaborationHub{--ys-reference-width:820px}
+.journal-post .cms-editorial-copy>.ys-block-refAnnualBars{--ys-reference-width:907px}
+.journal-post .cms-editorial-copy>.ys-block-refHeatmap{--ys-reference-width:791px}
+.journal-post .cms-editorial-copy>:is(.ys-block-refSessionWaves,.ys-block-refTreemap){--ys-reference-width:716px}
+.journal-post .cms-editorial-copy>.ys-block-refCompare{--ys-reference-width:1192px}
+.journal-post .cms-editorial-copy>.ys-block-refReveal{--ys-reference-width:1104px}
+.journal-post .cms-editorial-copy>.ys-block-reference-gallery{--ys-reference-width:1024px}
+@media(min-width:900px) and (max-width:1199px){
+ .journal-post .cms-editorial-copy>:is(.ys-block-refTimeline,.ys-block-refCollaborationHub,.ys-block-refAnnualBars,.ys-block-refHeatmap,.ys-block-refSessionWaves,.ys-block-refTreemap,.ys-block-refCompare,.ys-block-refReveal,.ys-block-reference-gallery){width:min(var(--ys-reference-width),calc(100vw - 48px));max-width:none!important;max-inline-size:none!important;margin-inline-start:calc((100% - min(var(--ys-reference-width),calc(100vw - 48px)))/2)}
+}
+@media(min-width:1200px){
+ .journal-post .cms-editorial-copy>:is(.ys-block-refTimeline,.ys-block-refCollaborationHub,.ys-block-refAnnualBars,.ys-block-refHeatmap,.ys-block-refSessionWaves,.ys-block-refTreemap,.ys-block-refCompare,.ys-block-refReveal,.ys-block-reference-gallery){width:min(var(--ys-reference-width),calc(50vw + 280px));max-width:none!important;max-inline-size:none!important;margin-inline-start:0}
+}
+

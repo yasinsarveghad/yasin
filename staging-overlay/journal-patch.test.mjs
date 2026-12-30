@@ -27,7 +27,7 @@ test('Journal gallery keeps a readable no-script fallback and loads the reader w
  const html=await response.text();
  assert.match(html,/cms-editorial-gallery/);
  assert.match(html,/alt="A &lt; B"/);
- assert.match(html,/article-interactions\.js\?v=4/);
+ assert.match(html,/article-interactions\.js\?v=7/);
  assert.match(html,/object-fit:contain/);
 });
 
@@ -37,7 +37,8 @@ test('reader only sends consented fixed events and never repeats a depth milesto
  const listeners={},hits=[];let consent=false;
  const body={textContent:'sample',querySelectorAll:()=>[],addEventListener:(k,f)=>listeners[k]=f,getBoundingClientRect:()=>({height:1000,top:0})};
  const article={querySelector:()=>body,dispatchEvent(){}};
- const scope={document:{querySelector:()=>article,querySelectorAll:()=>[],createElement:()=>({setAttribute(){}})},CustomEvent:class{},navigator:{},location:new URL('https://helloyasin.com/journal/example/'),innerHeight:300,performance:{now:()=>1},setInterval:()=>1,requestAnimationFrame:f=>f(),addEventListener:(k,f)=>listeners[k]=f,zaraz:{consent:{getAll:()=>({tEtQ:consent})},track:(k,v)=>hits.push([k,{...v}])}};
+ const scope={document:{querySelector:()=>article,querySelectorAll:()=>[],createElement:()=>({setAttribute(){}})},CustomEvent:class{},navigator:{},matchMedia:()=>({matches:true}),location:new URL('https://helloyasin.com/journal/example/'),innerHeight:300,performance:{now:()=>1},setInterval:()=>1,requestAnimationFrame:f=>f(),addEventListener:(k,f)=>listeners[k]=f,zaraz:{consent:{getAll:()=>({tEtQ:consent})},track:(k,v)=>hits.push([k,{...v}])}};
+ scope.window=scope;scope.document.defaultView=scope;
  runInNewContext(source,scope);
  const edit=()=>listeners.change({target:{closest:()=>true,value:'PRIVATE'}});
  edit();assert.equal(hits.length,0);consent=true;

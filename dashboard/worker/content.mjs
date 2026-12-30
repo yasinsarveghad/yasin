@@ -331,6 +331,7 @@ export async function contentRoute(request, env, url, {baseContent, publish}) {
   if (!env.CMS_PUBLISH_KEY) throw new ContentError('Publishing is not connected yet. Your draft is still saved.', 503);
   const data = action === 'publish' && row?.draft ? JSON.parse(row.draft) : null;
   if (!row || (action === 'publish' ? !data : !row.published)) throw new ContentError(action === 'publish' ? 'Save a draft before publishing.' : 'This item has no published changes.', 409);
+  if (data && kind === 'articles' && [data,...Object.values(data.localizations ?? {})].some(copy => copy?.structuredBody?.blocks?.some(block=>block.example===true))) throw new ContentError('Review demo example data and confirm it as article content before publishing. Your draft is still saved.',409);
   if (data && kind === 'articles' && !structuredReleaseEnabled(env) && [data,...Object.values(data.localizations ?? {})].some(copy => copy?.structuredBody?.blocks?.length)) throw new ContentError('Structured articles are draft-only until the public renderer is ready.', 409);
   if (data) {
     const inline = kind === 'articles' ? articleUploads(data) : [];
@@ -352,3 +353,4 @@ export async function contentRoute(request, env, url, {baseContent, publish}) {
   }
   return adminJson({item: await item()});
 }
+

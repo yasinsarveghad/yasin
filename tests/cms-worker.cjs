@@ -286,3 +286,12 @@ test('standalone article reader endpoint is valid JavaScript, supports GET/HEAD 
  const head=await worker.fetch(new Request(url,{method:'HEAD'}),env);assert.equal(head.status,200);assert.equal(await head.text(),'');
  const post=await worker.fetch(new Request(url,{method:'POST'}),env);assert.equal(post.status,405);assert.equal(post.headers.get('allow'),'GET, HEAD');
 });
+
+test('public publication validator refuses unconfirmed demo example even with publication key',async()=>{
+ const {request,sqlite}=await setup();
+ const record={kind:'articles',slug:'unconfirmed-example',revision:1,operation:'publish',data:{title:'Example fixture',structuredBody:{version:1,blocks:[{id:'sample',type:'refChecklist',title:'Demo',example:true,tasks:[{label:'Example',priority:'low',checked:'open'}]}]}}};
+ const response=await request('/cms/content',put(JSON.stringify(record)));assert.equal(response.status,400);assert.match(await response.text(),/example data/i);
+ assert.equal(sqlite.prepare("SELECT count(*) AS n FROM cms_editorial_published WHERE slug=?").get(record.slug).n,0);
+ sqlite.close();
+});
+

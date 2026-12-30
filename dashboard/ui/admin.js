@@ -1,8 +1,8 @@
 import priceSeed from './service-price-seed.mjs';
 import {servicePriceEditor} from './service-price-editor.mjs';
 import {mountSiteSettings} from './site-settings.js?v=1';
-import {articleComposer, articleImageMarkdown, renderArticleMarkdown, articleBlockEditor} from './articles.js?v=reference-1';
-import {BLOCK_TYPES, renderArticleBlocks, mountArticleCharts,journalGallery,mountArticleInteractions,mountReferenceInteractions,referenceHasContent} from './article-blocks.js?v=reference-1';
+import {articleComposer, articleImageMarkdown, renderArticleMarkdown, articleBlockEditor} from './articles.js?v=reference-2';
+import {BLOCK_TYPES, renderArticleBlocks, mountArticleCharts,journalGallery,mountArticleInteractions,mountReferenceInteractions,referenceHasContent} from './article-blocks.js?v=reference-2';
 
 const $ = id => document.getElementById(id);
 const hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object, key);

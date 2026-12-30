@@ -576,9 +576,10 @@ function rewriteExisting(asset, data, page, head) {
     }});
   }
   if (journal) rewriter.on('link[rel=stylesheet]', {element(el) {
-    if (el.getAttribute('href')?.startsWith('/journal/journal.css')) el.setAttribute('href','/journal/journal.css?v=journal-reference-1');
+    if (el.getAttribute('href')?.startsWith('/journal/journal.css')) el.setAttribute('href','/journal/journal.css?v=journal-reference-2');
   }});
-  if (journal && (copy.gallery.length || copy.structuredBody?.blocks?.length || copy.body?.length>4000)) rewriter.on('head',{element(element){element.append('<script defer src="/cms/article-interactions.js?v=6"></script>',publicHead);}});
+  if(journal)rewriter.on('script[src]',{element(el){if(el.getAttribute('src')?.startsWith('/journal/journal.mjs'))el.setAttribute('src','/journal/journal.mjs?v=journal-reference-2');}});
+  if (journal && (copy.gallery.length || copy.structuredBody?.blocks?.length || copy.body?.length>4000)) rewriter.on('head',{element(element){element.append('<script defer src="/cms/article-interactions.js?v=7"></script>',publicHead);}});
   if (!guide && (nonempty(copy.body) || journal && copy.structuredBody?.blocks?.length)) {
     const body = editorialRichText(copy.body, page, work ? 'h3' : 'h2') + (journal ? renderArticleBlocks(copy.structuredBody,{origin:page.origin,lang:page.lang}) : '');
     rewriter.on(journal ? '.journal-prose' : '.wk-chapters', {
@@ -673,8 +674,8 @@ function newDocument(data, page, disabled = false) {
     '<link rel="icon" type="image/svg+xml" href="/concept-02/favicon/favicon.svg?v=yasin-4">' +
     '<link rel="apple-touch-icon" href="/concept-02/favicon/favicon-light-180.png?v=yasin-4">' +
     '<link rel="stylesheet" href="/locales/regional.css"><link rel="stylesheet" href="/concept-02/entry-navigation.css?v=' + (journal ? '21' : '16') + '">' +
-    (journal ? '<link rel="stylesheet" href="/journal/journal.css?v=journal-reference-1"><script type="module" src="/journal/journal.mjs?v=journal-reference-1"></script>' : '') +
-    '<style>' + extraStyles + fullStyles + (journal ? articleStyles : '') + '</style>' + (journal && (copies.gallery.length || copies.structuredBody?.blocks?.length || copies.body?.length>4000) ? '<script defer src="/cms/article-interactions.js?v=6"></script>' : '') + '<script defer src="/kaviyan-concept/appearance.js?v=mobile-ready-222"></script>' +
+    (journal ? '<link rel="stylesheet" href="/journal/journal.css?v=journal-reference-2"><script type="module" src="/journal/journal.mjs?v=journal-reference-2"></script>' : '') +
+    '<style>' + extraStyles + fullStyles + (journal ? articleStyles : '') + '</style>' + (journal && (copies.gallery.length || copies.structuredBody?.blocks?.length || copies.body?.length>4000) ? '<script defer src="/cms/article-interactions.js?v=7"></script>' : '') + '<script defer src="/kaviyan-concept/appearance.js?v=mobile-ready-222"></script>' +
     '</head><body class="cms-editorial-page"><a class="cms-editorial-skip" href="#cms-editorial-main">' + escape(ui[6]) + '</a>' +
     '<header class="cms-editorial-bar"><a class="cms-editorial-brand" href="' + escape(sectionPath(page, '')) + '">' +
     '<img src="/concept-02/favicon/favicon.svg?v=yasin-4" alt="" width="30" height="30">' + escape(ui[10]) +

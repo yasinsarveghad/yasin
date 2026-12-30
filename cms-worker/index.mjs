@@ -136,6 +136,7 @@ function cleanImage(value) {
 
 function normalizeStructuredPublicImages(body) {
   for (const block of body.blocks) {
+    if(block.example===true)throw new RequestError('Unconfirmed example data cannot be published.');
     if (block.type === 'image' || block.type === 'annotation') block.url = cleanImage(block.url);
     if (block.type === 'gallery') for (const image of block.images ?? []) image.url = cleanImage(image.url);
     for (const image of referenceBlockImages(block)) image.url = cleanImage(image.url);
@@ -424,3 +425,4 @@ export default {
     }
   },
 };
+

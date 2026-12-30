@@ -1,5 +1,5 @@
 // Generic granular editor for safe descriptor-driven reference components.
-import {cleanArticleBlocks} from './article-blocks.js?v=reference-1';
+import {cleanArticleBlocks} from './article-blocks.js?v=reference-2';
 const clone=v=>JSON.parse(JSON.stringify(v));
 const has=(obj,key)=>Object.prototype.hasOwnProperty.call(obj??{},key);
 const asText=v=>Array.isArray(v)?v.join(', '):v??'';
@@ -15,6 +15,11 @@ export function referenceInspector(doc,block,definition,onChange,{mediaItems,ori
    for(const key of Object.keys(block))if(!has(next,key))delete block[key];
    Object.assign(block,next);status.textContent='';onChange();return true;
   }catch{return invalid();}
+ }
+ if(block.example===true){
+  const demo=make('div','','ys-reference-demo-notice');
+  demo.append(make('strong',tr('Example data — not ready to publish','دادهٔ نمونه؛ هنوز آماده انتشار نیست')),make('p',tr('Edit the sample text, values and media. Confirm only when the content is accurate.','متن، اعداد و تصاویر نمونه را تغییر دهید؛ فقط بعد از بررسی صحت، تأیید کنید.')));
+  demo.append(button(tr('Confirm as article content','تأیید به‌عنوان محتوای مقاله'),()=>{if(apply({example:false}))demo.remove()}));root.append(demo);
  }
  const displayName=key=>key.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^\w/,m=>m.toUpperCase());
  const textFields=new Map((definition.fields??[]).map(key=>[key,{key,label:displayName(key),kind:'text',maxLength:key==='text'?16000:/^(?:title|filename|language|unit|.*Title|.*Label)$/.test(key)?240:2048}]));
@@ -88,3 +93,4 @@ export function referenceInspector(doc,block,definition,onChange,{mediaItems,ori
  for(const desc of textFields.values())root.append(desc.kind==='rows'?rowGroup(desc):field(desc,block[desc.key],value=>apply({[desc.key]:value})));
  root.append(status);return root;
 }
+
