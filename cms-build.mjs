@@ -32,6 +32,7 @@ await Promise.all([
   cp('cms-worker/site-settings.mjs', join(server, 'site-settings.mjs')),
   cp('cms-worker/kai-gateway.mjs',join(server,'kai-gateway.mjs')),
   cp('cms-worker/kai-protocol.mjs',join(server,'kai-protocol.mjs')),
+  cp('cms-worker/kai-card-protocol.mjs',join(server,'kai-card-protocol.mjs')),
   cp('cms-worker/growth.mjs', join(server, 'growth.mjs')),
   cp('cms-worker/telegram.mjs', join(server, 'telegram.mjs')),
   cp('cms-worker/drizzle', join(server, 'drizzle'), {recursive:true}),

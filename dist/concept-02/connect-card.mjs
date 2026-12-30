@@ -116,7 +116,8 @@ function mount(card) {
     {...projectSteps[0], fields:projectSteps[0].fields.filter(([key]) => key !== 'service')},
     ...projectSteps.slice(1),
   ] : projectSteps;
-  let mode = projectContext ? 'project' : 'quick', step = 0, editing = false, ready = false;
+  const requestedMode = isContact && query.getAll('mode').length===1 && ['quick','project'].includes(query.get('mode')) ? query.get('mode') : null;
+  let mode = projectContext ? 'project' : requestedMode || 'quick', step = 0, editing = false, ready = false;
   let pending = false, receipt, questions;
   let revision = 0, motion, heightMotion, glassCleanup, outgoing;
   card.className = 'connect-card';

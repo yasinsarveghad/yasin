@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {createKaiCore} from '../kai-worker/core.mjs';
 import {createKaiGateway} from '../cms-worker/kai-gateway.mjs';
-import {normalizeInput} from '../cms-worker/kai-protocol.mjs';
+import {normalizeInput,safeSegments,say} from '../cms-worker/kai-protocol.mjs';
 const record={id:'services',title:'Services',url:'https://helloyasin.com/en-us/services/',excerpt:'Public website and AI services.',kind:'service'};
 const env={KAI_INFERENCE_ENABLED:'true',KAI_MODEL:'openrouter/free',OPENROUTER_API_KEY:'synthetic-fixture-not-a-key'};
 const provider=answer=>new Response(JSON.stringify({model:'example/model:free',usage:{cost:0},choices:[{message:{content:JSON.stringify(answer)}}]}),{status:200});
@@ -63,7 +63,7 @@ test('classifier cannot suppress verified direct evidence; true unknown remains 
  const unknown=createKaiCore({retrieve:()=>[],fetchImpl:async(_url,request)=>{assert.deepEqual(JSON.parse(JSON.parse(request.body).messages[1].content),{intent:'converse',language:'en'});throw Error('offline');}});
  const r=await unknown({message:'Unverified topic'},env);assert.equal(r.citations.length,0);assert.match(r.reply,/Tell me a little more/);
  const clarify=createKaiCore({retrieve:()=>[record,{id:'work',title:'Work',url:'https://helloyasin.com/en-us/work/',excerpt:'Public work.',kind:'case'}],fetchImpl:async()=>provider({mode:'unknown',sourceIds:[]})});
- const a=await clarify({message:'Need advice'},env);assert.equal(a.status,'grounded_fallback');assert.match(a.reply,/tell me a little more/);assert.equal(a.citations.length,2);
+ const a=await clarify({message:'Need advice'},env);assert.equal(a.status,'grounded_fallback');assert.match(a.reply,/tell me a little more/i);assert.equal(a.citations.length,2);
 });
 
 test('exact Persian greetings, actual model conversational output, provider failure and multilingual switches',async()=>{
@@ -76,4 +76,32 @@ test('exact Persian greetings, actual model conversational output, provider fail
 });
 test('local market scope preserves US estimates but avoids copying them into Iran',async()=>{
  const priced={...record,excerpt:'Public service. Starting estimate: USD 2,500 (scope confirmed separately).'};const core=createKaiCore({retrieve:()=>[priced],fetchImpl:async()=>new Response('',{status:429})});const us=await core({message:'What services?',language:'en-US'},env);assert.match(us.reply,/USD 2,500/);const fa=await core({message:'خدمات چیست؟',language:'fa-IR'},env);assert.doesNotMatch(fa.reply,/USD 2,500/);assert.match(fa.reply,/بازار/);
+});
+
+test('team persona stays first-person in normal and model-offline identity across supported languages',async()=>{
+ const core=createKaiCore({retrieve:()=>[],fetchImpl:async()=>{throw Error('offline');}});
+ const en=await core({message:'Who are you?'},env);assert.equal(en.status,'guided');assert.match(en.reply,/AI assistant on the YS team/);assert.match(en.reply,/not Yasin/);
+ const fa=await core({message:'تو کی هستی؟',language:'fa-IR'},env);assert.equal(fa.status,'guided');assert.match(fa.reply,/دستیار هوش مصنوعی تیم YS/);assert.match(fa.reply,/نه خود یاسین/);
+ for(const lang of ['en','fa','ar','de','es','fr','tr','ru','zh-cn','zh-tw','ja','hi','ko','pt','it']){assert.ok(say(lang,'answer'));assert.ok(say(lang,'identity'));assert.doesNotMatch(say(lang,'answer'),/found on the YS website|وب‌سایت رسمی YS پیدا کردم|طبق اطلاعات/);}
+ const r=await createKaiCore({retrieve:()=>[record],fetchImpl:async()=>provider({mode:'answer',sourceIds:['services']})})({message:'What services?'},env);
+ assert.match(r.reply,/Here’s how we can help/);assert.equal(r.citations.length,1);assert.deepEqual(safeSegments(r.segments,r.reply),r.segments);
+});
+test('discovery is focused, uses one turn, does not contact provider or dump generic catalogue',async()=>{
+ const core=createKaiCore({retrieve:()=>{throw Error('no broad retrieval');},fetchImpl:async()=>{throw Error('no provider');}});
+ const fa=await core({message:'سلام دنبال یک سرویس ایجنت میگردم',language:'fa-IR'},env);
+ assert.equal(fa.status,'grounded_fallback');assert.equal(fa.citations.length,0);assert.equal(fa.segments.length,2);assert.match(fa.reply,/کسب‌وکارت/);assert.match(fa.reply,/چه کاری/);assert.ok(fa.reply.length<180);
+ const en=await core({message:"I'm looking for an AI agent service"},env);assert.equal(en.segments.length,2);assert.match(en.reply,/business or personal use/i);
+ const next=await core({message:'برای کسب و کارم میخوام',language:'fa-IR',history:[{role:'user',content:'سلام دنبال یک سرویس ایجنت میگردم'},{role:'assistant',content:fa.reply}]},env);assert.equal(next.status,'guided');assert.match(next.reply,/قراره چه کاری انجام بده/);
+});
+test('gateway returns bounded coherent segments and legacy reply; malformed segments stripped',async()=>{
+ const DB=fixtureDb(),gateway=createKaiGateway(),good=['First brief bubble.','Second question?'],reply=good.join('\n\n');
+ const base={DB,KAI_PUBLIC_ENABLED:'true',KAI_RATE_SECRET:'synthetic'};
+ const env={...base,KAI_CORE:{async ask(){return{reply,status:'guided',citations:[],segments:good}}}};
+ const r=await gateway(request('Hello','192.0.2.4','/cms/kai/chat'),env);const j=await r.json();assert.equal(j.text,reply);assert.deepEqual(j.segments,good);assert.equal(j.ok,true);
+ const bad={...base,KAI_CORE:{async ask(){return{reply,status:'guided',citations:[],segments:['different','text']}}}};
+ assert.equal((await (await gateway(request('Hello','192.0.2.5'),bad)).json()).segments,undefined);
+});
+test('optional actual model acknowledgement uses only non-identifying discovery enum; question remains local',async()=>{
+ let calls=0;const core=createKaiCore({retrieve:()=>{throw Error('no retrieval');},fetchImpl:async(_url,r)=>{calls++;const payload=JSON.parse(JSON.parse(r.body).messages[1].content);assert.deepEqual(payload,{intent:'agent_discovery',language:'fa'});return provider({mode:'conversation',reply:'خوشحالم اینجایی! بیا گزینه مناسب رو پیدا کنیم.'});}});
+ const r=await core({message:'سلام دنبال یک سرویس ایجنت میگردم',language:'fa-IR'},env);assert.equal(calls,1);assert.equal(r.status,'answered');assert.equal(r.segments.length,2);assert.match(r.segments[0],/خوشحالم/);assert.match(r.segments[1],/کسب‌وکارت/);
 });
