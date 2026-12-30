@@ -188,7 +188,7 @@ export function renderKaiCards(cards,env){
     if(!a)return null;
     const target=card.items.find(x=>x.id===a.itemId);
     if(a.kind==='open'){const href=a.url||target?.url;return href?actionPill(a.label,{kind:iconType(target?.kind),href}):null;}
-    return actionPill(a.label,{kind:a.kind==='confirm'?'check':'arrow',click:()=>env.perform(card,a,values,confirmation,node)});
+    return actionPill(a.label,{kind:a.kind==='confirm'?'check':'arrow',click:()=>perform(card,a,values,confirmation,node)});
   }
   const perform=async(card,action,values,confirmation,node)=>{
     if(node.dataset.pending==='true'||node.dataset.completed==='true')return;
