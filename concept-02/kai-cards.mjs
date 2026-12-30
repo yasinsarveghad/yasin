@@ -110,6 +110,20 @@ function linkLabel(item,w){return w[item.kind==='product'?'view':item.kind==='gu
 function coverItem(item,card,w,language){
   const cover=make('div','kai-cover '+item.kind);
   if(item.image)cover.append(img(item));else cover.append(icon(iconType(item.kind)));
+  if(item.id==='product:workflow-inbox-classifier'&&item.image){
+    const labels={
+      en:['EMAIL WORKFLOW','From inbox','to labels.','3-step automation'],
+      fa:['گردش‌کار ایمیل','از صندوق ورودی','تا برچسب‌ها.','اتوماسیون سه‌مرحله‌ای'],
+      ar:['سير عمل البريد','من الوارد','إلى التصنيفات.','أتمتة من 3 خطوات'],
+      es:['FLUJO DE CORREO','De bandeja de entrada','a etiquetas.','Automatización en 3 pasos'],
+      de:['E-MAIL-WORKFLOW','Vom Posteingang','zu Labels.','3-Schritte-Automation'],
+      'zh-cn':['邮件工作流','从收件箱','到标签。','三步自动化'],
+      'zh-tw':['郵件工作流程','從收件匣','到標籤。','三步自動化']
+    };
+    const copy=labels[language.toLowerCase()]||labels[language.split('-')[0].toLowerCase()]||labels.en;
+    const note=make('div','kai-workflow-note');note.append(make('span','',copy[0]));
+    const title=make('b');title.append(document.createTextNode(copy[1]),document.createElement('br'),document.createTextNode(copy[2]));note.append(title,make('small','',copy[3]));cover.append(note);cover.classList.add('illustrated');
+  }
   const label=make('span','kai-cover-label'),dot=make('i');dot.style.setProperty('--kai-cat',kindColor(item.kind));label.append(dot,make('span','',card.subtitle||item.meta||item.kind));cover.append(label);
   const content=make('div','kai-card-content');if(card.meta)content.append(make('div','kai-card-meta',card.meta));content.append(make('h3','',item.title));if(item.description||card.description)content.append(make('p','',item.description||card.description));const p=priceNode(item.price,language);if(p)content.append(p);return {cover,content};
 }
