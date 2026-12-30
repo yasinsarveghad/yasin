@@ -12,7 +12,7 @@ async function cards(message,language='en-US'){const raw=body(message,language),
 const action=(actionId,cardId,itemId='',values={},language='en-US',confirmation=false)=>({actionId,cardId,itemId,values,language,confirmation});
 test('all discovery cards use exact catalog records, owned media and locale-safe estimates',async()=>{
  const p=await cards('What is Sales Qualification Agent?');assert.equal(p[0].type,'product');assert.equal(p[0].items[0].id,'product:agent-sales-qualification');assert.equal(p[0].items[0].price.starting,2500);assert.match(p[0].items[0].image.url,/helloyasin\.com/);assert.equal(p[1].type,'sources');
- const fa=await cards('ایجنت Sales Qualification Agent چیست؟','fa-IR');assert.ok(fa[0].items.every(i=>!i.price));
+ const fa=await cards('ایجنت Sales Qualification Agent چیست؟','fa-IR');assert.ok(fa[0].items.every(i=>!i.price));assert.doesNotMatch(JSON.stringify(fa),/USD\s*\d/);const faReply=await fallback(body('ایجنت Sales Qualification Agent چیست؟','fa-IR'),{});assert.doesNotMatch(faReply.reply,/USD\s*\d/);assert.match(faReply.reply,/بازار/);
  const c=await cards('Compare Sales Qualification Agent and Invoice Processing Agent');assert.equal(c[0].type,'comparison');assert.equal(c[0].items.length,2);assert.ok(c[0].items.some(i=>i.id==='product:agent-invoice-processing'));
  const f=await cards('Show automation products');assert.deepEqual(f.map(x=>x.type),['filter','carousel']);assert.equal(f[1].items.length,6);
  const s=await cards('What plans for custom websites?');assert.equal(s[0].type,'plan');assert.deepEqual(s[0].choices.map(x=>x.id),['essential','professional','custom']);
