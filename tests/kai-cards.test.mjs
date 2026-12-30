@@ -6,7 +6,7 @@ const source=readFileSync(new URL('../concept-02/kai-cards.mjs',import.meta.url)
 const companion=readFileSync(new URL('../concept-02/companion.js',import.meta.url),'utf8');
 const product={id:'product:workflow-inbox-classifier',kind:'product',title:'Inbox Classifier',description:'Sort incoming email',url:'https://helloyasin.com/en-us/templates/product/?item=workflow-inbox-classifier',image:{url:'https://helloyasin.com/concept-02/store-assets/offerings/workflow-inbox-classifier.webp',alt:'Workflow diagram'},price:{currency:'USD',starting:1000,label:'From USD'}};
 const card={id:'catalog-product-inbox',type:'product',title:'Inbox Classifier',items:[product],actions:[{id:'open-item',kind:'open',label:'View product',itemId:product.id},{id:'ask-about-item',kind:'continue',label:'Ask about it',itemId:product.id}]};
-test('all approved trusted card types remain recognized; new proactive card is absent',()=>{
+test('all approved card types remain recognized; unknown proactive variants are rejected',()=>{
  const types=['product','service','article','case','recommendation','comparison','sources','filter','plan','carousel','projectBrief','orderReview','confirmation','handoff','actions'];
  for(const type of types)assert.equal(normalizeKaiCards([{...card,type}])[0].type,type);
  assert.equal(normalizeKaiCards([{...card,type:'proactiveConnect'}]).length,0);
@@ -48,4 +48,40 @@ test('secondary product and quick actions use the local trusted action handler',
   const rendered=source.slice(source.indexOf('function renderedAction('),source.indexOf('const perform=async'));
   assert.match(rendered,/click:\(\)=>perform\(card,a,values,confirmation,node\)/);
   assert.doesNotMatch(rendered,/env\.perform\(/);
+});
+
+test('approved Connect invitation only uses two verified localized contact tabs and explicit links',()=>{
+  const modes=[{id:'quick-contact',label:'Quick contact',description:'Send a short question directly to Yasin.'},{id:'project-consultation',label:'Project consultation',description:'Explain your goal and explore the best next step.'}];
+  const actions=[{id:'open-connect',kind:'open',label:'Open Connect',value:'quick-contact',url:'https://helloyasin.com/en-us/contact/?mode=quick'},{id:'open-connect',kind:'open',label:'Open Connect',value:'project-consultation',url:'https://helloyasin.com/en-us/contact/?mode=project'}];
+  const valid={id:'contextual-connect',type:'connect',title:'Let’s discuss your project.',choices:modes,selected:'project-consultation',actions};
+  assert.equal(normalizeKaiCards([valid])[0].actions.length,2);
+  assert.equal(normalizeKaiCards([{...valid,choices:[modes[0],modes[0]]}]).length,0);
+  assert.equal(normalizeKaiCards([{...valid,actions:[{...actions[0],url:'https://evil.test/'},actions[1]]}]).length,0);
+  assert.equal(normalizeKaiCards([{...valid,actions:[{...actions[0],url:'https://helloyasin.com/en-us/contact/?mode=project'},actions[1]]}]).length,0);
+  assert.equal(safeKaiDestination('/en-us/contact/?mode=quick'),'https://helloyasin.com/en-us/contact/?mode=quick');
+  for(const url of ['/en-us/work/?mode=quick','/en-us/contact/?mode=invalid','/en-us/contact/?mode=quick&email=x','/en-us/contact/?mode=quick&mode=project','/en-us/contact/?mode=quick#redirect'])assert.equal(safeKaiDestination(url),'',url);
+  assert.match(source,/lensGroup\(card\.choices,selected,change,cc\.type\)/);
+  assert.match(source,/env\.dismiss\?\.\(card\.id\)/);
+  assert.match(companion,/sessionStorage\.setItem\(connectSeenKey,'1'\)/);
+  assert.match(companion,/if\(connectSeen\)return false/);
+  assert.match(companion,/acceptCards\(answer\.cards\)/);
+  const contact=readFileSync(new URL('../concept-02/connect-card.mjs',import.meta.url),'utf8');
+  assert.match(contact,/let mode = projectContext \? 'project' : requestedMode \|\| 'quick'/);
+  assert.match(contact,/isContact && query\.getAll\('mode'\)\.length===1/);
+});
+
+test('Connect invitation is once per tab session, dismissal is local and explicit handoff remains available',()=>{
+  const code=companion.slice(companion.indexOf("const connectSeenKey="),companion.indexOf("const loadCards="));
+  const factory=new Function('sessionStorage','transcript',code+';return {acceptCards,dismissConnect};');
+  const saved=new Map(),session={getItem:k=>saved.get(k),setItem:(k,v)=>saved.set(k,v)};
+  const entries=[{cards:[{type:'connect',id:'x'},{type:'product',id:'p'}]}];
+  const first=factory(session,entries);
+  assert.deepEqual(first.acceptCards([{type:'connect',id:'x'},{type:'connect',id:'y'},{type:'handoff',id:'h'}]).map(x=>x.id),['x','h']);
+  assert.deepEqual([...saved.entries()],[['ys-kai-connect-invite-seen','1']]);
+  first.dismissConnect('x');
+  assert.deepEqual(entries[0].cards,[{type:'product',id:'p'}]);
+  assert.deepEqual(factory(session,[]).acceptCards([{type:'connect',id:'again'},{type:'handoff',id:'human'}]).map(x=>x.id),['human']);
+  const denied=factory({getItem(){throw Error('denied')},setItem(){throw Error('denied')}},[]);
+  assert.equal(denied.acceptCards([{type:'connect',id:'a'}]).length,1);
+  assert.equal(denied.acceptCards([{type:'connect',id:'b'}]).length,0);
 });
