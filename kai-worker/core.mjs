@@ -57,7 +57,15 @@ export function createKaiCore({retrieve,fetchImpl=fetch}){
   try{sources=evidenceList(await retrieve({query:message,lang:language,limit:5,history}));}catch{return response(language,'unavailable',say(language,'unavailable'));}
   if(!sources.length)return response(language,'grounded_fallback',say(language,'unknown'));
   const selection=await classify(input,sources,env,fetchImpl);
-  if(selection)return render(language,selection.mode,selection.evidence,'answered');
+  const q=normalize(message).toLocaleLowerCase(),title=sources[0].title.toLocaleLowerCase();
+  const direct=sources.length===1||(title.length>=3&&q.includes(title));
+  if(selection&&selection.mode!=='unknown'&&selection.evidence.length&&(!direct||selection.evidence.some(e=>e.id===sources[0].id)))return render(language,selection.mode,selection.evidence,'answered');
+  // A free classifier cannot suppress already-verified relevant evidence.
+  // When the selected result is empty/unknown, a unique/direct match is
+  // factual; otherwise present verified starting points and ask for clarity.
+  if(selection){
+   return render(language,direct?intentOf(message):'clarify',sources.slice(0,2),'grounded_fallback');
+  }
   return render(language,intentOf(message),sources.slice(0,2),'grounded_fallback');
  };
 }
