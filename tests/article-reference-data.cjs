@@ -91,7 +91,8 @@ test('renders periods, donut selector, real treemap geometries and media URLs',a
  const {DATA_REFERENCE_TYPES:reg,renderDataReference:render}=await mod;
  const annual=render(make(reg,'refAnnualBars'),options);assert(annual.includes('data-ref-period="0"'));assert(annual.includes('data-ref-panel="1" hidden'));assert(annual.includes('stroke-dasharray="3 4"'));
  const tree=render(make(reg,'refTreemap'),options);assert(tree.includes('data-ref-tree-period="2"'));assert(tree.includes('data-ref-tree-layout='));
- const donut=render(make(reg,'refDonut'),options);assert(donut.includes('data-ref-donut-pct'));assert(donut.includes('data-ref-donut="2"'));
+ const radar=render(make(reg,'refSeasonality'),options);assert(radar.includes('data-ref-radar-d='));
+ const donut=render(make(reg,'refDonut'),options);assert(donut.includes('data-ref-count'));assert(donut.includes('data-ref-donut-pct'));assert(donut.includes('data-ref-donut="2"'));
  const reveal=render({id:'reveal',type:'refReveal',position:35,before:{url:'/media/a4df4e10-f953-4ab1-98ad-258dc216c971.webp',alt:'Before'},after:{url:'/journal/assets/after.webp',alt:'After'}},options);
  assert(reveal.includes('https://studio.example/media/'));assert(reveal.includes('data-ref-position="35"'));assert(reveal.includes('alt="Before"'));
 });
@@ -104,5 +105,6 @@ test('mount serializes as standalone Worker script',async()=>{
 });
 test('scoped stylesheet supports responsive, dark, focus, reduced motion and interactions',()=>{
  const css=fs.readFileSync(path.join(__dirname,'../dashboard/ui/article-reference-data.css'),'utf8');
+ assert(css.includes('.ys-ref-data-block .ys-ref-heat-cell{position:relative}'));
  for(const key of ['@container','prefers-reduced-motion','data-theme="dark"','focus-visible','ys-ref-tree-tile','ys-ref-reveal-before','clip-path','ys-ref-bar-active','ys-ref-heat-cell'])assert(css.includes(key),key);
 });

@@ -197,3 +197,9 @@
 .ys-ref-data-block:is(.ys-ref-refKpiBars,.ys-ref-refScoreGauge).ys-ref-accent-teal{--ys-ref-accent:#88e0c3;--ys-ref-accent-soft:#559f90}
 .ys-ref-data-block:is(.ys-ref-refKpiBars,.ys-ref-refScoreGauge).ys-ref-accent-violet{--ys-ref-accent:#c7b9ff;--ys-ref-accent-soft:#8f80d2}
 .ys-ref-data-block:is(.ys-ref-refKpiBars,.ys-ref-refScoreGauge).ys-ref-accent-mono{--ys-ref-accent:#e4e9f1;--ys-ref-accent-soft:#929baa}
+.ys-ref-data-block [data-ref-panel]:not([hidden]){animation:ys-ref-period-in .27s ease both}
+@keyframes ys-ref-period-in{from{opacity:.42;transform:translateY(3px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ys-ref-data-block [data-ref-panel]:not([hidden]){animation:none!important}}
+/* Keep absolutely-positioned accessible cell labels inside the scroller. */
+.ys-ref-data-block,.ys-ref-data-block .ys-ref-table-scroll{box-sizing:border-box}
+.ys-ref-data-block .ys-ref-heat-cell{position:relative}
