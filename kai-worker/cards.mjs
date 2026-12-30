@@ -39,7 +39,17 @@ function plans(doc,lang,market){const t=w(lang),i=catalogItem(doc,market);if(!i|
 function order(doc,lang,market,mode='standard'){const t=w(lang),i=catalogItem(doc,market);if(!i||i.kind!=='product'||!SERVICES.includes(doc.purchaseService)||!PLANS.includes(doc.purchaseTier))return null;const rows=[{label:t.products,values:[i.title]},{label:t.category,values:[mode==='custom'?t.customMode:t.standard]},{label:t.plans,values:[t[mode==='custom'?'custom':doc.purchaseTier]]}];if(i.price)rows.push({label:t.price,values:['USD '+i.price.starting.toLocaleString('en-US')]});rows.push({label:t.nextStep,values:[t.form]});return card('orderReview','order-'+mode,t.review,[i],{rows,actions:[act('review-order',t.edit,'review',{itemId:i.id}),act('confirm-order',t.confirm,'confirm',{itemId:i.id})],disclaimer:t.draft+' '+t.scope});}
 function orderOptions(doc,lang,market){const t=w(lang),i=catalogItem(doc,market);return card('plan','order-scope',t.plans,[i],{choices:[{id:'standard',label:t.standard},{id:'custom',label:t.customMode}],disclaimer:t.scope,actions:[act('continue-plan',t.next,'continue',{itemId:i.id})]});}
 function handoff(lang,market){const t=w(lang);return card('handoff','explicit-contact',t.contact,[],{disclaimer:t.draft,actions:[act('handoff-contact',t.contact,'open',{url:siteURL(lang,market,'contact/')})]});}
-function connectInvite(lang,market){const localized=lang==='fa'?['با یاسین صحبت کنیم؟','برای راهنمایی بیشتر، مسیر مناسب را انتخاب کن.','ارتباط سریع','یک سوال کوتاه یا گفت‌وگوی مستقیم','مشاوره پروژه','درباره نیازها و اجرای پروژه صحبت کنیم','ادامه گفت‌وگو']:['Ready to talk with Yasin?','Choose the next step that works for you.','Quick contact','A quick question or direct conversation','Project consultation','Discuss your needs and project scope','Keep chatting'];return card('connect','proactive-connect',localized[0],[],{subtitle:localized[1],description:localized[1],meta:localized[6],choices:[{id:'quick-contact',label:localized[2],description:localized[3]},{id:'project-consultation',label:localized[4],description:localized[5]}],actions:[act('open-connect',localized[2],'open',{value:'quick-contact',url:siteURL(lang,market,'contact/?mode=quick')}),act('handoff-contact',localized[4],'open',{value:'project-consultation',url:siteURL(lang,market,'contact/?mode=project')})]});}
+function connectInvite(lang,market){
+ const copy={
+ en:['Let’s discuss your project.','Choose the next step that works for you.','Quick contact','Send a short question directly to Yasin.','Project consultation','Explain your goal and explore the best next step.','Open Connect'],
+ fa:['درباره پروژه‌ات صحبت کنیم.','مسیر مناسب برای گام بعدی را انتخاب کن.','ارتباط سریع','یک سوال کوتاه را مستقیماً با یاسین مطرح کن.','مشاوره پروژه','هدفت را توضیح بده تا مسیر بعدی را بررسی کنیم.','باز کردن ارتباط'],
+ ar:['لنتحدث عن مشروعك.','اختر الخطوة التالية المناسبة لك.','تواصل سريع','أرسل سؤالاً قصيراً مباشرة إلى ياسين.','استشارة مشروع','اشرح هدفك واستكشف الخطوة التالية.','فتح التواصل'],
+ es:['Hablemos de tu proyecto.','Elige el siguiente paso que más te convenga.','Contacto rápido','Envía una pregunta breve directamente a Yasin.','Consulta de proyecto','Explica tu objetivo y explora el siguiente paso.','Abrir contacto'],
+ de:['Lass uns über dein Projekt sprechen.','Wähle den nächsten passenden Schritt.','Schnellkontakt','Stelle Yasin direkt eine kurze Frage.','Projektberatung','Beschreibe dein Ziel und finde den nächsten Schritt.','Kontakt öffnen'],
+ 'zh-cn':['聊聊你的项目。','选择适合你的下一步。','快速联系','直接向 Yasin 提出简短问题。','项目咨询','说明目标并探索下一步。','打开联系页面'],
+ 'zh-tw':['聊聊你的專案。','選擇適合你的下一步。','快速聯絡','直接向 Yasin 提出簡短問題。','專案諮詢','說明目標並探索下一步。','開啟聯絡頁面']};
+ const t=copy[lang]||copy.en;return card('connect','proactive-connect',t[0],[],{description:t[1],selected:'project-consultation',choices:[{id:'quick-contact',label:t[2],description:t[3]},{id:'project-consultation',label:t[4],description:t[5]}],actions:[act('open-connect',t[6],'open',{value:'quick-contact',url:siteURL(lang,market,'contact/?mode=quick')}),act('open-connect',t[6],'open',{value:'project-consultation',url:siteURL(lang,market,'contact/?mode=project')})]});}
+
 const productOf=(docs)=>docs.filter(d=>itemKind(d.kind)==='product');
 const serviceOf=(docs)=>docs.filter(d=>d.kind==='service');
 const is=(rx,s)=>rx.test(s);
@@ -47,16 +57,17 @@ function categoryOf(query){if(/(?:workflow automation|automation|workflow|اتو
 export function cardsForQuery(raw,result){
  let input;try{input=normalizeInput(raw);}catch{return[];}
  const lang=input.language,market=marketOf(raw.market||raw.language),t=w(lang),q=input.message;
- if(!result?.ok)return [];
+ if(!result?.ok||result.reply===say(lang,'private'))return [];
+ const projectIntent=/(?:start (?:a|my) project|project brief|build (?:my|a)|پروژه.*(?:شروع|بساز|درخواست)|شروع.*پروژه|planificar proyecto)/iu.test(q);
  // A privacy refusal or unsupported query never opens a commercial flow.
  const hasEvidence=Array.isArray(result.citations)&&result.citations.length>0;
- if(!hasEvidence){return /^(?:hello|hi|hey|سلام|درود|hola|hallo|你好|您好|مرحبا)[\s!?.؟。]*$/iu.test(q)?validateCards([quick(lang,market)],market):[];}
+ if(!hasEvidence){if(projectIntent&&/(?:project|پروژه|proyecto)/iu.test(q))return validateCards([connectInvite(lang,market)],market);return /^(?:hello|hi|hey|سلام|درود|hola|hallo|你好|您好|مرحبا)[\s!?.؟。]*$/iu.test(q)?validateCards([quick(lang,market)],market):[];}
  const docs=retrieveKaiKnowledge({query:q,lang,limit:5,history:input.history}).map(d=>pick(d.id,lang)).filter(Boolean);
  const products=productOf(docs),services=serviceOf(docs);
  if(/(?:talk to (?:yasin|a human|someone)|contact yasin|human support|تماس با یاسین|با یاسین صحبت|با انسان صحبت|hablar con yasin|mit yasin sprechen)/iu.test(q))return validateCards([handoff(lang,market)],market);
  if(/(?:compare|versus|\bvs\b|مقایسه|تفاوت|comparar|vergleichen|比较|比較)/iu.test(q)&&products.length>=2)return validateCards([comparison(products.slice(0,3),lang,market),sources(docs,lang,market)].filter(Boolean),market);
  if(/(?:order|buy|purchase|سفارش|خرید|pedir|comprar|bestellen|购买|購買)/iu.test(q)&&products.length&&q.toLowerCase().includes(products[0].title.toLowerCase()))return validateCards([order(products[0],lang,market),sources(docs,lang,market)].filter(Boolean),market);
- if(/(?:start (?:a|my) project|project brief|build (?:my|a)|پروژه.*(?:شروع|بساز|درخواست)|شروع.*پروژه|planificar proyecto)/iu.test(q))return validateCards([brief(lang,market,services.length===1?services[0].id.split(':')[1]:null),connectInvite(lang,market)],market);
+ if(projectIntent)return validateCards([brief(lang,market,services.length===1?services[0].id.split(':')[1]:null),connectInvite(lang,market)],market);
  if(/(?:plan|tier|پلن|تعرفه|套餐|方案)/iu.test(q)&&services.length===1)return validateCards([plans(services[0],lang,market),sources(docs,lang,market)].filter(Boolean),market);
  if(/(?:show|browse|explore|list|what products|محصولات.*(?:بده|ببین|نشون)|لیست|نمایش|عرض|ver productos|zeige)/iu.test(q)){
  const category=categoryOf(q);if(category)return validateCards(filtered(category,lang,market),market);
