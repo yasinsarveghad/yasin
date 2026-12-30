@@ -10,7 +10,7 @@ const provider=answer=>new Response(JSON.stringify({model:'example/model:free',u
 test('strict free-only model, validated evidence, no fabricated model text',async()=>{
  const core=createKaiCore({retrieve:()=>[record],fetchImpl:async(url,request)=>{
  assert.equal(url,'https://openrouter.ai/api/v1/chat/completions');const b=JSON.parse(request.body);
- assert.equal(b.model,'openrouter/free');assert.equal(b.provider.zdr,true);assert.equal(b.provider.data_collection,'deny');assert.equal(b.provider.allow_fallbacks,false);assert.equal(b.provider.max_price.completion,0);assert.equal(b.models,undefined);
+ assert.equal(b.model,'openrouter/free');assert.equal(b.provider.zdr,true);assert.equal(b.provider.data_collection,'deny');assert.equal(b.provider.allow_fallbacks,false);assert.equal(b.provider.max_price.completion,0);assert.equal(b.models,undefined);const payload=JSON.parse(b.messages[1].content);assert.equal(payload.intent,'answer');assert.equal(payload.question,undefined);assert.equal(payload.conversation,undefined);assert.doesNotMatch(b.messages[1].content,/What services\?/);
  return provider({mode:'answer',sourceIds:['services'],reply:'fabricated $9 million'});}});
  const r=await core({message:'What services?',language:'en'},env);assert.equal(r.status,'answered');assert.equal(r.citations[0].url,record.url);assert.match(r.reply,/Public website/);assert.doesNotMatch(r.reply,/million/);
 });
