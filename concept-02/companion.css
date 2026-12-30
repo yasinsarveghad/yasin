@@ -121,3 +121,12 @@
   .chat-composer textarea{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){.chat-launcher:hover .launcher-avatar,.chat-panel{transform:none}.launcher-caption{transition:none}}
+
+/* Kai live: retain the approved shell and use existing message/link tokens. */
+.chat-footnote{line-height:1.45;overflow-wrap:anywhere}
+.chat-footnote a{color:inherit;text-underline-offset:2px;white-space:nowrap}
+.chat-citations{display:flex;flex-wrap:wrap;gap:6px;max-width:100%;align-self:stretch}
+.chat-citations a{max-width:100%;overflow-wrap:anywhere;white-space:normal}
+.chat-retry{background:transparent;cursor:pointer;font:inherit;font-size:12px}
+.chat-retry:disabled{opacity:.5;cursor:default}
+.chat-footnote a:focus-visible,.chat-message-link:focus-visible{outline:2px solid #2686a9;outline-offset:3px}
