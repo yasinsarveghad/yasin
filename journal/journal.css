@@ -620,3 +620,5 @@ html[data-theme="dark"] .ys-topic-cards .ys-topic {box-shadow:0 7px 22px #0004,0
 .ys-sticky-article-toc strong{display:block;color:var(--journal-ink,#202127);font-size:13px;margin:0 0 12px}.ys-sticky-article-toc ol{margin:0;padding:0;list-style:none}.ys-sticky-article-toc li{margin:0;padding:0}.ys-sticky-article-toc a{display:block;padding:5px 8px;border-inline-start:2px solid transparent;text-decoration:none;color:inherit;overflow-wrap:anywhere}.ys-sticky-article-toc a[aria-current]{color:#2176df;border-inline-start-color:#2176df;font-weight:600}.ys-sticky-article-toc .ys-toc-subheading{padding-inline-start:10px}
 .journal-post .journal-prose :is(h2,h3){scroll-margin-top:110px}
 }
+
+@media (min-width:1200px){.journal-post .journal-prose.has-ys-sticky-outline .ys-index{display:none}}

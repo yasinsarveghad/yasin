@@ -98,7 +98,7 @@ function mountStickyArticleOutline(){
  const aside=document.createElement('aside');aside.className='ys-sticky-article-toc';const nav=document.createElement('nav');nav.setAttribute('aria-label',title);
  const label=document.createElement('strong');label.textContent=title;nav.append(label);const list=document.createElement('ol');const links=[];
  items.forEach((el,index)=>{if(!el.id){let id='ys-reading-section-'+(index+1);while(document.getElementById(id))id+='-x';el.id=id;}const li=document.createElement('li');const a=document.createElement('a');a.textContent=headings.length?el.textContent.trim():title;a.href='#'+encodeURIComponent(el.id);if(el.tagName==='H3')li.className='ys-toc-subheading';li.append(a);list.append(li);links.push(a);});
- nav.append(list);aside.append(nav);host.prepend(aside);
+ nav.append(list);aside.append(nav);host.prepend(aside);host.classList.add('has-ys-sticky-outline');
  let pending=false;function setActive(){pending=false;let index=0;items.forEach((item,i)=>{if(item.getBoundingClientRect().top<=150)index=i;});links.forEach((link,i)=>{if(i===index)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');});}
  function onScroll(){if(!pending){pending=true;requestAnimationFrame(setActive);}}setActive();window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('pagehide',()=>window.removeEventListener('scroll',onScroll),{once:true});
 }

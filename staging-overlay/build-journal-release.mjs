@@ -12,7 +12,7 @@ const hashes = {
   admin:'76301f1be923a00acfff91f0312ba9c0e7f1a1a520f4477db16ddf890ec8a8e8',
 };
 const editorFiles = {};
-for (const file of ['admin.js','admin.css','articles.js','article-blocks.js']) {
+for (const file of ['admin.js','admin.css','articles.js','article-blocks.js','article-reference-data.js','article-reference-editorial.js','article-reference-process.js','article-reference-editor.js','article-reference-data.css','article-reference-editorial.css','article-reference-process.css']) {
   editorFiles[file] = await readFile(join(root,'dashboard/ui',file),'utf8');
 }
 for (const name of ['public','admin']) {

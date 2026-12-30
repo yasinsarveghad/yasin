@@ -2,7 +2,7 @@
 // non-Journal request, binding and non-fetch handler delegated unchanged.
 import {editorialResponse,matchEditorialPath} from '../cms-worker/editorial.mjs';
 import {articlePublication} from './studio.mjs';
-import {mountArticleCharts,plotSVG,journalGallery} from '../dashboard/ui/article-blocks.js';
+import {mountArticleCharts,plotSVG,journalGallery,mountArticleInteractions,mountDataReference,mountEditorialReference,mountProcessReference} from '../dashboard/ui/article-blocks.js';
 function reader(root,gallery){
  const article=root.querySelector('.journal-post'),body=article?.querySelector('.cms-editorial-copy');
  if(!body)return;
@@ -64,8 +64,8 @@ function reader(root,gallery){
 export function journalPatch(original, publication) {
  return {...original,async fetch(request,env,ctx){
   const url=new URL(request.url);
-  if(url.pathname==='/cms/article-interactions.js' && request.method==='GET')
-   return new Response('('+mountArticleCharts.toString()+')(document,'+plotSVG.toString()+');('+reader.toString()+')(document,'+journalGallery.toString()+');',{headers:{'content-type':'text/javascript; charset=utf-8','cache-control':'public, max-age=300','x-content-type-options':'nosniff'}});
+  if(url.pathname==='/cms/article-interactions.js' && ['GET','HEAD'].includes(request.method))
+   return new Response(request.method==='HEAD'?null:'('+mountArticleCharts.toString()+')(document,'+plotSVG.toString()+');('+reader.toString()+')(document,'+journalGallery.toString()+');('+mountArticleInteractions.toString()+')(document);('+mountDataReference.toString()+')(document);('+mountEditorialReference.toString()+')(document);('+mountProcessReference.toString()+')(document);',{headers:{'content-type':'text/javascript; charset=utf-8','cache-control':'public, max-age=300','x-content-type-options':'nosniff'}});
   // Preserve the deployed public collection response and augment only derived reading times.
   if(publication && url.pathname==='/cms/content' && request.method==='GET'){
    const baseline=await original.fetch(request,env,ctx);

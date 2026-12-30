@@ -1,0 +1,335 @@
+/* Journal editorial references; scoped to the new blocks only. The site's native
+   SF Pro stack and its own light/dark surfaces remain authoritative. */
+.ys-ref-editorial {
+  --ys-ref-ink:#1d1d1f;
+  --ys-ref-muted:#696970;
+  --ys-ref-surface:#fff;
+  --ys-ref-soft:#f5f5f7;
+  --ys-ref-line:#dedee5;
+  --ys-ref-blue:#0071e3;
+  --ys-ref-chip:#f1f3f6;
+  --ys-ref-chip-ink:#4b5667;
+  --ys-ref-highlight:#e2f3ff;
+  --ys-ref-shadow:0 12px 30px #15152113;
+  font-family:"SF Pro Display",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  color:var(--ys-ref-ink);
+  min-width:0;
+  box-sizing:border-box;
+}
+:is(body.dark,html[data-theme="dark"],[data-theme="dark"],.dark) .ys-ref-editorial {
+  --ys-ref-ink:#f5f5f7;
+  --ys-ref-muted:#b8b8c0;
+  --ys-ref-surface:#242429;
+  --ys-ref-soft:#303037;
+  --ys-ref-line:#424249;
+  --ys-ref-blue:#78baff;
+  --ys-ref-chip:#303640;
+  --ys-ref-chip-ink:#d6dfec;
+  --ys-ref-highlight:#233f58;
+  --ys-ref-shadow:0 12px 30px #0005;
+}
+.ys-ref-editorial :focus-visible {outline:2px solid var(--ys-ref-blue);outline-offset:3px}
+.ys-ref-editorial [hidden] {display:none!important}
+.ys-ref-heading {
+  margin:0!important;
+  color:var(--ys-ref-ink)!important;
+  font-size:clamp(24px,2.5vw,30px)!important;
+  font-weight:600!important;
+  line-height:1.2!important;
+  letter-spacing:-.025em;
+  text-align:center;
+}
+.ys-ref-description {
+  max-width:732px;
+  margin:8px auto 0!important;
+  color:var(--ys-ref-muted)!important;
+  font-size:14px!important;
+  line-height:1.43!important;
+  text-align:center;
+}
+.ys-ref-empty {text-align:center;color:var(--ys-ref-muted);font-size:14px}
+
+/* Original gallery geometry: centered 1024px track, 8px gaps, 400px high strips,
+   width-based 500ms transition. Empty rows never create fake thumbnails. */
+.ys-ref-gallery {text-align:center}
+.ys-ref-gallery .ys-ref-gallery-row {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  max-width:1024px;
+  width:100%;
+  padding-inline:16px;
+  box-sizing:border-box;
+  margin:40px auto 0;
+}
+.ys-ref-gallery .ys-ref-gallery-strip {
+  position:relative;
+  flex:1 1 auto;
+  width:224px;
+  min-width:0;
+  height:400px;
+  margin:0!important;
+  overflow:hidden;
+  border-radius:10px;
+  background:var(--ys-ref-soft);
+  box-shadow:0 0 0 1px var(--ys-ref-line),0 8px 24px #15152112;
+  transition:width .5s cubic-bezier(.4,0,.2,1);
+}
+.ys-ref-gallery .ys-ref-gallery-strip.is-expanded,
+.ys-ref-gallery .ys-ref-gallery-strip:focus-within {width:100%}
+@media(hover:hover) and (pointer:fine){
+  .ys-ref-gallery .ys-ref-gallery-strip:hover {width:100%}
+}
+.ys-ref-gallery .ys-ref-gallery-strip > a {display:block;width:100%;height:100%;text-decoration:none}
+.ys-ref-gallery .ys-ref-gallery-strip > img,
+.ys-ref-gallery .ys-ref-gallery-strip > a > img {
+  width:100%!important;height:100%!important;max-width:none!important;
+  display:block;object-fit:cover;object-position:center;
+  border-radius:0!important;margin:0!important;
+}
+.ys-ref-gallery .ys-ref-gallery-strip .ys-ref-gallery-caption {
+  position:absolute;
+  inset:auto 6px 6px;
+  margin:0!important;
+  padding:8px 10px;
+  background:var(--ys-ref-surface);
+  color:var(--ys-ref-ink);
+  font-size:12px;
+  line-height:1.35;
+  border:1px solid var(--ys-ref-line);
+  border-radius:9px;
+  opacity:0;
+  transition:opacity .2s ease;
+  overflow-wrap:anywhere;
+}
+.ys-ref-gallery .ys-ref-gallery-strip:is(:hover,:focus-within,.is-expanded) .ys-ref-gallery-caption {opacity:1}
+@media(max-width:720px),(pointer:coarse){
+  .ys-ref-gallery .ys-ref-gallery-row {
+    justify-content:flex-start;
+    overflow:auto;
+    overscroll-behavior-inline:contain;
+    scroll-snap-type:inline proximity;
+    padding:5px 2px 14px;
+    margin-top:24px;
+  }
+  .ys-ref-gallery .ys-ref-gallery-strip,
+  .ys-ref-gallery .ys-ref-gallery-strip:is(:hover,:focus-within,.is-expanded){
+    flex:0 0 clamp(144px,45vw,230px);
+    width:clamp(144px,45vw,230px);
+    height:300px;
+    scroll-snap-align:start;
+  }
+  .ys-ref-gallery .ys-ref-gallery-strip .ys-ref-gallery-caption {opacity:1}
+}
+
+/* Inline original blue pen mark. SVG dimensions follow the editable phrase. */
+.ys-ref-annotation {padding-block:20px}
+.ys-ref-annotation > p {
+  max-width:576px;
+  margin:0 auto!important;
+  color:var(--ys-ref-ink)!important;
+  text-align:center;
+  font-size:clamp(18px,2.4vw,24px)!important;
+  line-height:1.625!important;
+  font-weight:400!important;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.ys-ref-annotation .ys-ref-annotation-mark {
+  position:relative;
+  display:inline-block;
+  isolation:isolate;
+  max-width:calc(100% - 24px);
+  margin-inline:.35em;
+  overflow-wrap:anywhere;
+}
+.ys-ref-annotation .ys-ref-annotation-mark svg {
+  display:block;
+  pointer-events:none;
+  position:absolute;
+  inset:-.20em -.38em;
+  width:calc(100% + .76em);
+  height:calc(100% + .40em);
+  overflow:visible;
+}
+.ys-ref-annotation .ys-ref-annotation-mark path {
+  stroke:var(--ys-ref-blue);
+  stroke-width:2.5;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  vector-effect:non-scaling-stroke;
+  stroke-dasharray:1;
+  stroke-dashoffset:0;
+  fill:none;
+}
+.ys-ref-annotation .ys-ref-draw-pending path {stroke-dashoffset:1}
+.ys-ref-annotation .ys-ref-draw-reveal path {animation:ys-ref-pen-draw 620ms cubic-bezier(.25,.46,.45,.94) both}
+@keyframes ys-ref-pen-draw {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+
+/* Inline source chips + floating preview; dimensions mirror the source demo
+   rather than turning the article into a separate chat widget. */
+.ys-ref-citations {max-width:512px;margin-inline:auto}
+.ys-ref-citations .ys-ref-citation-body {
+  margin:0!important;color:var(--ys-ref-ink)!important;
+  font-size:15px!important;line-height:28px!important;
+  overflow-wrap:anywhere;
+}
+.ys-ref-claim-text {
+  border-radius:3px;
+  text-decoration:underline 1px transparent;
+  text-underline-offset:4px;
+  transition:background-color .15s,text-decoration-color .15s;
+}
+.ys-ref-claim.is-cited .ys-ref-claim-text {
+  background:var(--ys-ref-highlight);
+  text-decoration-color:var(--ys-ref-blue);
+}
+.ys-ref-cite-wrap {
+  position:relative;
+  display:inline-flex;
+  max-width:100%;
+  vertical-align:middle;
+  line-height:normal;
+}
+.ys-ref-cite-chip {
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  max-width:min(100%,220px);
+  height:20px;
+  min-height:20px;
+  padding:0 6px 0 2px;
+  border:0;
+  border-radius:999px;
+  color:var(--ys-ref-chip-ink);
+  background:var(--ys-ref-chip);
+  box-shadow:inset 0 0 0 1px var(--ys-ref-line);
+  font:500 11px/1.1 "SF Pro Display",system-ui,sans-serif;
+  cursor:pointer;
+  white-space:nowrap;
+  overflow:hidden;
+  vertical-align:middle;
+  transition:background .15s,color .15s;
+}
+.ys-ref-cite-chip > span:nth-child(2){overflow:hidden;text-overflow:ellipsis}
+.ys-ref-cite-chip[aria-expanded="true"],.ys-ref-cite-chip:hover,.ys-ref-cite-chip:focus-visible {
+  color:var(--ys-ref-blue);
+  background:var(--ys-ref-highlight);
+}
+.ys-ref-cite-more {opacity:.65;flex:none}
+.ys-ref-source-avatar {
+  display:inline-grid;
+  place-items:center;
+  flex:none;
+  width:16px;height:16px;
+  border-radius:50%;
+  background:var(--ys-ref-line);
+  color:var(--ys-ref-muted);
+  font-size:10px;
+  font-weight:600;
+}
+.ys-ref-cite-pop {
+  position:absolute;
+  z-index:20;
+  display:grid;
+  gap:10px;
+  inset-block-end:calc(100% + 8px);
+  left:50%;
+  width:min(286px,calc(100vw - 24px));
+  box-sizing:border-box;
+  padding:14px;
+  border:1px solid var(--ys-ref-line);
+  border-radius:14px;
+  color:var(--ys-ref-ink);
+  background:var(--ys-ref-surface);
+  box-shadow:var(--ys-ref-shadow);
+  transform:translateX(calc(-50% + var(--ys-cite-shift,0px)));
+  animation:ys-ref-citation-in .15s cubic-bezier(.2,.8,.2,1) both;
+}
+.ys-ref-cite-pop::after {
+  position:absolute;inset:auto 0 -10px;content:"";height:10px;
+}
+.ys-ref-cite-pop.is-below {inset-block-end:auto;inset-block-start:calc(100% + 8px)}
+.ys-ref-cite-pop.is-below::after {inset:-10px 0 auto}
+@keyframes ys-ref-citation-in {
+ from{opacity:0;translate:0 3px}to{opacity:1;translate:0 0}
+}
+.ys-ref-source-record {display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.ys-ref-source-record+.ys-ref-source-record {padding-top:10px;border-top:1px solid var(--ys-ref-line)}
+.ys-ref-source-publisher {display:flex;gap:6px;align-items:center;color:var(--ys-ref-muted);font-size:12px;line-height:1.4}
+.ys-ref-source-title {font-size:14px;font-weight:600;line-height:1.4}
+.ys-ref-source-title a {color:var(--ys-ref-ink)!important;text-decoration:none}
+.ys-ref-source-title a:hover {color:var(--ys-ref-blue)!important;text-decoration:underline}
+.ys-ref-source-desc {font-size:12px;line-height:1.55;color:var(--ys-ref-muted)}
+.ys-ref-cite-sources {margin-top:12px!important}
+.ys-ref-cite-sources summary {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:var(--ys-ref-muted);
+  cursor:pointer;
+  font-size:12px;
+  line-height:1.4;
+  min-height:30px;
+  list-style:none;
+}
+.ys-ref-cite-sources summary::-webkit-details-marker{display:none}
+.ys-ref-cite-sources summary svg{transition:transform .15s}
+.ys-ref-cite-sources[open] summary svg{transform:rotate(180deg)}
+.ys-ref-source-stack {display:flex;align-items:center;isolation:isolate}
+.ys-ref-source-stack .ys-ref-source-avatar {width:22px;height:22px;border:1px solid var(--ys-ref-surface)}
+.ys-ref-source-stack .ys-ref-source-avatar+.ys-ref-source-avatar {margin-inline-start:-5px}
+.ys-ref-cite-sources ul {list-style:none;margin:6px 0 0!important;padding:0!important;border-top:1px solid var(--ys-ref-line)}
+.ys-ref-cite-sources li {padding-block:9px;border-bottom:1px solid var(--ys-ref-line);margin:0!important}
+
+/* Scoped, native Home Connect lens values (connect-card.css) unchanged. */
+.ys-ref-tabs .ys-ref-heading + .ys-ref-tab-track,
+.ys-ref-tabs .ys-ref-description + .ys-ref-tab-track {margin-top:20px}
+.ys-ref-tabs .ys-ref-tab-track {
+  display:flex;position:relative;isolation:isolate;
+  width:fit-content;max-width:100%;padding:5px;
+  margin:0 auto 27px;border-radius:999px;background:#f2f2f5;
+  box-sizing:border-box;
+}
+.ys-ref-tabs .ys-ref-tab-track button {
+  position:relative;z-index:1;min-width:0;min-height:42px;
+  padding:12px clamp(9px,2vw,23px);border:0;border-radius:999px;
+  background:none;color:#696970;
+  font:400 15px/1.25 "SF Pro Display",system-ui,sans-serif;
+  letter-spacing:.01em;cursor:pointer;white-space:normal;overflow-wrap:anywhere;
+  -webkit-tap-highlight-color:transparent;transition:color 300ms ease;
+}
+.ys-ref-tabs .ys-ref-tab-track button[aria-selected="true"] {color:#111116}
+.ys-ref-tabs .ys-ref-tab-lens {
+  position:absolute;top:5px;bottom:5px;left:0;width:0;
+  border-radius:999px;border:1px solid rgb(40 32 55 / 7.5%);
+  background:#fff;box-shadow:0 6px 48px #8a62e6;
+  pointer-events:none;
+}
+.ys-ref-tabs:not([data-editorial-mounted="true"]) .ys-ref-tab-lens {visibility:hidden}
+.ys-ref-tabs:not([data-editorial-mounted="true"]) .ys-ref-tab-track button[aria-selected="true"] {background:#fff}
+:is(body.dark,html[data-theme="dark"],[data-theme="dark"],.dark) .ys-ref-tabs .ys-ref-tab-track {background:#34343d}
+:is(body.dark,html[data-theme="dark"],[data-theme="dark"],.dark) .ys-ref-tabs .ys-ref-tab-track button:not([aria-selected="true"]) {color:#c2c2cb}
+.ys-ref-tabs .ys-ref-tab-viewport {position:relative;min-width:0}
+.ys-ref-tabs .ys-ref-tab-panel {min-width:0;overflow-wrap:anywhere}
+.ys-ref-tabs .ys-ref-tab-panel h4 {color:var(--ys-ref-ink);font-size:20px;line-height:1.3;margin:0 0 12px}
+.ys-ref-tabs .ys-ref-tab-panel > p {color:var(--ys-ref-muted)}
+.ys-ref-tabs .ys-ref-tab-outgoing {position:absolute;inset:0 auto auto 0;width:100%;pointer-events:none;z-index:0}
+@media(max-width:385px){.ys-ref-tabs .ys-ref-tab-track button {font-size:12px;white-space:normal;padding-inline:9px}}
+@media(max-width:580px){
+  .ys-ref-tabs .ys-ref-tab-track button:nth-last-child(n+5),
+  .ys-ref-tabs .ys-ref-tab-track button:nth-last-child(n+5)~button {font-size:12px;padding-inline:7px}
+}
+@media(prefers-reduced-motion:reduce){
+  .ys-ref-editorial *, .ys-ref-editorial *::before, .ys-ref-editorial *::after {transition:none!important;animation:none!important}
+  .ys-ref-annotation .ys-ref-annotation-mark path {stroke-dashoffset:0!important}
+}
+@media(forced-colors:active){
+  .ys-ref-tabs .ys-ref-tab-track button[aria-selected="true"] {background:Highlight;color:HighlightText}
+  .ys-ref-cite-chip[aria-expanded="true"]{background:Highlight;color:HighlightText}
+}
+
+/* One authored image has no neighboring strips to expand; use the full reading width. */
+.ys-ref-gallery .ys-ref-gallery-strip:only-child,.ys-ref-gallery .ys-ref-gallery-strip:only-child:is(:hover,:focus-within,.is-expanded){flex:1 1 100%;width:100%;height:auto;min-height:180px;aspect-ratio:16/10}
+.ys-ref-gallery .ys-ref-gallery-strip:only-child .ys-ref-gallery-caption{opacity:1}
