@@ -68,7 +68,7 @@ test('site-grounded mode remains explicit separately from optional AI assistance
   assert.match(source,/mode\.textContent=status==='grounded_fallback'\?words\(\)\.fallback:words\(\)\.assisted/);
   assert.match(source,/Public site knowledge · not AI-generated/);
   assert.match(source,/Your messages aren’t sent to external AI providers/);
-  assert.match(source,/message\('assistant',answer\.text,answer\.citations,true,answer\.status,answer\.cards\)/);
+  assert.match(source,/message\('assistant',answer\.text,answer\.citations,true,answer\.status,acceptCards\(answer\.cards\)\)/);
   const env=helpers([],async(url)=>url.endsWith('/status')?response(200,{enabled:true}):response(200,{ok:true,status:'grounded_fallback',reply:'Public site knowledge',citations:[]}));
   assert.equal((await env.liveReply('Hi',new AbortController())).status,'grounded_fallback');
 });
