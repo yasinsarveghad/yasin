@@ -109,14 +109,14 @@ ${alternateTags(editorialAlternates(path.slice(1, -1), path))}
 <script>try{const saved=localStorage.getItem('yasin-portfolio-theme');document.documentElement.dataset.theme=saved|| (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');const lang=new URL(location.href).searchParams.get('lang');if(lang==='fa'||lang==='en')localStorage.setItem('yasin-portfolio-language',lang);document.documentElement.lang=localStorage.getItem('yasin-portfolio-language')==='fa'?'fa':'en'}catch{}</script>
 <link rel="stylesheet" href="/sidefolio/dist/fonts.css">
 <link rel="stylesheet" href="/concept-02/entry-navigation.css?v=21">
-<link rel="stylesheet" href="/journal/journal.css?v=${path===journal?'journal-topics-57':'journal-actions-1'}">
+<link rel="stylesheet" href="/journal/journal.css?v=${path===journal?'journal-topics-57':'journal-reference-2'}">
 <link rel="stylesheet" href="/concept-02/route-wave.css?v=4">
 <link rel="stylesheet" href="/concept-02/site-footer.css?v=text-fade">
 <script defer src="/concept-02/route-wave.js?v=4"></script>
 <script defer src="/concept-02/shell-context.js"></script>
 <script defer src="/kaviyan-concept/portfolio-nav.js?v=mobile-ready-222"></script>
 <script defer src="/concept-02/cms-public.js?v=media-alt-1"></script>
-${post ? '' : '<script type="module" src="/concept-02/cms-editorial.js?v='+(path===journal?'journal-topics-57':'media-alt-1')+'"></script>\n'}<script type="module" src="/journal/journal.mjs?v=${path===journal?'journal-topics-57':'journal-actions-1'}"></script>
+${post ? '' : '<script type="module" src="/concept-02/cms-editorial.js?v='+(path===journal?'journal-topics-57':'media-alt-1')+'"></script>\n'}<script type="module" src="/journal/journal.mjs?v=${path===journal?'journal-topics-57':'journal-reference-2'}"></script>
 <script type="module" src="/concept-02/site-footer.mjs?v=portfolio-routes-219"></script>
 </head>
 <body class="journal-page${path===journal?' journal-home':''}">

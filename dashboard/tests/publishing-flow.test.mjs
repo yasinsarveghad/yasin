@@ -30,6 +30,16 @@ test('authenticated admin drafts and publications reach public GET with privacy 
  const objects=new Map();env.MEDIA={async get(key){return key===id?{httpMetadata:{contentType:'image/png'},arrayBuffer:async()=>bytes.slice().buffer}:null}};
  publicEnv.MEDIA={async get(key){return objects.get(key)},async head(key){return objects.get(key)},async put(key,data,options){if(objects.has(key))return null;const value={body:data,size:data.byteLength,httpEtag:'fixture',httpMetadata:options.httpMetadata,customMetadata:options.customMetadata};objects.set(key,value);return value}};
  const url='/api/content/articles/structured-fixture';const data={title:'Synthetic article',body:'Legacy markdown',localizations:{fa:{title:'مقاله آزمایشی',byline:'یاسین سروقد',cover:'/media/'+id,coverAlt:'جلد فارسی',seoTitle:'عنوان جستجو',seoDescription:'توضیح فارسی',body:'متن قدیمی',structuredBody:{version:1,blocks:[{id:'fa-image',type:'image',url:'/media/'+id,alt:'تصویر آزمایشی',caption:'نمونه'},{id:'fa-chart-area',type:'chart',plot:'area',palette:'teal',points:[{label:'روز',value:12}],compare:[8]},{id:'fa-intro',type:'text',text:'مقایسه',card:{id:'fa-card',preset:'comparison',tint:'soft'}},{id:'fa-chart',type:'chart',title:'زمان',text:'دستی: 12\nخودکار: 8',points:[{label:'دستی',value:12},{label:'خودکار',value:8}],card:{id:'fa-card',preset:'comparison',tint:'soft'}},{id:'fa-table',type:'table',text:'نام | زمان\nدستی | 12',card:{id:'fa-card',preset:'comparison',tint:'soft'}}]}}}};
+ const {REFERENCE_TYPES,referenceBlockImages}=await import('../ui/article-blocks.js');
+ const nested={url:'/media/'+id,alt:'Reference fixture image',caption:'Nested media'};
+ const refBlocks=Object.keys(REFERENCE_TYPES).map((type,i)=>({id:'ref-'+i,type}));
+ for(const b of refBlocks){
+  if(b.type==='refReveal')Object.assign(b,{title:'Reveal fixture',before:nested,after:nested,position:30});
+  if(b.type==='reference-gallery')Object.assign(b,{title:'Gallery fixture',images:[{image:nested,link:''}]});
+  if(b.type==='refCollaborationHub')Object.assign(b,{title:'Collaboration fixture',people:[{name:'Person',status:'Ready',avatar:nested}]});
+  if(b.type==='refIntegrationsHub')Object.assign(b,{title:'Integration fixture',tools:[{label:'Tool',icon:'custom',image:nested}]});
+ }
+ data.localizations.fa.structuredBody.blocks.push(...refBlocks);
  assert.equal((await call(url,{method:'PUT',cookie,body:{revision:0,data}})).status,200);
  assert.equal((await call(url+'/publish',{method:'POST',cookie,body:{revision:1}})).status,409,'structured release defaults closed');
  assert.equal(objects.size,0);
@@ -39,7 +49,26 @@ test('authenticated admin drafts and publications reach public GET with privacy 
  const listing=await (await publicGet()).json();const item=listing.items.find(x=>x.slug==='structured-fixture');assert.equal(item.data.localizations.fa.structuredBody,undefined,'collection keeps article body private to detail');const stored=JSON.parse(p.prepare("SELECT data FROM cms_editorial_published WHERE slug = ?").get('structured-fixture').data);assert.equal(stored.localizations.fa.structuredBody.blocks[0].url,'/cms/media/'+id);assert.equal(stored.localizations.fa.structuredBody.blocks[0].alt,'تصویر آزمایشی');assert.deepEqual(stored.localizations.fa.structuredBody.blocks.find(b=>b.id==='fa-chart').points,[{label:'دستی',value:12},{label:'خودکار',value:8}]);assert.equal(stored.localizations.fa.structuredBody.blocks.find(b=>b.id==='fa-chart').card.tint,'soft');assert.equal(stored.body,'Legacy markdown');
  const original=await (await call(url,{cookie})).json();assert.equal(original.item.draft.localizations.fa.structuredBody.blocks[0].url,'/media/'+id);
  const page=await publicWorker.fetch(new Request('https://site.example/fa-ir/journal/structured-fixture/'),publicEnv);assert.equal(page.status,200);const html=await page.text();assert.match(html,/data-kind="area"/);assert.match(html,/data-palette="teal"/);assert.match(html,/تصویر آزمایشی/);assert.match(html,new RegExp('/cms/media/'+id));assert.match(html,/class="journal-post-intro"/);assert.match(html,/class="journal-byline"/);assert.match(html,/یاسین سروقد/);assert.match(html,/جلد فارسی/);assert.match(html,/عنوان جستجو/);assert.match(html,/توضیح فارسی/);assert.equal(stored.localizations.fa.cover,'/cms/media/'+id);assert.equal(original.item.draft.localizations.fa.cover,'/media/'+id);assert.match(html,/class="ys-footer"/);assert.match(html,/ys-layout-comparison ys-tone-soft/);assert.match(html,/data-ys-chart/);assert.match(html,/class="journal-post-image"/);
+ const publishedReferences=stored.localizations.fa.structuredBody.blocks.filter(b=>Object.prototype.hasOwnProperty.call(REFERENCE_TYPES,b.type));
+ assert.equal(publishedReferences.length,24);
+ for(const b of publishedReferences){assert.match(html,new RegExp('ys-block-'+b.type));for(const img of referenceBlockImages(b)){if(img.url){assert.equal(img.url,'/cms/media/'+id);assert.equal(img.alt,nested.alt);}}}
+ for(const b of original.item.draft.localizations.fa.structuredBody.blocks)for(const img of referenceBlockImages(b))if(img.url)assert.equal(img.url,'/media/'+id);
 
+
+
+ // Explicit example insertion is saved as draft but cannot silently publish.
+ const {referenceExample}=await import('../ui/article-reference-examples.js');
+ const exampleRoute='/api/content/articles/demo-example-fixture';
+ const example=referenceExample('refChecklist','demo-checklist',true);
+ const demoData={title:'Synthetic example test',localizations:{fa:{title:'نمونه آزمایشی',structuredBody:{version:1,blocks:[example]}}}};
+ const saveDemo=await call(exampleRoute,{method:'PUT',cookie,body:{revision:0,data:demoData}});assert.equal(saveDemo.status,200,await saveDemo.clone().text());
+ const demoReload=(await (await call(exampleRoute,{cookie})).json()).item.draft;assert.equal(demoReload.localizations.fa.structuredBody.blocks[0].example,true);
+ const blockDemo=await call(exampleRoute+'/publish',{method:'POST',cookie,body:{revision:1}});assert.equal(blockDemo.status,409);assert.match(await blockDemo.text(),/example data/i);
+ assert.ok(!(await (await publicGet()).json()).items.some(x=>x.slug==='demo-example-fixture'));
+ demoData.localizations.fa.structuredBody.blocks[0].example=false;demoData.localizations.fa.structuredBody.blocks[0].title='Verified synthetic test';
+ assert.equal((await call(exampleRoute,{method:'PUT',cookie,body:{revision:1,data:demoData}})).status,200);
+ assert.equal((await call(exampleRoute+'/publish',{method:'POST',cookie,body:{revision:2}})).status,200);
+ assert.equal((await call(exampleRoute+'/unpublish',{method:'POST',cookie,body:{revision:3}})).status,200);
  const locales={en:'en-US',fa:'fa-IR',es:'es-ES',de:'de-DE',ar:'ar-AE','zh-cn':'zh-CN','zh-tw':'zh-TW'};
  const translations={en:'Reader',fa:'خواننده',es:'Lector',de:'Leser',ar:'القارئ','zh-cn':'读者','zh-tw':'讀者'};
  const fixture=lang=>({title:translations[lang],summary:'Summary '+lang,byline:'Author '+lang,body:'Body '+lang,seoTitle:'SEO '+lang,seoDescription:'Description '+lang,cover:'/media/'+id,coverAlt:'Cover '+lang,structuredBody:{version:1,blocks:[{id:'copy-'+lang,type:'text',text:'Content '+lang}]}});
@@ -71,3 +100,4 @@ test('authenticated admin drafts and publications reach public GET with privacy 
   assert.equal(json.inLanguage,tag);assert.equal(json.url,href);
  }
 });
+

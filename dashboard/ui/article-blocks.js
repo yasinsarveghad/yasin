@@ -1,3 +1,25 @@
+import {DATA_REFERENCE_TYPES,normalizeDataReference,renderDataReference,mountDataReference,markdownDataReference} from './article-reference-data.js';
+import {EDITORIAL_REFERENCE_TYPES,normalizeEditorialReference,renderEditorialReference,mountEditorialReference,markdownEditorialReference} from './article-reference-editorial.js';
+import {PROCESS_REFERENCE_TYPES,normalizeProcessReference,renderProcessReference,mountProcessReference,markdownProcessReference} from './article-reference-process.js';
+export {mountDataReference,mountEditorialReference,mountProcessReference};
+export const REFERENCE_TYPES=Object.freeze({...DATA_REFERENCE_TYPES,...EDITORIAL_REFERENCE_TYPES,...PROCESS_REFERENCE_TYPES});
+const owns=(defs,type)=>Object.prototype.hasOwnProperty.call(defs,type);
+// Use descriptors as the single source of truth for nested image validation/release.
+// Return the actual image objects, not a shallow list of strings.
+export function referenceBlockImages(block){
+ const def=REFERENCE_TYPES[block?.type];if(!def)return [];
+ const images=[];
+ function visit(value,fields){if(!value||typeof value!=='object')return;
+  for(const field of fields??[]){
+   const item=value[field.key];
+   if(field.kind==='image'&&item&&typeof item==='object'&&!Array.isArray(item))images.push(item);
+   if(field.kind==='rows'&&Array.isArray(item))for(const row of item)visit(row,field.fields);
+  }
+ }
+ visit(block,def.inspector);return images;
+}
+export function referenceHasContent(block){const def=Object.prototype.hasOwnProperty.call(REFERENCE_TYPES,block?.type)&&REFERENCE_TYPES[block.type];if(!def)return false;return def.fields.some(key=>typeof block[key]==='string'&&block[key].trim())||def.inspector.some(field=>field.kind==='rows'&&Array.isArray(block[field.key])&&block[field.key].length||field.kind==='number'&&Number.isFinite(block[field.key]))||referenceBlockImages(block).some(image=>image.url);}
+export function mountReferenceInteractions(root,options={}){mountDataReference(root,options);mountEditorialReference(root,options);mountProcessReference(root,options);}
 // Draft-only v1 registry shared by the dashboard and CMS validator.
 export const BLOCK_TYPES = Object.freeze({
  text:{label:'Text and headings',fields:['text']}, image:{label:'Image',fields:['url','alt','caption']},
@@ -13,6 +35,7 @@ export const BLOCK_TYPES = Object.freeze({
  gallery:{label:'Inline image gallery',fields:['title']},
  tabs:{label:'Content tabs',fields:['title']},
  architecture:{label:'Specialist diagram',fields:['title']},
+ ...REFERENCE_TYPES,
 });
 // Presets compose existing block types; named tones use the existing Journal palette.
 export const CARD_PRESETS=Object.freeze({
@@ -28,6 +51,7 @@ export function cleanArticleBlocks(value) {
  return {version:1,blocks:value.blocks.map(block=>{
   if(!block || typeof block!=='object' || !Object.prototype.hasOwnProperty.call(BLOCK_TYPES,block.type) || typeof block.id!=='string' || !/^[a-zA-Z0-9-]{1,80}$/.test(block.id) || ids.has(block.id)) throw new Error('Invalid article block.');
   ids.add(block.id);const result={id:block.id,type:block.type};
+  if(block.example!==undefined){if(!owns(REFERENCE_TYPES,block.type)||typeof block.example!=='boolean')throw new Error('Invalid example flag.');if(block.example)result.example=true;}
   for(const key of BLOCK_TYPES[block.type].fields) { const v=block[key]??'';if(typeof v!=='string'||v.length>(key==='text'?16000:2048)) throw new Error('Invalid article block field.');result[key]=v; }
   const card=block.card;
   if(card!==undefined){
@@ -73,12 +97,18 @@ export function cleanArticleBlocks(value) {
    list('nodes',16,n=>{if(typeof n.id!=='string'||!/^[a-zA-Z0-9-]{1,60}$/.test(n.id)||nodeIds.has(n.id))throw Error('Invalid architecture node');nodeIds.add(n.id);return {id:n.id,label:bounded(n.label??'',120),x:numeric(n.x,0,100),y:numeric(n.y,0,100)};});
    list('edges',32,e=>{if(!nodeIds.has(e.from)||!nodeIds.has(e.to)||e.from===e.to)throw Error('Invalid architecture edge');return {from:e.from,to:e.to,...(e.label===undefined?{}:{label:bounded(e.label,120)})};});
   }
+  if(owns(DATA_REFERENCE_TYPES,block.type))return normalizeDataReference(block,result);
+  if(owns(EDITORIAL_REFERENCE_TYPES,block.type))return normalizeEditorialReference(block,result);
+  if(owns(PROCESS_REFERENCE_TYPES,block.type))return normalizeProcessReference(block,result);
   return result;
  })};
 }
 export function blocksMarkdown(value) {
  if(!value?.blocks?.length)return '';
  return value.blocks.map(b=>{
+  if(owns(DATA_REFERENCE_TYPES,b.type))return markdownDataReference(b);
+  if(owns(EDITORIAL_REFERENCE_TYPES,b.type))return markdownEditorialReference(b);
+  if(owns(PROCESS_REFERENCE_TYPES,b.type))return markdownProcessReference(b);
   const title=b.title?'### '+b.title+'\n\n':'';
   if(b.type==='image')return b.url?'!['+(b.alt||'').replace(/[\]\n]/g,' ')+']('+b.url+')\n\n'+(b.caption||''):'';
   if(b.type==='code')return '```\n'+(b.text||'').replace(/```/g,'` ` `')+'\n```';
@@ -339,6 +369,12 @@ export function renderArticleBlocks(value,{origin='https://helloyasin.com',previ
   case 'gallery':body=heading(b)+galleryVisual(b,origin,previewMediaOrigin,copy);break;
   case 'tabs':body=heading(b)+tabsVisual(b,origin);break;
   case 'architecture':body=heading(b)+architectureVisual(b,origin,copy);break;
+  default:{
+   const helpers={origin,previewMediaOrigin,lang,escapeHTML,safeURL,richInline,paragraphs};
+   if(owns(DATA_REFERENCE_TYPES,b.type))body=renderDataReference(b,helpers);
+   else if(owns(EDITORIAL_REFERENCE_TYPES,b.type))body=renderEditorialReference(b,helpers);
+   else if(owns(PROCESS_REFERENCE_TYPES,b.type))body=renderProcessReference(b,helpers);
+  }
  }
  return '<div class="ys-article-block ys-block-'+escapeHTML(b.type)+'" id="block-'+escapeHTML(b.id)+'">'+body+'</div>';
  });
@@ -513,3 +549,4 @@ export function mountArticleInteractions(root,{staticPreview=false}={}) {
   if(blocks.length){const observer=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;observer.unobserve(entry.target);if(!reduce()&&!entry.target.matches(':focus-within'))entry.target.animate?.([{opacity:.65,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.22,1,.36,1)'});}},{threshold:.08});blocks.forEach(block=>{block.dataset.ysAppearanceMounted='1';observer.observe(block);});}
  }
 }
+
