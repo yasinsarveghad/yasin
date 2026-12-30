@@ -143,3 +143,31 @@
 [dir=rtl] .kai-cover.illustrated img{right:auto;left:17px}
 [dir=rtl] .kai-workflow-note b{font-size:18px;letter-spacing:0}
 @media(max-width:360px){.kai-workflow-note{top:38px;inset-inline-start:11px}.kai-workflow-note b{font-size:17px}.kai-cover.illustrated img{right:9px}[dir=rtl] .kai-cover.illustrated img{left:9px;right:auto}}
+
+/* Approved contextual Connect invitation card: reference 09/09b, exact native lens and glass CTA. */
+.kai-card.connect{padding:12px}
+.kai-connect-eyebrow{display:flex;align-items:center;gap:6px;color:var(--chat-muted);font-size:10px;text-transform:uppercase;letter-spacing:.07em;font-weight:500;margin-bottom:9px}
+.kai-connect-dot{height:7px;width:7px;border-radius:50%;background:#35a66f;box-shadow:0 0 0 3px #35a66f16;flex:none}
+.kai-connect-intro{display:flex;align-items:center;gap:9px;margin-bottom:4px}
+.kai-connect-intro img{width:45px;height:43px;object-fit:contain;flex:none;background:var(--chat-canvas);border-radius:16px}
+.kai-connect-intro>div{min-width:0}
+.kai-connect-intro h3{margin:0;font-size:21px;line-height:1.12;letter-spacing:-.035em;font-weight:500}
+.kai-connect-intro p{margin-top:4px}
+.kai-card.connect p{font-size:12px;color:var(--chat-muted);line-height:1.45}
+.kai-connect-stateframe{padding:0;background:transparent;border:0;box-shadow:none;min-height:0;overflow:visible}
+.kai-card.connect .kai-connect-switch{width:100%;max-width:none;justify-content:stretch;margin:8px 0 5px;display:flex;position:relative;isolation:isolate;padding:5px;border-radius:999px;background:#f2f2f5}
+.kai-card.connect .kai-connect-switch button{flex:1;font-size:12px;padding:8px 6px;min-height:38px;position:relative;z-index:1;border:0;border-radius:999px;background:none;color:#696970;transition:color 300ms ease;overflow-wrap:anywhere}
+.kai-card.connect .kai-connect-switch button[aria-selected=true]{color:#111116}
+.kai-card.connect .connect-lens{position:absolute;top:5px;bottom:5px;left:0;border-radius:999px;border:1px solid rgb(40 32 55 / 7.5%);background:white;pointer-events:none;box-shadow:0 6px 27px #8a62e680}
+.kai-card.connect .kai-connect-optioncopy{font-size:11px;min-height:17px;color:var(--chat-muted);padding-inline:4px}
+.kai-card.connect .kai-actions{margin-top:9px;min-height:44px}
+.kai-card.connect .kai-actions .entry-store{flex:1;white-space:normal;text-decoration:none}
+.kai-card.connect .kai-actions .entry-contact{flex:.7}
+.kai-connect-trust{display:flex;gap:6px;align-items:center;padding-top:7px;margin-top:7px;border-top:1px solid var(--chat-line);font-size:10px;color:var(--chat-muted);line-height:1.4;overflow-wrap:anywhere}
+.kai-connect-trust svg{width:13px;height:13px}
+:host([data-dark]) .kai-card.connect .kai-connect-switch{background:#36363c}
+:host([data-dark]) .kai-card.connect .kai-connect-switch button{color:#a6a6af}
+:host([data-dark]) .kai-card.connect .kai-connect-switch button[aria-selected=true]{color:#f2f2f4}
+:host([data-dark]) .kai-card.connect .connect-lens{background:#49494f;border-color:#ffffff15;box-shadow:0 6px 25px #9567ef60}
+[dir=rtl] .kai-connect-eyebrow{letter-spacing:0}
+@media(max-width:360px){.kai-connect-intro img{width:48px}.kai-connect-intro h3{font-size:19px}.kai-card.connect .kai-connect-switch button{font-size:11px}}
