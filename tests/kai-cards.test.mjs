@@ -43,3 +43,9 @@ test('presentation uses literal text, native glass and Connect lens, explicit co
  assert.match(companion,/for\(const key of \['service','stage','timeline','plan','category'\]\)/);
  assert.match(companion,/confirmation:confirmation===true/);assert.match(companion,/abortAction\(\)/);
 });
+
+test('secondary product and quick actions use the local trusted action handler',()=>{
+  const rendered=source.slice(source.indexOf('function renderedAction('),source.indexOf('const perform=async'));
+  assert.match(rendered,/click:\(\)=>perform\(card,a,values,confirmation,node\)/);
+  assert.doesNotMatch(rendered,/env\.perform\(/);
+});
