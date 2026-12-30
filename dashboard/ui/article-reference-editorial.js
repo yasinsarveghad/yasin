@@ -111,10 +111,12 @@ export function renderEditorialReference(block,{origin,previewMediaOrigin='',lan
    (content?'<div class="ys-ref-gallery-row">'+content+'</div>':'<p class="ys-ref-empty">'+e(locale.noImage)+'</p>')+'</section>';
  }
  if(block.type==='reference-annotation'){
-  const text=(block.segments||[]).map(segment=>{
+  const segments=block.segments||[];
+  const text=segments.map((segment,index)=>{
    const value=e(segment.text||'');if(segment.annotation!=='circle'||!value.trim())return value;
    // Original hand-drawn line shape, sized to its text; no imported artwork.
-   return '<span class="ys-ref-annotation-mark">'+value+'<svg aria-hidden="true" focusable="false" viewBox="0 0 160 58" preserveAspectRatio="none"><path pathLength="1" d="M76 5 C35 1 5 10 4 28 C1 49 43 56 84 55 C125 54 158 44 157 28 C156 8 118 1 76 5 C60 6 50 8 43 10" /></svg></span>';
+   const keepPunctuation=/^[.,!?;:)\]،؛؟]/u.test(segments[index+1]?.text||'')?'&#8288;':'';
+   return '<span class="ys-ref-annotation-mark">'+value+'<svg aria-hidden="true" focusable="false" viewBox="0 0 160 58" preserveAspectRatio="none"><path pathLength="1" d="M76 5 C35 1 5 10 4 28 C1 49 43 56 84 55 C125 54 158 44 157 28 C156 8 118 1 76 5 C60 6 50 8 43 10" /></svg></span>'+keepPunctuation;
   }).join('');
   return '<div class="ys-ref-editorial ys-ref-annotation" data-editorial-reference="annotation"><p>'+text+'</p></div>';
  }
