@@ -1,5 +1,5 @@
 import {normalizeInput,say,response} from '../cms-worker/kai-protocol.mjs';
-import {normalizeAction,marketOf,SERVICES,PLANS,CATEGORIES,STAGES,TIMELINES,validateCards,safeCardURL} from '../cms-worker/kai-card-protocol.mjs';
+import {normalizeAction,marketOf,marketExcerpt,SERVICES,PLANS,CATEGORIES,STAGES,TIMELINES,validateCards,safeCardURL} from '../cms-worker/kai-card-protocol.mjs';
 import {retrieveKaiKnowledge,getKaiCatalogItem,getKaiCatalogItems} from './knowledge.mjs';
 const ROOT='https://helloyasin.com';
 const text=(v,n)=>Array.from(String(v??'')).slice(0,n).join('');
@@ -17,7 +17,7 @@ const marketPath=(lang,market)=>market||({fa:'fa-ir',ar:'ar-ae',es:'es-es',de:'d
 const siteURL=(lang,market,path)=>ROOT+'/'+marketPath(lang,market)+'/'+path;
 const itemKind=k=>k.startsWith('product-')?'product':k==='case-study'?'case':['service','article','guide'].includes(k)?k:'source';
 const act=(id,label,kind,extra={})=>({id,label,kind,...extra});
-function catalogItem(doc,market){if(!doc)return null;return {id:doc.id,kind:itemKind(doc.kind),title:text(doc.title,140),description:text(doc.excerpt,380),url:doc.url,meta:text(doc.niche||doc.categoryLabel||'',140),...(doc.image?{image:{url:doc.image,alt:text(doc.imageAlt,160)}}:{}),...(market==='en-us'&&doc.startingEstimate?{price:{currency:'USD',starting:doc.startingEstimate.amount,label:'Starting estimate'}}:{})};}
+function catalogItem(doc,market){if(!doc)return null;return {id:doc.id,kind:itemKind(doc.kind),title:text(doc.title,140),description:text(marketExcerpt(doc.excerpt,market),380),url:doc.url,meta:text(doc.niche||doc.categoryLabel||'',140),...(doc.image?{image:{url:doc.image,alt:text(doc.imageAlt,160)}}:{}),...(market==='en-us'&&doc.startingEstimate?{price:{currency:'USD',starting:doc.startingEstimate.amount,label:'Starting estimate'}}:{})};}
 const cardsItems=(docs,market)=>docs.slice(0,6).map(d=>catalogItem(d,market)).filter(Boolean);
 const card=(type,id,title,items=[],extra={})=>({type,id,title,items,...extra});
 const pick=(id,lang)=>getKaiCatalogItem(id,lang);
