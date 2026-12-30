@@ -1,8 +1,8 @@
 import priceSeed from './service-price-seed.mjs';
 import {servicePriceEditor} from './service-price-editor.mjs';
 import {mountSiteSettings} from './site-settings.js?v=1';
-import {articleComposer, articleImageMarkdown, renderArticleMarkdown, articleBlockEditor} from './articles.js?v=3';
-import {BLOCK_TYPES, renderArticleBlocks, mountArticleCharts,journalGallery} from './article-blocks.js';
+import {articleComposer, articleImageMarkdown, renderArticleMarkdown, articleBlockEditor} from './articles.js?v=20';
+import {BLOCK_TYPES, renderArticleBlocks, mountArticleCharts,journalGallery,mountArticleInteractions} from './article-blocks.js?v=20';
 
 const $ = id => document.getElementById(id);
 const hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
@@ -855,7 +855,8 @@ function fieldsForTab() {
       target.structuredBody=value;updateDirty();paintPreview();
     },lang,{origin:publicOrigin,previewMediaOrigin:location.origin,
       selection:(state.editor.positions??={})[lang]??-1,
-      remember:n=>{state.editor.positions[lang]=n}
+      remember:n=>{state.editor.positions[lang]=n},
+      mediaItems:async()=>{if(state.media)return state.media;const {items}=await request('/media');if(!Array.isArray(items))throw new ApiError('Media library unavailable.');state.media=items.filter(item=>imageUrl(item.url));return state.media;}
     })] : []),
     ...(page || editorial ? [] : [field('includes','What’s included',{...local,type:'textarea',lines:true,help:'One item per line.'})]),
     ...(english && !product && !page && !editorial ? [field('category','Category',{max:72})] : []),
@@ -1192,6 +1193,7 @@ function previewEditorial(copy, data, lang, articleCover) {
     const blocks=create('div',{className:'preview-article-body'});
     blocks.innerHTML=renderArticleBlocks(data.structuredBody,{origin:publicOrigin,previewMediaOrigin:location.origin,lang});
     mountArticleCharts(blocks);
+    mountArticleInteractions(blocks);
     copy.append(blocks);
   }
   const href = actionHref(data.actionUrl);
@@ -1545,7 +1547,7 @@ $('editor-publish')?.addEventListener('click',() => {
       return;
     }
   }
-  const incomplete=state.kind==='articles'?Object.entries(state.editor.data.localizations).filter(([,c])=>!c.title?.trim()||!(c.body?.trim()||c.structuredBody?.blocks?.some(b=>b.text?.trim()||b.url||b.points?.length))).map(([key])=>key):[];
+  const incomplete=state.kind==='articles'?Object.entries(state.editor.data.localizations).filter(([,c])=>!c.title?.trim()||!(c.body?.trim()||c.structuredBody?.blocks?.some(b=>b.text?.trim()||b.url||b.points?.length||b.images?.some(image=>image.url)||b.tabs?.some(tab=>tab.text?.trim())||b.nodes?.length||b.type==='calculator'&&[b.requests,b.minutes,b.adoption].every(Number.isFinite)))).map(([key])=>key):[];
   const message=incomplete.length?'Incomplete translations ('+incomplete.join(', ')+') will use original content where missing. Publish them with this article?':'Publish the saved draft to the public site?';
   void mutateEditor({method:'POST',suffix:'/publish',success:'Published.',confirm:message});
 });

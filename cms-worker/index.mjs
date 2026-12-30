@@ -1,5 +1,5 @@
 import {validatePlanPrices} from './service-prices.mjs';
-import {cleanArticleBlocks} from './article-blocks.mjs';
+import {cleanArticleBlocks,plotSVG,mountArticleCharts,mountArticleInteractions,journalGallery} from './article-blocks.mjs';
 import {siteSettingsRoute} from './site-settings.mjs';
 import {editorialResponse, journalReadMinutesByLanguage} from './editorial.mjs';
 import {growthRoute} from './growth.mjs';
@@ -134,6 +134,13 @@ function cleanImage(value) {
   return parsed.href;
 }
 
+function normalizeStructuredPublicImages(body) {
+  for (const block of body.blocks) {
+    if (block.type === 'image' || block.type === 'annotation') block.url = cleanImage(block.url);
+    if (block.type === 'gallery') for (const image of block.images ?? []) image.url = cleanImage(image.url);
+  }
+}
+
 function cleanGalleryAlt(value, slots) {
   if (value == null) return undefined;
   if (!Array.isArray(value) || value.length > 8) throw new RequestError('Invalid image descriptions.');
@@ -199,7 +206,7 @@ function cleanData(input, kind) {
   }
   if (kind === 'articles' && input.structuredBody != null) {
     try { data.structuredBody = cleanArticleBlocks(input.structuredBody); } catch { throw new RequestError('Invalid article blocks.'); }
-    for (const block of data.structuredBody.blocks) if (block.type === 'image') block.url = cleanImage(block.url);
+    normalizeStructuredPublicImages(data.structuredBody);
   }
   data.localizations = {};
   if (input.localizations != null && !record(input.localizations)) throw new RequestError('Invalid translated content.');
@@ -215,7 +222,7 @@ function cleanData(input, kind) {
     }
     if (kind === 'articles' && localized.structuredBody != null) {
       try { translation.structuredBody = cleanArticleBlocks(localized.structuredBody); } catch { throw new RequestError('Invalid article blocks.'); }
-      for (const block of translation.structuredBody.blocks) if (block.type === 'image') block.url = cleanImage(block.url);
+      normalizeStructuredPublicImages(translation.structuredBody);
     }
     const localizedGalleryAlt = cleanGalleryAlt(localized.galleryAlt, slots);
     if (localizedGalleryAlt?.some(alt => alt !== null)) translation.galleryAlt = localizedGalleryAlt;
@@ -349,6 +356,16 @@ function runTelegram(env, operationId) {
   return deliverTelegram(env, operationId).catch(() => console.error('Telegram notification unavailable'));
 }
 
+// Source-only builds also serve the same reader runtime without a private overlay.
+// No storage or analytics access: legacy gallery enhancement, chart and block mounts.
+function articleInteractions(request) {
+  if (!['GET','HEAD'].includes(request.method)) return json({error:'Method not allowed.'},405,noStore,{allow:'GET, HEAD'});
+  const js = '(' + mountArticleCharts.toString() + ')(document,(' + plotSVG.toString() + '));\n' +
+    '(' + mountArticleInteractions.toString() + ')(document);\n' +
+    'for(const host of document.querySelectorAll(".journal-post .cms-editorial-gallery"))(' + journalGallery.toString() + ')(host);\n';
+  return new Response(request.method==='HEAD'?null:js,{headers:{'content-type':'application/javascript; charset=utf-8','cache-control':'public, max-age=3600','x-content-type-options':'nosniff'}});
+}
+
 export default {
   scheduled(_event, env, context) {
     context.waitUntil(runTelegram(env));
@@ -356,6 +373,7 @@ export default {
   async fetch(request, env, context) {
     const url = new URL(request.url);
     const {pathname} = url;
+    if (pathname === '/cms/article-interactions.js') return articleInteractions(request);
     if (pathname === '/cms/footer-socials' || pathname.startsWith('/cms/kai/') || pathname.startsWith('/cms/site-settings/')) {
       return await siteSettingsRoute(request, env, url, {authorized, readJson, json}) ?? json({error:'Not found.'},404);
     }

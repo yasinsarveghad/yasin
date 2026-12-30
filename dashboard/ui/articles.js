@@ -1,4 +1,4 @@
-import {CARD_PRESETS,CARD_TINTS,chartPoints,renderArticleBlocks} from './article-blocks.js';
+import {CARD_PRESETS,CARD_TINTS,chartPoints,renderArticleBlocks,cleanArticleBlocks,mountArticleInteractions} from './article-blocks.js?v=20';
 const fence = String.fromCharCode(96).repeat(3);
 const securityCharacters = /[\s<>"'\\\u0000-\u001f]/u;
 const uploadPath = /^\/(?:media|cms\/media)\/[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\.(?:webp|png|jpg|gif|avif)$/i;
@@ -378,13 +378,15 @@ export function articleBlockEditor(doc,registry,initial,onChange,lang='en',optio
  const outline=element(doc,'div','','studio-index'),library=element(doc,'details','','studio-library');
  const search=element(doc,'input');search.type='search';search.placeholder=tr('Find a block','جستجوی بلوک');
  search.setAttribute('aria-label',search.placeholder);
- const catalog=[[tr('Story','روایت'),['text','image','quote','callout','toc','code']],[tr('Data','داده'),['chart','metric','diagram','table','beforeAfter']],[tr('Guide','راهنما'),['steps','faq','sources','cta']]];
+ const catalog=[[tr('Story','روایت'),['text','image','quote','callout','toc','code','gallery','annotation']],[tr('Data','داده'),['chart','metric','diagram','table','beforeAfter','architecture','calculator']],[tr('Guide','راهنما'),['steps','faq','sources','cta','tabs']]];
+ const available=new Set(catalog.flatMap(([,types])=>types));
+ for(const type of Object.keys(registry))if(!available.has(type))catalog[0][1].push(type);
  function filter(){
   const previous=picker.value;
   picker.replaceChildren();
   for(const [label,types] of catalog){
    const group=doc.createElement('optgroup');group.label=label;
-   for(const type of types)if(registry[type].label.toLowerCase().includes(search.value.trim().toLowerCase())){
+   for(const type of types)if(registry[type]?.label.toLowerCase().includes(search.value.trim().toLowerCase())){
     const opt=element(doc,'option',registry[type].label);opt.value=type;group.append(opt);
    }
    if(group.children.length)picker.append(group);
@@ -415,8 +417,22 @@ export function articleBlockEditor(doc,registry,initial,onChange,lang='en',optio
    if(!tile)return;
    const body=bodies[i];
    body.innerHTML=renderArticleBlocks({version:1,blocks},{...options,lang});
-   body.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
-   body.querySelectorAll('input,button').forEach(el=>el.remove());
+   // Namespace canvas IDs before mounting: the full reading preview may coexist.
+   const canvasIds=new Map();
+   body.querySelectorAll('[id]').forEach(el=>{const before=el.id;const next='canvas-'+before;canvasIds.set(before,next);el.id=next});
+   body.querySelectorAll('[aria-controls],[aria-labelledby],[aria-describedby],[marker-end]').forEach(el=>{
+    for(const attr of ['aria-controls','aria-labelledby','aria-describedby'])if(el.hasAttribute(attr))el.setAttribute(attr,el.getAttribute(attr).split(' ').map(id=>canvasIds.get(id)||id).join(' '));
+    if(el.hasAttribute('marker-end'))el.setAttribute('marker-end',el.getAttribute('marker-end').replace(/url\(#([^)]*)\)/g,(_,id)=>'url(#'+(canvasIds.get(id)||id)+')'));
+   });
+   // Use the reader component initialization, without canvas scroll observers.
+   if(typeof window!=='undefined'&&blocks.some(block=>['calculator','annotation','gallery','tabs','architecture'].includes(block.type)))mountArticleInteractions(body,{staticPreview:true});
+   // Keep the new cards' control silhouettes in the canvas, without interaction.
+   body.querySelectorAll('input,button,select,textarea').forEach(el=>{
+    const block=el.closest('.ys-article-block');
+    const type=blocks[[...body.querySelectorAll('.ys-article-block')].indexOf(block)]?.type;
+    if(['calculator','annotation','gallery','tabs','architecture'].includes(type)){el.disabled=true;el.tabIndex=-1;}
+    else el.remove();
+   });
    body.querySelectorAll('a').forEach(el=>el.removeAttribute('href'));
    [...body.querySelectorAll('.ys-article-block')].forEach((el,j)=>{
     if(!el.textContent.trim()&&!el.querySelector('img'))el.textContent=registry[blocks[j].type].label;
@@ -494,6 +510,114 @@ export function articleBlockEditor(doc,registry,initial,onChange,lang='en',optio
    listRows.append(line)});}
   draw();holder.append(element(doc,'p',tr('Chart values (up to 12). Readers may change a local copy.','مقادیر نمودار (حداکثر ۱۲ ردیف). تغییر خواننده فقط محلی است.')),listRows,button(tr('Add row','افزودن ردیف'),()=>{if(rows.length<12){rows.push({label:'',value:''});draw();apply()}}),status);group.append(holder);
  }
+ function specializedInspector(block,group){
+  const types=['calculator','annotation','gallery','tabs','architecture'];
+  if(!types.includes(block.type))return;
+  const holder=element(doc,'div','','article-nested-editor');
+  const status=element(doc,'p','','article-nested-status');status.setAttribute('role','status');
+  const error=()=>status.textContent=tr('Complete the fields and use valid values. Invalid edits are not saved.','فیلدها را با مقدار معتبر کامل کنید. تغییر نامعتبر ذخیره نمی‌شود.');
+  function commit(changes){
+   try {
+    const candidate={...block,...changes};
+    const clean=cleanArticleBlocks({version:1,blocks:[candidate]}).blocks[0];
+    for(const key of Object.keys(changes)){if(clean[key]===undefined)delete block[key];else block[key]=clean[key]}
+    status.textContent='';save();return true;
+   }catch{error();return false}
+  }
+  function fieldRow(label,value,change,settings={}){
+   const field=element(doc,'label','','field'),input=doc.createElement(settings.long?'textarea':'input');
+   field.append(element(doc,'span',label),input);input.value=value??'';
+   if(settings.min!==undefined){input.type='number';input.min=String(settings.min);input.max=String(settings.max);input.step='any'}
+   else if(settings.max!==undefined)input.maxLength=settings.max;
+   input.addEventListener('input',()=>{
+    if(settings.min!==undefined){
+     if(input.value===''&&settings.optional){change(undefined);return}
+     const n=Number(input.value);
+     if(input.value===''||!Number.isFinite(n)||n<settings.min||n>settings.max){error();return}
+     change(n);return;
+    }
+    if(settings.image&&input.value.trim()&&!publicURL(input.value,options.origin||'https://helloyasin.com','image')){error();return}
+    change(input.value);
+   });
+   if(settings.image){const box=element(doc,'div','','article-media-field');box.append(field);addMediaPicker(box,input,change);return box;}
+   return field;
+  }
+  function addMediaPicker(field,input,change){
+   if(!options.mediaItems)return;
+   const pick=button(tr('Choose uploaded image','انتخاب تصویر بارگذاری‌شده'),async()=>{
+    pick.disabled=true;status.textContent=tr('Loading media…','در حال بارگیری تصاویر…');
+    try{
+     const items=await options.mediaItems();
+     const select=doc.createElement('select');select.setAttribute('aria-label',tr('Uploaded images','تصاویر بارگذاری‌شده'));
+     const placeholder=element(doc,'option',tr('Select an image','یک تصویر انتخاب کنید'));placeholder.value='';select.append(placeholder);
+     for(const item of items??[]){if(typeof item.url!=='string'||!publicURL(item.url,options.origin||'https://helloyasin.com','image'))continue;const option=element(doc,'option',item.name||item.url);option.value=item.url;select.append(option)}
+     if(select.options.length===1){status.textContent=tr('No uploaded images yet. Upload them in Media.','تصویری بارگذاری نشده. از بخش رسانه آن را بارگذاری کنید.');return}
+     select.addEventListener('change',()=>{if(!select.value)return;input.value=select.value;change(select.value)});
+     field.append(select);status.textContent='';
+     pick.remove();
+    }catch{status.textContent=tr('Media could not be loaded. Paste an image URL instead.','تصاویر بارگیری نشدند. نشانی تصویر را وارد کنید.')}
+    finally{pick.disabled=false}
+   });
+   field.append(pick);
+  }
+  // Existing generic annotation URL field remains the source of truth; extend it with the Media library.
+  if(block.type==='annotation'){
+   const label=[...group.querySelectorAll('label.field')].find(l=>l.querySelector('input')&&l.querySelector('span')?.textContent===tr('Image or link URL','نشانی تصویر یا پیوند'));
+   if(label){const input=label.querySelector('input'),box=element(doc,'div','','article-media-field');label.after(box);addMediaPicker(box,input,value=>commit({url:value}));}
+  }
+  function rowsEditor(key,label,max,fields,defaults){
+   let rows=JSON.parse(JSON.stringify(block[key]??[]));
+   const section=element(doc,'div','','article-nested-section'),listRows=element(doc,'div','','article-nested-rows');
+   const add=button(tr('Add item','افزودن مورد'),()=>{if(rows.length>=max)return;rows.push(defaults(rows.length));if(commit({[key]:rows}))draw();else rows.pop()});
+   function draw(){
+    listRows.replaceChildren();rows.forEach((row,i)=>{
+     const card=element(doc,'div','','article-nested-row');card.append(element(doc,'strong',label+' '+(i+1)));
+     for(const field of fields){const [name,text,settings]=field;card.append(fieldRow(text,row[name],value=>{const before=row[name];row[name]=value;if(!commit({[key]:rows}))row[name]=before;},settings))}
+     card.append(button(tr('Remove item','حذف مورد'),()=>{const old=rows.splice(i,1);if(commit({[key]:rows}))draw();else rows.splice(i,0,...old)}));listRows.append(card);
+    });add.disabled=rows.length>=max;
+   }
+   section.append(element(doc,'h4',label+' · '+tr('Up to ','حداکثر ')+max),listRows,add);holder.append(section);draw();
+  }
+  if(block.type==='calculator'){
+   holder.append(element(doc,'p',tr('Estimated time savings = requests × minutes × adoption ÷ 100 ÷ 60.','صرفه‌جویی زمانی تخمینی = تعداد درخواست × دقیقه × درصد پذیرش ÷ ۱۰۰ ÷ ۶۰.')));
+   for(const [key,label,max] of [['requests',tr('Requests per week','درخواست هفتگی'),1000000],['minutes',tr('Minutes per request','دقیقه در هر درخواست'),1440],['adoption',tr('Adoption (%)','پذیرش (٪)'),100]])holder.append(fieldRow(label,block[key],value=>commit({[key]:value}),{min:0,max,optional:true}));
+  }else if(block.type==='annotation'){
+   rowsEditor('hotspots',tr('Annotation','یادداشت روی تصویر'),12,[['x',tr('X position (%)','موقعیت افقی (٪)'),{min:0,max:100}],['y',tr('Y position (%)','موقعیت عمودی (٪)'),{min:0,max:100}],['text',tr('Note','یادداشت'),{max:500,long:true}]],()=>({x:50,y:50,text:''}));
+  }else if(block.type==='gallery'){
+   rowsEditor('images',tr('Gallery image','تصویر گالری'),12,[['url',tr('Image URL','نشانی تصویر'),{max:2048,image:true}],['alt',tr('Image description','توضیح تصویر'),{max:240}],['caption',tr('Caption','شرح تصویر'),{max:1000,long:true}]],()=>({url:'',alt:'',caption:''}));
+  }else if(block.type==='tabs'){
+   rowsEditor('tabs',tr('Tab','زبانه'),8,[['label',tr('Tab label','عنوان زبانه'),{max:100}],['text',tr('Tab content','متن زبانه'),{max:4000,long:true}]],i=>({label:tr('Tab ','زبانه ')+(i+1),text:''}));
+  }else if(block.type==='architecture'){
+   let nodes=JSON.parse(JSON.stringify(block.nodes??[])),edges=JSON.parse(JSON.stringify(block.edges??[]));
+   const nodeList=element(doc,'div','','article-nested-rows'),edgeList=element(doc,'div','','article-nested-rows');
+   const pair=()=>nodes.flatMap(a=>nodes.filter(b=>a.id!==b.id).map(b=>({from:a.id,to:b.id}))).find(p=>!edges.some(e=>e.from===p.from&&e.to===p.to));
+   const addNode=button(tr('Add node','افزودن گره'),()=>{if(nodes.length>=16)return;const n=nodes.length;nodes.push({id:crypto.randomUUID(),label:tr('Node ','گره ')+(n+1),x:20+(n%4)*20,y:20+Math.floor(n/4)*20});if(commit({nodes,edges}))drawNodes();else nodes.pop()});
+   const addEdge=button(tr('Add connection','افزودن اتصال'),()=>{const p=pair();if(!p||edges.length>=32)return;edges.push({...p,label:''});if(commit({nodes,edges}))drawEdges();else edges.pop()});
+   function drawNodes(){
+    nodeList.replaceChildren();
+    nodes.forEach((node,i)=>{
+     const card=element(doc,'div','','article-nested-row');card.append(element(doc,'strong',tr('Node ','گره ')+(i+1)));
+     for(const [name,label,settings] of [['label',tr('Node label','عنوان گره'),{max:120}],['x',tr('X position (%)','موقعیت افقی (٪)'),{min:0,max:100}],['y',tr('Y position (%)','موقعیت عمودی (٪)'),{min:0,max:100}]])card.append(fieldRow(label,node[name],value=>{const old=node[name];node[name]=value;if(!commit({nodes,edges}))node[name]=old;else if(name==='label')drawEdges()},settings));
+     card.append(button(tr('Remove node','حذف گره'),()=>{const oldNodes=nodes.slice(),oldEdges=edges.slice();nodes.splice(i,1);edges=edges.filter(e=>e.from!==node.id&&e.to!==node.id);if(commit({nodes,edges}))drawNodes();else{nodes=oldNodes;edges=oldEdges}}));nodeList.append(card);
+    });addNode.disabled=nodes.length>=16;drawEdges();
+   }
+   function drawEdges(){
+    edgeList.replaceChildren();
+    edges.forEach((edge,i)=>{
+     const card=element(doc,'div','','article-nested-row');card.append(element(doc,'strong',tr('Connection ','اتصال ')+(i+1)));
+     for(const [key,label,other] of [['from',tr('From','از'),'to'],['to',tr('To','به'),'from']]){
+      const field=element(doc,'label','','field'),select=doc.createElement('select');field.append(element(doc,'span',label),select);
+      for(const node of nodes){const opt=element(doc,'option',node.label);opt.value=node.id;opt.disabled=node.id===edge[other];select.append(opt)}select.value=edge[key];
+      select.addEventListener('change',()=>{const old=edge[key];edge[key]=select.value;if(!commit({nodes,edges})){edge[key]=old;select.value=old}else drawEdges()});card.append(field);
+     }
+     card.append(fieldRow(tr('Connection label','عنوان اتصال'),edge.label,value=>{const old=edge.label;edge.label=value;if(!commit({nodes,edges}))edge.label=old},{max:120}));
+     card.append(button(tr('Remove connection','حذف اتصال'),()=>{const old=edges.splice(i,1);if(commit({nodes,edges}))drawEdges();else edges.splice(i,0,...old)}));edgeList.append(card);
+    });addEdge.disabled=nodes.length<2||edges.length>=32||!pair();
+   }
+   holder.append(element(doc,'h4',tr('Architecture nodes','گره‌های معماری')),nodeList,addNode,element(doc,'h4',tr('Connections','اتصالات')),edgeList,addEdge);drawNodes();
+  }
+  holder.append(status);group.append(holder);
+ }
  function render(){
   list.replaceChildren();canvas.replaceChildren();outline.replaceChildren();
   const cards=groups();selected=Math.min(selected,cards.length-1);
@@ -519,12 +643,13 @@ export function articleBlockEditor(doc,registry,initial,onChange,lang='en',optio
   actions.append(button(tr('Remove card','حذف کارت'),()=>{data.blocks.splice(card.start,card.end-card.start);save();render()}));heading.append(actions);section.append(heading);
   if(card.card){const tone=element(doc,'label','','field');tone.append(element(doc,'span',tr('Card tone','رنگ کارت')));const select=doc.createElement('select');for(const [key,label] of Object.entries(CARD_TINTS)){const opt=element(doc,'option',fa?({plain:'بدون رنگ',paper:'کاغذی',soft:'ملایم'}[key]):label);opt.value=key;select.append(opt)}select.value=card.card.tint;select.addEventListener('change',()=>{for(let i=card.start;i<card.end;i++)data.blocks[i].card.tint=select.value;save()});tone.append(select);section.append(tone);}
   for(let index=card.start;index<card.end;index++){const block=data.blocks[index],details=doc.createElement('details');details.className='article-block';details.open=index===card.start;const summary=element(doc,'summary',registry[block.type]?.label||block.type);details.append(summary);
-   for(const key of registry[block.type].fields){const label=element(doc,'label','','field');label.append(element(doc,'span',key==='url'?tr('Image or link URL','نشانی تصویر یا پیوند'):key==='text'&&block.type==='chart'?tr('Chart text (legacy)','متن قبلی نمودار'):key[0].toUpperCase()+key.slice(1)));const input=doc.createElement(key==='text'?'textarea':'input');input.value=(block.type==='chart'&&key==='text'&&block.points?.length)?block.points.map(p=>p.label+': '+p.value).join('\n'):(block[key]||'');input.maxLength=key==='text'?16000:2048;input.addEventListener('input',()=>{block[key]=input.value;if(block.type==='chart'&&key==='text'){delete block.points;delete block.compare;}save()});if(block.type==='chart'&&key==='text')input.addEventListener('change',render);if(block.type==='diagram'&&key==='text')input.placeholder='Input → Review → Output';
+   for(const key of registry[block.type].fields){const label=element(doc,'label','','field');label.append(element(doc,'span',key==='url'?tr('Image or link URL','نشانی تصویر یا پیوند'):key==='text'&&block.type==='chart'?tr('Chart text (legacy)','متن قبلی نمودار'):key[0].toUpperCase()+key.slice(1)));const input=doc.createElement(key==='text'?'textarea':'input');input.value=(block.type==='chart'&&key==='text'&&block.points?.length)?block.points.map(p=>p.label+': '+p.value).join('\n'):(block[key]||'');input.maxLength=key==='text'?16000:2048;input.addEventListener('input',()=>{if(block.type==='annotation'&&key==='url'&&input.value.trim()&&!publicURL(input.value,options.origin||'https://helloyasin.com','image')){input.setCustomValidity?.(tr('Enter a valid HTTPS image URL.','نشانی معتبر تصویر وارد کنید.'));input.reportValidity?.();return}input.setCustomValidity?.('');block[key]=input.value;if(block.type==='chart'&&key==='text'){delete block.points;delete block.compare;}save()});if(block.type==='chart'&&key==='text')input.addEventListener('change',render);if(block.type==='diagram'&&key==='text')input.placeholder='Input → Review → Output';
    label.append(input);
    if(block.type==='chart'&&key==='text'){
     const legacy=element(doc,'details','','studio-legacy');legacy.append(element(doc,'summary',tr('Edit as text','ویرایش متنی')),label);details.append(legacy);
    }else details.append(label)}
    if(block.type==='chart')chartInspector(block,details);
+   specializedInspector(block,details);
    const blockActions=element(doc,'div','','article-card-actions');for(const [label,delta,disabled] of [[tr('Move block up','انتقال بلوک به بالا'),-1,index===card.start],[tr('Move block down','انتقال بلوک به پایین'),1,index===card.end-1]])blockActions.append(button(label,()=>{[data.blocks[index],data.blocks[index+delta]]=[data.blocks[index+delta],data.blocks[index]];save();render()},disabled));
    blockActions.append(button(tr('Duplicate block','تکثیر بلوک'),()=>{const clone=JSON.parse(JSON.stringify(block));clone.id=crypto.randomUUID();data.blocks.splice(index+1,0,clone);save();render()},data.blocks.length>=100));
    blockActions.append(button(tr('Remove block','حذف بلوک'),()=>{data.blocks.splice(index,1);save();render()}));if(card.card)details.append(blockActions);section.append(details);

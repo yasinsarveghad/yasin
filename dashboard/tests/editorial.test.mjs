@@ -16,13 +16,13 @@ const guideGallery = ['/guides/assets/first.webp','/guides/assets/second.webp'];
 const baseContent = [{kind:'products', slug:'current-product', data:{title:'Current product'}},
   {kind:'guides', slug:'existing-guide', data:{...content,gallery:guideGallery}}];
 
-function fixture(t) {
+function fixture(t, options={}) {
   const sqlite = new DatabaseSync(':memory:');
   for (const name of ['0001_admin_content.sql', '0002_admin_editorial.sql']) {
     sqlite.exec(readFileSync(new URL('../drizzle/' + name, import.meta.url), 'utf8'));
   }
   t.after(() => sqlite.close());
-  const env = {CMS_PUBLISH_KEY:'test-key', DB:{prepare(query) {
+  const env = {CMS_PUBLISH_KEY:'test-key', ...options, DB:{prepare(query) {
     const statement = sqlite.prepare(query);
     function bind(args) {
       return {
@@ -190,4 +190,39 @@ test('article publishing verifies and copies inline uploads across translations 
   assert.deepEqual(published.gallery,['/cms/media/' + second]);
   assert.deepEqual(published.galleryAlt,['Project handoff']);
   assert.equal(published.body, data.body);
+});
+
+test('all five new structured components survive draft, publication and nested media release without modifying source draft', async t => {
+  const first='c0d0a8a1-7ac3-4fdb-b497-d73f38e958e5.png',second='11d0a8a1-7ac3-4fdb-b497-d73f38e958e5.png';
+  const {send,writes,sqlite}=fixture(t,{STUDIO_STRUCTURED_RELEASE:'staging',STUDIO_STAGING_ORIGIN:'https://fixture-public.example',SITE_ORIGIN:'https://fixture-public.example'}),path='/articles/structured-twenty';
+  const newBlocks=[
+    {id:'calc',type:'calculator',title:'Time saved',requests:100,minutes:20,adoption:75},
+    {id:'annot',type:'annotation',title:'Screenshot',url:'/media/'+first,alt:'Workspace',caption:'Review stage',hotspots:[{x:25,y:40,text:'Human review'}]},
+    {id:'gal',type:'gallery',title:'Views',images:[{url:'/media/'+first,alt:'First',caption:'First view'},{url:'/media/'+second,alt:'Second',caption:'Second view'}]},
+    {id:'tabs',type:'tabs',title:'Compare',tabs:[{label:'Overview',text:'Overview text'},{label:'Details',text:'Details text'}]},
+    {id:'arch',type:'architecture',title:'Flow',nodes:[{id:'one',label:'Input',x:10,y:15},{id:'two',label:'Review',x:80,y:70}],edges:[{from:'one',to:'two',label:'Validated data'}]}
+  ];
+  const data={...content,structuredBody:{version:1,blocks:newBlocks},localizations:{fa:{title:'مثال',structuredBody:{version:1,blocks:newBlocks.map(b=>({...b,title:'نمونه'}))}}}};
+  // Invalid nested public media is rejected by both the shared and the private layer.
+  const bad={...data,structuredBody:{version:1,blocks:[{...newBlocks[2],images:[{url:'/admin/private',alt:'x'}]}]}};
+  assert.equal((await send(path,'PUT',{data:bad,revision:0})).status,400);
+  const saved=await send(path,'PUT',{data,revision:0});assert.equal(saved.status,200);
+  assert.equal(saved.result.item.draft.structuredBody.blocks.length,5);
+  assert.deepEqual(articleUploads(saved.result.item.draft),['/media/'+first,'/media/'+second]);
+  assert.equal((await send(path+'/publish','POST',{revision:1})).status,409);
+  for(const id of [first,second])sqlite.prepare('INSERT INTO cms_media (id,name,mime,size,created_at) VALUES (?,?,?,?,?)').run(id,'Fixture','image/png',64,'2026-12-06');
+  assert.equal((await send(path+'/publish','POST',{revision:1})).status,200);
+  const publicWrites=[];
+  t.mock.method(globalThis,'fetch',async(url,options)=>{publicWrites.push({path:new URL(url).pathname,body:options.body});return Response.json({ok:true})});
+  await publishToSite(writes[0],{CMS_PUBLISH_KEY:'test',MEDIA:{async get(){return {httpMetadata:{contentType:'image/png'},arrayBuffer:async()=>new ArrayBuffer(64)}}}});
+  assert.deepEqual(publicWrites.map(w=>w.path),['/cms/media/'+first,'/cms/media/'+second,'/cms/content']);
+  const published=JSON.parse(publicWrites[2].body).data;
+  for(const copy of [published,published.localizations.fa]){
+   assert.equal(copy.structuredBody.blocks[1].url,'/cms/media/'+first);
+   assert.deepEqual(copy.structuredBody.blocks[2].images.map(i=>i.url),['/cms/media/'+first,'/cms/media/'+second]);
+   assert.equal(copy.structuredBody.blocks[0].requests,100);
+   assert.equal(copy.structuredBody.blocks[3].tabs[1].text,'Details text');
+   assert.equal(copy.structuredBody.blocks[4].edges[0].to,'two');
+  }
+  assert.equal(writes[0].data.structuredBody.blocks[1].url,'/media/'+first,'original draft stays private and unchanged');
 });

@@ -24,6 +24,15 @@ export function structuredReleaseEnabled(env) {
 const articleFence = /^```(?:[a-z0-9_+-]{1,24})?$/i;
 const articleUpload = /^!\[[^\]\n]*\]\((\/media\/[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\.(?:webp|png|jpg|gif|avif))(?:[?#][^\s)]*)?\)$/;
 
+// Image-bearing structured blocks share the same validation and release rules.
+function structuredImages(block) {
+  if (block.type === 'image' || block.type === 'annotation') return [block];
+  if (block.type === 'gallery') return block.images ?? [];
+  return [];
+}
+function normalizeStructuredImages(body) {
+  for (const block of body.blocks) for (const image of structuredImages(block)) image.url = safeImage(image.url);
+}
 export function articleUploads(data) {
   const bodies = [data.body, ...Object.values(data.localizations ?? {}).map(copy => copy.body)];
   const sources = new Set();
@@ -43,9 +52,9 @@ export function articleUploads(data) {
   }
   for (const copy of [data,...Object.values(data.localizations ?? {})]) {
     if (copy?.cover?.startsWith('/media/')) sources.add(copy.cover);
-    for (const block of copy?.structuredBody?.blocks ?? []) if (block.type === 'image' && block.url?.startsWith('/media/')) {
-      if (!structuredUpload.test(block.url)) throw new ContentError('Invalid uploaded block image.');
-      sources.add(block.url);
+    for (const block of copy?.structuredBody?.blocks ?? []) for (const image of structuredImages(block)) if (image.url?.startsWith('/media/')) {
+      if (!structuredUpload.test(image.url)) throw new ContentError('Invalid uploaded block image.');
+      sources.add(image.url);
     }
   }
   return [...sources];
@@ -165,7 +174,7 @@ export function cleanContent(input, kind) {
   }
   if (kind === 'articles' && input.structuredBody != null) {
     try { data.structuredBody = cleanArticleBlocks(input.structuredBody); } catch { throw new ContentError('Invalid article blocks.'); }
-    for (const block of data.structuredBody.blocks) if (block.type === 'image') block.url = safeImage(block.url);
+    normalizeStructuredImages(data.structuredBody);
   }
   data.localizations = {};
   for (const locale of locales) {
@@ -179,7 +188,7 @@ export function cleanContent(input, kind) {
     }
     if (kind === 'articles' && supplied.structuredBody != null) {
       try { copy.structuredBody = cleanArticleBlocks(supplied.structuredBody); } catch { throw new ContentError('Invalid article blocks.'); }
-      for (const block of copy.structuredBody.blocks) if (block.type === 'image') block.url = safeImage(block.url);
+      normalizeStructuredImages(copy.structuredBody);
     }
     for (const field of localFields) {
       const value = cleanText(supplied[field], field, limits[field]);
