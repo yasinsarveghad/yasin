@@ -132,3 +132,14 @@
 @media(prefers-reduced-motion:reduce){.kai-card,.kai-card *,.kai-card *::before,.kai-card *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 .kai-media-row[hidden]{display:none}
+
+/* Approved Inbox Classifier cover composition: reference art to one side, editorial note. */
+.kai-cover.illustrated img{left:auto;right:17px;transform:none;height:calc(100% - 8px);top:4px;max-width:45%}
+.kai-workflow-note{position:absolute;inset-inline-start:14px;top:41px;display:flex;flex-direction:column;gap:3px;line-height:1.1;align-items:flex-start;max-width:48%}
+.kai-workflow-note span{font-size:8px;letter-spacing:.08em;color:#738181;font-weight:500}
+.kai-workflow-note b{font-weight:500;font-size:21px;letter-spacing:-.03em;color:var(--chat-ink)}
+.kai-workflow-note small{font-size:9px;color:var(--chat-muted);padding-top:3px}
+:host([data-dark]) .kai-workflow-note span{color:#bcc6c6}
+[dir=rtl] .kai-cover.illustrated img{right:auto;left:17px}
+[dir=rtl] .kai-workflow-note b{font-size:18px;letter-spacing:0}
+@media(max-width:360px){.kai-workflow-note{top:38px;inset-inline-start:11px}.kai-workflow-note b{font-size:17px}.kai-cover.illustrated img{right:9px}[dir=rtl] .kai-cover.illustrated img{left:9px;right:auto}}
