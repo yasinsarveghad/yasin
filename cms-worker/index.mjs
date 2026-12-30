@@ -1,5 +1,5 @@
 import {validatePlanPrices} from './service-prices.mjs';
-import {cleanArticleBlocks,plotSVG,mountArticleCharts,mountArticleInteractions,journalGallery} from './article-blocks.mjs';
+import {cleanArticleBlocks,plotSVG,mountArticleCharts,mountArticleInteractions,journalGallery,referenceBlockImages,mountDataReference,mountEditorialReference,mountProcessReference} from './article-blocks.mjs';
 import {siteSettingsRoute} from './site-settings.mjs';
 import {editorialResponse, journalReadMinutesByLanguage} from './editorial.mjs';
 import {growthRoute} from './growth.mjs';
@@ -138,6 +138,7 @@ function normalizeStructuredPublicImages(body) {
   for (const block of body.blocks) {
     if (block.type === 'image' || block.type === 'annotation') block.url = cleanImage(block.url);
     if (block.type === 'gallery') for (const image of block.images ?? []) image.url = cleanImage(image.url);
+    for (const image of referenceBlockImages(block)) image.url = cleanImage(image.url);
   }
 }
 
@@ -362,6 +363,7 @@ function articleInteractions(request) {
   if (!['GET','HEAD'].includes(request.method)) return json({error:'Method not allowed.'},405,noStore,{allow:'GET, HEAD'});
   const js = '(' + mountArticleCharts.toString() + ')(document,(' + plotSVG.toString() + '));\n' +
     '(' + mountArticleInteractions.toString() + ')(document);\n' +
+    '(' + mountDataReference.toString() + ')(document);\n' + '(' + mountEditorialReference.toString() + ')(document);\n' + '(' + mountProcessReference.toString() + ')(document);\n' +
     'for(const host of document.querySelectorAll(".journal-post .cms-editorial-gallery"))(' + journalGallery.toString() + ')(host);\n';
   return new Response(request.method==='HEAD'?null:js,{headers:{'content-type':'application/javascript; charset=utf-8','cache-control':'public, max-age=3600','x-content-type-options':'nosniff'}});
 }

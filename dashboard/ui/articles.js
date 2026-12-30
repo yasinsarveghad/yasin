@@ -1,4 +1,5 @@
-import {CARD_PRESETS,CARD_TINTS,chartPoints,renderArticleBlocks,cleanArticleBlocks,mountArticleInteractions} from './article-blocks.js?v=20';
+import {CARD_PRESETS,CARD_TINTS,chartPoints,renderArticleBlocks,cleanArticleBlocks,mountArticleInteractions,mountReferenceInteractions,REFERENCE_TYPES} from './article-blocks.js?v=reference-1';
+import {referenceInspector} from './article-reference-editor.js?v=reference-1';
 const fence = String.fromCharCode(96).repeat(3);
 const securityCharacters = /[\s<>"'\\\u0000-\u001f]/u;
 const uploadPath = /^\/(?:media|cms\/media)\/[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\.(?:webp|png|jpg|gif|avif)$/i;
@@ -379,6 +380,8 @@ export function articleBlockEditor(doc,registry,initial,onChange,lang='en',optio
  const search=element(doc,'input');search.type='search';search.placeholder=tr('Find a block','جستجوی بلوک');
  search.setAttribute('aria-label',search.placeholder);
  const catalog=[[tr('Story','روایت'),['text','image','quote','callout','toc','code','gallery','annotation']],[tr('Data','داده'),['chart','metric','diagram','table','beforeAfter','architecture','calculator']],[tr('Guide','راهنما'),['steps','faq','sources','cta','tabs']]];
+ const referenceKinds=Object.keys(registry).filter(type=>registry[type]?.inspector&&Object.prototype.hasOwnProperty.call(REFERENCE_TYPES,type));
+ if(referenceKinds.length)catalog.push([tr('Reference components','کامپوننت‌های مرجع'),referenceKinds]);
  const available=new Set(catalog.flatMap(([,types])=>types));
  for(const type of Object.keys(registry))if(!available.has(type))catalog[0][1].push(type);
  function filter(){
@@ -426,11 +429,12 @@ export function articleBlockEditor(doc,registry,initial,onChange,lang='en',optio
    });
    // Use the reader component initialization, without canvas scroll observers.
    if(typeof window!=='undefined'&&blocks.some(block=>['calculator','annotation','gallery','tabs','architecture'].includes(block.type)))mountArticleInteractions(body,{staticPreview:true});
+   if(typeof window!=='undefined'&&blocks.some(block=>Object.prototype.hasOwnProperty.call(REFERENCE_TYPES,block.type)))mountReferenceInteractions(body,{staticPreview:true});
    // Keep the new cards' control silhouettes in the canvas, without interaction.
    body.querySelectorAll('input,button,select,textarea').forEach(el=>{
     const block=el.closest('.ys-article-block');
     const type=blocks[[...body.querySelectorAll('.ys-article-block')].indexOf(block)]?.type;
-    if(['calculator','annotation','gallery','tabs','architecture'].includes(type)){el.disabled=true;el.tabIndex=-1;}
+    if(['calculator','annotation','gallery','tabs','architecture'].includes(type)||Object.prototype.hasOwnProperty.call(REFERENCE_TYPES,type)){el.disabled=true;el.tabIndex=-1;}
     else el.remove();
    });
    body.querySelectorAll('a').forEach(el=>el.removeAttribute('href'));
@@ -643,13 +647,14 @@ export function articleBlockEditor(doc,registry,initial,onChange,lang='en',optio
   actions.append(button(tr('Remove card','حذف کارت'),()=>{data.blocks.splice(card.start,card.end-card.start);save();render()}));heading.append(actions);section.append(heading);
   if(card.card){const tone=element(doc,'label','','field');tone.append(element(doc,'span',tr('Card tone','رنگ کارت')));const select=doc.createElement('select');for(const [key,label] of Object.entries(CARD_TINTS)){const opt=element(doc,'option',fa?({plain:'بدون رنگ',paper:'کاغذی',soft:'ملایم'}[key]):label);opt.value=key;select.append(opt)}select.value=card.card.tint;select.addEventListener('change',()=>{for(let i=card.start;i<card.end;i++)data.blocks[i].card.tint=select.value;save()});tone.append(select);section.append(tone);}
   for(let index=card.start;index<card.end;index++){const block=data.blocks[index],details=doc.createElement('details');details.className='article-block';details.open=index===card.start;const summary=element(doc,'summary',registry[block.type]?.label||block.type);details.append(summary);
+   if(Object.prototype.hasOwnProperty.call(REFERENCE_TYPES,block.type))details.append(referenceInspector(doc,block,registry[block.type],save,{...options,lang}));else
    for(const key of registry[block.type].fields){const label=element(doc,'label','','field');label.append(element(doc,'span',key==='url'?tr('Image or link URL','نشانی تصویر یا پیوند'):key==='text'&&block.type==='chart'?tr('Chart text (legacy)','متن قبلی نمودار'):key[0].toUpperCase()+key.slice(1)));const input=doc.createElement(key==='text'?'textarea':'input');input.value=(block.type==='chart'&&key==='text'&&block.points?.length)?block.points.map(p=>p.label+': '+p.value).join('\n'):(block[key]||'');input.maxLength=key==='text'?16000:2048;input.addEventListener('input',()=>{if(block.type==='annotation'&&key==='url'&&input.value.trim()&&!publicURL(input.value,options.origin||'https://helloyasin.com','image')){input.setCustomValidity?.(tr('Enter a valid HTTPS image URL.','نشانی معتبر تصویر وارد کنید.'));input.reportValidity?.();return}input.setCustomValidity?.('');block[key]=input.value;if(block.type==='chart'&&key==='text'){delete block.points;delete block.compare;}save()});if(block.type==='chart'&&key==='text')input.addEventListener('change',render);if(block.type==='diagram'&&key==='text')input.placeholder='Input → Review → Output';
    label.append(input);
    if(block.type==='chart'&&key==='text'){
     const legacy=element(doc,'details','','studio-legacy');legacy.append(element(doc,'summary',tr('Edit as text','ویرایش متنی')),label);details.append(legacy);
    }else details.append(label)}
    if(block.type==='chart')chartInspector(block,details);
-   specializedInspector(block,details);
+   if(!Object.prototype.hasOwnProperty.call(REFERENCE_TYPES,block.type))specializedInspector(block,details);
    const blockActions=element(doc,'div','','article-card-actions');for(const [label,delta,disabled] of [[tr('Move block up','انتقال بلوک به بالا'),-1,index===card.start],[tr('Move block down','انتقال بلوک به پایین'),1,index===card.end-1]])blockActions.append(button(label,()=>{[data.blocks[index],data.blocks[index+delta]]=[data.blocks[index+delta],data.blocks[index]];save();render()},disabled));
    blockActions.append(button(tr('Duplicate block','تکثیر بلوک'),()=>{const clone=JSON.parse(JSON.stringify(block));clone.id=crypto.randomUUID();data.blocks.splice(index+1,0,clone);save();render()},data.blocks.length>=100));
    blockActions.append(button(tr('Remove block','حذف بلوک'),()=>{data.blocks.splice(index,1);save();render()}));if(card.card)details.append(blockActions);section.append(details);

@@ -1,3 +1,6 @@
+@import url('./article-reference-data.css?v=reference-1');
+@import url('./article-reference-editorial.css?v=reference-1');
+@import url('./article-reference-process.css?v=reference-1');
 @font-face {
   font-family: "SF Pro Display";
   src: url("/assets/display-regular.woff2") format("woff2");

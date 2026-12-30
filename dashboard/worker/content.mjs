@@ -1,5 +1,5 @@
 import {validatePlanPrices} from '../ui/service-prices.mjs';
-import {cleanArticleBlocks} from '../ui/article-blocks.js';
+import {cleanArticleBlocks,referenceBlockImages} from '../ui/article-blocks.js';
 import {getSiteOrigin, portableContentURLs} from './site-origin.mjs';
 
 const editorialKinds = new Set(['articles', 'work', 'guides']);
@@ -28,7 +28,7 @@ const articleUpload = /^!\[[^\]\n]*\]\((\/media\/[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a
 function structuredImages(block) {
   if (block.type === 'image' || block.type === 'annotation') return [block];
   if (block.type === 'gallery') return block.images ?? [];
-  return [];
+  return referenceBlockImages(block);
 }
 function normalizeStructuredImages(body) {
   for (const block of body.blocks) for (const image of structuredImages(block)) image.url = safeImage(image.url);

@@ -1,3 +1,6 @@
+@import url('./article-reference-data.css?v=reference-1');
+@import url('./article-reference-editorial.css?v=reference-1');
+@import url('./article-reference-process.css?v=reference-1');
 @import url("/concept-02/section-tags.css?v=1");
 
 @font-face {
@@ -609,4 +612,11 @@ html[data-theme=dark] .ys-topic .ys-topic-visual{background:radial-gradient(elli
 html[data-theme="dark"] .ys-topic-cards .ys-topic {box-shadow:0 7px 22px #0004,0 2px 5px #0003;}
 @media(hover:hover) and (pointer:fine){
   html[data-theme="dark"] .ys-topic-cards .ys-topic:hover{box-shadow:0 15px 34px #0006;border-color:color-mix(in srgb,var(--topic-color) 45%,var(--journal-line));}
+}
+
+.ys-sticky-article-toc{display:none}
+@media(min-width:1200px){
+.journal-post .journal-prose>.ys-sticky-article-toc{display:block;position:sticky;top:104px;float:inline-start;margin-inline-start:-224px;width:192px;max-height:calc(100vh - 200px);overflow:auto;padding:14px 12px;box-sizing:border-box;font-size:13px;line-height:1.45;color:var(--journal-muted,#656b74);scrollbar-width:thin}
+.ys-sticky-article-toc strong{display:block;color:var(--journal-ink,#202127);font-size:13px;margin:0 0 12px}.ys-sticky-article-toc ol{margin:0;padding:0;list-style:none}.ys-sticky-article-toc li{margin:0;padding:0}.ys-sticky-article-toc a{display:block;padding:5px 8px;border-inline-start:2px solid transparent;text-decoration:none;color:inherit;overflow-wrap:anywhere}.ys-sticky-article-toc a[aria-current]{color:#2176df;border-inline-start-color:#2176df;font-weight:600}.ys-sticky-article-toc .ys-toc-subheading{padding-inline-start:10px}
+.journal-post .journal-prose :is(h2,h3){scroll-margin-top:110px}
 }

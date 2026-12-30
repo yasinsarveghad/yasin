@@ -1,8 +1,8 @@
 import priceSeed from './service-price-seed.mjs';
 import {servicePriceEditor} from './service-price-editor.mjs';
 import {mountSiteSettings} from './site-settings.js?v=1';
-import {articleComposer, articleImageMarkdown, renderArticleMarkdown, articleBlockEditor} from './articles.js?v=20';
-import {BLOCK_TYPES, renderArticleBlocks, mountArticleCharts,journalGallery,mountArticleInteractions} from './article-blocks.js?v=20';
+import {articleComposer, articleImageMarkdown, renderArticleMarkdown, articleBlockEditor} from './articles.js?v=reference-1';
+import {BLOCK_TYPES, renderArticleBlocks, mountArticleCharts,journalGallery,mountArticleInteractions,mountReferenceInteractions,referenceHasContent} from './article-blocks.js?v=reference-1';
 
 const $ = id => document.getElementById(id);
 const hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
@@ -1194,6 +1194,7 @@ function previewEditorial(copy, data, lang, articleCover) {
     blocks.innerHTML=renderArticleBlocks(data.structuredBody,{origin:publicOrigin,previewMediaOrigin:location.origin,lang});
     mountArticleCharts(blocks);
     mountArticleInteractions(blocks);
+    mountReferenceInteractions(blocks);
     copy.append(blocks);
   }
   const href = actionHref(data.actionUrl);
@@ -1547,7 +1548,7 @@ $('editor-publish')?.addEventListener('click',() => {
       return;
     }
   }
-  const incomplete=state.kind==='articles'?Object.entries(state.editor.data.localizations).filter(([,c])=>!c.title?.trim()||!(c.body?.trim()||c.structuredBody?.blocks?.some(b=>b.text?.trim()||b.url||b.points?.length||b.images?.some(image=>image.url)||b.tabs?.some(tab=>tab.text?.trim())||b.nodes?.length||b.type==='calculator'&&[b.requests,b.minutes,b.adoption].every(Number.isFinite)))).map(([key])=>key):[];
+  const incomplete=state.kind==='articles'?Object.entries(state.editor.data.localizations).filter(([,c])=>!c.title?.trim()||!(c.body?.trim()||c.structuredBody?.blocks?.some(b=>b.text?.trim()||b.url||b.points?.length||b.images?.some(image=>image.url)||b.tabs?.some(tab=>tab.text?.trim())||b.nodes?.length||referenceHasContent(b)||b.type==='calculator'&&[b.requests,b.minutes,b.adoption].every(Number.isFinite)))).map(([key])=>key):[];
   const message=incomplete.length?'Incomplete translations ('+incomplete.join(', ')+') will use original content where missing. Publish them with this article?':'Publish the saved draft to the public site?';
   void mutateEditor({method:'POST',suffix:'/publish',success:'Published.',confirm:message});
 });

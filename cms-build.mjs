@@ -28,12 +28,17 @@ await Promise.all([
   cp('cms-worker/editorial.mjs', join(server, 'editorial.mjs')),
   cp('journal/cover-art.mjs', join(server, 'journal-cover-art.mjs')),
   cp('dashboard/ui/article-blocks.js', join(server, 'article-blocks.mjs')),
+  cp('dashboard/ui/article-reference-data.js', join(server, 'article-reference-data.js')),
+  cp('dashboard/ui/article-reference-editorial.js', join(server, 'article-reference-editorial.js')),
+  cp('dashboard/ui/article-reference-process.js', join(server, 'article-reference-process.js')),
   cp('cms-worker/operations.mjs', join(server, 'operations.mjs')),
   cp('cms-worker/site-settings.mjs', join(server, 'site-settings.mjs')),
   cp('cms-worker/growth.mjs', join(server, 'growth.mjs')),
   cp('cms-worker/telegram.mjs', join(server, 'telegram.mjs')),
   cp('cms-worker/drizzle', join(server, 'drizzle'), {recursive:true}),
 ]);
+await mkdir(join(output,'dist/client/journal'),{recursive:true});
+await Promise.all(['data','editorial','process'].map(name=>cp('dashboard/ui/article-reference-'+name+'.css',join(output,'dist/client/journal/article-reference-'+name+'.css'))));
 await configureStaticOrigin(join(output, 'dist/client'));
 const entries = (await readdir('cms-worker/drizzle')).filter(name => /^\d{4}_.+\.sql$/.test(name)).sort();
 await writeFile(join(server,'drizzle/meta/_journal.json'), JSON.stringify({
