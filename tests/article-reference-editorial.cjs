@@ -87,3 +87,18 @@ test('markdown fallback includes the authored content from every new block',asyn
  assert.match(markdownEditorialReference(base('reference-citations',{sources:[{id:'s1',publisher:'Publisher',title:'Title',url:'https://example.com/'}],claims:[{text:'Claim',sourceIds:'s1'}]})),/Claim \[Publisher\][\s\S]*\[Title\]\(https:\/\/example\.com\/\)/);
  assert.match(markdownEditorialReference(base('reference-tabs',{tabs:[{label:'One',title:'Heading',text:'Body'}]})),/#### One[\s\S]*Heading[\s\S]*Body/);
 });
+
+test('approved reference framing and timings remain measurable in the editorial module',async()=>{
+ const {renderEditorialReference,normalizeEditorialReference,mountEditorialReference}=await shared;
+ const model=base('reference-gallery',{title:'Selected work',images:Array.from({length:6},(_,i)=>({image:{url:'/journal/sample-'+i+'.webp',alt:'Photo '+i,caption:''},link:''}))});
+ const html=renderEditorialReference(normalizeEditorialReference(model,model),context);
+ assert.equal((html.match(/data-gallery-item/g)||[]).length,6);
+ const css=fs.readFileSync(path.join(__dirname,'../dashboard/ui/article-reference-editorial.css'),'utf8');
+ assert.match(css,/padding-block:48px/);assert.match(css,/max-width:1024px/);assert.match(css,/height:400px/);
+ assert.match(css,/min-height:420px;padding:40px/);assert.match(css,/max-width:576px/);assert.match(css,/text-wrap:balance/);
+ assert.match(css,/ys-ref-pen-draw 520ms cubic-bezier\(\.65,0,\.35,1\)/);
+ assert.match(css,/width:min\(288px,calc\(100vw - 24px\)\)/);
+ const js=mountEditorialReference.toString();
+ for(const t of ['duration:560','duration:220','duration:140','duration:160','wrap),120','?0:90','<400'])assert.ok(js.includes(t),t);
+ assert.match(js,/ysRefPenMeasured/);
+});
