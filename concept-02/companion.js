@@ -29,7 +29,7 @@ function pageHint() {
   if (/^services\/[^/]+$/.test(path) && !path.endsWith('/request')) return 'service';
   return 'fallback';
 }
-shadow.innerHTML=`<link rel="stylesheet" href="/concept-02/companion.css?v=kai-cards-v1"><link rel="stylesheet" href="/concept-02/glass-action.css"><link rel="stylesheet" href="/concept-02/kai-cards.css?v=1"><link rel="stylesheet" href="/design-system/cloud-companions/characters.css"><div class="companion-shell"><div class="chat-scrim" aria-hidden="true"></div><section class="chat-panel" id="companion-panel" role="dialog" tabindex="-1" aria-labelledby="companion-title" inert><header class="chat-header"><span class="chat-avatar" data-name="kai" aria-hidden="true">${character()}</span><div><h2 id="companion-title">Yasin’s companion</h2><p class="chat-status"><i></i><span></span></p></div><button class="chat-icon" data-chat-reset aria-label="Start a new conversation"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button><button class="chat-icon" data-chat-close aria-label="Close chat"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><div class="chat-scroll"><div class="chat-day"></div><div class="chat-messages" role="log" aria-live="polite" aria-relevant="additions text"></div><div class="chat-suggestions"></div></div><footer class="chat-footer"><form class="chat-composer"><label class="visually-hidden" for="companion-input">Your message</label><textarea id="companion-input" rows="1" maxlength="1200" enterkeyhint="send"></textarea><button type="submit" class="chat-send" aria-label="Send message" disabled><svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></form><div class="chat-footnote"></div></footer></section><span class="launcher-caption"></span><button class="chat-launcher" aria-expanded="false" aria-controls="companion-panel"><span class="launcher-gradient"></span><span class="launcher-avatar" data-name="kai" aria-hidden="true">${character()}</span></button></div>`;
+shadow.innerHTML=`<link rel="stylesheet" href="/concept-02/companion.css?v=kai-cards-v1"><link rel="stylesheet" href="/concept-02/glass-action.css"><link rel="stylesheet" href="/concept-02/kai-cards.css?v=connect-v1"><link rel="stylesheet" href="/design-system/cloud-companions/characters.css"><div class="companion-shell"><div class="chat-scrim" aria-hidden="true"></div><section class="chat-panel" id="companion-panel" role="dialog" tabindex="-1" aria-labelledby="companion-title" inert><header class="chat-header"><span class="chat-avatar" data-name="kai" aria-hidden="true">${character()}</span><div><h2 id="companion-title">Yasin’s companion</h2><p class="chat-status"><i></i><span></span></p></div><button class="chat-icon" data-chat-reset aria-label="Start a new conversation"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button><button class="chat-icon" data-chat-close aria-label="Close chat"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><div class="chat-scroll"><div class="chat-day"></div><div class="chat-messages" role="log" aria-live="polite" aria-relevant="additions text"></div><div class="chat-suggestions"></div></div><footer class="chat-footer"><form class="chat-composer"><label class="visually-hidden" for="companion-input">Your message</label><textarea id="companion-input" rows="1" maxlength="1200" enterkeyhint="send"></textarea><button type="submit" class="chat-send" aria-label="Send message" disabled><svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></form><div class="chat-footnote"></div></footer></section><span class="launcher-caption"></span><button class="chat-launcher" aria-expanded="false" aria-controls="companion-panel"><span class="launcher-gradient"></span><span class="launcher-avatar" data-name="kai" aria-hidden="true">${character()}</span></button></div>`;
 const panel=shadow.querySelector('.chat-panel'),launcher=shadow.querySelector('.chat-launcher'),log=shadow.querySelector('.chat-messages'),scroll=shadow.querySelector('.chat-scroll'),form=shadow.querySelector('form'),input=shadow.querySelector('textarea'),send=shadow.querySelector('.chat-send'),suggestions=shadow.querySelector('.chat-suggestions');
 const caption=shadow.querySelector('.launcher-caption');
 caption.id='launcher-hint';
@@ -37,7 +37,12 @@ caption.dir='auto';
 launcher.setAttribute('aria-describedby',caption.id);
 let opened=false,busy=false,history=[],transcript=[],failed,activeReply,activeAction,rateUntil=0,rateTimer;
 let cardModule,cardModulePromise;
-const loadCards=()=>cardModulePromise??=import('/concept-02/kai-cards.mjs?v=1').then(mod=>cardModule=mod).catch(()=>undefined);
+// A single anonymous UI preference per browser tab; never stores chat content or identifiers.
+const connectSeenKey='ys-kai-connect-invite-seen';
+let connectSeen=false;try{connectSeen=sessionStorage.getItem(connectSeenKey)==='1';}catch{}
+function acceptCards(cards){return (Array.isArray(cards)?cards:[]).filter(card=>{if(card.type!=='connect')return true;if(connectSeen)return false;connectSeen=true;try{sessionStorage.setItem(connectSeenKey,'1');}catch{}return true;});}
+function dismissConnect(id){for(const entry of transcript)if(entry.cards)entry.cards=entry.cards.filter(card=>card.type!=='connect'||card.id!==id);}
+const loadCards=()=>cardModulePromise??=import('/concept-02/kai-cards.mjs?v=connect-v1').then(mod=>cardModule=mod).catch(()=>undefined);
 let serviceContext, categoryContext, returnFocus, activity, statusPromise;
 const MAX_MESSAGE=600, MAX_HISTORY=6, MAX_HISTORY_CHARS=2000, MAX_REPLY=4000;
 const locale=()=>regional?.code||document.documentElement.lang||'en-US';
@@ -201,7 +206,7 @@ function message(role,text,citations=[],save=true,status,cards=[]){
     row.append(links);
   }
   if(role==='assistant'&&cards.length&&cardModule){
-    const group=cardModule.renderKaiCards(cards,{locale:locale(),citations,action:cardAction,reply:replyFromAction,focusInput:()=>input.focus()});
+    const group=cardModule.renderKaiCards(cards,{locale:locale(),citations,action:cardAction,reply:replyFromAction,dismiss:dismissConnect,focusInput:()=>input.focus()});
     if(group.children.length){row.classList.add('has-kai-cards');row.append(group);}
   }
   log.append(row);
@@ -293,7 +298,7 @@ function abortPending(show=true){
   updateComposer();
 }
 function replyFromAction(answer){
-  if(answer?.text)message('assistant',answer.text,answer.citations,true,answer.status,answer.cards);
+  if(answer?.text)message('assistant',answer.text,answer.citations,true,answer.status,acceptCards(answer.cards));
 }
 function abortAction(){if(!activeAction)return;const current=activeAction;activeAction=undefined;current.abort();busy=false;updateComposer();}
 async function cardAction(cardId,actionId,itemId,values,confirmation){
@@ -327,7 +332,7 @@ function begin(text,retry=false){
     activeReply=undefined;busy=false;typing();
     if(answer.error){fail(text,answer);if(answer.error==='invalid'){input.value=text;input.style.height='auto';}}
     else{
-      message('assistant',answer.text,answer.citations,true,answer.status,answer.cards);
+      message('assistant',answer.text,answer.citations,true,answer.status,acceptCards(answer.cards));
       history.push({role:'user',text},{role:'assistant',text:answer.text});history=history.slice(-MAX_HISTORY);
     }
     updateComposer();
