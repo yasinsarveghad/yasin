@@ -108,3 +108,20 @@ test('scoped stylesheet supports responsive, dark, focus, reduced motion and int
  assert(css.includes('.ys-ref-data-block .ys-ref-heat-cell{position:relative}'));
  for(const key of ['@container','prefers-reduced-motion','data-theme="dark"','focus-visible','ys-ref-tree-tile','ys-ref-reveal-before','clip-path','ys-ref-bar-active','ys-ref-heat-cell'])assert(css.includes(key),key);
 });
+test('approved reference fidelity structures remain editable and backward compatible',async()=>{
+ const {DATA_REFERENCE_TYPES:reg,normalizeDataReference:clean,renderDataReference:render,markdownDataReference:md}=await mod;
+ const gauge=render({...make(reg,'refScoreGauge'),value:86,max:100},options);
+ assert(gauge.includes('data-ref-gauge-arc'));assert(gauge.includes('data-ref-gauge-knob'));assert(gauge.includes('data-ref-gauge-number'));
+ const bars=render({...make(reg,'refAnnualBars'),rows:[{label:'Oct',value:39500,prior:30500,orders:556,status:'actual'},{label:'Nov',value:44000,prior:33000,orders:0,status:'forecast'}]},options);
+ assert(bars.includes('ys-ref-forecast-bar'));assert(bars.includes('data-ref-lens-bar'));assert(bars.includes('data-ref-tip-change'));assert(bars.indexOf('data-ref-period="1"')<bars.indexOf('data-ref-period="0"'));
+ const tree={id:'dense-tree',type:'refTreemap',rows:[{label:'A',category:'Product',weekly:4,monthly:8,yearly:10,color:'#126de0'}],tableRows:[{label:'New York',weekly:20,monthly:30,yearly:40}],tableUnit:'$'};
+ const th=render(tree,options);assert(th.includes('data-ref-tree-pill'));assert(th.includes('ys-ref-reference-summary'));assert(th.includes('New York'));assert(md(tree).includes('New York'));
+ const w={...make(reg,'refSessionWaves'),rows:[{label:'A',desktop:8,mobile:4,priorDesktop:6,priorMobile:3,priorDesktop2:4,priorMobile2:2},{label:'B',desktop:18,mobile:14,priorDesktop:16,priorMobile:13,priorDesktop2:14,priorMobile2:12}]};
+ assert.equal((render(w,options).match(/class="ys-ref-trace"/g)||[]).length,6);
+ const compare=render({id:'c',type:'refCompare',headingA:'Approach A',headingB:'Approach B',rows:[{feature:'Setup',a:'Manual',b:'Guided',meaning:'Review'}]},options);
+ assert.equal((compare.match(/ys-ref-compare-neutral-icon/g)||[]).length,2);
+ const rev=clean({id:'r',type:'refReveal',rows:[{title:'Feature',text:'Old record has no icon'}]});
+ assert.equal(rev.rows[0].icon,'check');
+ assert.throws(()=>clean({id:'r',type:'refReveal',rows:[{title:'Feature',text:'Invalid icon',icon:'<script>'}]}));
+ assert.throws(()=>clean({id:'r',type:'refTreemap',tableRows:[{label:'Fake',monthly:Infinity}]}));
+});
