@@ -123,6 +123,8 @@ test('structured cards use only exact public IDs and source-backed product estim
     assert.equal(row.id,'product:'+id);
     assert.equal(row.title,title);
     assert.equal(row.category,priceBook[id].category);
+    assert.equal(row.purchaseService,priceBook[id].service);
+    assert.equal(row.purchaseTier,priceBook[id].tier);
     assert.deepEqual(row.startingEstimate,{amount:priceBook[id].priceUsd,currency:'USD',type:'from',scope:'implementation'});
     assert.equal(row.url,'https://helloyasin.com/fa-ir/templates/product/?item='+id);
     assert.equal(Object.isFrozen(row),true);
@@ -134,6 +136,7 @@ test('structured cards use only exact public IDs and source-backed product estim
   assert.equal(m.getKaiCatalogItem('__proto__'),null);
   assert.equal(m.getKaiCatalogItem('product:framer-kanso').image,undefined);
   assert.equal(m.getKaiCatalogItem('service:websites').startingEstimate,undefined);
+  assert.equal(m.getKaiCatalogItem('service:websites').purchaseTier,undefined);
 });
 test('catalog filtering, limits, ordered IDs and optional illustrations are deterministic',async()=>{
   const m=await knowledge;
