@@ -52,3 +52,16 @@ test('disabled, cross origin, malformed, old endpoint and challenge fail closed'
  const legacy=await gateway(request('hi','192.0.2.1','/cms/kai/chat'),e);assert.equal((await legacy.json()).text,'hello');
  const status=await gateway(new Request('https://helloyasin.com/api/kai/status'),e);assert.equal((await status.json()).enabled,true);
 });
+
+test('classifier cannot suppress verified direct evidence; true unknown remains honest',async()=>{
+ for(const a of [{mode:'unknown',sourceIds:[]},{mode:'answer',sourceIds:[]}]){
+ const core=createKaiCore({retrieve:()=>[record],fetchImpl:async()=>provider(a)});
+ const r=await core({message:'What services?'},env);assert.equal(r.status,'grounded_fallback');assert.equal(r.citations[0].url,record.url);
+ }
+ const omitted=createKaiCore({retrieve:()=>[record,{id:'work',title:'Work',url:'https://helloyasin.com/en-us/work/',excerpt:'Public work.',kind:'case'}],fetchImpl:async()=>provider({mode:'answer',sourceIds:['work']})});
+ const o=await omitted({message:'What services?'},env);assert.equal(o.status,'grounded_fallback');assert.equal(o.citations[0].url,record.url);
+ const unknown=createKaiCore({retrieve:()=>[],fetchImpl:async()=>{throw Error('must not fetch');}});
+ const r=await unknown({message:'Unverified topic'},env);assert.equal(r.citations.length,0);assert.match(r.reply,/don't have a verified answer/);
+ const clarify=createKaiCore({retrieve:()=>[record,{id:'work',title:'Work',url:'https://helloyasin.com/en-us/work/',excerpt:'Public work.',kind:'case'}],fetchImpl:async()=>provider({mode:'unknown',sourceIds:[]})});
+ const a=await clarify({message:'Need advice'},env);assert.equal(a.status,'grounded_fallback');assert.match(a.reply,/tell me a little more/);assert.equal(a.citations.length,2);
+});
