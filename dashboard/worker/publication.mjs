@@ -44,8 +44,10 @@ export async function publish(record, env) {
     const transferBlocks = copy => {
       if (copy?.cover && images.has(copy.cover)) copy = {...copy, cover:images.get(copy.cover)};
       if (!copy?.structuredBody) return copy;
+      const transfer = image => images.has(image.url) ? {...image,url:images.get(image.url)} : image;
       return {...copy, structuredBody:{...copy.structuredBody, blocks:copy.structuredBody.blocks.map(block =>
-        block.type === 'image' && images.has(block.url) ? {...block,url:images.get(block.url)} : block)}};
+        block.type === 'image' || block.type === 'annotation' ? transfer(block) :
+          block.type === 'gallery' && Array.isArray(block.images) ? {...block,images:block.images.map(transfer)} : block)}};
     };
     const localized = Object.fromEntries(Object.entries(data.localizations ?? {}).map(([locale,copy]) => [locale,transferBlocks(copy)]));
     record = {...record, data: {...transferBlocks(data), localizations:localized, cover:images.get(data.cover), gallery:data.gallery.map(source => images.get(source))}};

@@ -271,3 +271,18 @@ test('public media requires matching raster type and its address remains immutab
   assert.equal((await request('/cms/media/my-invalid-image.png')).status, 404);
   sqlite.close();
 });
+
+test('standalone article reader endpoint is valid JavaScript, supports GET/HEAD and never touches storage',async()=>{
+ const worker=await source;
+ const env=new Proxy({}, {get(){throw Error('Reader asset must not access storage');}});
+ const url='https://helloyasin.com/cms/article-interactions.js?v=5';
+ const response=await worker.fetch(new Request(url),env);
+ assert.equal(response.status,200);
+ assert.match(response.headers.get('content-type'),/^application\/javascript/);
+ assert.equal(response.headers.get('x-content-type-options'),'nosniff');
+ const js=await response.text();
+ assert.match(js,/mountArticleInteractions/);assert.match(js,/mountArticleCharts/);assert.match(js,/journalGallery/);
+ assert.doesNotThrow(()=>require('node:vm').runInNewContext(js,{document:{querySelectorAll:()=>[]},matchMedia:()=>({matches:true}),window:{}}));
+ const head=await worker.fetch(new Request(url,{method:'HEAD'}),env);assert.equal(head.status,200);assert.equal(await head.text(),'');
+ const post=await worker.fetch(new Request(url,{method:'POST'}),env);assert.equal(post.status,405);assert.equal(post.headers.get('allow'),'GET, HEAD');
+});

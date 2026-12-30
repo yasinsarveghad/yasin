@@ -46,3 +46,70 @@ test('chart presets preserve v1 points and reject unsafe options and mismatched 
  block.compare=[1,2];assert.throws(()=>cleanArticleBlocks(model));
  block.compare=[0];block.palette='url(other)';assert.throws(()=>cleanArticleBlocks(model));
 });
+
+test('all twenty registered block kinds normalize and render without evaluating authored data',async()=>{
+ const {BLOCK_TYPES,cleanArticleBlocks,renderArticleBlocks,blocksMarkdown,mountArticleInteractions}=await shared;
+ assert.equal(Object.keys(BLOCK_TYPES).length,20);
+ const image='/journal/assets/ai-human-review-480.webp';
+ const newBlocks=[
+ {type:'calculator',id:'calc',title:'Savings',requests:120,minutes:6,adoption:55},
+ {type:'annotation',id:'annot',url:image,alt:'Sample',hotspots:[{x:0,y:100,text:'<script>unsafe</script>'}]},
+ {type:'gallery',id:'gallery',images:[{url:image,alt:'First',caption:'Gallery caption'},{url:image,alt:'Second',caption:'Second caption'}]},
+ {type:'tabs',id:'tabs',tabs:[{label:'n8n',text:'Input'},{label:'Azure',text:'<img onerror=alert(1)>'}]},
+ {type:'architecture',id:'arch',nodes:[{id:'a',label:'Request',x:0,y:50},{id:'b',label:'Output',x:100,y:50}],edges:[{from:'a',to:'b',label:'approved'}]}
+ ];
+ const blocks=[...Object.keys(BLOCK_TYPES).slice(0,15).map((type,i)=>({type,id:'old-'+i,title:type,text:'Legacy text'})),...newBlocks];
+ const model=cleanArticleBlocks({version:1,blocks});const html=renderArticleBlocks(model);
+ assert.equal((html.match(/class="ys-article-block ys-block-/g)||[]).length,20);
+ assert.match(html,/data-calc-output>6.6</);
+ assert.match(html,/data-x="0" data-y="100"/);
+ assert.match(html,/First/);assert.match(html,/Second caption/);
+ assert.match(html,/data-tab-panel="1"/);assert.match(html,/Request → Output · approved/);
+ assert.doesNotMatch(html,/<script>|<img onerror|javascript:|style="/);
+ assert.match(blocksMarkdown(model),/Gallery caption/);assert.match(blocksMarkdown(model),/Request → Output/);
+ assert.doesNotThrow(()=>new Function(mountArticleInteractions.toString()));
+ assert.match(renderArticleBlocks({version:1,blocks:[newBlocks[0]]},{lang:'fa-ir'}),/درخواست در هفته/);
+});
+test('new structured data validation rejects wrong types, unsafe URLs and invalid graph references',async()=>{
+ const {cleanArticleBlocks}=await shared;
+ const clean=block=>cleanArticleBlocks({version:1,blocks:[{id:'b',...block}]});
+ for(const block of [
+  {type:'calculator',requests:'120'}, {type:'calculator',adoption:101},{type:'calculator',formula:'eval'}, {type:'calculator',minutes:Infinity},
+  {type:'annotation',url:'javascript:alert(1)'},{type:'annotation',hotspots:[{x:-1,y:0,text:'bad'}]},
+  {type:'gallery',images:[{url:'//example.com/x.png'}]}, {type:'gallery',images:Array.from({length:13},()=>({url:''}))},
+  {type:'tabs',tabs:[{label:'x'.repeat(101),text:''}]},{type:'tabs',tabs:[] ,card:{id:'b',preset:'fake',tint:'soft'}},
+  {type:'architecture',nodes:[{id:'a',x:0,y:1,label:'x'}],edges:[{from:'a',to:'z'}]},
+  {type:'architecture',nodes:[{id:'a',x:0,y:1,label:'x'},{id:'a',x:2,y:3,label:'duplicate'}]}
+ ])assert.throws(()=>clean(block),undefined,JSON.stringify(block));
+ for(const type of ['calculator','annotation','gallery','tabs','architecture'])assert.equal(clean({type}).blocks[0].type,type);
+});
+test('preserves legacy freeform FAQ and comparison content, enhances recognizable structure',async()=>{
+ const {renderArticleBlocks}=await shared;
+ const render=(type,text)=>renderArticleBlocks({version:1,blocks:[{id:'b',type,title:'Test',text}]});
+ assert.match(render('faq','Freeform copy\n\nAnother paragraph'),/Freeform copy.*Another paragraph/s);
+ assert.match(render('faq','**Can we use existing tools?**\n\nYes.\n\n**What next?**\n\nStart small.'),/<details class="ys-faq-row" open>/);
+ assert.match(render('beforeAfter','**Before:** Legacy inbox\n\n**After:** Shared queue'),/class="ys-comparison-pair"/);
+ assert.match(render('beforeAfter','Unstructured legacy comparison'),/Unstructured legacy comparison/);
+});
+
+test('private preview resolves approved static images against configured public origin and keeps authenticated upload routing',async()=>{
+ const {renderArticleBlocks}=await shared;
+ const src='/journal/assets/ai-human-review-480.webp';
+ const upload='/cms/media/c0d0a8a1-7ac3-4fdb-b497-d73f38e958e5.png';
+ const model={version:1,blocks:[
+  {type:'image',id:'image',url:src,alt:'Static'},
+  {type:'annotation',id:'annotation',url:src,alt:'Static annotation',hotspots:[]},
+  {type:'gallery',id:'gallery',images:[{url:src,alt:'Static gallery',caption:''}]},
+  {type:'image',id:'upload',url:upload,alt:'Uploaded media'},
+  {type:'image',id:'unapproved',url:'/unapproved/private.png',alt:'Rejected private asset'}
+ ]};
+ const publicOrigin='https://portfolio.example';
+ const previewOrigin='https://admin.example/api';
+ const pub=renderArticleBlocks(model,{origin:publicOrigin});
+ const preview=renderArticleBlocks(model,{origin:publicOrigin,previewMediaOrigin:previewOrigin});
+ assert.equal((pub.match(/src="\/journal\/assets\/ai-human-review-480\.webp"/g)||[]).length,4);
+ assert.equal((preview.match(/src="https:\/\/portfolio\.example\/journal\/assets\/ai-human-review-480\.webp"/g)||[]).length,4);
+ assert.match(pub,/src="https:\/\/portfolio\.example\/cms\/media\/c0d0a8a1-7ac3-4fdb-b497-d73f38e958e5\.png"/);
+ assert.match(preview,/src="https:\/\/admin\.example\/api\/media\/c0d0a8a1-7ac3-4fdb-b497-d73f38e958e5\.png"/);
+ assert.doesNotMatch(preview,/src="[^"]*unapproved|src="https:\/\/admin\.example\/api\/journal/);
+});
