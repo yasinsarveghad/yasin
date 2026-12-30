@@ -52,3 +52,11 @@ export function validateCards(value,market){
  const refs=limited(raw.sourceIds,8).filter(id=>ID.test(id));if(refs.length)card.sourceIds=refs;cards.push(card);
  }return cards;
 }
+
+// PriceBook values are verified international USD starting estimates, not local-market quotes.
+// Only the explicitly selected US market gets the estimate in a card/reply.
+export function marketExcerpt(value,market){
+ if(typeof value!=='string')return '';
+ if(market==='en-us')return value;
+ return value.replace(/\s+(?:Published starting implementation estimate|Starting estimate):\s*USD\s+[\d,]+[\s\S]*$/iu,'').replace(/\s+برآورد شروع(?: پیاده‌سازی)?:\s*USD\s+[\d,]+[\s\S]*$/u,'').trim();
+}
