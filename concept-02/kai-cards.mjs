@@ -2,11 +2,27 @@ import {mountConnectSwitchLens} from './connect-switch.mjs';
 
 // Presentation only: cards must come from the same-origin trusted gateway.
 // Reject unsupported URL schemes, unbounded text, unknown kinds and invalid IDs.
-const TYPES=new Set(['product','service','article','case','recommendation','comparison','sources','filter','plan','carousel','projectBrief','orderReview','confirmation','handoff','actions']);
+const TYPES=new Set(['product','service','article','case','recommendation','comparison','sources','filter','plan','carousel','projectBrief','orderReview','confirmation','handoff','actions','connect']);
 const KINDS=new Set(['product','service','article','case','guide','source']);
 const ACTIONS=new Set(['open','filter','continue','review','confirm']);
 const ACTION_IDS=new Set(['open-item','filter-category','compare-items','start-project','review-project','review-order','confirm-order','confirm-project','handoff-contact','choose-plan','select-plan','continue-plan','open-connect','ask-about-item','open-category','show-products','show-services','show-journal','show-work','open-source']);
 const FIELDS=new Set(['service','stage','timeline','goal','plan','category','scope','product']);
+const connectWords={
+en:{eyebrow:'Kai recommends · Connect',type:'Contact type',open:'Open Connect',trust:'Nothing is sent until you choose to submit.'},
+fa:{eyebrow:'پیشنهاد کای · ارتباط',type:'نوع ارتباط',open:'باز کردن ارتباط',trust:'هیچ اطلاعاتی تا زمانی که خودتان ارسال نکنید، فرستاده نمی‌شود.'},
+ar:{eyebrow:'اقتراح كاي · تواصل',type:'نوع التواصل',open:'فتح التواصل',trust:'لن يُرسل شيء حتى تختار الإرسال.'},
+es:{eyebrow:'Kai recomienda · Contacto',type:'Tipo de contacto',open:'Abrir contacto',trust:'No se envía nada hasta que decidas enviarlo.'},
+de:{eyebrow:'Kai empfiehlt · Kontakt',type:'Kontaktart',open:'Kontakt öffnen',trust:'Nichts wird gesendet, bis du es selbst absendest.'},
+'zh-cn':{eyebrow:'Kai 推荐 · 联系',type:'联系方式',open:'打开联系页面',trust:'只有您选择提交后才会发送内容。'},
+'zh-tw':{eyebrow:'Kai 推薦 · 聯絡',type:'聯絡方式',open:'開啟聯絡頁面',trust:'只有您選擇送出後才會傳送內容。'}
+};
+const connectCopy=locale=>connectWords[locale.toLowerCase()]||connectWords[locale.split('-')[0].toLowerCase()]||connectWords.en;
+const connectModes={'quick-contact':'quick','project-consultation':'project'};
+function connectActions(actions,choices){
+  if(choices.length!==2||new Set(choices.map(c=>c.id)).size!==2||!choices.every(c=>Object.hasOwn(connectModes,c.id)))return [];
+  const valid=actions.filter(a=>a.kind==='open'&&['open-connect','handoff-contact'].includes(a.id)&&Object.hasOwn(connectModes,a.value)&&a.url&&new URL(a.url).searchParams.get('mode')===connectModes[a.value]);
+  return choices.every(c=>valid.some(a=>a.value===c.id))?valid:[];
+}
 const safeId=v=>typeof v==='string'&&/^[a-z0-9][a-z0-9_-]{0,99}$/i.test(v)?v:'';
 const safeRecordId=v=>typeof v==='string'&&/^[a-z0-9][a-z0-9_-]{0,99}(?::[a-z0-9][a-z0-9_-]{0,99})?$/i.test(v)?v:'';
 const text=(v,max=300)=>typeof v==='string'?Array.from(v.trim()).slice(0,max).join(''):'';
@@ -18,6 +34,8 @@ export function safeKaiDestination(value,{request=false}={}){
     const u=new URL(value,site+'/');
     if(u.origin!==site||u.username||u.password)return '';
     if(!/^\/(?:[a-z]{2}(?:-[a-z0-9]{2,8})?\/)?(?:(?:services|templates|work|journal|guides|about|contact|privacy|project-request|connect)(?:\/[a-z0-9-]+)*\/?)?$/.test(u.pathname))return '';
+    const contactMode=u.searchParams.has('mode');
+    if(contactMode){if(request||!/^\/[a-z]{2}(?:-[a-z0-9]{2,8})?\/contact\/?$/.test(u.pathname)||[...u.searchParams.keys()].length!==1||u.hash||!['quick','project'].includes(u.searchParams.get('mode')))return '';return u.href;}
     const allowed=request?new Set(['item','service','product','plan','category','scope','stage','timeline','offer','offerName','offerMode']):new Set(['item']);
     for(const k of u.searchParams.keys()){const v=u.searchParams.get(k);if(!allowed.has(k)||u.searchParams.getAll(k).length!==1)return '';if(k==='offerName'){if(!v||v.length>140||/[<>\x00-\x1f]/.test(v))return '';}else if(k==='offerMode'){if(!['standard','custom'].includes(v))return '';}else if(!safeId(v))return '';}
     if(request&&['offer','offerName','offerMode','service','plan'].some(k=>u.searchParams.has(k))&&!/\/services\/request\/?$/.test(u.pathname))return '';
@@ -75,7 +93,9 @@ export function normalizeKaiCards(value,locale='en-US'){
     const choices=list(raw.choices,8).map(choice).filter(Boolean);
     const selected=safeId(raw.selected);
     const rows=list(raw.rows,8).map(v=>({label:text(v?.label,100),values:list(v?.values,6).map(x=>text(x,180))})).filter(v=>v.label&&v.values.length);
-    return{id,type,title,subtitle:text(raw.subtitle,160),description:text(raw.description,500),meta:text(raw.meta,160),disclaimer:text(raw.disclaimer,500),items,actions:list(raw.actions,8).map(v=>action(v,itemIds)).filter(a=>a&&(a.kind!=='confirm'||['projectBrief','orderReview'].includes(type))),fields:list(raw.fields,8).map(field).filter(Boolean),choices,selected:choices.some(x=>x.id===selected)?selected:'',rows,sourceIds:list(raw.sourceIds,8).map(safeRecordId).filter(Boolean)};
+    let actions=list(raw.actions,8).map(v=>action(v,itemIds)).filter(a=>a&&(a.kind!=='confirm'||['projectBrief','orderReview'].includes(type)));
+    if(type==='connect'){actions=connectActions(actions,choices);if(!actions.length)return null;}
+    return{id,type,title,subtitle:text(raw.subtitle,160),description:text(raw.description,500),meta:text(raw.meta,160),disclaimer:text(raw.disclaimer,500),items,actions,fields:list(raw.fields,8).map(field).filter(Boolean),choices,selected:choices.some(x=>x.id===selected)?selected:'',rows,sourceIds:list(raw.sourceIds,8).map(safeRecordId).filter(Boolean)};
   }).filter(Boolean);
 }
 const icons={arrow:'M5 12h14m-6-6 6 6-6 6',bag:'M5 8h14l1 13H4L5 8Zm4 0V5a3 3 0 0 1 6 0v3',book:'M12 6c-4-3-7-3-9-2v15c3-1 6 0 9 2m0-15c4-3 7-3 9-2v15c-3-1-6 0-9 2V6',spark:'m12 3 1.6 6.4L20 11l-6.4 1.6L12 19l-1.6-6.4L4 11l6.4-1.6L12 3Z',layers:'m12 4 8 4-8 4-8-4 8-4Zm-8 8 8 4 8-4m-16 4 8 4 8-4',external:'M7 17 17 7M7 7h10v10',chev:'m6 9 6 6 6-6',check:'m5 12 4 4 10-10',loader:'M12 3a9 9 0 0 1 9 9',alert:'M12 3 2.5 20h19L12 3Zm0 6v5m0 3h.01',info:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 11v5m0-8h.01',mail:'M4 6h16v12H4zM4 7l8 6 8-6',compare:'M4 5h7v14H4zm9 0h7v14h-7z',shield:'m12 3 8 3v6c0 4-3 7-8 9-5-2-8-5-8-9V6l8-3Z'};
@@ -141,8 +161,8 @@ function choiceGroup(card,selected,onSelect,mode){
     b.addEventListener('click',()=>{onSelect(c.id);for(const button of box.querySelectorAll('button')){const active=button===b;button.setAttribute('aria-pressed',String(active));if(mode==='plan'){button.lastElementChild.remove();button.append(active?icon('check'):make('i'));}}});box.append(b);
   }return box;
 }
-function lensGroup(choices,selected,onSelect){
-  const track=make('div','kai-connect-switch');track.setAttribute('role','tablist');const lens=make('span','connect-lens');lens.setAttribute('aria-hidden','true');track.append(lens);
+function lensGroup(choices,selected,onSelect,ariaLabel){
+  const track=make('div','kai-connect-switch');track.setAttribute('role','tablist');if(ariaLabel)track.setAttribute('aria-label',ariaLabel);const lens=make('span','connect-lens');lens.setAttribute('aria-hidden','true');track.append(lens);
   const tabs=choices.map(c=>{const b=make('button','',c.label);b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(c.id===selected));b.tabIndex=c.id===selected?0:-1;track.append(b);return b;});
   queueMicrotask(()=>{if(!track.isConnected)return;const mounted=mountConnectSwitchLens(track,()=>tabs.find(t=>t.getAttribute('aria-selected')==='true'));const change=index=>{const previous=mounted.bounds();tabs.forEach((b,i)=>{b.setAttribute('aria-selected',String(i===index));b.tabIndex=i===index?0:-1;});onSelect(choices[index].id);mounted.position(previous);};tabs.forEach((b,i)=>{b.addEventListener('click',()=>change(i));b.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const rtl=getComputedStyle(track).direction==='rtl';const next=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?(rtl?-1:1):(rtl?1:-1))+tabs.length)%tabs.length;change(next);tabs[next].focus();});});mounted.position();});
   return track;
@@ -238,6 +258,18 @@ export function renderKaiCards(cards,env){
       const confirm=card.actions.find(a=>a.kind==='confirm'),edit=card.actions.find(a=>a.kind==='review'||a.kind==='continue');
       if(card.type==='orderReview'&&confirm){const review=actionPill(edit?.label||w.edit,{primary:false,click:()=>{if(edit)perform(card,edit,{},false,node);else env.focusInput();}});node.append(actionsRow(review,actionPill(confirm.label||w.confirm,{kind:'check',click:()=>perform(card,confirm,{},true,node)})));}
       else if(card.type==='confirmation')card.actions.filter(a=>a.kind==='open').forEach(a=>node.append(actionsRow(renderedAction(card,a,node))));
+    }else if(card.type==='connect'){
+      // Contextual, one-per-session invitation; no action request and no automatic navigation.
+      const cc=connectCopy(env.locale||'en-US');
+      const eyebrow=make('div','kai-connect-eyebrow'),dot=make('i','kai-connect-dot');dot.setAttribute('aria-hidden','true');eyebrow.append(dot,make('span','',card.meta||cc.eyebrow));
+      const intro=make('div','kai-connect-intro'),mascot=make('img');mascot.src='/design-system/cloud-companions/assets/kai.webp';mascot.alt='';const title=make('div');title.append(make('h3','',card.title));if(card.description||card.subtitle)title.append(make('p','',card.description||card.subtitle));intro.append(mascot,title);
+      const selected=card.selected||card.choices[0].id,option=make('p','kai-connect-optioncopy',card.choices.find(c=>c.id===selected)?.description||'');
+      const first=card.actions.find(a=>a.value===selected);const primary=actionPill(first.label||cc.open,{kind:'arrow',href:first.url});
+      const primaryLabel=primary.querySelector('.kai-action-label');
+      const change=id=>{const choice=card.choices.find(c=>c.id===id),a=card.actions.find(a=>a.value===id);if(!choice||!a)return;option.textContent=choice.description||'';primary.href=a.url;primaryLabel.textContent=a.label||cc.open;};
+      const lens=lensGroup(card.choices,selected,change,cc.type);const region=make('div','kai-connect-stateframe');region.append(lens,option);
+      const keep=actionPill(w.keep,{primary:false,click:()=>{env.dismiss?.(card.id);node.remove();if(!group.children.length){const row=group.parentElement;group.remove();row?.classList.remove('has-kai-cards');}env.focusInput();}});
+      const trust=make('div','kai-connect-trust');trust.append(icon('shield'),make('span','',card.disclaimer||cc.trust));node.append(eyebrow,intro,region,actionsRow(primary,keep),trust);
     }else if(card.type==='handoff'){
       const invite=make('div','kai-invite'),mascot=make('img');mascot.src='/design-system/cloud-companions/assets/kai.webp';mascot.alt='';invite.append(mascot);node.append(invite,titleBlock(card),notice(card.disclaimer||w.draft,'mail'));const a=card.actions.find(x=>x.kind==='open');if(a)node.append(actionsRow(actionPill(w.keep,{primary:false,click:()=>env.focusInput()}),renderedAction(card,a,node)));
     }else if(['recommendation','comparison'].includes(card.type)){
