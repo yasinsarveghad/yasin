@@ -1,6 +1,7 @@
 import {validatePlanPrices} from './service-prices.mjs';
 import {cleanArticleBlocks,plotSVG,mountArticleCharts,mountArticleInteractions,journalGallery} from './article-blocks.mjs';
 import {siteSettingsRoute} from './site-settings.mjs';
+import {isKaiRoute,kaiGateway} from './kai-gateway.mjs';
 import {editorialResponse, journalReadMinutesByLanguage} from './editorial.mjs';
 import {growthRoute} from './growth.mjs';
 import {operationsRoute} from './operations.mjs';
@@ -373,6 +374,7 @@ export default {
   async fetch(request, env, context) {
     const url = new URL(request.url);
     const {pathname} = url;
+    if(isKaiRoute(pathname)) return kaiGateway(request,env,context);
     if (pathname === '/cms/article-interactions.js') return articleInteractions(request);
     if (pathname === '/cms/footer-socials' || pathname.startsWith('/cms/kai/') || pathname.startsWith('/cms/site-settings/')) {
       return await siteSettingsRoute(request, env, url, {authorized, readJson, json}) ?? json({error:'Not found.'},404);
