@@ -65,7 +65,9 @@ test('abort/reset/close and explicit contextual entry points retain local UI beh
 });
 
 test('site-grounded mode remains explicit separately from optional AI assistance',async()=>{
-  assert.match(source,/mode\.textContent=status==='grounded_fallback'\?words\(\)\.fallback:words\(\)\.assisted/);
+  assert.match(source,/mode\.textContent=citations\.length\?\(status==='grounded_fallback'\?words\(\)\.fallback:words\(\)\.assisted\):\(status==='grounded_fallback'\?modeWords\(\)\.fallback:modeWords\(\)\.assisted\)/);
+  assert.match(source,/AI-assisted conversation/);
+  assert.match(source,/Conversation fallback · not AI-generated/);
   assert.match(source,/Public site knowledge · not AI-generated/);
   assert.match(source,/Your messages aren’t sent to external AI providers/);
   assert.match(source,/message\('assistant',answer\.text,answer\.citations,true,answer\.status\)/);
