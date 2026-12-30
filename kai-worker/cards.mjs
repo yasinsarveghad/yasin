@@ -58,6 +58,10 @@ export function cardsForQuery(raw,result){
  let input;try{input=normalizeInput(raw);}catch{return[];}
  const lang=input.language,market=marketOf(raw.market||raw.language),t=w(lang),q=input.message;
  if(!result?.ok||result.reply===say(lang,'private'))return [];
+ if(typeof result.recommendedId==='string'&&result.status==='guided'){
+  const item=pick(result.recommendedId,lang);
+  if(item&&result.citations?.some(c=>c.url===item.url))return validateCards([individual(item,lang,market)].filter(Boolean),market);
+ }
  const projectIntent=/(?:start (?:a|my) project|project brief|build (?:my|a)|پروژه.*(?:شروع|بساز|درخواست)|شروع.*پروژه|planificar proyecto)/iu.test(q);
  // A privacy refusal or unsupported query never opens a commercial flow.
  const hasEvidence=Array.isArray(result.citations)&&result.citations.length>0;
@@ -77,7 +81,7 @@ export function cardsForQuery(raw,result){
  if(/(?:recommend|best|suggest|پیشنهاد|بهترین|recomiend|empfehl)/iu.test(q)&&specific.length>1)return validateCards([card('recommendation','recommended-options',t.recommend,cardsItems(specific.slice(0,3),market),{disclaimer:t.scope}),sources(docs,lang,market)],market);
  const first=specific[0];return validateCards([first&&individual(first,lang,market),sources(docs,lang,market)].filter(Boolean),market);
 }
-function ok(lang,market,reply,cards=[],navigation){return {...response(lang,'grounded_fallback',reply),cards:validateCards(cards,market),...(navigation?{navigation}:{})};}
+function ok(lang,market,reply,cards=[],navigation){return {...response(lang,'guided',reply),cards:validateCards(cards,market),...(navigation?{navigation}:{})};}
 function invalid(lang='en'){return response(lang,'invalid',say(lang,'invalid'));}
 function requestDestination(lang,market,service,plan,doc,mode){if(!SERVICES.includes(service)||!PLANS.includes(plan))return null;const url=new URL(siteURL(lang,market,'services/request/'));url.searchParams.set('service',service);url.searchParams.set('plan',plan);if(doc){url.searchParams.set('offer',doc.id.split(':')[1]);url.searchParams.set('offerName',text(doc.title,140));url.searchParams.set('offerMode',mode);}return safeCardURL(url.href,{request:true});}
 export function handleKaiAction(raw){

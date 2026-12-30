@@ -61,7 +61,7 @@ test('public policy and contact are available without inventing personal or paym
   const m=await knowledge;
   const p=m.retrieveKaiKnowledge({query:'privacy cookies'})[0];
   assert.equal(p.url,'https://helloyasin.com/privacy/');
-  assert.match(p.excerpt,/OpenAI/);
+  assert.match(p.excerpt,/OpenRouter/);assert.match(p.excerpt,/not sent to external AI providers/);
   const ef=m.retrieveKaiKnowledge({query:'ایمیل تماس',lang:'fa'})[0];
   assert.equal(ef.url,'https://helloyasin.com/fa-ir/contact/');
   assert.match(ef.excerpt,/connect@helloyasin\.com/);

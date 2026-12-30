@@ -58,17 +58,21 @@ test('rate limit, invalid and malformed replies stay honest without fallback fab
 test('abort/reset/close and explicit contextual entry points retain local UI behavior',()=>{
   assert.match(source,/activeReply=undefined;attempt\.controller\.abort\(\)/);
   assert.match(source,/abortPending\(\);abortAction\(\);\s*const target=returnFocus/);
-  assert.match(source,/history=\[\];transcript=\[\];failed=undefined;renderHistory/);
+  assert.match(source,/history=\[\];transcript=\[\];failed=undefined;lastReplyStatus=undefined;lastReplyLanguage=undefined;renderHistory/);
   assert.match(source,/openService\(service, trigger\)/);assert.match(source,/openCategory\(category, trigger\)/);
   assert.match(source,/if\(charCount\(text\)>MAX_MESSAGE\)/);
   assert.match(source,/controller\.abort\(\)/);assert.match(source,/pagehide/);
 });
 
-test('site-grounded mode remains explicit separately from optional AI assistance',async()=>{
-  assert.match(source,/mode\.textContent=citations\.length\?\(status==='grounded_fallback'\?words\(\)\.fallback:words\(\)\.assisted\):\(status==='grounded_fallback'\?modeWords\(\)\.fallback:modeWords\(\)\.assisted\)/);
-  assert.match(source,/Public site knowledge · not AI-generated/);
+test('Kai keeps local guidance explicit once, not repeated per message; validates single-turn segments',async()=>{
+  assert.doesNotMatch(source,/mode\.textContent=citations|row\.append\(mode\)/);
+  assert.match(source,/lastReplyStatus==='grounded_fallback'\?label\[1\]:label\[0\]/);
+  assert.match(source,/YS AI assistant/);
   assert.match(source,/Your messages aren’t sent to external AI providers/);
-  assert.match(source,/message\('assistant',answer\.text,answer\.citations,true,answer\.status,acceptCards\(answer\.cards\)\)/);
-  const env=helpers([],async(url)=>url.endsWith('/status')?response(200,{enabled:true}):response(200,{ok:true,status:'grounded_fallback',reply:'Public site knowledge',citations:[]}));
-  assert.equal((await env.liveReply('Hi',new AbortController())).status,'grounded_fallback');
+  assert.match(source,/previousBubble\.textContent=part/);
+  assert.match(source,/message\('assistant',answer\.text,answer\.citations,true,answer\.status,acceptCards\(answer\.cards\),answer\.segments,answer\.language\)/);
+  const env=helpers([],async(url)=>url.endsWith('/status')?response(200,{enabled:true}):response(200,{ok:true,status:'guided',reply:'Hi!\n\nWhat should your agent do?',segments:['Hi!','What should your agent do?'],language:'en',citations:[]}));
+  const r=await env.liveReply('Hi',new AbortController());
+  assert.equal(r.status,'guided');assert.equal(r.segments.length,2);assert.equal(r.language,'en');
+  for(const segments of [['forged','body'],['Hi!','What should your agent do?','extra'],['a'.repeat(321),'b']])assert.equal(env.safeSegments(segments,'Hi!\n\nWhat should your agent do?').length,0);
 });

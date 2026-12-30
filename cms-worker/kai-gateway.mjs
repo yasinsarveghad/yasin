@@ -1,4 +1,4 @@
-import {normalizeInput,say,response,safeCitation,boundedJSON} from './kai-protocol.mjs';
+import {normalizeInput,say,response,safeCitation,boundedJSON,safeSegments} from './kai-protocol.mjs';
 import {normalizeAction,marketOf,validateCards,safeCardURL} from './kai-card-protocol.mjs';
 const DAY=86400000, WINDOW=600000;
 const RATE_SECRET_PREFIX='kai-rate:v1:';
@@ -40,11 +40,11 @@ async function verifyTurnstile(token,request,env,fetchImpl){
  }catch{return false;}finally{clearTimeout(timeout);}
 }
 function validateReply(result,lang,market,confirmation=false){
- if(!result||!['answered','grounded_fallback','unavailable','invalid','limited'].includes(result.status)||typeof result.reply!=='string'||!result.reply.trim()||Array.from(result.reply).length>2100||!Array.isArray(result.citations)||result.citations.length>3)return err(lang,'unavailable');
+ if(!result||!['answered','grounded_fallback','guided','unavailable','invalid','limited'].includes(result.status)||typeof result.reply!=='string'||!result.reply.trim()||Array.from(result.reply).length>2100||!Array.isArray(result.citations)||result.citations.length>3)return err(lang,'unavailable');
  const citations=[];for(const c of result.citations){const url=safeCitation(c?.url);if(!url||typeof c.title!=='string'||!c.title.trim()||c.title.length>180)return err(lang,'unavailable');citations.push({url,title:c.title});}
- const cards=validateCards(result.cards,market);
+ const cards=validateCards(result.cards,market),segments=safeSegments(result.segments,result.reply);
  const nav=confirmation&&result.navigation&&safeCardURL(result.navigation.url,{request:true});
- return response(lang,result.status,result.reply,citations,{...(result.status==='limited'?{retryAfter:600}:{}),...(cards.length?{cards}:{}),...(nav&&typeof result.navigation.label==='string'&&result.navigation.label.length<=140?{navigation:{url:nav,label:result.navigation.label}}:{})});
+ return response(lang,result.status,result.reply,citations,{...(result.status==='limited'?{retryAfter:600}:{}),...(cards.length?{cards}:{}),...(segments?{segments}:{}),...(nav&&typeof result.navigation.label==='string'&&result.navigation.label.length<=140?{navigation:{url:nav,label:result.navigation.label}}:{})});
 }
 export function createKaiGateway({fetchImpl=fetch,now=Date.now}={}){
  return async function kaiGateway(request,env,context){
