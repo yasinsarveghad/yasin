@@ -102,3 +102,9 @@ test('approved reference framing and timings remain measurable in the editorial 
  for(const t of ['duration:560','duration:220','duration:140','duration:160','wrap),120','?0:90','<400'])assert.ok(js.includes(t),t);
  assert.match(js,/ysRefPenMeasured/);
 });
+
+test('punctuation following a hand-drawn phrase is joined to prevent orphaned marks',async()=>{
+ const {renderEditorialReference,normalizeEditorialReference}=await shared;
+ const model=base('reference-annotation',{segments:[{text:'Review first',annotation:'circle'},{text:', then continue.',annotation:'plain'}]});
+ assert.match(renderEditorialReference(normalizeEditorialReference(model,model),context),/<\/span>&#8288;, then continue/);
+});
