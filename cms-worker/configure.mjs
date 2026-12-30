@@ -32,6 +32,11 @@ config.r2_buckets = [...(config.r2_buckets ?? []).filter(entry => entry.binding 
 config.routes = [{pattern:domain.hostname, custom_domain:true}];
 config.workers_dev = false;
 config.preview_urls = false;
+if(process.env.KAI_PUBLIC_ENABLED==='true') {
+  const service=setting('KAI_SERVICE_NAME',/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/);
+  config.services=[...(config.services??[]).filter(s=>s.binding!=='KAI_CORE'),{binding:'KAI_CORE',service,entrypoint:'KaiService'}];
+  config.vars={...config.vars,KAI_PUBLIC_ENABLED:'true'};
+}
 
 await writeFile(configPath, JSON.stringify(config, null, 2) + '\n');
 console.log('Configured the public Worker custom domain and storage bindings.');
