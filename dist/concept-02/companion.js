@@ -29,13 +29,15 @@ function pageHint() {
   if (/^services\/[^/]+$/.test(path) && !path.endsWith('/request')) return 'service';
   return 'fallback';
 }
-shadow.innerHTML=`<link rel="stylesheet" href="/concept-02/companion.css?v=kai-private-v2"><link rel="stylesheet" href="/design-system/cloud-companions/characters.css"><div class="companion-shell"><div class="chat-scrim" aria-hidden="true"></div><section class="chat-panel" id="companion-panel" role="dialog" tabindex="-1" aria-labelledby="companion-title" inert><header class="chat-header"><span class="chat-avatar" data-name="kai" aria-hidden="true">${character()}</span><div><h2 id="companion-title">Yasin’s companion</h2><p class="chat-status"><i></i><span></span></p></div><button class="chat-icon" data-chat-reset aria-label="Start a new conversation"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button><button class="chat-icon" data-chat-close aria-label="Close chat"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><div class="chat-scroll"><div class="chat-day"></div><div class="chat-messages" role="log" aria-live="polite" aria-relevant="additions text"></div><div class="chat-suggestions"></div></div><footer class="chat-footer"><form class="chat-composer"><label class="visually-hidden" for="companion-input">Your message</label><textarea id="companion-input" rows="1" maxlength="1200" enterkeyhint="send"></textarea><button type="submit" class="chat-send" aria-label="Send message" disabled><svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></form><div class="chat-footnote"></div></footer></section><span class="launcher-caption"></span><button class="chat-launcher" aria-expanded="false" aria-controls="companion-panel"><span class="launcher-gradient"></span><span class="launcher-avatar" data-name="kai" aria-hidden="true">${character()}</span></button></div>`;
+shadow.innerHTML=`<link rel="stylesheet" href="/concept-02/companion.css?v=kai-cards-v1"><link rel="stylesheet" href="/concept-02/glass-action.css"><link rel="stylesheet" href="/concept-02/kai-cards.css?v=1"><link rel="stylesheet" href="/design-system/cloud-companions/characters.css"><div class="companion-shell"><div class="chat-scrim" aria-hidden="true"></div><section class="chat-panel" id="companion-panel" role="dialog" tabindex="-1" aria-labelledby="companion-title" inert><header class="chat-header"><span class="chat-avatar" data-name="kai" aria-hidden="true">${character()}</span><div><h2 id="companion-title">Yasin’s companion</h2><p class="chat-status"><i></i><span></span></p></div><button class="chat-icon" data-chat-reset aria-label="Start a new conversation"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button><button class="chat-icon" data-chat-close aria-label="Close chat"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header><div class="chat-scroll"><div class="chat-day"></div><div class="chat-messages" role="log" aria-live="polite" aria-relevant="additions text"></div><div class="chat-suggestions"></div></div><footer class="chat-footer"><form class="chat-composer"><label class="visually-hidden" for="companion-input">Your message</label><textarea id="companion-input" rows="1" maxlength="1200" enterkeyhint="send"></textarea><button type="submit" class="chat-send" aria-label="Send message" disabled><svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></form><div class="chat-footnote"></div></footer></section><span class="launcher-caption"></span><button class="chat-launcher" aria-expanded="false" aria-controls="companion-panel"><span class="launcher-gradient"></span><span class="launcher-avatar" data-name="kai" aria-hidden="true">${character()}</span></button></div>`;
 const panel=shadow.querySelector('.chat-panel'),launcher=shadow.querySelector('.chat-launcher'),log=shadow.querySelector('.chat-messages'),scroll=shadow.querySelector('.chat-scroll'),form=shadow.querySelector('form'),input=shadow.querySelector('textarea'),send=shadow.querySelector('.chat-send'),suggestions=shadow.querySelector('.chat-suggestions');
 const caption=shadow.querySelector('.launcher-caption');
 caption.id='launcher-hint';
 caption.dir='auto';
 launcher.setAttribute('aria-describedby',caption.id);
-let opened=false,busy=false,history=[],transcript=[],failed,activeReply,rateUntil=0,rateTimer;
+let opened=false,busy=false,history=[],transcript=[],failed,activeReply,activeAction,rateUntil=0,rateTimer;
+let cardModule,cardModulePromise;
+const loadCards=()=>cardModulePromise??=import('/concept-02/kai-cards.mjs?v=1').then(mod=>cardModule=mod).catch(()=>undefined);
 let serviceContext, categoryContext, returnFocus, activity, statusPromise;
 const MAX_MESSAGE=600, MAX_HISTORY=6, MAX_HISTORY_CHARS=2000, MAX_REPLY=4000;
 const locale=()=>regional?.code||document.documentElement.lang||'en-US';
@@ -116,7 +118,8 @@ async function liveReply(text,controller){
     if(res.status===400||data?.status==='invalid')return {error:'invalid'};
     if(!res.ok||data?.ok!==true||!['answered','grounded_fallback'].includes(data.status)||typeof data.reply!=='string'||!data.reply.trim())return {error:'unavailable'};
     const sources=Array.isArray(data.citations)?data.citations.slice(0,8).map(safeCitation).filter(Boolean):[];
-    return {text:tidy(data.reply,MAX_REPLY),status:data.status,citations:sources.filter((x,i)=>sources.findIndex(y=>y.url===x.url)===i).slice(0,4)};
+    const mod=Array.isArray(data.cards)&&data.cards.length?await loadCards():undefined;
+    return {text:tidy(data.reply,MAX_REPLY),status:data.status,citations:sources.filter((x,i)=>sources.findIndex(y=>y.url===x.url)===i).slice(0,4),cards:mod?.normalizeKaiCards(data.cards,locale())||[]};
   }catch{return {error:controller.signal.aborted&&!timedOut?'cancelled':'unavailable'};}
   finally{clearTimeout(timeout);}
 }
@@ -186,23 +189,27 @@ function hintFromAction(event) {
   }
 }
 function bottom(){requestAnimationFrame(()=>scroll.scrollTo({top:scroll.scrollHeight,behavior:reduced.matches?'instant':'smooth'}));}
-function message(role,text,citations=[],save=true,status){
+function message(role,text,citations=[],save=true,status,cards=[]){
   const row=document.createElement('div');row.className='message-row '+role;
   const bubble=document.createElement('div');bubble.className='chat-bubble';bubble.dir='auto';bubble.textContent=text;row.append(bubble);
   if(role==='assistant'&&['grounded_fallback','answered'].includes(status)){
     const mode=document.createElement('small');mode.className='chat-reply-mode';mode.dir='auto';mode.textContent=status==='grounded_fallback'?words().fallback:words().assisted;row.append(mode);
   }
-  if(role==='assistant'&&citations.length){
+  if(role==='assistant'&&citations.length&&!cards.some(card=>card.type==='sources')){
     const links=document.createElement('nav');links.className='chat-citations';links.setAttribute('aria-label',words().source);
     for(const source of citations){const link=document.createElement('a');link.href=source.url;link.className='chat-message-link';link.dir='auto';link.textContent=source.title+' ↗';links.append(link);}
     row.append(links);
   }
+  if(role==='assistant'&&cards.length&&cardModule){
+    const group=cardModule.renderKaiCards(cards,{locale:locale(),citations,action:cardAction,reply:replyFromAction,focusInput:()=>input.focus()});
+    if(group.children.length){row.classList.add('has-kai-cards');row.append(group);}
+  }
   log.append(row);
-  if(save){transcript.push({role,text,citations,status});transcript=transcript.slice(-24);}
+  if(save){transcript.push({role,text,citations,status,cards});transcript=transcript.slice(-24);}
   while(log.children.length>26)log.firstElementChild.remove();bottom();
 }
 function welcome(){message('assistant',t('A little curious? You’re in the right place. I’m Kai, Yasin’s companion. What would you like to explore?','کمی کنجکاوید؟ جای درستی آمده‌اید. من کای هستم، همراه یاسین. دوست دارید از کجا شروع کنیم؟'),[],false);}
-function renderHistory(){log.replaceChildren();if(transcript.length)transcript.forEach(x=>message(x.role,x.text,x.citations,false,x.status));else welcome();if(failed)showFailure(failed);renderSuggestions();}
+function renderHistory(){log.replaceChildren();if(transcript.length)transcript.forEach(x=>message(x.role,x.text,x.citations,false,x.status,x.cards));else welcome();if(failed)showFailure(failed);renderSuggestions();}
 function renderSuggestions(){suggestions.replaceChildren();const choices=categoryContext?categorySuggestions():serviceContext?serviceSuggestions():[[t('See selected work','دیدن نمونه‌کارها'),t('Show me your work','نمونه‌کارها را نشان بده'),'work'],[t('Start a project','شروع یک پروژه'),t('I want to start a project','می‌خواهم یک پروژه شروع کنم'),'contact'],[t('Find a template','انتخاب قالب'),t('Help me choose a template','برای انتخاب قالب کمک کن'),'store']];choices.forEach(([label,text,intent])=>{const b=document.createElement('button');b.type='button';b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+(suggestions.children.length===0?'m12 4 8 4-8 4-8-4 8-4Zm-8 8 8 4 8-4m-16 4 8 4 8-4':suggestions.children.length===1?'M5 12h14m-6-6 6 6-6 6':'M4 5h16v14H4zM4 10h16')+'"/></svg><span></span><svg class="chat-chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>';b.querySelector('span').textContent=label;b.addEventListener('click',()=>submit(text));suggestions.append(b)});}
 const contextCopy={
   en:['What’s included in {topic}?','What do I need to get started with {topic}?','What outcome can I expect from {topic}?','Which {topic} option fits my project?','Where should I start with {topic}?','Can you tell me about {topic} and what’s included?','What is {topic}, and how do I choose the right option?'],
@@ -285,6 +292,30 @@ function abortPending(show=true){
   if(show)fail(attempt.text,{error:'cancelled'});
   updateComposer();
 }
+function replyFromAction(answer){
+  if(answer?.text)message('assistant',answer.text,answer.citations,true,answer.status,answer.cards);
+}
+function abortAction(){if(!activeAction)return;const current=activeAction;activeAction=undefined;current.abort();busy=false;updateComposer();}
+async function cardAction(cardId,actionId,itemId,values,confirmation){
+  if(busy||Date.now()<rateUntil)return {error:'limited',retryAfter:Math.max(1,Math.ceil((rateUntil-Date.now())/1000))};
+  const safeId=x=>typeof x==='string'&&/^[a-z0-9][a-z0-9_-]{0,99}$/i.test(x);
+  const recordId=x=>typeof x==='string'&&/^[a-z0-9][a-z0-9_-]{0,99}(?::[a-z0-9][a-z0-9_-]{0,99})?$/i.test(x);
+  if(!recordId(cardId)||!safeId(actionId)||itemId&&!recordId(itemId))return {error:'invalid'};
+  const cleanValues={};for(const key of ['service','stage','timeline','plan','category'])if(safeId(values?.[key]))cleanValues[key]=values[key];
+  const controller=new AbortController();activeAction=controller;busy=true;updateComposer();const timeout=setTimeout(()=>controller.abort(),18000);
+  try{
+    const response=await fetch('/api/kai/action',{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',headers:{'content-type':'application/json','accept':'application/json'},signal:controller.signal,body:JSON.stringify({cardId,actionId,itemId:itemId||undefined,values:cleanValues,language:locale(),confirmation:confirmation===true})});
+    if(activeAction!==controller)return {error:'cancelled'};
+    const type=response.headers.get('content-type')||'';const payload=type.includes('application/json')?await response.text():'';let data;if(payload.length<=60000)try{data=JSON.parse(payload)}catch{}
+    if(response.status===429||data?.status==='limited'){const secs=Math.min(3600,Math.max(1,Number(data?.retryAfter||response.headers.get('retry-after')||30)||30));rateUntil=Date.now()+secs*1000;clearTimeout(rateTimer);rateTimer=setTimeout(updateComposer,secs*1000+50);return {error:'limited',retryAfter:secs};}
+    if(response.status===400||data?.status==='invalid')return {error:'invalid'};
+    if(!response.ok||data?.ok!==true||!['answered','grounded_fallback'].includes(data.status))return {error:'unavailable'};
+    const mod=await loadCards();const citations=Array.isArray(data.citations)?data.citations.slice(0,8).map(safeCitation).filter(Boolean).slice(0,4):[];
+    const nav=confirmation===true&&mod?mod.safeKaiDestination(data.navigation?.url,{request:true}):'';
+    return {text:tidy(data.reply,MAX_REPLY),status:data.status,citations,cards:mod?.normalizeKaiCards(data.cards,locale())||[],navigation:nav?{url:nav,label:tidy(data.navigation?.label,100)}:undefined};
+  }catch{return {error:controller.signal.aborted?'cancelled':'unavailable'};}
+  finally{clearTimeout(timeout);if(activeAction===controller){activeAction=undefined;busy=false;updateComposer();}}
+}
 function begin(text,retry=false){
   if(busy||Date.now()<rateUntil)return;
   shadow.querySelector('.chat-error')?.remove();failed=undefined;
@@ -296,7 +327,7 @@ function begin(text,retry=false){
     activeReply=undefined;busy=false;typing();
     if(answer.error){fail(text,answer);if(answer.error==='invalid'){input.value=text;input.style.height='auto';}}
     else{
-      message('assistant',answer.text,answer.citations,true,answer.status);
+      message('assistant',answer.text,answer.citations,true,answer.status,answer.cards);
       history.push({role:'user',text},{role:'assistant',text:answer.text});history=history.slice(-MAX_HISTORY);
     }
     updateComposer();
@@ -323,12 +354,12 @@ function setOpen(next, showWelcome=true){
   host.toggleAttribute('data-open',next);
   dismissInvite();
   if(next){
-    void checkStatus();
+    void checkStatus();void loadCards();
     if(!log.children.length && (showWelcome||history.length))renderHistory();
     panel.focus({preventScroll:true});
     bottom();
   }else {
-    abortPending();
+    abortPending();abortAction();
     const target=returnFocus?.isConnected ? returnFocus : launcher;
     returnFocus=undefined;
     target.focus({preventScroll:true});
@@ -341,7 +372,7 @@ mobile.addEventListener('change',fitViewport);
 fitViewport();
 panel.addEventListener('keydown',event=>{
   if(event.key!=='Tab'||!mobile.matches)return;
-  const controls=[...panel.querySelectorAll('button:not(:disabled),a[href],textarea')].filter(node=>node.getClientRects().length);
+  const controls=[...panel.querySelectorAll('button:not(:disabled),a[href],textarea:not(:disabled),input:not(:disabled),select:not(:disabled),[tabindex="0"]')].filter(node=>node.getClientRects().length&&!node.closest('[inert]')&&node.tabIndex!==-1);
   const first=controls[0],last=controls.at(-1);
   if(event.shiftKey&&(shadow.activeElement===first||shadow.activeElement===panel)){
     event.preventDefault();last.focus();
@@ -350,7 +381,7 @@ panel.addEventListener('keydown',event=>{
   }
 });
 function sync(){const dark=document.documentElement.dataset.theme==='dark'||document.body.classList.contains('dark');host.toggleAttribute('data-dark',dark);panel.dir=regional?.dir??(fa()?'rtl':'ltr');shadow.querySelector('#companion-title').textContent=t('Kai','کای');shadow.querySelector('.chat-status span').textContent=activityLabel();const topic=categoryContext||serviceContext;shadow.querySelector('.chat-day').textContent=topic ? format('About {topic}','دربارهٔ {topic}',{topic:t(topic.name)}) : t('A little conversation, a good beginning.','یک گفت‌وگوی کوچک، یک شروع خوب.');syncReplyMode();syncCaption();launcher.setAttribute('aria-label',t('Open Yasin’s companion','باز کردن همراه یاسین'));shadow.querySelector('[data-chat-close]').setAttribute('aria-label',t('Close chat','بستن چت'));shadow.querySelector('[data-chat-reset]').setAttribute('aria-label',t('Start a new conversation','گفت‌وگوی تازه'));shadow.querySelector('.visually-hidden').textContent=t('Your message','پیام شما');input.placeholder=t('Ask Kai…','از کای بپرسید…');send.setAttribute('aria-label',t('Send message','ارسال پیام'));renderSuggestions();updateComposer();}
-launcher.addEventListener('click',()=>setOpen(!opened));shadow.querySelector('[data-chat-close]').addEventListener('click',()=>setOpen(false));shadow.querySelector('[data-chat-reset]').addEventListener('click',()=>{abortPending(false);typing();history=[];transcript=[];failed=undefined;renderHistory();input.value='';input.style.height='auto';updateComposer();input.focus()});form.addEventListener('submit',e=>{e.preventDefault();submit()});input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,104)+'px';updateComposer()});input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit()}});shadow.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened){e.preventDefault();e.stopPropagation();setOpen(false)}});new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang','data-theme']});new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});window.addEventListener('portfolio-theme-change',sync);sync();
+launcher.addEventListener('click',()=>setOpen(!opened));shadow.querySelector('[data-chat-close]').addEventListener('click',()=>setOpen(false));shadow.querySelector('[data-chat-reset]').addEventListener('click',()=>{abortPending(false);abortAction();typing();history=[];transcript=[];failed=undefined;renderHistory();input.value='';input.style.height='auto';updateComposer();input.focus()});form.addEventListener('submit',e=>{e.preventDefault();submit()});input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,104)+'px';updateComposer()});input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit()}});shadow.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened){e.preventDefault();e.stopPropagation();setOpen(false)}});new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang','data-theme']});new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});window.addEventListener('portfolio-theme-change',sync);sync();
 function openService(service, trigger) {
   if(!service||typeof service.name!=='string')return;
   returnFocus=trigger;
@@ -406,7 +437,7 @@ document.addEventListener('focusin',event=>{
   if (event.target instanceof Element && event.target.matches(takesText)) dismissInvite();
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)dismissInvite()});
-window.addEventListener('pagehide',()=>{abortPending(false);history=[];transcript=[];failed=undefined;input.value='';log.replaceChildren();});
+window.addEventListener('pagehide',()=>{abortPending(false);abortAction();history=[];transcript=[];failed=undefined;input.value='';log.replaceChildren();});
 window.addEventListener('pageshow',event=>{if(event.persisted&&opened){renderHistory();updateComposer();}});
 window.addEventListener('popstate',syncPageHint);
 window.addEventListener('hashchange',syncPageHint);
