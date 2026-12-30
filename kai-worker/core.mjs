@@ -50,13 +50,13 @@ export function createKaiCore({retrieve,fetchImpl=fetch}){
   try{input=normalizeInput(raw);}catch{return response('en','invalid',say('en','invalid'));}
   const {message,language,history}=input;
   if(privatePattern.test(message)||history.some(h=>h.role==='user'&&privatePattern.test(h.content)))return response(language,'grounded_fallback',say(language,'private'));
-  if(greeting.test(message))return response(language,'answered',say(language,'hello'));
-  if(thanks.test(message))return response(language,'answered',say(language,'thanks'));
+  if(greeting.test(message))return response(language,'grounded_fallback',say(language,'hello'));
+  if(thanks.test(message))return response(language,'grounded_fallback',say(language,'thanks'));
   let sources=[];
   try{sources=evidenceList(await retrieve({query:message,lang:language,limit:5,history}));}catch{return response(language,'unavailable',say(language,'unavailable'));}
   if(!sources.length)return response(language,'grounded_fallback',say(language,'unknown'));
   const selection=await classify(input,sources,env,fetchImpl);
   if(selection)return render(language,selection.mode,selection.evidence,'answered');
-  return render(language,'answer',sources.slice(0,2),'grounded_fallback');
+  return render(language,intentOf(message),sources.slice(0,2),'grounded_fallback');
  };
 }
