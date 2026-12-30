@@ -13,6 +13,7 @@ test('site settings publish safe social links and keep the Kai key encrypted and
     Object.defineProperty(crypto.subtle,'timingSafeEqual',{value:(a,b)=>timingSafeEqual(Buffer.from(a),Buffer.from(b))});
   }
   const env = {
+    SITE_ORIGIN:'https://yasin.example',
     CMS_PUBLISH_KEY:'publish-test-key-that-is-at-least-32-characters',
     KAI_CONFIG_KEY:'f1'.repeat(32),
     DB:{prepare(sql){
@@ -42,7 +43,7 @@ test('site settings publish safe social links and keep the Kai key encrypted and
   assert.deepEqual((await (await get('/cms/footer-socials')).json()).links,links);
 
   const fakeKey = 'sk-' + 'test1234fixture'.repeat(3);
-  assert.deepEqual(await (await get('/cms/kai/status')).json(),{enabled:false});
+  assert.deepEqual(await (await get('/cms/kai/status')).json(),{enabled:false,challengeRequired:false});
   assert.equal((await post(kaiAdmin,'PUT',{revision:0,apiKey:fakeKey,enabled:true})).status,401);
   const saved = await post(kaiAdmin,'PUT',{revision:0,apiKey:fakeKey,enabled:true},admin);
   assert.equal(saved.status,200);
@@ -51,21 +52,22 @@ test('site settings publish safe social links and keep the Kai key encrypted and
   assert.equal(state.enabled,true);
   assert.ok(!JSON.stringify(state).includes(fakeKey));
   assert.ok(!db.prepare("SELECT data FROM cms_site_settings WHERE name='kai'").get().data.includes(fakeKey));
-  assert.deepEqual(await (await get('/cms/kai/status')).json(),{enabled:true});
+  assert.deepEqual(await (await get('/cms/kai/status')).json(),{enabled:false,challengeRequired:false});
   assert.equal((await post('/cms/kai/chat','POST',{message:'Hello',locale:'en-US'})).status,403);
-  const provider = t.mock.method(globalThis,'fetch',async (url,options)=>{
-    assert.equal(url,'https://api.openai.com/v1/responses');
-    assert.equal(options.headers.authorization,'Bearer '+fakeKey);
-    assert.equal(JSON.parse(options.body).store,false);
-    return Response.json({output:[{type:'message',content:[{type:'output_text',text:'Hi from Kai.'}]}]});
-  });
+  const provider = t.mock.method(globalThis,'fetch',async ()=>{throw Error('Legacy paid provider must not be used');});
   const reply = () => post('/cms/kai/chat','POST',{message:'Hello',locale:'en-US'},{origin,'cf-connecting-ip':'192.0.2.7'});
+  assert.equal((await reply()).status,503);
+  env.KAI_PUBLIC_ENABLED='true';
+  let calls=0;
+  env.KAI_CORE={ask:async input=>{calls++;assert.equal(input.language,'en');return {status:'grounded_fallback',reply:'Hi from Kai.',citations:[]};}};
   const results = await Promise.all(Array.from({length:7},reply));
-  assert.equal(results.filter(result=>result.status===200).length,6);
-  assert.equal(results.filter(result=>result.status===429).length,1);
-  assert.deepEqual(await results.find(result=>result.ok).json(),{text:'Hi from Kai.'});
-  assert.equal(provider.mock.callCount(),6);
+  assert.equal(results.filter(result=>result.status===200).length,5);
+  assert.equal(results.filter(result=>result.status===429).length,2);
+  assert.equal((await results.find(result=>result.ok).json()).text,'Hi from Kai.');
+  assert.equal(calls,5);
+  assert.equal(provider.mock.callCount(),0);
+  env.KAI_PUBLIC_ENABLED='false';
   assert.equal((await post(kaiAdmin,'PUT',{revision:1,enabled:false,removeKey:true},admin)).status,200);
   assert.equal((await reply()).status,503);
-  assert.deepEqual(await (await get('/cms/kai/status')).json(),{enabled:false});
+  assert.deepEqual(await (await get('/cms/kai/status')).json(),{enabled:false,challengeRequired:false});
 });
