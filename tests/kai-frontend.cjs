@@ -63,3 +63,12 @@ test('abort/reset/close and explicit contextual entry points retain local UI beh
   assert.match(source,/if\(charCount\(text\)>MAX_MESSAGE\)/);
   assert.match(source,/controller\.abort\(\)/);assert.match(source,/pagehide/);
 });
+
+test('site-grounded mode remains explicit separately from optional AI assistance',async()=>{
+  assert.match(source,/mode\.textContent=status==='grounded_fallback'\?words\(\)\.fallback:words\(\)\.assisted/);
+  assert.match(source,/Public site knowledge · not AI-generated/);
+  assert.match(source,/Your messages aren’t sent to external AI providers/);
+  assert.match(source,/message\('assistant',answer\.text,answer\.citations,true,answer\.status\)/);
+  const env=helpers([],async(url)=>url.endsWith('/status')?response(200,{enabled:true}):response(200,{ok:true,status:'grounded_fallback',reply:'Public site knowledge',citations:[]}));
+  assert.equal((await env.liveReply('Hi',new AbortController())).status,'grounded_fallback');
+});
