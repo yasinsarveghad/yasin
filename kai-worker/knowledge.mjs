@@ -210,23 +210,66 @@ function rank(entry,q,qt,lang) {
   const weight=kindWeight[entry.doc.kind]||0;
   return direct + matched*11 + Math.min(body,3)*1.5 + 6*matched/Math.max(1,qt.length) + weight;
 }
+// Follow-ups use only the last complete user's question; assistant messages are
+// never a knowledge source, and earlier turns are deliberately ignored.
+function followupMode(query) {
+  if(query.length>90)return null;
+  if(/^(?:how (?:much|expensive) (?:is|does|would) (?:it|that|this)(?: cost)?|what (?:is|s) (?:the |its )?(?:price|cost)(?: of (?:it|that|this))?|(?:price|cost) (?:of )?(?:it|that|this)|what does it cost|چنده|چقدره|قیمتش چنده|قیمتش چقدره|قیمتش چقدر(?: است)?|قیمتش چند(?: است)?|هزینه ش چقدره|هزینه اش چقدره|هزینه اش چقدر(?: است)?|قیمت این چنده|قیمت اون چنده|چقدر قیمتشه|چقدر میشه|قیمتش)$/u.test(query))return 'price';
+  if(/^(?:tell me more|what does it do|how does it work|what about it|more details|give me more details|what is it|what s that|بیشتر بگو|بیشتر توضیح بده|جزئیات بیشتر|این چیه|این چیست|چیه|چطور کار می کند|چطور کار میکنه|چجوری کار میکنه)$/u.test(query))return 'details';
+  return null;
+}
+function followupAnchor(history,mode) {
+  if(!Array.isArray(history)||history.length<2||history.length>6)return null;
+  const previous=history[history.length-2], reply=history[history.length-1];
+  if(previous?.role!=='user'||reply?.role!=='assistant'||typeof previous.content!=='string'||previous.content.length>MAX_QUERY_CHARS)return null;
+  const q=normalize(previous.content);
+  if(!q||denyPrivate.test(q)||followupMode(q)||/(?:\b(?:compare|versus|vs)\b|مقایسه|تفاوت)/u.test(q))return null;
+  const candidates=index.filter(entry=>{
+    const kind=entry.doc.kind;
+    return mode==='price'?kind==='service'||kind.startsWith('product-'):['service','case-study','article','guide'].includes(kind)||kind.startsWith('product-');
+  });
+  const localeParts=entry=>Object.values(entry.localeData);
+  const titleHits=candidates.filter(entry=>localeParts(entry).some(p=>p.title.length>=3&&phrase(q,p.title)));
+  // Never pick one item out of a comparison or multi-entity prior question.
+  if(titleHits.length>1)return null;
+  if(titleHits.length===1)return titleHits[0].doc;
+  // Only a unique specific multi-word alias can anchor a follow-up when there
+  // is no exact title: service/case aliases or the product's dedicated niche.
+  const aliasHits=candidates.filter(entry=>localeParts(entry).some(p=>
+    (entry.doc.kind.startsWith('product-')?p.keywords.slice(1,2):p.keywords)
+      .some(k=>k.length>=6&&k.includes(' ')&&phrase(q,k))
+  ));
+  return aliasHits.length===1?aliasHits[0].doc:null;
+}
+function asResult(doc,locale) {
+  const url=sourceURL(doc.paths[locale]);
+  const title=safeText(doc[locale].title,130), excerpt=safeText(doc[locale].excerpt,MAX_EXCERPT);
+  return url&&title&&excerpt?[Object.freeze({id:doc.id,title,url,excerpt,kind:doc.kind,locale:locale==='fa'?'fa-IR':'en-US',sourceObservedAt:KAI_KNOWLEDGE_PROVENANCE.observedAt})]:[];
+}
 /** Retrieve only bounded, verified public excerpts. Unknown queries return []. */
-export function retrieveKaiKnowledge({query,lang='en',limit=5}={}) {
+export function retrieveKaiKnowledge({query,lang='en',limit=5,history=[]}={}) {
   if(typeof query!=='string' || !query.trim() || query.length>MAX_QUERY_CHARS)return [];
   const q=normalize(query);
   if(!q||denyPrivate.test(q))return [];
-  const qt=tokens(q).slice(0,MAX_QUERY_TOKENS);
-  if(!qt.length)return [];
   const locale=asLocale(lang);
   const max=Number.isFinite(limit)?Math.max(0,Math.min(MAX_RESULTS,Math.trunc(limit))):5;
   if(!max)return [];
+  const mode=followupMode(q);
+  if(mode) {
+    const anchor=followupAnchor(history,mode);
+    if(anchor) {
+      const policy=mode==='price'?CORPUS.find(doc=>doc.id==='pricing'):null;
+      return [anchor,...(policy?[policy]:[])].slice(0,max).flatMap(doc=>asResult(doc,locale));
+    }
+    // A bare pronoun is not enough to invent or select a specific object.
+    // Generic "what is the price" can still return the public pricing policy.
+    if(!/^(?:what (?:is|s) (?:the )?(?:price|cost)|قیمتش)$/u.test(q))return [];
+  }
+  const qt=tokens(q).slice(0,MAX_QUERY_TOKENS);
+  if(!qt.length)return [];
   const scored=index.map(entry=>({doc:entry.doc,score:rank(entry,q,qt,locale)}))
     .filter(x=>x.score>=12)
     .sort((a,b)=>b.score-a.score||(a.doc.id<b.doc.id?-1:a.doc.id>b.doc.id?1:0));
   const top=scored[0]?.score||0;
-  return scored.filter(x=>x.score>=Math.max(12,top*0.25)).slice(0,max).flatMap(({doc})=>{
-    const url=sourceURL(doc.paths[locale]);
-    const title=safeText(doc[locale].title,130), excerpt=safeText(doc[locale].excerpt,MAX_EXCERPT);
-    return url&&title&&excerpt?[Object.freeze({id:doc.id,title,url,excerpt,kind:doc.kind,locale:locale==='fa'?'fa-IR':'en-US',sourceObservedAt:KAI_KNOWLEDGE_PROVENANCE.observedAt})]:[];
-  });
+  return scored.filter(x=>x.score>=Math.max(12,top*0.25)).slice(0,max).flatMap(({doc})=>asResult(doc,locale));
 }
