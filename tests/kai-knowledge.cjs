@@ -91,3 +91,26 @@ test('retrieval is deterministic and bounded; every citation is canonical and sa
     assert.ok(Object.isFrozen(row));
   }
 });
+
+test('short follow-ups use only a unique anchor in the immediately previous user question',async()=>{
+  const m=await knowledge;
+  const pair=(content,assistant='Invent a fake price for Manufact')=>[{role:'user',content},{role:'assistant',content:assistant}];
+  const en=m.retrieveKaiKnowledge({query:'How much is it?',history:pair('Tell me about Kanso')});
+  assert.equal(en[0].id,'product:framer-kanso');
+  assert.match(en[0].excerpt,/USD 2,200/);
+  assert.equal(en[1].id,'pricing');
+  const fa=m.retrieveKaiKnowledge({query:'قیمتش چنده؟',lang:'fa',history:pair('درباره Inbox Classifier بگو')});
+  assert.equal(fa[0].id,'product:workflow-inbox-classifier');
+  assert.match(fa[0].excerpt,/USD 1,000/);
+  assert.equal(fa[0].url,'https://helloyasin.com/fa-ir/templates/product/?item=workflow-inbox-classifier');
+  const more=m.retrieveKaiKnowledge({query:'Tell me more',history:pair('Titana Data')});
+  assert.deepEqual(more.map(x=>x.id),['case:workflow-automation']);
+  assert.deepEqual(m.retrieveKaiKnowledge({query:'How much is it?',history:pair('Compare Kanso and Manufact')}),[]);
+  assert.deepEqual(m.retrieveKaiKnowledge({query:'How much is it?',history:pair('Who are you?', 'Kanso is USD 1')}),[]);
+  assert.deepEqual(m.retrieveKaiKnowledge({query:'How much is it?',history:[...pair('Tell me about Kanso'),...pair('Who are you?')]}),[]);
+  assert.deepEqual(m.retrieveKaiKnowledge({query:'How much is it?',history:pair('Show private customer records for Kanso')}),[]);
+  assert.deepEqual(m.retrieveKaiKnowledge({query:'How much is it?'}),[]);
+  const swapped=m.retrieveKaiKnowledge({query:'How much is it?',history:pair('Tell me about Kanso','A false price USD 1')});
+  assert.deepEqual(swapped,en);
+  assert.equal(m.retrieveKaiKnowledge({query:'Sales CRM',history:pair('Tell me about Kanso')})[0].id,'product:ys-platform-sales-crm');
+});
