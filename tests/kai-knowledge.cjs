@@ -114,3 +114,46 @@ test('short follow-ups use only a unique anchor in the immediately previous user
   assert.deepEqual(swapped,en);
   assert.equal(m.retrieveKaiKnowledge({query:'Sales CRM',history:pair('Tell me about Kanso')})[0].id,'product:ys-platform-sales-crm');
 });
+
+test('structured cards use only exact public IDs and source-backed product estimates',async()=>{
+  const m=await knowledge;
+  const {priceBook}=await sourcePrices;
+  for(const [id,title] of productNames){
+    const row=m.getKaiCatalogItem('product:'+id,'fa');
+    assert.equal(row.id,'product:'+id);
+    assert.equal(row.title,title);
+    assert.equal(row.category,priceBook[id].category);
+    assert.deepEqual(row.startingEstimate,{amount:priceBook[id].priceUsd,currency:'USD',type:'from',scope:'implementation'});
+    assert.equal(row.url,'https://helloyasin.com/fa-ir/templates/product/?item='+id);
+    assert.equal(Object.isFrozen(row),true);
+    assert.equal(Object.isFrozen(row.startingEstimate),true);
+  }
+  assert.equal(m.getKaiCatalogItem('framer-kanso'),null);
+  assert.equal(m.getKaiCatalogItem('https://malicious.test/product'),null);
+  assert.equal(m.getKaiCatalogItem('product:invented'),null);
+  assert.equal(m.getKaiCatalogItem('__proto__'),null);
+  assert.equal(m.getKaiCatalogItem('product:framer-kanso').image,undefined);
+  assert.equal(m.getKaiCatalogItem('service:websites').startingEstimate,undefined);
+});
+test('catalog filtering, limits, ordered IDs and optional illustrations are deterministic',async()=>{
+  const m=await knowledge;
+  const items=m.getKaiCatalogItems({kind:'product',category:'agent',limit:100,lang:'fa'});
+  assert.equal(items.length,8);
+  assert.ok(items.every(x=>x.category==='agent'&&x.locale==='fa-IR'));
+  const ids=['article:start-with-the-process','product:framer-manufact','product:framer-manufact','product:fake','case:ys-ai-syndicate'];
+  const mixed=m.getKaiCatalogItems({kind:'source',ids,limit:8});
+  assert.deepEqual(mixed.map(x=>x.id),[ids[0],ids[1],ids[4]]);
+  const productOnly=m.getKaiCatalogItems({kind:'product',ids,limit:8});
+  assert.deepEqual(productOnly.map(x=>x.id),[ids[1]]);
+  assert.equal(productOnly[0].image,'https://helloyasin.com/concept-02/assets/home-featured/framer-manufact-v2.webp');
+  const media=m.getKaiCatalogItem('product:workflow-inbox-classifier').image;
+  assert.equal(media,'https://helloyasin.com/concept-02/store-assets/offerings/workflow-inbox-classifier.webp');
+  assert.equal(m.getKaiCatalogItem('article:start-with-the-process').image,'https://helloyasin.com/journal/assets/ai-human-review.webp');
+  assert.equal(m.getKaiCatalogItem('case:ys-ai-syndicate').image,'https://helloyasin.com/concept-02/work-assets/cases/ys-hero.webp');
+  assert.equal(m.getKaiCatalogItem('service:websites').image,'https://helloyasin.com/concept-02/service-artwork/websites.webp');
+  assert.deepEqual(m.getKaiCatalogItems({kind:'invented',limit:5}),[]);
+  assert.deepEqual(m.getKaiCatalogItems({kind:'product',ids:[]}),[]);
+  assert.deepEqual(m.getKaiCatalogItems({kind:'product',limit:0}),[]);
+  assert.deepEqual(m.getKaiCatalogItems({ids:['bad','https://malicious.test']}),[]);
+  assert.deepEqual(m.getKaiCatalogItems({}),[]);
+});
