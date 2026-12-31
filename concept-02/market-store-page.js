@@ -31,10 +31,17 @@
     get current() { return page.dataset.theme; },
     set(theme) {
       page.dataset.theme = theme === 'dark' ? 'dark' : 'light';
-      try { localStorage.setItem('yasin-portfolio-theme', page.dataset.theme); } catch {}
+      page.style.colorScheme = page.dataset.theme;
+      document.body.classList.toggle('dark', page.dataset.theme === 'dark');
+      try { if (localStorage.getItem('yasin-portfolio-theme') !== page.dataset.theme) localStorage.setItem('yasin-portfolio-theme', page.dataset.theme); } catch {}
       window.dispatchEvent(new CustomEvent('portfolio-theme-change', { detail: page.dataset.theme }));
     },
   };
+
+  const explicitTheme = params.get('theme');
+  window.PortfolioTheme.set(['light','dark'].includes(explicitTheme) ? explicitTheme :
+    ['light','dark'].includes(page.dataset.theme) ? page.dataset.theme :
+    matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 
   function addStyle(href) {
     if ([...document.querySelectorAll('link[rel=stylesheet]')].some(link=>link.getAttribute('href')===href)) return;

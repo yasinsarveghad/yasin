@@ -1,0 +1,36 @@
+name: Theme browser QA
+on:
+  pull_request:
+    paths:
+      - 'concept-02/shell-context.js'
+      - 'concept-02/symbol-motion.js'
+      - 'concept-02/market-store-page.js'
+      - 'kaviyan-concept/appearance.js'
+      - 'kaviyan-concept/portfolio-nav.js'
+      - 'scripts/theme-browser-qa.mjs'
+      - '.github/workflows/theme-browser-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Install pinned public browser test dependency
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ys-theme-playwright" --no-package-lock --ignore-scripts playwright@1.62.1
+          "$RUNNER_TEMP/ys-theme-playwright/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Test checked-in deploy tree without production APIs
+        run: |
+          python3 -m http.server 4186 --bind 127.0.0.1 --directory dist >"$RUNNER_TEMP/ys-theme-server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          curl --fail --silent --retry 5 --retry-connrefused http://127.0.0.1:4186/en-us/ -o /dev/null
+          YS_PLAYWRIGHT_PATH="$RUNNER_TEMP/ys-theme-playwright/node_modules/playwright" node scripts/theme-browser-qa.mjs
