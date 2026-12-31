@@ -168,6 +168,60 @@ function mountLanguagePicker(picker, currentRoute, syncMarketMenu) {
   return {close: () => setOpen(false), sync};
 }
 
+// CSSOM presence alone does not prove that the header has its intended layout.
+function waitForEntryStyles({styles, header, reveal, onStyleError}) {
+  const nav = header.querySelector('nav');
+  const position = 'absolute';
+  let settled = false;
+  let fallbackShown = false;
+  let pollTimer;
+  let fallbackTimer;
+  let attempts = 0;
+  const notifyFallback = () => {
+    if (settled || fallbackShown) return;
+    fallbackShown = true;
+    onStyleError?.();
+  };
+  const cleanup = () => {
+    clearTimeout(pollTimer);
+    clearTimeout(fallbackTimer);
+    styles.removeEventListener('load', onLoad);
+    styles.removeEventListener('error', onError);
+  };
+  const check = () => {
+    if (settled) return true;
+    // Check rendered CSS, not merely the existence of a CSSOM object.
+    const computed = getComputedStyle(header);
+    if (computed.position !== position || !computed.getPropertyValue('--entry-ink').trim() ||
+        getComputedStyle(nav).display !== 'grid') return false;
+    settled = true;
+    cleanup();
+    reveal();
+    return true;
+  };
+  function retry() {
+    clearTimeout(pollTimer);
+    if (check()) return;
+    // Keep the polling bounded. A late stylesheet load may still recover.
+    if (++attempts < 20) pollTimer = setTimeout(retry, 50);
+  }
+  function onLoad() {
+    attempts = 0;
+    retry();
+  }
+  function onError() {
+    if (settled) return;
+    notifyFallback();
+    settled = true;
+    cleanup();
+  }
+  styles.addEventListener('load', onLoad);
+  styles.addEventListener('error', onError);
+  if (onStyleError) fallbackTimer = setTimeout(notifyFallback, 1000);
+  // Preloaded/already-applied CSS can reveal immediately; an early sheet cannot.
+  if (!check() && styles.sheet) retry();
+}
+
 export function mountEntryNavigation({dock, dialog, navigate, openMenu, currentRoute, onReady, onStyleError}) {
   const regional = window.PortfolioRegional;
   const persian = (regional?.language ?? document.documentElement.lang) === 'fa';
@@ -177,10 +231,13 @@ export function mountEntryNavigation({dock, dialog, navigate, openMenu, currentR
   const storeIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="14" rx="3"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/></svg>';
   const header = document.createElement('header');
   header.className = 'entry-navigation';
-  if (window.PortfolioHome || location.pathname.startsWith('/kaviyan-concept/')) {
+  const homeOverlay = Boolean(window.PortfolioHome || location.pathname.startsWith('/kaviyan-concept/'));
+  if (homeOverlay) {
     header.classList.add('entry-navigation-overlay');
   }
   header.hidden = true;
+  // Do not let an unstyled header enter the document flow.
+  if (homeOverlay) header.style.display = 'none';
   header.innerHTML = `<nav aria-label="${label('Site navigation', 'ناوبری سایت')}">
     <div class="entry-identity">${link('home', `<img src="/concept-02/favicon/favicon.svg" alt="" width="26" height="26">`, 'entry-brand', label('Yasin — Home', 'یاسین، صفحهٔ اصلی'))}<div class="entry-language">
       <span class="entry-language-lens" aria-hidden="true"></span>
@@ -282,6 +339,7 @@ export function mountEntryNavigation({dock, dialog, navigate, openMenu, currentR
     updateRoute();
     document.body.classList.add('entry-navigation-ready');
     header.hidden = false;
+    if (homeOverlay) header.style.removeProperty('display');
     onReady?.();
     mountClearGlass(header.querySelector('.entry-language-lens'));
     mountGlassAction(header.querySelector('.entry-store')).catch(() => {});
@@ -291,7 +349,8 @@ export function mountEntryNavigation({dock, dialog, navigate, openMenu, currentR
     window.addEventListener('pageshow', syncScroll);
     dock.addEventListener('portfolio-dock-ready', syncScroll, {once: true});
   };
-  if (styles.sheet) reveal();
+  if (homeOverlay) waitForEntryStyles({styles, header, reveal, onStyleError});
+  else if (styles.sheet) reveal();
   else {
     const timer = onStyleError ? setTimeout(onStyleError, 1000) : undefined;
     styles.addEventListener('load', () => {
