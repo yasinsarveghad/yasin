@@ -87,6 +87,8 @@ async function context(width, initial='dark', reducedMotion='no-preference', col
       return route.continue();
     }
     if(url.pathname==='/cms/content')return route.fulfill({json:cmsFixture??{items:[]}});
+    if(cmsFixture&&/^\/(?:en-us|fa-ir)\/journal\/qa-(?:latest|older)-note\/$/.test(url.pathname))
+      return route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>Local synthetic target</title><h1>Local synthetic target</h1>'});
     if(url.pathname.startsWith('/api/')||url.pathname.startsWith('/cdn-cgi/'))return route.fulfill({status:404,contentType:'application/json',body:'{}'});
     return route.continue();
   });
@@ -326,22 +328,61 @@ async function exercisePublishedJournal(locale,width,theme){
     await checkList('/journal/topics/automation/',first.slice(0,2));
     await checkList('/journal/topics/interface-design/',['qa-older-note','make-the-next-step-clear']);
     await go(page,root+'/');
-    const hrefs=()=>page.locator('section[data-framer-name="Stories"] a[data-home-action="note"]:visible').evaluateAll(nodes=>[...new Set(nodes.map(node=>new URL(node.href).pathname))]);
-    await page.waitForFunction(()=>[...document.querySelectorAll('section[data-framer-name="Stories"] a[data-home-action="note"]')].some(node=>new URL(node.href).pathname.endsWith('/journal/qa-latest-note/')),null,{timeout:15000});
-    const expected=[...first.map(slug=>root+'/journal/'+slug+'/'),root+'/journal/'].sort();
-    assert.deepEqual((await hrefs()).sort(),expected,'three Home recent destinations and browse CTA');
-    const articleLink=page.locator('section[data-framer-name="Stories"] .framer-EvHxh a[data-home-action="note"][href*="qa-latest-note"]:visible').first();
-    const articleCard=articleLink.locator('xpath=ancestor::*[contains(concat(" ",normalize-space(@class)," ")," framer-EvHxh ")][1]');
-    assert.ok(await articleCard.count());
-    assert.equal(await articleCard.locator('[data-framer-name="Title"] .framer-text').first().textContent(),locale==='fa-ir'?'جدیدترین یادداشت آزمایشی':'QA newest note');
-    assert.ok(await articleCard.locator('img').evaluateAll(nodes=>nodes.some(node=>node.getAttribute('src')==='/journal/assets/workflow-handoff.webp')));
+    // The original Spotlight shows one active feature at a time. Verify all
+    // destinations in the actual Stage, then activate each existing Queue row
+    // via real pointer input. Do not force visibility or edit carousel state.
+    const stage=page.locator('#story-stage');
+    const queue=page.locator('#story-queue');
+    const spotlight=page.locator('section[data-framer-name="Stories"] [data-kv-stories]');
+    const destinations=()=>stage.locator('a[data-home-action="note"]').evaluateAll(nodes=>[...new Set(nodes.map(node=>new URL(node.href).pathname))]);
+    const expected=[...first.map(slug=>root+'/journal/'+slug+'/'),root+'/journal/'];
+    await page.waitForFunction(paths=>JSON.stringify([...new Set([...document.querySelectorAll('#story-stage a[data-home-action="note"]')].map(node=>new URL(node.href).pathname))])===JSON.stringify(paths),expected,{timeout:15000});
+    assert.deepEqual(await destinations(),expected,'three Home recent Stage destinations and browse CTA in slot order');
+    assert.equal(await queue.locator(':scope > *').count(),4);
+    async function activate(i){
+      const row=queue.locator(':scope > *').nth(i);
+      await row.scrollIntoViewIfNeeded();
+      await row.click();
+      await page.waitForFunction(index=>document.querySelector('section[data-framer-name="Stories"] [data-kv-stories]')?.getAttribute('data-kv-stories')===String(index),i,{timeout:15000});
+      assert.equal(await spotlight.getAttribute('data-kv-stories'),String(i));
+      const slot=stage.locator(':scope > *').nth(i);
+      // home-actions replaces the legacy Framer link with the approved visible
+      // glass CTA; assert and click the actual improved control, not its hidden source.
+      const link=slot.locator('a.home-action');
+      await link.waitFor({state:'visible',timeout:15000});
+      await page.waitForFunction(index=>{const node=document.querySelector('#story-stage')?.children[index];return node&&getComputedStyle(node).pointerEvents!=='none'&&Number(getComputedStyle(node).opacity)>.9;},i,{timeout:15000});
+      assert.equal(await link.evaluate(node=>new URL(node.href).pathname),expected[i]);
+      return {link,slot};
+    }
+    for(let i=0;i<expected.length;i++){
+      const {slot}=await activate(i);
+      if(i===0){
+        assert.equal(await slot.locator('[data-framer-name="Title"] .framer-text').first().textContent(),locale==='fa-ir'?'جدیدترین یادداشت آزمایشی':'QA newest note');
+        assert.ok(await slot.locator('img').evaluateAll(nodes=>nodes.some(node=>node.getAttribute('src')==='/journal/assets/workflow-handoff.webp')));
+      }
+      if(i===2){
+        assert.equal(await slot.locator('[data-framer-name="Title"] .framer-text').first().textContent(),locale==='fa-ir'?'یادداشت آزمایشی پیشین':'QA older note');
+        assert.ok(await slot.locator('img').evaluateAll(nodes=>nodes.some(node=>node.getAttribute('src')==='/journal/assets/interface-next-step.webp')));
+      }
+    }
     assert.ok((await state(page,theme)).overflow<=2);
     await page.evaluate(()=>window.dispatchEvent(new Event('yasin-cms-ready')));
     await page.waitForTimeout(400);
-    assert.deepEqual((await hrefs()).sort(),expected,'repeat refresh leaves Home recent links stable');
+    assert.deepEqual(await destinations(),expected,'repeat refresh leaves Home recent Stage links stable');
     const other=theme==='dark'?'light':'dark';
     assert.ok((await toggle(page,other,{motion:true})).overflow<=2);
-    assert.deepEqual((await hrefs()).sort(),expected,'theme change must retain Home article destinations');
+    assert.deepEqual(await destinations(),expected,'theme change retains all Home Stage destinations');
+    // Actual click must reach the correct local-only fixture destination for
+    // both newly published article links, not merely expose an href attribute.
+    for(const i of [0,2]){
+      const {link}=await activate(i);
+      const request=page.waitForRequest(r=>new URL(r.url()).origin===base&&new URL(r.url()).pathname===expected[i]&&r.method()==='GET',{timeout:15000});
+      await link.click({timeout:15000});
+      assert.equal(new URL((await request).url()).pathname,expected[i]);
+      await page.waitForURL(url=>url.pathname===expected[i],{timeout:15000});
+      await go(page,root+'/');
+      await page.waitForFunction(paths=>JSON.stringify([...new Set([...document.querySelectorAll('#story-stage a[data-home-action="note"]')].map(node=>new URL(node.href).pathname))])===JSON.stringify(paths),expected,{timeout:15000});
+    }
   }finally{await ctx.close();}
 }
 
