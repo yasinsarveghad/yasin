@@ -101,13 +101,13 @@ function showAuthInputs(visible) {
 function syncAuth(session, {preserveUnsaved = false} = {}) {
   const firstLogin = session.mode === 'setup';
   const email = typeof session.email === 'string' ? session.email.trim().toLowerCase() : '';
-  if (preserveUnsaved && session.mode === 'login' && email && email === state.ownerEmail && state.editor?.dirty) {
+  if (preserveUnsaved && session.mode === 'login' && state.mode === 'admin' && state.ownerEmail && state.editor?.dirty) {
     collectGalleryUrls(state.editor);
     const {record,slug,slugEdited,tab,lang,data} = state.editor;
-    expiredEditor = {email,kind:state.kind,editor:{record,slug,slugEdited,tab,lang,data,dirty:true,busy:false,revisionKnown:true}};
+    expiredEditor = {email:state.ownerEmail,kind:state.kind,editor:{record,slug,slugEdited,tab,lang,data,dirty:true,busy:false,revisionKnown:true}};
   }
   const restored = session.mode === 'admin' && expiredEditor?.email === email ? expiredEditor : null;
-  if (session.mode !== 'login' || expiredEditor?.email !== email) expiredEditor = undefined;
+  if (session.mode !== 'login' || !preserveUnsaved) expiredEditor = undefined;
   state.mode = session.mode;
   state.ownerEmail = state.mode === 'admin' ? email : '';
   $('admin-view').hidden = state.mode !== 'admin';

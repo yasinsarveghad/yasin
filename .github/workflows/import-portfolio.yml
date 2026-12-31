@@ -11,10 +11,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-      - run: node --test tests/*.cjs
+      - run: node --test tests/*.cjs tests/*.test.mjs
       - name: Rebuild and crawl the public site
         env:
           SITE_ORIGIN: https://portfolio.example
