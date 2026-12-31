@@ -10,6 +10,7 @@ import {workIndexCopy} from './content/work-index-copy.mjs';
 import {catalogueCopy} from './commerce.mjs';
 import {editorialCaptions} from './content/editorial-captions.mjs';
 import {archiveDescription} from './seo-copy.mjs';
+import {journalCover} from '../journal/cover-art.mjs';
 
 const originalGuides = {websites: {slug: 'modern-business-websites', ...websiteGuide}, ...guideSetA, ...guideSetB};
 const guideBySlug = new Map(Object.entries(originalGuides).map(([id, entry]) => [entry.slug, id]));
@@ -616,6 +617,7 @@ function journalCopy(region, copy, add) {
     add(post.category, localName);
     add(post.title, title);
     add(post.summary, lead);
+    add(post.alt, journalCover(post.slug,region.language)?.alt);
     post.sections.forEach(([, body], index) => add(body, paragraphs[index]));
   });
 }

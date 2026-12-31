@@ -150,7 +150,7 @@ function cardImageAlt(record, visibleTitle) {
 }
 
 function articleCover(record, section) {
-  return section === 'journal' && !editorialImage(record.cover) ? journalCover(record.slug) : null;
+  return section === 'journal' && !editorialImage(record.cover) ? journalCover(record.slug, language()) : null;
 }
 
 function updateLibraryCard(card, record, topicLabels, section) {
