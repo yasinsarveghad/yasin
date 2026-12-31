@@ -161,3 +161,4 @@ body:not(.ui-ready) .page-frame,body:not(.ui-ready) .liquid-nav,body:not(.ui-rea
 .liquid-nav[data-expanded=true] .dock-extra button{width:40px;height:50px}
 .liquid-nav[data-expanded=true] .liquid-lens{border-radius:28px}
 }
+body.dark .dock-extra button{color:var(--nav-ink)}

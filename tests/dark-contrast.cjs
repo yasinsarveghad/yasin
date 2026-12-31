@@ -15,3 +15,15 @@ test('dark expanded navigation uses readable existing nav ink',()=>{
  assert.match(css,/\.nav-skin\.dark \.dock-extra button\{color:var\(--nav-ink\)\}/);
  const dark=css.match(/\.nav-skin\.dark\{([^}]+)\}/)[1];const fg=dark.match(/--nav-ink:#([0-9a-f]{6})/)[1];assert.ok(contrast(fg,'333338')>=3);
 });
+
+test('shared non-Home dock uses the same readable dark ink on all regional page shells',()=>{
+ const css=read('concept-02/design.css');assert.equal(css,read('dist/concept-02/design.css'));
+ assert.match(css,/\.dock-extra button\{[^}]*color:#5a5a63\}/); // light palette unchanged
+ assert.match(css,/body\.dark \.dock-extra button\{color:var\(--nav-ink\)\}/);
+ const dark=css.match(/body\.dark\{([^}]+)\}/)[1];const fg=dark.match(/--nav-ink:#([0-9a-f]{6})/)[1];
+ assert.ok(contrast(fg,'333338')>=3);assert.ok(contrast(fg,'3a3a3e')>=3);
+ assert.match(css,/svg\{[^}]*stroke:currentColor/);
+ const shell=read('concept-02/portfolio-shell.html');assert.match(shell,/design\.css/);
+ const markets=fs.readdirSync(path.join(__dirname,'../dist')).filter(p=>/^[a-z]{2}-[a-z]{2}$/.test(p));assert.equal(markets.length,20);
+ for(const market of markets){for(const route of ['contact','services','templates','work','journal','about']){const html=read('dist/'+market+'/'+route+'/index.html');assert.match(html,/design\.css|portfolio-nav\.js/,market+'/'+route);}}
+});
