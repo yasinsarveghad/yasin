@@ -247,3 +247,30 @@ html:dir(rtl) #main #services :is(.home-studio-switch button, .home-studio-slide
 @media (prefers-reduced-motion: reduce) {
   .home-studio-products *, .home-studio-switch * { transition: none !important; animation: none !important; }
 }
+
+/* Home only: preserve the original responsive Framer tiles and hydration tree,
+   while exposing exactly the four primary services. The complete catalog lives
+   on Services, linked by the existing catalog action. */
+#main #services [data-framer-name="Service List"] > :is(.ssr-variant, [data-framer-name="Service Tile"]):not(:has(a:is(
+  [href$="/services/websites/"], [href$="/services/campaign-production"], [href$="/services/campaign-production/"], [data-original-home-href="./services/campaign-production"],
+  [href$="/services/interface-design/"], [href$="/services/template-design"], [href$="/services/template-design/"], [data-original-home-href="./services/template-design"],
+  [href$="/services/automation/"], [href$="/services/localization-at-scale"], [href$="/services/localization-at-scale/"], [data-original-home-href="./services/localization-at-scale"],
+  [href$="/services/ai-systems/"], [href$="/services/team-onboarding"], [href$="/services/team-onboarding/"], [data-original-home-href="./services/team-onboarding"]
+))) { display: none !important; }
+/* First paint: the imported SSR tile numbers describe the old six-item list.
+   Render contiguous numbers until the Home runtime synchronizes their text. */
+#main #services [data-framer-name="Service List"] a:is([href$="/services/websites/"], [href$="/services/campaign-production"], [href$="/services/campaign-production/"], [data-original-home-href="./services/campaign-production"]) { --ys-featured-number: "01"; }
+#main #services [data-framer-name="Service List"] a:is([href$="/services/interface-design/"], [href$="/services/template-design"], [href$="/services/template-design/"], [data-original-home-href="./services/template-design"]) { --ys-featured-number: "02"; }
+#main #services [data-framer-name="Service List"] a:is([href$="/services/automation/"], [href$="/services/localization-at-scale"], [href$="/services/localization-at-scale/"], [data-original-home-href="./services/localization-at-scale"]) { --ys-featured-number: "03"; }
+#main #services [data-framer-name="Service List"] a:is([href$="/services/ai-systems/"], [href$="/services/team-onboarding"], [href$="/services/team-onboarding/"], [data-original-home-href="./services/team-onboarding"]) { --ys-featured-number: "04"; }
+#main #services [data-framer-name="Service List"] a:not([data-home-featured-number-ready]) [data-framer-name="Number"] .framer-text {
+  position: relative;
+  visibility: hidden;
+}
+#main #services [data-framer-name="Service List"] a:not([data-home-featured-number-ready]) [data-framer-name="Number"] .framer-text::after {
+  content: var(--ys-featured-number, "");
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  visibility: visible;
+}

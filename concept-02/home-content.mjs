@@ -14,6 +14,7 @@ const workSectionCopy = {"en":["Selected work","Selected case studies","Explore 
 const projectKeys = ['fit-for-any-forecast', 'glow-serum-launch', 'running-kit', 'sodas-back-but-better', 'watermelon-rind', 'pastel-drop'];
 const serviceKeys = ['motion-systems', 'campaign-production', 'template-design', 'brand-kit-setup', 'localization-at-scale', 'team-onboarding'];
 const serviceSlugs = ['motion', 'websites', 'interface-design', 'dashboards', 'automation', 'ai-systems'];
+const featuredServiceSlugs = ['websites', 'interface-design', 'automation', 'ai-systems'];
 const knownDestinations = {
   './': portfolio('home'),
   './contact': portfolio('contact'),
@@ -148,7 +149,11 @@ function updateService(anchor, slug) {
   content(anchor, 'Title', normalize(localized[0]), true);
   content(anchor, 'Tagline', normalize(localized[1]), true);
   const number=anchor.querySelector('[data-framer-name="Number"] .framer-text');
-  text(number,String(serviceSlugs.indexOf(slug)+1).padStart(2,'0'));
+  const featuredIndex = featuredServiceSlugs.indexOf(slug);
+  if (featuredIndex >= 0) {
+    text(number, String(featuredIndex + 1).padStart(2, '0'));
+    anchor.dataset.homeFeaturedNumberReady = '';
+  }
   const labels = anchor.querySelectorAll('[data-framer-name="Label"] .framer-text');
   const values = anchor.querySelectorAll('[data-framer-name="Value"] .framer-text');
   const words=serviceLabels[locale] ?? serviceLabels.en;

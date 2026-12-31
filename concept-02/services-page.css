@@ -987,3 +987,39 @@ body.dark .av-plan-pane[data-tier=custom] .av-plan-hero {background:radial-gradi
 .av-plan-quote[data-price-type="from"] strong {font-size:clamp(1.7rem,3.8vw,3.6rem); max-width:100%; overflow-wrap:anywhere; font-variant-numeric:tabular-nums;}
 .av-plan-quote[data-price-type="from"][data-price-long="true"] strong {font-size:clamp(1.5rem,2.7vw,2.7rem);}
 .av-plan-quote[data-price-type="from"] span[aria-hidden="true"] {font-size:clamp(2rem,4.2vw,4.2rem); max-width:100%; overflow:hidden; white-space:nowrap; pointer-events:none;}
+
+/* Services catalog hero only: inverse the text color with the selected theme.
+   Keep the artwork, typography, navigation and entrance animation unchanged.
+   The tone-on-tone lower scrim supports white type against the pastel artwork. */
+.av-services .av-services-hero {
+  --av-hero-copy-ink: #fff;
+  --av-hero-copy-scrim: linear-gradient(180deg, transparent 18%, rgba(18, 27, 44, .38) 46%, rgba(18, 27, 44, .59) 100%);
+  --av-hero-chip-fill: #18233aa8;
+  --av-hero-chip-border: #ffffff91;
+  --av-hero-copy-shadow: 0 1px 4px #17223632;
+  color: var(--av-hero-copy-ink);
+}
+:is(html[data-theme="dark"], body.dark) .av-services .av-services-hero {
+  --av-hero-copy-ink: #000;
+  --av-hero-copy-scrim: none;
+  --av-hero-chip-fill: #ffffff85;
+  --av-hero-chip-border: #ffffffb0;
+  --av-hero-copy-shadow: none;
+}
+.av-services .av-services-hero::before { background: var(--av-hero-copy-scrim); }
+.av-services .av-services-hero h1,
+.av-services .av-services-hero h1 .av-hero-line,
+.av-services .av-services-hero-side p,
+.av-services .av-services-hero .av-hero-pill,
+.av-services .av-services-hero a.av-hero-pill {
+  color: var(--av-hero-copy-ink);
+  text-shadow: var(--av-hero-copy-shadow);
+}
+.av-services .av-services-hero-title > .av-hero-pill {
+  --ys-section-tag-ink: var(--av-hero-copy-ink);
+  --ys-section-tag-icon-ink: var(--av-hero-copy-ink);
+}
+.av-services .av-services-hero-chips .av-hero-lens {
+  background: var(--av-hero-chip-fill);
+  border-color: var(--av-hero-chip-border);
+}
