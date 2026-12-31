@@ -37,11 +37,6 @@ function profileAbout(){
       ${title(t('Approach','روش کار'),t('From first click to follow-up','از اولین برخورد تا پیگیری'))}
       <p class="ob-mission">${t('When a customer lands on your site, it should be easy to find the right option and know what to do next. When they send a request, your team should have the information it needs to follow up. Yasin designs and develops that whole journey.','وقتی مشتری وارد سایت‌تان می‌شود، باید راحت بفهمد چه چیزی به دردش می‌خورد و قدم بعدی چیست. وقتی درخواستش را می‌فرستد، تیم‌تان باید بتواند با اطلاعات کافی پیگیری را شروع کند. کار یاسین سروقد طراحی و توسعهٔ همین مسیر است.')}</p>
     </section>
-    <div class="ob-gallery ob-reveal" aria-label="${t('Portrait gallery','گالری پرتره')}">
-      <figure><img src="${photos}about-navy-profile.webp" width="706" height="941" loading="lazy" decoding="async" alt="${t('Side portrait of Yasin in a navy blazer','پرترهٔ نیم‌رخ یاسین با کت سرمه‌ای')}"></figure>
-      <figure><img src="${photos}about-brown-hoodie.webp" width="850" height="1510" loading="lazy" decoding="async" alt="${t('Yasin seated in a brown hoodie and cap','یاسین نشسته با هودی قهوه‌ای و کلاه')}"></figure>
-      <figure><img src="${photos}about-mint-profile.webp" width="850" height="1275" loading="lazy" decoding="async" alt="${t('Side portrait of Yasin in a mint shirt','پرترهٔ نیم‌رخ یاسین با پیراهن سبز روشن')}"></figure>
-    </div>
     <section class="ob-split ob-reveal">
       ${title(t('Experience','تجربه'),t('Practice','حوزه‌های کاری'))}
       <div class="ob-practice">${practice.map(([number,name,role,desc])=>`<article class="ob-reveal"><span>${number}</span><div><p class="ob-kicker">${name}</p><h3>${role}</h3><p>${desc}</p></div></article>`).join('')}</div>
