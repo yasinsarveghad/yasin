@@ -10,9 +10,6 @@ const root=resolve('dist'),out=process.env.QA_OUTPUT||resolve('qa-evidence');
 await mkdir(out,{recursive:true});
 const markets=['en-us','fa-ir'];
 const cases=[
- {market:'en-us',page:'templates',width:390,height:844,theme:'light',runs:2},
- {market:'en-us',page:'templates',width:1365,height:900,theme:'light',runs:2},
- {market:'fa-ir',page:'templates',width:390,height:844,theme:'dark',runs:1},
  {market:'en-us',page:'services',width:390,height:844,theme:'light',runs:2},
  {market:'en-us',page:'services',width:1365,height:900,theme:'light',runs:1},
  {market:'fa-ir',page:'services',width:390,height:844,theme:'dark',runs:1}
@@ -20,7 +17,7 @@ const cases=[
 const preload='<link rel="preload" as="image" href="/concept-02/assets/services-light-hero-mobile.webp" media="(max-width: 699px)" fetchpriority="high">';
 const reserveMain='<style id="qa-store-initial-main">body.market-store-page{--store-entry-reserve:calc(72px + env(safe-area-inset-top,0px))}body.market-store-page #store:not(:has(>.ys-market)){min-block-size:calc(100vh - var(--store-entry-reserve));min-block-size:calc(100svh - var(--store-entry-reserve))}@media(max-width:719px){body.market-store-page{--store-entry-reserve:calc(64px + env(safe-area-inset-top,0px))}}</style>';
 const reserveHeader='<style id="qa-store-initial-nav">body.market-store-page:not(.entry-navigation-ready)::before{content:"";display:block;block-size:var(--store-entry-reserve)}</style>';
-const variantsFor=p=>p==='templates'?['baseline','main-reserve','main-nav-reserve']:['baseline','mobile-preload'];
+const variantsFor=p=>p==='templates'?['baseline','main-reserve','main-nav-reserve']:['baseline','viewport-preload'];
 const paths=new Map();
 for(const m of markets)for(const p of ['templates','services']){
  const route='/'+m+'/'+p+'/',base=withSiteOrigin(await readFile(join(root,m,p,'index.html'),'utf8'),'https://helloyasin.com');
@@ -28,7 +25,13 @@ for(const m of markets)for(const p of ['templates','services']){
  if(p==='services'&&(base.includes('av-services-hero-photo')||base.includes(preload)))throw Error('Unexpected Services SSR/preload: '+route);
  for(const kind of variantsFor(p)){
   const tag=kind==='main-reserve'?reserveMain:kind==='main-nav-reserve'?reserveMain+reserveHeader:kind==='mobile-preload'?preload:'';
-  const bytes=Buffer.from(base.replace(/<head(?:\s[^>]*)?>/i,x=>x+tag));
+  let html=base;
+  if(kind==='viewport-preload'){
+    const viewport=html.match(/<meta\s+name="viewport"[^>]*>/gi);
+    if(viewport?.length!==1)throw Error('Expected exactly one existing viewport meta: '+route);
+    html=html.replace(viewport[0],'').replace(/<head(?:\s[^>]*)?>/i,x=>x+viewport[0]+preload);
+  }else html=html.replace(/<head(?:\s[^>]*)?>/i,x=>x+tag);
+  const bytes=Buffer.from(html);
   paths.set(kind+route,{bytes,gz:gzipSync(bytes)});
  }
 }
@@ -47,7 +50,7 @@ function localServer(kind){return createServer(async(req,res)=>{try{
  headers['Content-Length']=String(body.length);res.writeHead(status,headers);res.end(req.method==='HEAD'?undefined:body);
  }catch{res.writeHead(404,{'Content-Type':'text/plain'});res.end('Local resource unavailable');}});}
 const servers={},urls={};
-for(const v of ['baseline','main-reserve','main-nav-reserve','mobile-preload']){const s=servers[v]=localServer(v);await new Promise((r,j)=>s.listen(0,'127.0.0.1',r).once('error',j));urls[v]='http://127.0.0.1:'+s.address().port;}
+for(const v of ['baseline','main-reserve','main-nav-reserve','viewport-preload']){const s=servers[v]=localServer(v);await new Promise((r,j)=>s.listen(0,'127.0.0.1',r).once('error',j));urls[v]='http://127.0.0.1:'+s.address().port;}
 const results=[];let browser;
 try{browser=await chromium.launch({headless:true});console.log('Browser runner '+browser.version());
  for(const c of cases)for(let run=0;run<c.runs;run++)for(const variant of(run%2?[...variantsFor(c.page)].reverse():variantsFor(c.page))){
