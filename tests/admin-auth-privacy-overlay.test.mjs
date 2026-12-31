@@ -41,7 +41,7 @@ test('all non-target routes and original errors are passed through without acces
   const original={fetch:async()=>untouched,scheduled:()=>{}};
   const worker=adminAuthPrivacy(original);
   assert.equal(worker.scheduled,original.scheduled);
-  for (const [url,method] of [['/api/content','GET'],['/api/operations','GET'],['/api/password','POST'],['/api/session','POST'],['/api/health','GET'],['/__studio/assets/articles.js','GET']]) {
+  for (const [url,method] of [['/api/content','GET'],['/api/operations','GET'],['/api/password','POST'],['/api/session','POST'],['/api/health','GET'],['/__studio/assets/articles.js','GET'],['/api/session','HEAD'],['/admin.js','POST']]) {
     assert.equal(await worker.fetch(new Request(origin+url,{method})),untouched);
   }
   assert.equal(await worker.fetch(new Request(origin+'/api/session')),untouched);
@@ -52,13 +52,21 @@ test('admin asset patch retains security headers, drops stale cache validators, 
   let body=legacy(script);
   const original={fetch:async()=>new Response(body,{headers:{'content-type':'application/javascript','content-security-policy':"default-src 'none'",etag:'old','last-modified':'old'}})};
   const worker=adminAuthPrivacy(original);
-  let result=await worker.fetch(new Request(origin+'/__studio/assets/admin.js?v=20'));
-  assert.equal(await result.text(),script);
-  assert.equal(result.headers.get('etag'),null);
-  assert.equal(result.headers.get('last-modified'),null);
-  assert.equal(result.headers.get('cache-control'),'private, no-store');
-  assert.equal(result.headers.get('content-security-policy'),"default-src 'none'");
+  for (const path of ['/__studio/assets/admin.js','/admin.js']) {
+    let result=await worker.fetch(new Request(origin+path+'?v=20'));
+    assert.equal(await result.text(),script);
+    assert.equal(result.headers.get('etag'),null);
+    assert.equal(result.headers.get('last-modified'),null);
+    assert.equal(result.headers.get('cache-control'),'private, no-store');
+    assert.equal(result.headers.get('content-security-policy'),"default-src 'none'");
+    result=await worker.fetch(new Request(origin+path,{method:'HEAD'}));
+    assert.equal(await result.text(),'');
+    assert.equal(result.headers.get('etag'),null);
+    assert.equal(result.headers.get('cache-control'),'private, no-store');
+  }
   body='unexpected';
-  result=await worker.fetch(new Request(origin+'/__studio/assets/admin.js'));
-  assert.equal(result.status,503);
+  for (const path of ['/__studio/assets/admin.js','/admin.js']) {
+    const result=await worker.fetch(new Request(origin+path));
+    assert.equal(result.status,503);
+  }
 });

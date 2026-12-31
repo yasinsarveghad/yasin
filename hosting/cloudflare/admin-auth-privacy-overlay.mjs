@@ -1,5 +1,6 @@
 // Temporary compatibility boundary for the live admin deployment. Source worker/ui
 // are also fixed; remove this boundary when their composed release is rebuilt.
+const adminScripts = new Set(['/admin.js','/__studio/assets/admin.js']);
 const replacements = [
   ["if (preserveUnsaved && session.mode === 'login' && email && email === state.ownerEmail && state.editor?.dirty) {",
    "if (preserveUnsaved && session.mode === 'login' && state.mode === 'admin' && state.ownerEmail && state.editor?.dirty) {"],
@@ -37,8 +38,10 @@ function unavailable(response) {
 export function adminAuthPrivacy(original) {
   return {...original, async fetch(request,env,context) {
     const url = new URL(request.url);
-    if (request.method !== 'GET' || url.origin !== 'https://admin.helloyasin.com' ||
-        (url.pathname !== '/api/session' && url.pathname !== '/__studio/assets/admin.js')) {
+    const scriptPath = adminScripts.has(url.pathname);
+    const target = (request.method === 'GET' && url.pathname === '/api/session') ||
+      (scriptPath && ['GET','HEAD'].includes(request.method));
+    if (url.origin !== 'https://admin.helloyasin.com' || !target) {
       return original.fetch(request,env,context);
     }
     const response = await original.fetch(request,env,context);
@@ -53,6 +56,7 @@ export function adminAuthPrivacy(original) {
       return ['admin','setup'].includes(data?.mode) ? response : unavailable(response);
     }
 
+    if (request.method === 'HEAD') return new Response(null,{status:response.status,headers:bodyHeaders(response)});
     try {
       const script = patchAdminScript(await response.clone().text());
       return new Response(script,{status:response.status,headers:bodyHeaders(response)});
