@@ -171,7 +171,7 @@ function mountLanguagePicker(picker, currentRoute, syncMarketMenu) {
 // CSSOM presence alone does not prove that the header has its intended layout.
 function waitForEntryStyles({styles, header, reveal, onStyleError}) {
   const nav = header.querySelector('nav');
-  const position = header.classList.contains('entry-navigation-overlay') ? 'absolute' : 'sticky';
+  const position = 'absolute';
   let settled = false;
   let fallbackShown = false;
   let pollTimer;
@@ -231,12 +231,13 @@ export function mountEntryNavigation({dock, dialog, navigate, openMenu, currentR
   const storeIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="14" rx="3"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/></svg>';
   const header = document.createElement('header');
   header.className = 'entry-navigation';
-  if (window.PortfolioHome || location.pathname.startsWith('/kaviyan-concept/')) {
+  const homeOverlay = Boolean(window.PortfolioHome || location.pathname.startsWith('/kaviyan-concept/'));
+  if (homeOverlay) {
     header.classList.add('entry-navigation-overlay');
   }
   header.hidden = true;
   // Do not let an unstyled header enter the document flow.
-  header.style.display = 'none';
+  if (homeOverlay) header.style.display = 'none';
   header.innerHTML = `<nav aria-label="${label('Site navigation', 'ناوبری سایت')}">
     <div class="entry-identity">${link('home', `<img src="/concept-02/favicon/favicon.svg" alt="" width="26" height="26">`, 'entry-brand', label('Yasin — Home', 'یاسین، صفحهٔ اصلی'))}<div class="entry-language">
       <span class="entry-language-lens" aria-hidden="true"></span>
@@ -338,7 +339,7 @@ export function mountEntryNavigation({dock, dialog, navigate, openMenu, currentR
     updateRoute();
     document.body.classList.add('entry-navigation-ready');
     header.hidden = false;
-    header.style.removeProperty('display');
+    if (homeOverlay) header.style.removeProperty('display');
     onReady?.();
     mountClearGlass(header.querySelector('.entry-language-lens'));
     mountGlassAction(header.querySelector('.entry-store')).catch(() => {});
@@ -348,6 +349,18 @@ export function mountEntryNavigation({dock, dialog, navigate, openMenu, currentR
     window.addEventListener('pageshow', syncScroll);
     dock.addEventListener('portfolio-dock-ready', syncScroll, {once: true});
   };
-  waitForEntryStyles({styles, header, reveal, onStyleError});
+  if (homeOverlay) waitForEntryStyles({styles, header, reveal, onStyleError});
+  else if (styles.sheet) reveal();
+  else {
+    const timer = onStyleError ? setTimeout(onStyleError, 1000) : undefined;
+    styles.addEventListener('load', () => {
+      clearTimeout(timer);
+      reveal();
+    }, {once: true});
+    if (onStyleError) styles.addEventListener('error', () => {
+      clearTimeout(timer);
+      onStyleError();
+    }, {once: true});
+  }
   return updateRoute;
 }

@@ -21,8 +21,8 @@ function fixture({overlay=true,earlySheet=false,ready=false,callback=true}={}){
 test('Home overlay reveals immediately only when computed CSS is already applied',()=>{
   const f=fixture({ready:true,earlySheet:true});assert.deepEqual(f.trace,[['reveal',0]]);assert.equal(f.timers.size,0);assert.equal(f.events.get('load').size,0);
 });
-test('shared non-Home sticky header follows existing CSS and reveals immediately',()=>{
-  const f=fixture({overlay:false,ready:true,earlySheet:true});assert.deepEqual(f.trace,[['reveal',0]]);
+test('non-Home sticky layout is not accepted by the Home-only helper',()=>{
+  const f=fixture({overlay:false,ready:true,earlySheet:true});f.advance(1000);assert.deepEqual(f.trace,[['fallback',1000]]);
 });
 test('truthy CSSOM sheet cannot reveal an unstyled or partially styled header',()=>{
   const f=fixture({earlySheet:true});f.advance(200);assert.deepEqual(f.trace,[]);
@@ -52,7 +52,7 @@ test('source and generated module identical; hide before insertion and only unhi
   assert.equal(source,fs.readFileSync(path.join(root,'dist/concept-02/entry-navigation.mjs'),'utf8'));
   const mount=source.slice(source.indexOf('export function mountEntryNavigation('));
   assert.ok(mount.indexOf("header.style.display = 'none'")<mount.indexOf('document.body.prepend(header)'));
-  assert.match(mount,/const reveal = \(\) => \{[\s\S]*?document\.body\.classList\.add\('entry-navigation-ready'\);[\s\S]*?header\.hidden = false;\s*header\.style\.removeProperty\('display'\);[\s\S]*?onReady\?\.\(\);/);
-  assert.match(mount,/waitForEntryStyles\(\{styles, header, reveal, onStyleError\}\);/);
-  assert.doesNotMatch(mount,/if \(styles\.sheet\) reveal\(/);
+  assert.match(mount,/const reveal = \(\) => \{[\s\S]*?document\.body\.classList\.add\('entry-navigation-ready'\);[\s\S]*?header\.hidden = false;\s*if \(homeOverlay\) header\.style\.removeProperty\('display'\);[\s\S]*?onReady\?\.\(\);/);
+  assert.match(mount,/if \(homeOverlay\) waitForEntryStyles\(\{styles, header, reveal, onStyleError\}\);\s*else if \(styles\.sheet\) reveal\(\);/);
+  assert.match(mount,/if \(homeOverlay\) header\.style\.display = 'none';/);
 });

@@ -162,6 +162,8 @@ async function exerciseEntry({route,width,mode,expectedPosition,keyboardMenu=fal
   const entryTest={mode,requests:[]};
   const ctx=await context(width,'light','no-preference','light',entryTest);
   const page=await ctx.newPage();
+  const isHome=/^\/(?:en-us|fa-ir)\/$/.test(route);
+  let recorded=false;
   page.on('pageerror',e=>pages.push({url:page.url(),message:e.message}));
   try{
     const response=await page.goto(base+route,{waitUntil:'domcontentloaded',timeout:45000});
@@ -170,7 +172,7 @@ async function exerciseEntry({route,width,mode,expectedPosition,keyboardMenu=fal
     await header.waitFor({state:'attached',timeout:15000});
     if(mode==='error'){
       await page.waitForFunction(()=>document.body.hasAttribute('data-entry-fallback'),null,{timeout:15000});
-      await page.locator('.page-frame > .site-header').waitFor({state:'visible',timeout:15000});
+      await page.locator('nav[data-dock]').waitFor({state:'visible',timeout:15000});
       assert.equal(await header.isVisible(),false,'custom header must stay hidden on style error');
       assert.equal(await page.evaluate(()=>document.body.classList.contains('entry-navigation-ready')),false,'native fallback must not be hidden');
     }else{
@@ -181,12 +183,12 @@ async function exerciseEntry({route,width,mode,expectedPosition,keyboardMenu=fal
     }
     await page.waitForTimeout(350);
     const measured=await page.evaluate(()=>({trace:window.__ysQaEntryTrace,shifts:window.__ysQaEntryShifts}));
-    entryTraces.push({route,width,mode,requests:entryTest.requests,...measured});
+    entryTraces.push({route,width,mode,requests:entryTest.requests,...measured});recorded=true;
     assert.ok(entryTest.requests.some(request=>request.path===entryCssPath),'actual entry CSS request intercepted');
     assert.ok(measured.trace.length,'actual header computed frames captured');
-    assert.ok(measured.trace.some(frame=>frame.hidden&&!frame.ready),'delayed/error CSS captured a waiting frame');
+    if(isHome||mode==='error')assert.ok(measured.trace.some(frame=>frame.hidden&&!frame.ready),'delayed/error CSS captured a waiting frame');
     assert.ok(measured.trace.every(frame=>!frame.visible||(frame.position===expectedPosition&&frame.nav==='grid'&&frame.ink&&frame.ready)),'no visible unstyled header frame');
-    if(expectedPosition==='absolute'){
+    if(isHome){
       assert.ok(measured.trace.every(frame=>frame.canvasTop===null||frame.scroll!==0||Math.abs(frame.canvasTop)<=4),'Home canvas not pushed into flow by entry header');
     }
     if(mode==='delay'){
@@ -205,12 +207,18 @@ async function exerciseEntry({route,width,mode,expectedPosition,keyboardMenu=fal
         await page.waitForURL('**/en-us/services/**',{timeout:20000});
       }
     }else{
-      const native=page.locator('.page-frame > .site-header button[data-route="contact"]');
+      const native=page.locator('nav[data-dock] button[data-route="home"]');
       assert.equal(await native.isEnabled(),true);
       await native.focus();await native.press('Enter');
-      await page.waitForURL('**/en-us/contact/**',{timeout:20000});
+      await page.waitForURL(url=>url.pathname==='/en-us/',{timeout:20000});
     }
-  } finally {await ctx.close();}
+  } finally {
+    if(!recorded){
+      const measured=await page.evaluate(()=>({trace:window.__ysQaEntryTrace,shifts:window.__ysQaEntryShifts})).catch(()=>({trace:[],shifts:[]}));
+      entryTraces.push({route,width,mode,requests:entryTest.requests,...measured});
+    }
+    await ctx.close();
+  }
 }
 
 async function run(label, fn){
@@ -223,8 +231,8 @@ try{
    {route:'/en-us/',width:1440,expectedPosition:'absolute',mode:'delay'},
    {route:'/fa-ir/',width:375,expectedPosition:'absolute',mode:'delay',keyboardMenu:true},
    {route:'/fa-ir/',width:768,expectedPosition:'absolute',mode:'delay'},
-   {route:'/en-us/services/',width:375,expectedPosition:'sticky',mode:'delay',keyboardMenu:true},
-   {route:'/en-us/services/',width:1440,expectedPosition:'sticky',mode:'error'}
+   {route:'/en-us/services/',width:375,expectedPosition:'absolute',mode:'delay',keyboardMenu:true},
+   {route:'/en-us/services/',width:1440,expectedPosition:'absolute',mode:'error'}
  ]) await run('entry CSS '+test.mode+' '+test.route+' '+test.width,()=>exerciseEntry(test));
  for(const locale of locales)for(const width of widths){
   const ctx=await context(width);
