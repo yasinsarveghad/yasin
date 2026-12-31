@@ -1,4 +1,4 @@
-import {intakeGrowthDetails} from './store-growth.mjs?v=1';
+import {analyticsAllowed, intakeGrowthDetails} from './store-growth.mjs?v=1';
 
 const fallback = Object.freeze({revision:0, settings:{categories:[], assignments:{}, forms:{}, productCategories:{}}});
 const labels = {
@@ -179,6 +179,14 @@ async function sendIntake(body, intentBody, language) {
     const data = await response.json().catch(() => null);
     if (response.ok && typeof data?.id === 'string' && typeof data.reference === 'string') {
       intent.clear();
+      // Only a newly accepted request counts, not a repeated idempotent receipt.
+      // Analytics is optional: never send contact data or let tracking break intake.
+      if (response.status === 201 && analyticsAllowed()) {
+        try {
+          const result = globalThis.window?.zaraz?.track?.('generate_lead');
+          Promise.resolve(result).catch(() => {});
+        } catch {}
+      }
       return data;
     }
     if (response.status === 409) {
@@ -203,6 +211,11 @@ export function submitIntake(payload) {
   const input = {...payload, sourcePath:payload.sourcePath ?? location.pathname,
     details:{...tracking, ...payload.details},
   };
+  if (!analyticsAllowed()) {
+    delete input.details.growthSource;
+    delete input.details.growthDevice;
+    delete input.details.growthLanding;
+  }
   const body = JSON.stringify(stable(input));
   if (!submissions.has(body)) {
     const {configurationRevision, categoryId, ...intent} = input;
