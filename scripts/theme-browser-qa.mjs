@@ -87,7 +87,8 @@ async function context(width, initial='dark', reducedMotion='no-preference', col
       return route.continue();
     }
     if(url.pathname==='/cms/content')return route.fulfill({json:cmsFixture??{items:[]}});
-    if(cmsFixture&&/^\/(?:en-us|fa-ir)\/journal\/qa-(?:latest|older)-note\/$/.test(url.pathname))
+    if(cmsFixture&&(/^\/(?:en-us|fa-ir)\/journal\/qa-(?:latest|older)-note\/$/.test(url.pathname)||
+      (cmsFixture.items?.some(item=>item.slug==='ai-workflow-automation-pilot')&&/^\/(?:en-us|fa-ir)\/journal\/ai-workflow-(?:automation-pilot|interactive-studio-demo)\/$/.test(url.pathname))))
       return route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>Local synthetic target</title><h1>Local synthetic target</h1>'});
     if(url.pathname.startsWith('/api/')||url.pathname.startsWith('/cdn-cgi/'))return route.fulfill({status:404,contentType:'application/json',body:'{}'});
     return route.continue();
@@ -435,22 +436,62 @@ async function exerciseUndatedPublicJournal(locale,width,theme){
     const destinations=()=>stage.locator('a[data-home-action="note"]').evaluateAll(nodes=>[...new Set(nodes.map(node=>new URL(node.href).pathname))]);
     await page.waitForFunction(paths=>JSON.stringify([...new Set([...document.querySelectorAll('#story-stage a[data-home-action="note"]')].map(node=>new URL(node.href).pathname))])===JSON.stringify(paths),expected,{timeout:15000});
     assert.deepEqual(await destinations(),expected);
-    for(let i=0;i<2;i++){
-      await queue.locator(':scope > *').nth(i).click();
+    assert.equal(await queue.locator(':scope > *').count(),4);
+    const expectedTitles=[...undatedPublicRecords.map(item=>item.data.title),
+      locale==='fa-ir'?'از فرایند شروع کنید.':'Start with the process.',
+      locale==='fa-ir'?'مشاهدهٔ مجله':'Explore the journal'];
+    const expectedCovers=[...covers,'/journal/assets/ai-human-review.webp',covers[0]];
+    const ownedActions=()=>stage.locator(':scope > *').evaluateAll(nodes=>nodes.map(node=>{
+      const legacy=node.querySelector('a.framer-COTOK[data-home-action="note"]');
+      const generated=node.querySelector('a.home-action');
+      return {legacy:legacy?new URL(legacy.href).pathname:null,generated:generated?new URL(generated.href).pathname:null,
+        legacyIdentity:generated?.hasAttribute('data-original-home-href')??false,
+        legacyDestination:generated?.hasAttribute('data-home-destination')??false};
+    }));
+    const expectedActions=expected.map(path=>({legacy:path,generated:path,legacyIdentity:false,legacyDestination:false}));
+    async function assertAllActions(){
+      assert.deepEqual(await destinations(),expected);
+      assert.deepEqual(await ownedActions(),expectedActions,'visible glass and original Framer slot destinations must agree without shared ownership');
+    }
+    async function activate(i){
+      const row=queue.locator(':scope > *').nth(i);
+      await row.scrollIntoViewIfNeeded();
+      await row.click();
       await page.waitForFunction(index=>document.querySelector('section[data-framer-name="Stories"] [data-kv-stories]')?.getAttribute('data-kv-stories')===String(index),i,{timeout:15000});
       assert.equal(await spotlight.getAttribute('data-kv-stories'),String(i));
       const slot=stage.locator(':scope > *').nth(i),link=slot.locator('a.home-action');
       await link.waitFor({state:'visible',timeout:15000});
       await page.waitForFunction(index=>{const node=document.querySelector('#story-stage')?.children[index];return node&&getComputedStyle(node).pointerEvents!=='none'&&Number(getComputedStyle(node).opacity)>.9;},i,{timeout:15000});
-      assert.equal(await link.evaluate(node=>new URL(node.href).pathname),expected[i]);
-      assert.equal(await slot.locator('[data-framer-name="Title"] .framer-text').first().textContent(),undatedPublicRecords[i].data.title);
-      assert.ok(await slot.locator('img').evaluateAll((nodes,cover)=>nodes.some(node=>node.getAttribute('src')===cover),covers[i]));
+      assert.equal(await link.evaluate(node=>new URL(node.href).pathname),expected[i],'active visible glass CTA must navigate to selected slot');
+      assert.equal(await slot.locator('a.framer-COTOK[data-home-action="note"]').evaluate(node=>new URL(node.href).pathname),expected[i],'original source anchor agrees');
+      assert.equal(await slot.locator('[data-framer-name="Title"] .framer-text').first().textContent(),expectedTitles[i]);
+      assert.ok(await slot.locator('img').evaluateAll((nodes,cover)=>nodes.some(node=>node.getAttribute('src')===cover),expectedCovers[i]));
+      await assertAllActions();
+      return link;
     }
+    await assertAllActions();
+    for(const i of [0,1,2,3,1,2,3,0])await activate(i);
     assert.ok((await state(page,theme)).overflow<=2);
     await page.evaluate(()=>window.dispatchEvent(new Event('yasin-cms-ready')));
     await page.waitForTimeout(400);
-    assert.deepEqual(await destinations(),expected);
+    await assertAllActions();
     assert.deepEqual(await page.evaluate(()=>window.YasinCMS.list('articles').map(x=>x.date)),['','']);
+    const other=theme==='dark'?'light':'dark';
+    assert.ok((await toggle(page,other,{motion:true})).overflow<=2);
+    await assertAllActions();
+    for(const i of [2,3,1])await activate(i);
+    // Actual user clicks reach each of the four selected local destinations,
+    // including the original static article shifted to slot 3 and the browse CTA.
+    for(const i of [0,1,2,3]){
+      const link=await activate(i);
+      const request=page.waitForRequest(r=>new URL(r.url()).origin===base&&new URL(r.url()).pathname===expected[i]&&r.method()==='GET',{timeout:15000});
+      await link.click({timeout:15000});
+      assert.equal(new URL((await request).url()).pathname,expected[i]);
+      await page.waitForURL(url=>url.pathname===expected[i],{timeout:15000});
+      await go(page,prefix+'/');
+      await page.waitForFunction(paths=>JSON.stringify([...new Set([...document.querySelectorAll('#story-stage a[data-home-action="note"]')].map(node=>new URL(node.href).pathname))])===JSON.stringify(paths),expected,{timeout:15000});
+      await assertAllActions();
+    }
   }finally{await ctx.close();}
 }
 
