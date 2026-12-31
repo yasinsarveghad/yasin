@@ -1,0 +1,35 @@
+name: Isolated Home Welcome Browser QA
+on:
+  pull_request:
+    paths:
+      - 'kaviyan-concept/tecreate-hero.js'
+      - 'qa/welcome-browser-20261231.cjs'
+      - '.github/workflows/ys-welcome-browser-qa.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Isolated preview browser dependency
+        run: |
+          mkdir -p "$RUNNER_TEMP/welcome-pw"
+          npm install --prefix "$RUNNER_TEMP/welcome-pw" --no-audit --no-fund --ignore-scripts playwright@1.62.1
+          "$RUNNER_TEMP/welcome-pw/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Test original signature on all view sizes
+        env:
+          SITE_ORIGIN: https://portfolio.example
+        run: |
+          node scripts/rebuild-site.mjs "$RUNNER_TEMP/yasin-welcome"
+          python3 -m http.server 4185 --bind 127.0.0.1 --directory "$RUNNER_TEMP/yasin-welcome" >"$RUNNER_TEMP/welcome-server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          curl --fail --silent --retry 5 --retry-connrefused http://127.0.0.1:4185/en-us/ -o /dev/null
+          YS_PLAYWRIGHT_MODULE="$RUNNER_TEMP/welcome-pw/node_modules/playwright" node qa/welcome-browser-20261231.cjs
