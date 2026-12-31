@@ -105,3 +105,60 @@ test('optional actual model acknowledgement uses only non-identifying discovery 
  let calls=0;const core=createKaiCore({retrieve:()=>{throw Error('no retrieval');},fetchImpl:async(_url,r)=>{calls++;const payload=JSON.parse(JSON.parse(r.body).messages[1].content);assert.deepEqual(payload,{intent:'agent_discovery',language:'fa'});return provider({mode:'conversation',reply:'خوشحالم اینجایی! بیا گزینه مناسب رو پیدا کنیم.'});}});
  const r=await core({message:'سلام دنبال یک سرویس ایجنت میگردم',language:'fa-IR'},env);assert.equal(calls,1);assert.equal(r.status,'answered');assert.equal(r.segments.length,2);assert.match(r.segments[0],/خوشحالم/);assert.match(r.segments[1],/کسب‌وکارت/);
 });
+
+test('website discovery reproduces and fixes exact Persian screenshot turns, without raw provider messages',async()=>{
+ const {retrieveKaiKnowledge,getKaiCatalogItem}=await import('../kai-worker/knowledge.mjs');
+ const {cardsForQuery}=await import('../kai-worker/cards.mjs');
+ const requests=[];
+ const core=createKaiCore({retrieve:retrieveKaiKnowledge,catalogItem:getKaiCatalogItem,fetchImpl:async(_url,request)=>{
+  const body=JSON.parse(request.body),payload=JSON.parse(body.messages[1].content);requests.push(payload);
+  assert.equal(body.model,'openrouter/free');assert.deepEqual(Object.keys(payload).sort(),['buildState','goal','industry','intent','language','projectType','stage']);assert.doesNotMatch(body.messages[1].content,/سلام|وکالت|وکیل|نوبت|شرکت|سایت/);
+  return new Response('',{status:429});
+ }});
+ const history=[];
+ const run=async message=>{const input={message,language:'en-US',history:[...history]};const r=await core(input,env);history.push({role:'user',content:message},{role:'assistant',content:r.reply});return [r,cardsForQuery(input,r)]};
+ const [a]=await run('سلام من یک شرکت خدماتی دارم میخوام سایت بزنم براش');
+ assert.equal(a.status,'grounded_fallback');assert.match(a.reply,/حوزه فعالیتت/);assert.equal(requests[0].projectType,'websites');assert.equal(requests[0].stage,'discover');
+ const [b,cards]=await run('کارم حوزه وکالت هست');
+ assert.equal(b.status,'grounded_fallback');assert.match(b.reply,/وکیل.*مشاوره/);assert.notEqual(b.reply,a.reply);assert.equal(requests[1].industry,'legal');assert.equal(cards[0].items[0].id,'service:websites');assert.equal(b.citations.length,1);
+ const [c]=await run('میخوام نوبت مشاوره رزرو کنن');
+ assert.match(c.reply,/درخواست مشاوره/);assert.match(c.reply,/از صفر/);assert.equal(requests[2].goal,'booking');
+ const [d]=await run('از صفر');assert.equal(requests[3].stage,'scope');assert.equal(requests[3].buildState,'new');assert.match(d.reply,/محدوده پروژه/);assert.notEqual(c.reply,d.reply);
+ const newThread=await core({message:'من وکیل هستم دنبال یک سایت هستم برای خودم',language:'en-US'},env);
+ assert.match(newThread.reply,/وکیل.*مشاوره/);assert.notEqual(newThread.reply,a.reply);
+});
+
+test('bounded discovery extends across services and languages; AI text and fallback both use verified card',async()=>{
+ const {retrieveKaiKnowledge,getKaiCatalogItem}=await import('../kai-worker/knowledge.mjs');
+ const {cardsForQuery}=await import('../kai-worker/cards.mjs');
+ const payloads=[];
+ const voices={en:'That gives us a helpful direction.',fa:'ممنون، حالا بهتر متوجه شدم.',ar:'فهمت، لدينا نقطة بداية جيدة.',es:'Tenemos una buena dirección.'};
+ const core=createKaiCore({retrieve:retrieveKaiKnowledge,catalogItem:getKaiCatalogItem,fetchImpl:async(_u,r)=>{const p=JSON.parse(JSON.parse(r.body).messages[1].content);payloads.push(p);return provider({mode:'conversation',reply:voices[p.language]||'Good direction.'});}});
+ for(const [message,language,service,industry] of [
+  ['I need a website for my dental clinic','en-US','websites','healthcare'],['I want a dashboard for my retail shop','en-US','dashboards','retail'],['I need workflow automation for my restaurant','en-US','automation','hospitality'],['برای آموزشگاه میخوام وب اپ بسازم','fa-IR','software','education'],['أريد موقع إلكتروني لمكتب محام','ar-AE','websites','legal'],['Hola, necesito un sitio web para mi clínica','es-MX','websites','healthcare']
+ ]){
+  const raw={message,language};const r=await core(raw,env);const p=payloads.at(-1);
+  assert.equal(p.projectType,service,message);assert.equal(p.industry,industry,message);assert.equal(r.status,'answered',message);assert.ok(r.segments?.length===2);assert.equal(cardsForQuery(raw,r)[0].items[0].id,'service:'+service);
+ }
+ const bad=createKaiCore({retrieve:retrieveKaiKnowledge,catalogItem:getKaiCatalogItem,fetchImpl:async()=>provider({mode:'conversation',reply:'سلام! من کای هستم'})});
+ const raw={message:'من وکیل هستم دنبال یک سایت هستم برای خودم',language:'fa-IR'},r=await bad(raw,env);
+ assert.equal(r.status,'grounded_fallback');assert.doesNotMatch(r.reply,/سلام! من کای/);assert.equal(cardsForQuery(raw,r)[0].items[0].id,'service:websites');
+ const blocked=await bad({message:'I need a website; my email is test@example.com',language:'en'},env);assert.equal(blocked.reply,say('en','private'));
+});
+
+test('public gateway preserves localized context across actual RPC/card path without submitting anything',async()=>{
+ const {retrieveKaiKnowledge,getKaiCatalogItem}=await import('../kai-worker/knowledge.mjs');
+ const {cardsForQuery}=await import('../kai-worker/cards.mjs');
+ const core=createKaiCore({retrieve:retrieveKaiKnowledge,catalogItem:getKaiCatalogItem,fetchImpl:async()=>new Response('',{status:429})});
+ const DB=fixtureDb(),gateway=createKaiGateway({now:()=>1700000000000}),e={DB,KAI_PUBLIC_ENABLED:'true',KAI_RATE_SECRET:'fixture',KAI_CORE:{async ask(input){const result=await core(input,env);return {...result,cards:cardsForQuery(input,result)};}}};
+ const history=[];
+ for(const [i,message] of ['سلام من یک شرکت خدماتی دارم میخوام سایت بزنم براش','کارم حوزه وکالت هست','میخوام نوبت مشاوره رزرو کنن'].entries()){
+  const req=new Request('https://helloyasin.com/api/kai/chat',{method:'POST',headers:{Origin:'https://helloyasin.com','Content-Type':'application/json','CF-Connecting-IP':'192.0.2.1','Sec-Fetch-Site':'same-origin'},body:JSON.stringify({message,language:'en-US',history})});
+  const res=await gateway(req,e),r=await res.json();assert.equal(res.status,200);assert.equal(r.status,'grounded_fallback');assert.equal(r.language,'fa');assert.ok(r.ok);
+  if(i===0)assert.match(r.reply,/حوزه فعالیتت/);
+  if(i===1){assert.match(r.reply,/وکیل.*مشاوره/);assert.equal(r.cards[0].items[0].id,'service:websites');}
+  if(i===2)assert.match(r.reply,/از صفر/);
+  history.push({role:'user',content:message},{role:'assistant',content:r.reply});
+ }
+ assert.equal(DB.sql.prepare('SELECT COUNT(*) AS n FROM cms_kai_rate').get().n,3);
+});

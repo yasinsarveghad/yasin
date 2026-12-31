@@ -58,7 +58,7 @@ export function cardsForQuery(raw,result){
  let input;try{input=normalizeInput(raw);}catch{return[];}
  const lang=input.language,market=marketOf(raw.market||raw.language),t=w(lang),q=input.message;
  if(!result?.ok||result.reply===say(lang,'private'))return [];
- if(typeof result.recommendedId==='string'&&result.status==='guided'){
+ if(typeof result.recommendedId==='string'&&['guided','answered','grounded_fallback'].includes(result.status)){
   const item=pick(result.recommendedId,lang);
   if(item&&result.citations?.some(c=>c.url===item.url))return validateCards([individual(item,lang,market)].filter(Boolean),market);
  }
