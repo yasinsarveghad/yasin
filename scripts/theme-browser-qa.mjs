@@ -386,6 +386,74 @@ async function exercisePublishedJournal(locale,width,theme){
   }finally{await ctx.close();}
 }
 
+// Regression fixture mirrors the real public CMS item envelope observed on
+// December 31: these are published records, not drafts. Both have empty date
+// and cover, no timestamp and no authored FA translation; preserve the approved
+// per-slug artwork fallback and do not infer chronology from revision.
+const undatedPublicRecords=[
+  {kind:'articles',slug:'ai-workflow-automation-pilot',revision:3,data:{title:'How to Pilot AI Workflow Automation Without Disrupting Your Team',summary:'Public-shape fixture only.',date:'',cover:'',coverAlt:'',category:'',tags:[],enabled:true,localizations:{}}},
+  {kind:'articles',slug:'ai-workflow-interactive-studio-demo',revision:2,data:{title:'How to Pilot AI Workflow Automation — Interactive Demo',summary:'Public-shape fixture only.',date:'',cover:'',coverAlt:'',category:'AI & Automation',tags:['AI automation','Workflow design','Publishing Studio Demo'],enabled:true,byline:'Yasin Sarveghad',localizations:{}}}
+];
+async function exerciseUndatedPublicJournal(locale,width,theme){
+  const ctx=await context(width,theme,'no-preference',theme,null,{items:undatedPublicRecords});
+  const page=await ctx.newPage();
+  page.on('pageerror',e=>pages.push({url:page.url(),message:e.message}));
+  const prefix='/'+locale, published=undatedPublicRecords.map(x=>x.slug), legacy=['start-with-the-process','connect-with-intention','make-the-next-step-clear'];
+  const covers=['/journal/assets/pilot-without-disruption.webp','/journal/assets/interactive-demo.webp'];
+  const visibleGrid=()=>page.locator('[data-cms-grid] > [data-cms-slug]:visible').evaluateAll(nodes=>nodes.map(node=>node.dataset.cmsSlug));
+  async function checkList(path,expected){
+    await go(page,prefix+path);
+    await page.waitForFunction(()=>window.YasinCMS?.list('articles').length===2,null,{timeout:15000});
+    await page.waitForFunction(order=>JSON.stringify([...document.querySelectorAll('[data-cms-grid] > [data-cms-slug]')].filter(node=>!node.hidden).map(node=>node.dataset.cmsSlug))===JSON.stringify(order),expected,{timeout:15000});
+    assert.deepEqual(await visibleGrid(),expected);
+    assert.equal(new Set(expected).size,expected.length);
+    assert.ok((await state(page,theme)).overflow<=2);
+    assert.deepEqual(await page.evaluate(()=>window.YasinCMS.list('articles').map(x=>x.date)),['',''],'no fabricated date');
+    await page.evaluate(()=>window.dispatchEvent(new Event('yasin-cms-ready')));
+    await page.waitForTimeout(150);
+    assert.deepEqual(await visibleGrid(),expected,'repeat refresh retains published records');
+  }
+  try{
+    await checkList('/journal/',[...published,legacy[0]]);
+    for(let i=0;i<published.length;i++){
+      const card=page.locator('[data-cms-grid] > [data-cms-slug="'+published[i]+'"]');
+      assert.ok(await card.isVisible());
+      assert.ok(await card.evaluate(el=>el.getBoundingClientRect().height>0));
+      assert.equal(await card.locator('h3').textContent(),undatedPublicRecords[i].data.title,'untranslated public title remains authentic');
+      const image=card.locator('.journal-cover img');
+      assert.equal(await image.getAttribute('src'),covers[i],'per-slug approved cover, not borrowed');
+      const alt=await image.getAttribute('alt');
+      assert.ok(alt?.trim());
+      if(locale==='fa-ir')assert.match(alt,/[^\u0000-\u007f]/,'approved localized fallback image alt');
+    }
+    await checkList('/journal/all-posts/',[...published,...legacy]);
+    await checkList('/journal/topics/automation/',[...published,legacy[1]]);
+    await checkList('/journal/topics/interface-design/',[legacy[2]]);
+    await go(page,prefix+'/');
+    const stage=page.locator('#story-stage'),queue=page.locator('#story-queue'),spotlight=page.locator('section[data-framer-name="Stories"] [data-kv-stories]');
+    const expected=[...published,legacy[0]].map(slug=>prefix+'/journal/'+slug+'/').concat(prefix+'/journal/');
+    const destinations=()=>stage.locator('a[data-home-action="note"]').evaluateAll(nodes=>[...new Set(nodes.map(node=>new URL(node.href).pathname))]);
+    await page.waitForFunction(paths=>JSON.stringify([...new Set([...document.querySelectorAll('#story-stage a[data-home-action="note"]')].map(node=>new URL(node.href).pathname))])===JSON.stringify(paths),expected,{timeout:15000});
+    assert.deepEqual(await destinations(),expected);
+    for(let i=0;i<2;i++){
+      await queue.locator(':scope > *').nth(i).click();
+      await page.waitForFunction(index=>document.querySelector('section[data-framer-name="Stories"] [data-kv-stories]')?.getAttribute('data-kv-stories')===String(index),i,{timeout:15000});
+      assert.equal(await spotlight.getAttribute('data-kv-stories'),String(i));
+      const slot=stage.locator(':scope > *').nth(i),link=slot.locator('a.home-action');
+      await link.waitFor({state:'visible',timeout:15000});
+      await page.waitForFunction(index=>{const node=document.querySelector('#story-stage')?.children[index];return node&&getComputedStyle(node).pointerEvents!=='none'&&Number(getComputedStyle(node).opacity)>.9;},i,{timeout:15000});
+      assert.equal(await link.evaluate(node=>new URL(node.href).pathname),expected[i]);
+      assert.equal(await slot.locator('[data-framer-name="Title"] .framer-text').first().textContent(),undatedPublicRecords[i].data.title);
+      assert.ok(await slot.locator('img').evaluateAll((nodes,cover)=>nodes.some(node=>node.getAttribute('src')===cover),covers[i]));
+    }
+    assert.ok((await state(page,theme)).overflow<=2);
+    await page.evaluate(()=>window.dispatchEvent(new Event('yasin-cms-ready')));
+    await page.waitForTimeout(400);
+    assert.deepEqual(await destinations(),expected);
+    assert.deepEqual(await page.evaluate(()=>window.YasinCMS.list('articles').map(x=>x.date)),['','']);
+  }finally{await ctx.close();}
+}
+
 async function run(label, fn){
   try{await fn();cases.push({label,pass:true});console.log('PASS',label);}
   catch(error){cases.push({label,pass:false,error:String(error.stack||error)});console.error('FAIL',label,String(error.stack||error));}
@@ -402,6 +470,7 @@ try{
  ]) await run('entry CSS '+test.mode+' '+test.route+' '+test.width,()=>exerciseEntry(test));
  await run('regular CSS abort exact baseline vs candidate nonregression (known fallback defect)',regularAbortNonregression);
  for(const [locale,width,theme] of [['en-us',1440,'light'],['fa-ir',375,'dark']]) await run(locale+' '+width+' published Journal latest/archive/category and Home recent, '+theme,()=>exercisePublishedJournal(locale,width,theme));
+ for(const [locale,width,theme] of [['en-us',1440,'light'],['fa-ir',375,'dark']]) await run(locale+' '+width+' undated real-shape public articles retain visibility and approved covers, '+theme,()=>exerciseUndatedPublicJournal(locale,width,theme));
  for(const locale of locales)for(const width of widths){
   const ctx=await context(width);
   const page=await ctx.newPage();

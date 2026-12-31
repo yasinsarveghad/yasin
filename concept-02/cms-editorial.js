@@ -3,24 +3,35 @@ const slugPattern = /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/;
 const reserved = new Set(['all-posts', 'topics', 'fa', 'assets', 'fonts', 'admin', 'index', 'product', 'request', 'checkout']);
 const topicKey = value => String(value ?? '').trim().toLowerCase().replace(/[\s_]+/g, '-');
 
-// Stable newest-first order for published cards. Static undated notes keep their
-// editorial order; missing/invalid dates never become fabricated publication dates.
+// Stable newest-first order for published cards. When no valid publication date
+// exists, keep published CMS records discoverable before undated legacy cards.
+// Preserve the API's order for undated CMS and the editorial order for legacy;
+// neither an empty date nor a revision can establish publication chronology.
 export function recentJournalEntries(staticNotes, published) {
-  const bySlug = new Map(staticNotes.map((note,index)=>[note.slug,{...note,order:index}]));
+  const bySlug = new Map(staticNotes.map((note,index)=>[note.slug,{...note,order:index,cmsOrder:null}]));
   let order=staticNotes.length;
-  for (const entry of published) {
+  for (const [cmsOrder,entry] of published.entries()) {
     if (!entry || !slugPattern.test(entry.slug || '') || reserved.has(entry.slug)) continue;
     const existing=bySlug.get(entry.slug);
     if (entry.enabled===false) { bySlug.delete(entry.slug); continue; }
     if (!String(entry.title??'').trim() && !existing) continue;
-    bySlug.set(entry.slug,{...existing,...entry,order:existing?.order??order++});
+    bySlug.set(entry.slug,{...existing,...entry,order:existing?.order??order++,cmsOrder:existing?.cmsOrder??cmsOrder});
   }
   const date = value => {
     if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return -Infinity;
     const timestamp=Date.parse(value+'T00:00:00Z');
     return Number.isFinite(timestamp)&&new Date(timestamp).toISOString().slice(0,10)===value?timestamp:-Infinity;
   };
-  return [...bySlug.values()].sort((a,b)=>date(b.date)-date(a.date)||a.order-b.order);
+  return [...bySlug.values()].sort((a,b)=>{
+    const aDate=date(a.date),bDate=date(b.date);
+    if(aDate!==bDate)return bDate-aDate;
+    if(aDate===-Infinity){
+      if(a.cmsOrder!==null&&b.cmsOrder!==null)return a.cmsOrder-b.cmsOrder;
+      if(a.cmsOrder!==null)return -1;
+      if(b.cmsOrder!==null)return 1;
+    }
+    return a.order-b.order;
+  });
 }
 
 function language() {
