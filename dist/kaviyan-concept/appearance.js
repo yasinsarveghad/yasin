@@ -5,19 +5,24 @@
   const main = document.getElementById('main');
   let saved;
   try { saved = localStorage.getItem(key); } catch {}
-  let theme = ['light', 'dark'].includes(saved) ? saved : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  const requested = new URLSearchParams(location.search).get('theme');
+  let theme = ['light', 'dark'].includes(requested) ? requested : ['light', 'dark'].includes(saved) ? saved : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 
   function syncDock() {
     const skin = document.getElementById('portfolio-navigation')?.shadowRoot?.querySelector('.nav-skin');
     if (!skin) return;
     skin.classList.toggle('dark', theme === 'dark');
-    skin.querySelectorAll('[data-theme]').forEach(button => button.setAttribute('aria-pressed', String(theme === 'dark')));
+    skin.querySelectorAll('button[data-theme]').forEach(button => {
+      button.setAttribute('aria-pressed', String(theme === 'dark'));
+      button.title = theme === 'dark' ? 'Use light appearance' : 'Use dark appearance';
+    });
   }
   function set(next) {
     theme = next === 'dark' ? 'dark' : 'light';
     root.dataset.theme = theme;
     root.style.colorScheme = theme;
-    try { localStorage.setItem(key, theme); } catch {}
+    document.body.classList.toggle('dark', theme === 'dark');
+    try { if (localStorage.getItem(key) !== theme) localStorage.setItem(key, theme); } catch {}
     syncDock();
     window.dispatchEvent(new CustomEvent('portfolio-theme-change', {detail: theme}));
   }

@@ -129,8 +129,12 @@ test('Store boot accepts managed category slugs alongside the established aliase
       window:{
         PortfolioRegional:{path:'templates'},
         PortfolioStore:{catalog:[],mount:(root,id,value)=>{initialCategory=value;}},
+        dispatchEvent:()=>{},
       },
-      document:{documentElement:{},getElementById:()=>({}),querySelector:()=>null},
+      CustomEvent:class {},
+      matchMedia:()=>({matches:false}),
+      localStorage:{getItem:()=>null,setItem:()=>{}},
+      document:{documentElement:{dataset:{},style:{}},body:{classList:{toggle:()=>{}}},getElementById:()=>({}),querySelector:()=>null},
     });
     return initialCategory;
   };

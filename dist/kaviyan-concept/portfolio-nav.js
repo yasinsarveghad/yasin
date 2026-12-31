@@ -111,14 +111,22 @@ function playSymbol(button){
 }
 
 /* Live colors reverse continuously. The non-interactive aura never captures input. */
-let themeTarget=document.body.classList.contains('dark'),themeAura=null,themeAuraAnimation=null;
+let themeAura=null,themeAuraAnimation=null;
 function switchTheme(button){
-  if(window.PortfolioTheme){window.PortfolioTheme.set(window.PortfolioTheme.current==='dark'?'light':'dark');return;}
-  themeTarget=!themeTarget;
+  const controller=window.PortfolioTheme;
+  const current=controller?.current??realDocument.documentElement.dataset.theme??(skin.classList.contains('dark')?'dark':'light');
+  const themeTarget=current!=='dark', next=themeTarget?'dark':'light';
   const instant=symbolMotionPreference.matches||symbolKeyboard();
   if(instant)document.body.classList.add('theme-instant');
-  document.body.classList.toggle('dark',themeTarget);
-  document.querySelectorAll('[data-theme]').forEach(b=>{
+  if(controller)controller.set(next);
+  else{
+    realDocument.documentElement.dataset.theme=next;realDocument.documentElement.style.colorScheme=next;
+    realDocument.body.classList.toggle('dark',themeTarget);
+    try{localStorage.setItem('yasin-portfolio-theme',next)}catch{}
+    window.dispatchEvent(new CustomEvent('portfolio-theme-change',{detail:next}));
+  }
+  skin.classList.toggle('dark',themeTarget);
+  document.querySelectorAll('button[data-theme]').forEach(b=>{
     b.setAttribute('aria-pressed',String(themeTarget));b.title=themeTarget?'Use light appearance':'Use dark appearance';
   });
   if(instant){
@@ -351,15 +359,17 @@ document.addEventListener('click',e=>{
 });
 
 icons();
-if((regional || section==='blog' || section==='work' || section==='services') && window.PortfolioTheme){
- const syncTheme=()=>{
-  const dark=window.PortfolioTheme.current==='dark';
-  skin.classList.toggle('dark',dark);
-  document.querySelectorAll('[data-theme]').forEach(button=>button.setAttribute('aria-pressed',String(dark)));
- };
- syncTheme();
- window.addEventListener('portfolio-theme-change',syncTheme);
-}
+// The Home controller loads after this shadow dock. Other routes may
+// already have a controller. In both cases respond to its single theme event.
+const syncTheme=()=>{
+ const dark=(window.PortfolioTheme?.current??realDocument.documentElement.dataset.theme)==='dark';
+ skin.classList.toggle('dark',dark);
+ document.querySelectorAll('button[data-theme]').forEach(button=>{
+  button.setAttribute('aria-pressed',String(dark));button.title=dark?'Use light appearance':'Use dark appearance';
+ });
+};
+syncTheme();
+window.addEventListener('portfolio-theme-change',syncTheme);
 const card=document.querySelector('#more-panel');
 let cardY=0,cardV=0,cardTarget=0,cardFrame=0,cardLast=0,cardClosing=false,drag=null;
 function paintCard(){card.style.transform='translateY('+cardY+'px)';card.style.setProperty('--card-progress',Math.max(0,Math.min(1,1-cardY/(card.offsetHeight+30))))}

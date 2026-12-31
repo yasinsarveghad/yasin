@@ -1,4 +1,9 @@
-try{document.body.classList.toggle('dark',localStorage.getItem('yasin-portfolio-theme')==='dark')}catch{}
+// Standalone symbol studies do not load the shell controller.
+try{
+  const root=document.documentElement,saved=localStorage.getItem('yasin-portfolio-theme');
+  const theme=['light','dark'].includes(root.dataset.theme)?root.dataset.theme:['light','dark'].includes(saved)?saved:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+  root.dataset.theme=theme;root.style.colorScheme=theme;document.body.classList.toggle('dark',theme==='dark');
+}catch{}
 /* Continuous critically damped trajectories, sampled once and played by WAAPI. */
 const symbolRuns=new WeakMap();
 const symbolMotionPreference=matchMedia('(prefers-reduced-motion: reduce)');
@@ -97,13 +102,21 @@ function playSymbol(button){
 }
 
 /* Live colors reverse continuously. The non-interactive aura never captures input. */
-let themeTarget=document.body.classList.contains('dark'),themeAura=null,themeAuraAnimation=null;
+let themeAura=null,themeAuraAnimation=null;
 function switchTheme(button){
-  themeTarget=!themeTarget;try{localStorage.setItem('yasin-portfolio-theme',themeTarget?'dark':'light')}catch{}
+  const controller=window.PortfolioTheme;
+  const current=controller?.current??document.documentElement.dataset.theme??(document.body.classList.contains('dark')?'dark':'light');
+  const themeTarget=current!=='dark', next=themeTarget?'dark':'light';
   const instant=symbolMotionPreference.matches||symbolKeyboard();
   if(instant)document.body.classList.add('theme-instant');
-  document.body.classList.toggle('dark',themeTarget);
-  document.querySelectorAll('[data-theme]').forEach(b=>{
+  if(controller)controller.set(next);
+  else{
+    document.documentElement.dataset.theme=next;document.documentElement.style.colorScheme=next;
+    document.body.classList.toggle('dark',themeTarget);
+    try{localStorage.setItem('yasin-portfolio-theme',next)}catch{}
+    window.dispatchEvent(new CustomEvent('portfolio-theme-change',{detail:next}));
+  }
+  document.querySelectorAll('button[data-theme]').forEach(b=>{
     b.setAttribute('aria-pressed',String(themeTarget));b.title=themeTarget?'Use light appearance':'Use dark appearance';
   });
   if(instant){
