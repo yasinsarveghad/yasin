@@ -168,3 +168,25 @@ test('market directory shares the approved navigation, footer and metadata in ev
     for (const edition of editions) assert.ok(html.includes(`data-locale-choice="${edition.code}"`), `${language}: ${edition.code}`);
   }
 });
+
+
+test('only Store catalogues reserve initial viewport and sticky header without changing mounted controls', async () => {
+  for (const code of ['en-US','fa-IR','ar-AE','de-DE','zh-CN']) {
+    const {html} = await render(code,'templates');
+    assert.equal(html.split('id="store-initial-reserve"').length - 1,1,code);
+    assert.ok(html.indexOf('id="store-initial-reserve"') < html.indexOf('/locales/shared-locale-bootstrap.js'),code);
+    assert.match(html,/body\.market-store-page #store:not\(:has\(>\.ys-market\)\)/);
+    assert.match(html,/body\.market-store-page:not\(\.entry-navigation-ready\)::before/);
+    assert.match(html,/--store-entry-reserve:calc\(72px/);
+    assert.match(html,/max-width:719px/);
+    assert.match(html,/--store-entry-reserve:calc\(64px/);
+    assert.match(html,/<main id="store">[\s\S]*?<noscript>/);
+    for (const script of ['store.js','market-store-page.js','site-scroll.mjs']) {
+      assert.ok(html.includes(script + '?v=store-faq-nav-50'),script);
+    }
+  }
+  for (const path of ['templates/aspectly-pro','templates/aspectly-pro/checkout','services','contact','journal']) {
+    const {html} = await render('en-US',path);
+    assert.ok(!html.includes('id="store-initial-reserve"'),path);
+  }
+});
