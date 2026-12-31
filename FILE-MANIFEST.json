@@ -1364,7 +1364,7 @@
   "privacy/index.html": "d2d046b7a3468cd83382609b5147e0182448de36e71893e7aedd61751daa4dfd",
   "robots.txt": "0d0843c9d5065c0de16f7ac6248bf8e25d3d4982c5d2b55bfef2489328aea18c",
   "scripts/rebuild-site.mjs": "51af7191a936d71e2b1caed45bda1dc168186be74112ee7f5c8b68fc5ee7ccc8",
-  "scripts/theme-browser-qa.mjs": "1e18847c586f3d3dc42d8f73ce3638eec7f77ed544c703c12b6a4b22e0491379",
+  "scripts/theme-browser-qa.mjs": "0474da239fbab477bc265a5c18ec99f026853f72bd0e5adb9d69718c3f6a1d81",
   "services/build-mobile.mjs": "36ee677af31e9865dde5cd989ce7a3b7c0bbe56c838cb236ad4a251f05f1eac0",
   "services/mobile-apps/fa/index.html": "e113f8dd4daeed4c9ad77af27a92550b31901b01b0f6420e58297d770ffa989f",
   "services/mobile-apps/index.html": "986ed442d413caa07dd222a3b1b2c6cf1daea36cd9e7e5a7144c04a3d3b0d0a8",
