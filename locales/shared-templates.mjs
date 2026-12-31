@@ -110,13 +110,14 @@ function sharedHead(original, seoDocument, context) {
   const replaced = new Set(tags.map(seoKey));
   if (!replaced.has('title') || !replaced.has('canonical')) throw new Error('Regional SEO document has no title or canonical for ' + context.path);
   for (const key of ['alternate', 'schema', 'twitter:card', 'twitter:title', 'twitter:description', 'twitter:image']) replaced.add(key);
+  const storeReserve = context.path === 'templates' ? original.match(/<style id="store-initial-reserve">[\s\S]*?<\/style>/)?.[0] ?? '' : '';
   const originalHead = original.replace(headTokens, tag =>
-    replaced.has(seoKey(tag)) || (/^<meta\b/i.test(tag) && attribute(tag, 'charset')) ? '' : tag);
+    replaced.has(seoKey(tag)) || tag === storeReserve || (/^<meta\b/i.test(tag) && attribute(tag, 'charset')) ? '' : tag);
   const title = tags.find(tag => seoKey(tag) === 'title');
   context.title = decode(title.replace(/^<title\b[^>]*>|<\/title>$/gi, '').trim());
   const directoryAssets = context.path === 'markets' ? '\n<link rel="stylesheet" href="/locales/market-directory.css?v=1">\n<script type="module" src="/locales/market-directory.mjs?v=2"></script>' : '';
   const contextScripts = `
-<meta charset="utf-8">
+<meta charset="utf-8">${storeReserve ? '\n' + storeReserve : ''}
 ${tags.join('\n')}
 <script>window.PortfolioRegional=${json(context)};</script>
 ${context.stringsAsset ? `<script src="${escape(context.stringsAsset)}"></script>` : ''}
@@ -249,6 +250,8 @@ export async function renderSharedPage({region, path, page, seoDocument, copy, s
   let document = original.replace(/<script\b[^>]*>/gi, tag => tag.replace(/\bsrc=(["'])([^"'?#]+)(?:\?[^"']*)?\1/i,
     (source, quote, asset) => {
       const script = asset.split('/').at(-1);
+      // Keep the approved standalone Store catalogue release cache keys from its source shell.
+      if (path === 'templates' && ['store.js','market-store-page.js','site-scroll.mjs'].includes(script) && /[?]v=store-faq-nav-50[\"']$/.test(source)) return source;
       if (!sharedScripts.has(script) && !releaseScripts.has(script) && !responsiveScripts.has(script) && !mediaAltScripts.has(script) && !homeAltScripts.has(script)) return source;
       const version = script === 'services-page.js' ? 'regional-service-2' : homeAltScripts.has(script) ? 'home-alt-1' : mediaAltScripts.has(script) ? 'media-alt-1'
         : operationScripts.has(script) ? 'operations-4' : editorialScripts.has(script) ? 'editorial-cms-1' : cmsScripts.has(script) ? 'cms-public-1' : currentScripts.has(script) ? 'site-polish-223' : responsiveScripts.has(script) ? 'mobile-ready-222'
