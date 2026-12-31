@@ -84,7 +84,12 @@ const getChoice=page=>page.evaluate(()=>{
 });
 const getMock=page=>page.evaluate(()=>({sets:window.__qaCookie.sets,queued:window.__qaCookie.queued,marker:localStorage.getItem('ys-cookie-reject-pending')}));
 const button=(page,which)=>page.locator(selector+' button[data-choice="'+which+'"]');
-const settings=page=>page.locator('[data-ys-cookie-settings]').first();
+const settings=page=>page.locator('[data-ys-cookie-settings]:visible').first();
+async function clickSettings(page){
+  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+  await settings(page).waitFor({state:'visible',timeout:20000});
+  await settings(page).click({timeout:20000});
+}
 const tests=[
  {path:'/en-us/',width:1440,height:900,theme:'light',touch:false},
  {path:'/en-us/',width:320,height:640,theme:'dark',touch:true},
@@ -96,30 +101,31 @@ for(const [name,type] of Object.entries(browsers)){
  const browser=await type.launch({headless:true});
  try{
   for(const test of tests){
+   console.log('Running '+name+' '+JSON.stringify(test));
    const ctx=await context(browser,test); const page=await ctx.newPage();
    try{
      await load(page,test.path);
      await cardVisible(page);
-     await settings(page).waitFor({state:'attached'});
+     await page.locator('[data-ys-cookie-settings]').first().waitFor({state:'attached'});
      const geometry=await verifyGeometry(page,test);
      if(test.touch)await button(page,false).tap();else{await button(page,false).focus();await button(page,false).press('Space')}
      await cardHidden(page);
      assert.equal(await getChoice(page),false);
      assert.deepEqual(await getMock(page),{sets:[false],queued:0,marker:null});
      await page.reload({waitUntil:'domcontentloaded'});
-     await settings(page).waitFor({state:'attached'});
+     await page.locator('[data-ys-cookie-settings]').first().waitFor({state:'attached'});
      await cardHidden(page);
-     await settings(page).click();
+     await clickSettings(page);
      await cardVisible(page);
      if(test.touch)await button(page,true).tap();else await button(page,true).click();
      await cardHidden(page);
      assert.equal(await getChoice(page),true);
      assert.deepEqual(await getMock(page),{sets:[true],queued:1,marker:null});
      // Repeated accept does not send a second pageview.
-     await settings(page).click();await cardVisible(page);await button(page,true).click();await cardHidden(page);
+     await clickSettings(page);await cardVisible(page);await button(page,true).click();await cardHidden(page);
      assert.deepEqual(await getMock(page),{sets:[true],queued:1,marker:null});
      // Revoke remains valid, no second queue dispatch, and focus restores to settings.
-     await settings(page).click();await cardVisible(page);await button(page,false).click();await cardHidden(page);
+     await clickSettings(page);await cardVisible(page);await button(page,false).click();await cardHidden(page);
      assert.equal(await getChoice(page),false);
      assert.deepEqual(await getMock(page),{sets:[true,false],queued:1,marker:null});
      assert.equal(await page.evaluate(()=>document.activeElement?.hasAttribute('data-ys-cookie-settings')),true);
@@ -140,7 +146,7 @@ for(const [name,type] of Object.entries(browsers)){
     await button(page,false).tap();await cardHidden(page);
     assert.equal(await getChoice(page),null);
     assert.deepEqual(await getMock(page),{sets:[],queued:0,marker:'1'});
-    await page.reload({waitUntil:'domcontentloaded'});await settings(page).waitFor({state:'attached'});
+    await page.reload({waitUntil:'domcontentloaded'});await page.locator('[data-ys-cookie-settings]').first().waitFor({state:'attached'});
     await page.evaluate(()=>window.__enableQaZaraz());
     await page.waitForFunction(()=>document.cookie.includes('zaraz-consent='));
     assert.equal(await getChoice(page),false);await cardHidden(page);
@@ -153,7 +159,7 @@ for(const [name,type] of Object.entries(browsers)){
   {
    const ctx=await context(browser,{choice:true,mode:'blocked'});const page=await ctx.newPage();
    try{
-    await load(page,'/en-us/contact/');await settings(page).click();await cardVisible(page);
+    await load(page,'/en-us/contact/');await clickSettings(page);await cardVisible(page);
     await button(page,false).click();
     assert.equal(await getChoice(page),true);
     assert.equal(await page.locator('.ys-cookie-error').isVisible(),true);
