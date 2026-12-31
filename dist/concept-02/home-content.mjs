@@ -570,6 +570,9 @@ function mountAssistantControls() {
 function sync() {
   queued = false;
   for (const anchor of main.querySelectorAll('a[href], a[data-original-home-href]')) {
+    // home-actions owns the generated glass CTA and mirrors its original
+    // Framer link. Never interpret its current destination as a template slot.
+    if (anchor.matches('.home-action')) continue;
     if (assistantControl(anchor)) { removeAssistantDestination(anchor); continue; }
     const href = anchor.dataset.originalHomeHref ?? anchor.getAttribute('href').replace(/^(?:\.\.?\/)+/, './');
     if (/^\.\/(legal\/|about#careers)/.test(href)) {

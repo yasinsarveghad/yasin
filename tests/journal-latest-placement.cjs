@@ -55,3 +55,16 @@ test('same approved Home and Journal runtime integration and mirror parity',()=>
  assert.match(journal,/topic && topic !== category/);
  for(const p of ['concept-02/cms-editorial.js','concept-02/home-content.mjs'])assert.equal(fs.readFileSync(p,'utf8'),fs.readFileSync('dist/'+p,'utf8'));
 });
+
+test('generated Home glass anchors are not reinterpreted as original article slots',()=>{
+ const home=fs.readFileSync('concept-02/home-content.mjs','utf8');
+ const start=home.indexOf("for (const anchor of main.querySelectorAll('a[href], a[data-original-home-href]'))");
+ assert.ok(start>=0);
+ const loop=home.slice(start,home.indexOf('setCopy();',start));
+ assert.ok(loop.indexOf("if (anchor.matches('.home-action')) continue;")>=0);
+ assert.ok(loop.indexOf("if (anchor.matches('.home-action')) continue;")<loop.indexOf('const href = anchor.dataset.originalHomeHref'));
+ assert.ok(loop.indexOf("if (anchor.matches('.home-action')) continue;")<loop.indexOf('updateNote(anchor,note)'));
+ const actions=fs.readFileSync('concept-02/home-actions.mjs','utf8');
+ assert.match(actions,/state\.action\.getAttribute\('href'\) !== href\) state\.action\.href = href/);
+ assert.equal(home,fs.readFileSync('dist/concept-02/home-content.mjs','utf8'));
+});
