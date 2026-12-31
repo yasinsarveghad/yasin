@@ -103,7 +103,7 @@ test('login, password rotation and logout maintain session revocation', async t 
   const yes = await authRoute(request('/api/login', {body: {email, password}}), env);
   const otherCookie = sessionCookie(yes);
   assert.notEqual(initialCookie, otherCookie);
-  assert.deepEqual(await (await authRoute(request('/api/session'), env)).json(), {mode: 'login', email});
+  assert.deepEqual(await (await authRoute(request('/api/session'), env)).json(), {mode: 'login'});
 
   const changed = await authRoute(request('/api/password', {cookie: initialCookie,
     body: {currentPassword: password, newPassword: nextPassword}}), env);
@@ -153,6 +153,8 @@ test('standalone setup needs a private code and does not trust a gateway header'
   assert.equal(db.prepare('SELECT count(*) AS total FROM admin_owner').get().total,0);
   const setup = await authRoute(request('/api/setup',{...anonymous,body:{...credentials,setupCode:env.ADMIN_SETUP_CODE}}),env);
   assert.equal(setup.status,200);
+  assert.deepEqual(await (await authRoute(request('/api/session', anonymous),env)).json(), {mode:'login'});
+  assert.deepEqual(await (await authRoute(request('/api/session', {...anonymous,cookie:sessionCookie(setup)}),env)).json(), {mode:'admin',email});
   delete env.ADMIN_SETUP_CODE;
   assert.equal((await authRoute(request('/api/setup',{...anonymous,body:credentials}),env)).status,409);
   assert.equal(await requireAdmin(request('/api/operations',{id:'spoofed'}),env),null);
@@ -160,4 +162,50 @@ test('standalone setup needs a private code and does not trust a gateway header'
   assert.equal(loggedIn.status,200);
   const session=await requireAdmin(request('/api/operations',{...anonymous,cookie:sessionCookie(loggedIn)}),env);
   assert.equal(session.email,email);
+});
+
+test('expired editor uses only previous authenticated identity and never restores across owners', () => {
+  const source = readFileSync(new URL('../ui/admin.js', import.meta.url),'utf8');
+  const start = source.indexOf('function syncAuth(');
+  const end = source.indexOf('async function getSession()',start);
+  assert.ok(start >= 0 && end > start, 'syncAuth boundary');
+  const setup = new Function('URL', `
+    const nodes = new Map();
+    const $ = id => {
+      if (!nodes.has(id)) nodes.set(id,{closest:()=>({}),replaceChildren(){},reset(){}});
+      return nodes.get(id);
+    };
+    let expiredEditor;
+    const state = {mode:'admin',ownerEmail:'owner@example.test',editor:{dirty:true,data:{title:'fixture'}},kind:'article',epoch:0};
+    const siteSettings = {hide(){}}, operations = {hide(){}}, storeGrowth = {hide(){}};
+    const window = {location:{href:'https://admin.example'}};
+    const collectGalleryUrls=()=>{}, showAuthInputs=()=>{}, status=()=>{}, focus=()=>{}, showEditor=()=>{},
+      refreshContent=()=>{}, showSection=()=>{}, isDashboardSection=()=>false;
+    ${source.slice(start,end)}
+    return {syncAuth,state,getDraft:()=>expiredEditor};
+  `);
+  let fixture=setup(URL);
+  fixture.syncAuth({mode:'login'},{preserveUnsaved:true});
+  assert.equal(fixture.getDraft()?.email,email);
+  assert.equal(fixture.state.editor,null);
+  fixture.syncAuth({mode:'admin',email});
+  assert.equal(fixture.state.editor.data.title,'fixture');
+  assert.equal(fixture.getDraft(),undefined);
+
+  fixture=setup(URL);
+  fixture.syncAuth({mode:'login'},{preserveUnsaved:true});
+  fixture.syncAuth({mode:'admin',email:'other@example.test'});
+  assert.equal(fixture.state.editor,null);
+  assert.equal(fixture.getDraft(),undefined);
+
+  fixture=setup(URL);
+  fixture.syncAuth({mode:'login'});
+  assert.equal(fixture.getDraft(),undefined);
+  assert.equal(fixture.state.editor,null);
+
+  fixture=setup(URL);
+  fixture.state.mode='login';
+  fixture.state.ownerEmail='';
+  fixture.syncAuth({mode:'login',email:'spoof@example.test'},{preserveUnsaved:true});
+  assert.equal(fixture.getDraft(),undefined);
 });

@@ -270,7 +270,7 @@ export async function authRoute(request, env, url = new URL(request.url)) {
   if (url.pathname === '/api/session') {
     if (!owner) return json(standalone ? {mode: 'setup', setupCodeRequired: true} : {mode: 'setup'});
     const session = await requireAdmin(request, env);
-    return json({mode: session ? 'admin' : 'login', email: owner.email});
+    return json(session ? {mode: 'admin', email: session.email} : {mode: 'login'});
   }
   if (url.pathname === '/api/setup' && owner) return error('The panel has already been set up.', 409);
   if (url.pathname !== '/api/setup' && !owner) return error('Set up the panel first.', 409);
