@@ -17,7 +17,7 @@ test('latest articles are dated first, deduplicated with static overrides and re
   {slug:'empty-title',title:'',date:'2026-12-31'},
  ];
  const result=recentJournalEntries(base,entries);
- assert.deepEqual(result.map(x=>x.slug),['newest-post','connect-with-intention','older-post','make-the-next-step-clear','reserved']);
+ assert.deepEqual(result.map(x=>x.slug),['newest-post','connect-with-intention','older-post','reserved','make-the-next-step-clear']);
  assert.equal(result[1].title,'Updated');assert.equal(result[1].index,1);
  assert.equal(base.length,3);
 });
@@ -26,6 +26,24 @@ test('missing dates stay stable, same-day order stays deterministic and valid st
  assert.deepEqual(recentJournalEntries(base,[]).map(x=>x.slug),base.map(x=>x.slug));
  const result=recentJournalEntries([{slug:'legacy',date:'2026-12-01'},{slug:'undated'}],[{slug:'today-a',title:'A',date:'2026-12-31'},{slug:'today-b',title:'B',date:'2026-12-31'},{slug:'older',title:'Old',date:'2020-01-01'}]);
  assert.deepEqual(result.map(x=>x.slug),['today-a','today-b','legacy','older','undated']);
+});
+test('undated CMS public items stay discoverable before legacy without invented dates or revision sorting',async()=>{
+ const {recentJournalEntries}=await moduleP;
+ const records=[
+  {slug:'newest-dated',title:'Dated',date:'2026-12-31',revision:1},
+  {slug:'ai-workflow-interactive-studio-demo',title:'Second in prior snapshot',date:'',revision:2,enabled:true,cover:''},
+  {slug:'ai-workflow-automation-pilot',title:'First in prior snapshot',date:'',revision:3,enabled:true,cover:''},
+  {slug:'connect-with-intention',title:'Undated published override',date:'',revision:99,enabled:true},
+  {slug:'disabled-record',title:'Disabled',date:'',enabled:false}
+ ];
+ const before=JSON.stringify(records);
+ const sorted=recentJournalEntries(base,records);
+ assert.deepEqual(sorted.map(x=>x.slug),['newest-dated','ai-workflow-interactive-studio-demo','ai-workflow-automation-pilot','connect-with-intention','start-with-the-process','make-the-next-step-clear']);
+ assert.deepEqual(sorted.slice(1,4).map(x=>x.date),['','','']);
+ assert.equal(JSON.stringify(records),before,'sorting never mutates publication records');
+ assert.deepEqual(recentJournalEntries(base,[]).map(x=>x.slug),base.map(x=>x.slug));
+ const apiOrder=[records[2],records[1]];
+ assert.deepEqual(recentJournalEntries(base,apiOrder).slice(0,2).map(x=>x.slug),apiOrder.map(x=>x.slug));
 });
 test('same approved Home and Journal runtime integration and mirror parity',()=>{
  const home=fs.readFileSync('concept-02/home-content.mjs','utf8'),journal=fs.readFileSync('concept-02/cms-editorial.js','utf8');
