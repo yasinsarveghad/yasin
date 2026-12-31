@@ -59,7 +59,7 @@ export function mountCookieConsent(win = window, doc = document) {
   if (win.top && win.top !== win.self) return;
   if (win.__ysCookieConsentMounted) return win.__ysCookieConsentMounted;
   const root = doc.documentElement;
-  let card, error, accept, reject, footerObserver, footerWaitObserver, nativeObserver;
+  let card, error, accept, reject, footerObserver, footerWaitObserver, nativeObserver, watchedFooter;
   let cssReady = false, cssFailed = false, pending = false, reopen = false, initialized = false;
   let raf = 0, launcherObserver, layoutObserver, launcherTargets = [];
   let unavailable = false, lastLang = '', acceptedPending = false, rejectPending = false, rejectAttemptedEngine = null, rejectCompletionPending = false;
@@ -293,8 +293,9 @@ export function mountCookieConsent(win = window, doc = document) {
   }
   function watchFooter() {
     const target=footerTarget();
+    watchedFooter=target;
     if (target) {
-      footerWaitObserver?.disconnect();
+      footerWaitObserver?.disconnect();footerWaitObserver=null;
       placeSettings(target);
       footerObserver?.disconnect();
       footerObserver=new win.MutationObserver(() => placeSettings(target));
@@ -349,6 +350,9 @@ export function mountCookieConsent(win = window, doc = document) {
     watchFooter();
     nativeObserver=new win.MutationObserver(records => {
       if (records.some(record => [...record.addedNodes].some(node => node.nodeType===1 && node.matches?.('.cf_modal_container')))) scheduleSync();
+      // A server-rendered or hydrated footer can replace its entire host.
+      // Keep a single controller attached to the actual current footer.
+      if (footerTarget()!==watchedFooter) watchFooter();
       // Dock/Kai hosts may mount after the first consent paint.
       if (records.some(record => [...record.addedNodes].some(node => node.nodeType===1 && node.matches?.('#portfolio-navigation,#yasin-companion,.liquid-nav[data-dock]')))) scheduleClearance();
     });

@@ -87,8 +87,8 @@ const button=(page,which)=>page.locator(selector+' button[data-choice="'+which+'
 const settings=page=>page.locator('[data-ys-cookie-settings]:visible').first();
 async function clickSettings(page){
   await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
-  await settings(page).waitFor({state:'visible',timeout:20000});
-  await settings(page).click({timeout:20000});
+  try{await settings(page).waitFor({state:'visible',timeout:15000});await settings(page).click({timeout:15000});}
+  catch(error){console.log('Footer diagnostic '+JSON.stringify(await page.evaluate(()=>({url:location.href,bodyClass:document.body.className,footers:[...document.querySelectorAll('footer,[data-yasin-footer]')].map(e=>({class:e.className,tag:e.tagName,display:getComputedStyle(e).display,visibility:getComputedStyle(e).visibility,connected:e.isConnected,rect:e.getBoundingClientRect().toJSON(),settings:e.querySelectorAll('[data-ys-cookie-settings]').length,children:e.childElementCount})),buttons:[...document.querySelectorAll('[data-ys-cookie-settings]')].map(e=>({display:getComputedStyle(e).display,visibility:getComputedStyle(e).visibility,rect:e.getBoundingClientRect().toJSON(),html:e.outerHTML}))}))));throw error;}
 }
 const tests=[
  {path:'/en-us/',width:1440,height:900,theme:'light',touch:false},
@@ -103,6 +103,8 @@ for(const [name,type] of Object.entries(browsers)){
   for(const test of tests){
    console.log('Running '+name+' '+JSON.stringify(test));
    const ctx=await context(browser,test); const page=await ctx.newPage();
+   page.on('pageerror',error=>console.log('Page error '+String(error)));
+   page.on('response',r=>{if(r.status()>=400&&/\.(mjs|js|css)(\?|$)/.test(r.url()))console.log('Asset '+r.status()+' '+r.url())});
    try{
      await load(page,test.path);
      await cardVisible(page);
