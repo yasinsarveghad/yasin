@@ -1,14 +1,21 @@
 // Private release gate: browser never communicates with production or submits data.
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
+import {readFileSync} from 'node:fs';
 const require = createRequire(import.meta.url);
 const {chromium} = require(process.env.YS_PLAYWRIGHT_PATH);
 const base = 'http://127.0.0.1:4186';
 const browser = await chromium.launch({headless:true});
-const cases = [], issues=[], pages=[], localeTraces=[];
+const cases = [], issues=[], pages=[], localeTraces=[], entryTraces=[];
+const entryCssPath='/concept-02/entry-navigation.css';
+const entryCss=readFileSync(new URL('../dist/concept-02/entry-navigation.css',import.meta.url),'utf8');
+// Preserve the real stylesheet and imported bytes; unique localhost query
+// strings ensure the existing imports cannot be satisfied by another cache.
+const delayedEntryCss=entryCss.replace('/concept-02/glass-action.css?v=1','/concept-02/glass-action.css?v=1&qa-entry-delay=1').replace('/concept-02/dock-lens-tokens.css','/concept-02/dock-lens-tokens.css?qa-entry-delay=1');
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const widths = [320,375,768,1440];
 const locales = ['en-us','fa-ir'];
-async function context(width, initial='dark', reducedMotion='no-preference', colorScheme='light'){
+async function context(width, initial='dark', reducedMotion='no-preference', colorScheme='light', entryTest=null){
   const ctx=await browser.newContext({viewport:{width,height:width>900?900:844},deviceScaleFactor:1,colorScheme,reducedMotion,serviceWorkers:'block'});
   await ctx.addInitScript(()=>{
     window.__ysQaLocaleTrace=[];
@@ -17,12 +24,50 @@ async function context(width, initial='dark', reducedMotion='no-preference', col
         window.__ysQaLocaleTrace.push({old:r.oldValue,now:r.target.dir,t:Math.round(performance.now())});
     }).observe(document,{subtree:true,attributes:true,attributeFilter:['dir'],attributeOldValue:true});
   });
+  if(entryTest)await ctx.addInitScript(()=>{
+    const trace=window.__ysQaEntryTrace=[];
+    const shifts=window.__ysQaEntryShifts=[];
+    let previous='';
+    try{new PerformanceObserver(list=>{
+      for(const entry of list.getEntries())if(!entry.hadRecentInput){
+        const canvas=entry.sources.filter(source=>source.node?.id==='concept-canvas');
+        if(canvas.length)shifts.push({t:Math.round(entry.startTime),value:entry.value,canvas:canvas.map(source=>({from:source.previousRect.y,to:source.currentRect.y}))});
+      }
+    }).observe({type:'layout-shift',buffered:true});}catch{}
+    function sample(){
+      const header=document.querySelector('.entry-navigation');
+      if(header){
+        const css=getComputedStyle(header),nav=header.querySelector('nav');
+        const canvas=document.getElementById('concept-canvas');
+        const state={hidden:header.hidden,visible:!header.hidden&&css.display!=='none'&&header.getBoundingClientRect().height>0,
+          position:css.position,nav:nav?getComputedStyle(nav).display:'',ink:css.getPropertyValue('--entry-ink').trim(),
+          ready:document.body.classList.contains('entry-navigation-ready'),fallback:document.body.hasAttribute('data-entry-fallback'),
+          canvasTop:canvas?Math.round(canvas.getBoundingClientRect().top):null,scroll:Math.round(scrollY)};
+        const key=JSON.stringify(state);
+        if(key!==previous&&trace.length<200){trace.push({t:Math.round(performance.now()),...state});previous=key;}
+      }
+      if(performance.now()<20000)requestAnimationFrame(sample);
+    }
+    requestAnimationFrame(sample);
+  });
   if(initial)await ctx.addInitScript(theme=>{if(!sessionStorage.getItem('qaThemeInitial')){localStorage.setItem('yasin-portfolio-theme',theme);sessionStorage.setItem('qaThemeInitial','1')}},initial);
   await ctx.route('**/*',async route=>{
     const req=route.request(), url=new URL(req.url());
     if(url.origin !== base || !['GET','HEAD'].includes(req.method())){
       if(req.method()!=='GET'&&req.method()!=='HEAD')issues.push('blocked outbound '+req.method()+' '+url.pathname);
       return route.abort();
+    }
+    if(entryTest&&url.pathname===entryCssPath){
+      entryTest.requests.push({path:url.pathname,mode:entryTest.mode});
+      if(entryTest.mode==='error')return route.abort('failed');
+      await wait(1700);
+      return route.fulfill({status:200,contentType:'text/css',body:delayedEntryCss});
+    }
+    if(entryTest?.mode==='delay'&&url.searchParams.get('qa-entry-delay')==='1'&&
+        ['/concept-02/glass-action.css','/concept-02/dock-lens-tokens.css'].includes(url.pathname)){
+      entryTest.requests.push({path:url.pathname,mode:'import-delay'});
+      await wait(850);
+      return route.continue();
     }
     if(url.pathname==='/cms/content')return route.fulfill({json:{items:[]}});
     if(url.pathname.startsWith('/api/')||url.pathname.startsWith('/cdn-cgi/'))return route.fulfill({status:404,contentType:'application/json',body:'{}'});
@@ -110,11 +155,77 @@ async function toggle(page,want,{keyboard=false,motion=false}={}){
   if(await dialog.isVisible()){await button.press('Escape');await dialog.waitFor({state:'hidden',timeout:4000});}
   return got;
 }
+// Exercise the same production module in a real browser under delayed CSS,
+// delayed real imports, and a blocked stylesheet. Existing theme and route
+// tests below remain unchanged and cover the ordinary cached/fast path.
+async function exerciseEntry({route,width,mode,expectedPosition,keyboardMenu=false,linkRoute=false}){
+  const entryTest={mode,requests:[]};
+  const ctx=await context(width,'light','no-preference','light',entryTest);
+  const page=await ctx.newPage();
+  page.on('pageerror',e=>pages.push({url:page.url(),message:e.message}));
+  try{
+    const response=await page.goto(base+route,{waitUntil:'domcontentloaded',timeout:45000});
+    assert.equal(response?.status(),200,route);
+    const header=page.locator('.entry-navigation');
+    await header.waitFor({state:'attached',timeout:15000});
+    if(mode==='error'){
+      await page.waitForFunction(()=>document.body.hasAttribute('data-entry-fallback'),null,{timeout:15000});
+      await page.locator('.page-frame > .site-header').waitFor({state:'visible',timeout:15000});
+      assert.equal(await header.isVisible(),false,'custom header must stay hidden on style error');
+      assert.equal(await page.evaluate(()=>document.body.classList.contains('entry-navigation-ready')),false,'native fallback must not be hidden');
+    }else{
+      await page.waitForFunction(()=>document.body.classList.contains('entry-navigation-ready'),null,{timeout:15000});
+      await header.waitFor({state:'visible',timeout:15000});
+      assert.equal(await header.count(),1,'one entry header');
+      assert.deepEqual(await header.evaluate(n=>({position:getComputedStyle(n).position,nav:getComputedStyle(n.querySelector('nav')).display})),{position:expectedPosition,nav:'grid'});
+    }
+    await page.waitForTimeout(350);
+    const measured=await page.evaluate(()=>({trace:window.__ysQaEntryTrace,shifts:window.__ysQaEntryShifts}));
+    entryTraces.push({route,width,mode,requests:entryTest.requests,...measured});
+    assert.ok(entryTest.requests.some(request=>request.path===entryCssPath),'actual entry CSS request intercepted');
+    assert.ok(measured.trace.length,'actual header computed frames captured');
+    assert.ok(measured.trace.some(frame=>frame.hidden&&!frame.ready),'delayed/error CSS captured a waiting frame');
+    assert.ok(measured.trace.every(frame=>!frame.visible||(frame.position===expectedPosition&&frame.nav==='grid'&&frame.ink&&frame.ready)),'no visible unstyled header frame');
+    if(expectedPosition==='absolute'){
+      assert.ok(measured.trace.every(frame=>frame.canvasTop===null||frame.scroll!==0||Math.abs(frame.canvasTop)<=4),'Home canvas not pushed into flow by entry header');
+    }
+    if(mode==='delay'){
+      for(const path of ['/concept-02/glass-action.css','/concept-02/dock-lens-tokens.css']) assert.ok(entryTest.requests.some(request=>request.path===path&&request.mode==='import-delay'),'real delayed import '+path);
+      assert.ok(measured.trace.some(frame=>frame.visible&&frame.ready),'computed ready frame captured');
+      if(keyboardMenu){
+        const menu=header.locator('.entry-menu');await menu.focus();await menu.press('Enter');
+        await page.locator('#more-panel').waitFor({state:'visible',timeout:10000});
+        await page.keyboard.press('Escape');
+        await page.locator('#more-panel').waitFor({state:'hidden',timeout:10000});
+        assert.equal(await menu.evaluate(n=>n.matches(':focus')),true,'entry menu restores keyboard focus');
+      }
+      if(linkRoute){
+        const link=header.locator('a[data-entry-route="services"]');
+        await link.focus();await link.press('Enter');
+        await page.waitForURL('**/en-us/services/**',{timeout:20000});
+      }
+    }else{
+      const native=page.locator('.page-frame > .site-header button[data-route="contact"]');
+      assert.equal(await native.isEnabled(),true);
+      await native.focus();await native.press('Enter');
+      await page.waitForURL('**/en-us/contact/**',{timeout:20000});
+    }
+  } finally {await ctx.close();}
+}
+
 async function run(label, fn){
   try{await fn();cases.push({label,pass:true});console.log('PASS',label);}
   catch(error){cases.push({label,pass:false,error:String(error.stack||error)});console.error('FAIL',label,String(error.stack||error));}
 }
 try{
+ for(const test of [
+   {route:'/en-us/',width:1440,expectedPosition:'absolute',mode:'delay',linkRoute:true},
+   {route:'/en-us/',width:1440,expectedPosition:'absolute',mode:'delay'},
+   {route:'/fa-ir/',width:375,expectedPosition:'absolute',mode:'delay',keyboardMenu:true},
+   {route:'/fa-ir/',width:768,expectedPosition:'absolute',mode:'delay'},
+   {route:'/en-us/services/',width:375,expectedPosition:'sticky',mode:'delay',keyboardMenu:true},
+   {route:'/en-us/services/',width:1440,expectedPosition:'sticky',mode:'error'}
+ ]) await run('entry CSS '+test.mode+' '+test.route+' '+test.width,()=>exerciseEntry(test));
  for(const locale of locales)for(const width of widths){
   const ctx=await context(width);
   const page=await ctx.newPage();
@@ -191,7 +302,7 @@ try{
  await ctx.close();
 } finally {
  await browser.close();
- console.log(JSON.stringify({cases,pages,issues,localeTraces},null,2));
+ console.log(JSON.stringify({cases,pages,issues,localeTraces,entryTraces},null,2));
 }
 assert.equal(issues.length,0,'no POST or other mutating requests are permitted');
 assert.equal(pages.length,0,'no uncaught browser page errors');
