@@ -261,7 +261,7 @@ function updateLibrary(library, entries, section) {
     // Move only if needed: retain actual card nodes, events and motion.
     let previous = null;
     let visibleCount=0;
-    const latestOnly=library.classList.contains('journal-home');
+    const latestOnly=document.body.classList.contains('journal-home');
     for (const note of ordered) {
       const card=bySlug.get(note.slug);
       if (!card || card.hidden) continue;

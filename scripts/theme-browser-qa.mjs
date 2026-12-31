@@ -303,7 +303,12 @@ async function exercisePublishedJournal(locale,width,theme){
   async function checkList(path,expected){
     await go(page,root+path);
     await page.waitForFunction(()=>window.YasinCMS?.list('articles').length===5,null,{timeout:15000});
-    await page.waitForFunction(slugs=>JSON.stringify([...document.querySelectorAll('[data-cms-grid] > [data-cms-slug]')].filter(node=>!node.hidden).map(node=>node.dataset.cmsSlug))===JSON.stringify(slugs),expected,{timeout:15000});
+    try {
+      await page.waitForFunction(slugs=>JSON.stringify([...document.querySelectorAll('[data-cms-grid] > [data-cms-slug]')].filter(node=>!node.hidden).map(node=>node.dataset.cmsSlug))===JSON.stringify(slugs),expected,{timeout:15000});
+    } catch(error) {
+      console.error('Journal placement diagnostic',path,expected,await page.locator('[data-cms-grid] > [data-cms-slug]').evaluateAll(nodes=>nodes.map(n=>({slug:n.dataset.cmsSlug,hidden:n.hidden,display:getComputedStyle(n).display}))));
+      throw error;
+    }
     assert.deepEqual(await slugs(),expected);
     assert.equal(new Set(expected).size,expected.length);
     assert.ok((await state(page,theme)).overflow<=2);
@@ -325,7 +330,7 @@ async function exercisePublishedJournal(locale,width,theme){
     await page.waitForFunction(()=>[...document.querySelectorAll('section[data-framer-name="Stories"] a[data-home-action="note"]')].some(node=>new URL(node.href).pathname.endsWith('/journal/qa-latest-note/')),null,{timeout:15000});
     const expected=[...first.map(slug=>root+'/journal/'+slug+'/'),root+'/journal/'].sort();
     assert.deepEqual((await hrefs()).sort(),expected,'three Home recent destinations and browse CTA');
-    const articleLink=page.locator('section[data-framer-name="Stories"] a[data-home-action="note"][href*="qa-latest-note"]:visible').first();
+    const articleLink=page.locator('section[data-framer-name="Stories"] .framer-EvHxh a[data-home-action="note"][href*="qa-latest-note"]:visible').first();
     const articleCard=articleLink.locator('xpath=ancestor::*[contains(concat(" ",normalize-space(@class)," ")," framer-EvHxh ")][1]');
     assert.ok(await articleCard.count());
     assert.equal(await articleCard.locator('[data-framer-name="Title"] .framer-text').first().textContent(),locale==='fa-ir'?'جدیدترین یادداشت آزمایشی':'QA newest note');

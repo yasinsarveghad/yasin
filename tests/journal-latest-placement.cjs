@@ -32,6 +32,7 @@ test('same approved Home and Journal runtime integration and mirror parity',()=>
  assert.match(home,/recentJournalEntries\(Object.values\(notes\).slice\(0,3\),published\)/);
  assert.match(home,/filter\(item=>editorialImage\(item.cover\)\|\|journalCover\(item.slug,code\)\)/);
  assert.match(home,/href:browse\?'\/journal\/':'\/journal\/'\+selected.slug\+'\/'/);
+ assert.match(journal,/document\.body\.classList\.contains\('journal-home'\)/);
  assert.match(journal,/latestOnly && visibleCount\+\+>=3/);
  assert.match(journal,/topic && topic !== category/);
  for(const p of ['concept-02/cms-editorial.js','concept-02/home-content.mjs'])assert.equal(fs.readFileSync(p,'utf8'),fs.readFileSync('dist/'+p,'utf8'));
