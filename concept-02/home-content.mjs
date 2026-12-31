@@ -186,7 +186,7 @@ function journalDetails(note) {
   const record=note.index<3?window.YasinCMS?.document('articles',note.slug):null;
   const browse=note.index===3 || record?.enabled===false;
   const base=browse?data.browse:data.entries[note.index];
-  const art=journalCover(browse?'ai-workflow-automation-pilot':note.slug);
+  const art=journalCover(browse?'ai-workflow-automation-pilot':note.slug,code);
   const ownCover=browse?'':editorialImage(record?.cover);
   const title=browse?base.title:editorialText(record,'title')||base.title;
   const summary=browse?base.summary:editorialText(record,'summary')||base.summary;

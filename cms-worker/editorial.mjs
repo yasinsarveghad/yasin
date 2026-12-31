@@ -57,7 +57,13 @@ function authoredImageAlt(value) {
 function approvedJournalCover(data, slug) {
   const art = journalCover(slug);
   if (!art || nonempty(data.cover)) return data;
-  return {...data, cover:art.src, coverAlt:art.alt, coverDecorative:false};
+  const localizations = {...data.localizations};
+  for (const lang of Object.keys(localizations)) {
+    if (!nonempty(localizations[lang]?.cover)) {
+      localizations[lang] = {...localizations[lang],coverAlt:journalCover(slug,lang).alt};
+    }
+  }
+  return {...data, localizations, cover:art.src, coverAlt:art.alt, coverDecorative:false};
 }
 
 function journalImageAttributes(src, mode = 'article') {

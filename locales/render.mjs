@@ -1,3 +1,4 @@
+import {journalCoverVariants} from '../journal/cover-art.mjs';
 import {glassActionContent} from '../concept-02/glass-action.mjs';
 import {renderRelatedGuides} from '../guides/layouts/related-guides-expandable.mjs';
 import {relatedProductIds} from '../guides/layouts/website-related-services.mjs';
@@ -410,6 +411,7 @@ export function directory(region, copy, origin, knownPaths, strings) {
 
 export function pageDocument({region, copy, path, title, description, canonical, origin, cover, content, alternateLinks, noindex, isDirectory}) {
   const nav = path.split('/')[0] || 'home';
+  const socialAlt = nav === 'journal' ? journalCoverVariants(cover,region.language)?.alt : null;
   const original = !isDirectory && approvedRoute(region.code, path);
   const formatted = `${title} · ${author}`;
   const alternatives = alternateLinks.map(([lang, href]) => `<link rel="alternate" hreflang="${escape(lang)}" href="${escape(href)}">`).join('\n');
@@ -439,10 +441,12 @@ ${alternatives}
 <meta property="og:url" content="${escape(canonical)}">
 <meta property="og:locale" content="${escape(region.code.replace('-', '_'))}">
 <meta property="og:image" content="${escape(origin + cover)}">
+${socialAlt ? `<meta property="og:image:alt" content="${escape(socialAlt)}">` : ''}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${escape(formatted)}">
 <meta name="twitter:description" content="${escape(description)}">
 <meta name="twitter:image" content="${escape(origin + cover)}">
+${socialAlt ? `<meta name="twitter:image:alt" content="${escape(socialAlt)}">` : ''}
 <meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="/locales/regional.css?v=5">
 <link rel="stylesheet" href="/locales/approved-dock.css?v=1">

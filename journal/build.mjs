@@ -7,7 +7,7 @@ const author = 'Yasin Sarveghad';
 const portrait = '/sidefolio/dist/assets/yasin-sarveghad.webp';
 const posts = [
   {
-    slug: 'start-with-the-process', category: 'AI systems', image: 'ai-human-review', alt: 'Kai explaining a workflow to Nim and Sol from a three-quarter view.',
+    slug: 'start-with-the-process', category: 'AI systems', image: 'ai-human-review', alt: 'Three cloud characters review a workflow diagram with approval and rejection branches.',
     title: 'Start with the process.',
     summary: 'A useful AI system begins with a defined need: what should improve, who will use it, and where human judgment belongs.',
     sections: [
@@ -17,7 +17,7 @@ const posts = [
     ],
   },
   {
-    slug: 'connect-with-intention', category: 'Automation', image: 'workflow-handoff', alt: 'An overhead view of Nim and Sol connecting two workflow modules.',
+    slug: 'connect-with-intention', category: 'Automation', image: 'workflow-handoff', alt: 'Two cloud characters connect workflow modules with circular arrows and a confirmation checkmark.',
     title: 'Connect with intention.',
     summary: 'Mapping inputs, handoffs, and exceptions helps turn a collection of tools into a coherent workflow.',
     sections: [
@@ -27,7 +27,7 @@ const posts = [
     ],
   },
   {
-    slug: 'make-the-next-step-clear', category: 'Interface design', image: 'interface-next-step', alt: 'Sol pointing to the clear next-action button on a page.',
+    slug: 'make-the-next-step-clear', category: 'Interface design', image: 'interface-next-step', alt: 'An orange cloud character points to a blue arrow button on a web interface.',
     title: 'Make the next step clear.',
     summary: 'A website should help people understand the offer and take a useful next step. Design and automation should support that journey.',
     sections: [
@@ -103,6 +103,7 @@ ${alternateTags(editorialAlternates(path.slice(1, -1), path))}
 <meta property="og:description" content="${escape(summary)}">
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${image}">
+<meta property="og:image:alt" content="${escape((post ?? posts[0]).alt)}">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${JSON.stringify(schema)}</script>
 <link rel="icon" type="image/svg+xml" sizes="any" href="/concept-02/favicon/favicon.svg?v=yasin-4"><link rel="apple-touch-icon" sizes="180x180" href="/concept-02/favicon/favicon-light-180.png?v=yasin-4">

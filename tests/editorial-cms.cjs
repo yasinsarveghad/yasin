@@ -238,3 +238,19 @@ test('all Journal cover sizes match the approved five article slugs', async()=>{
  }
  assert.equal(journalCover('not-a-known-article'),null);
 });
+
+test('localized approved Journal fallback and social image description match the same reviewed artwork without overriding custom covers',async()=>{
+ const {journalShell,matchEditorialPath}=await modulePromise;
+ const {journalCover}=await import('../journal/cover-art.mjs');
+ const template=require('node:fs').readFileSync(require('node:path').join(__dirname,'../journal/start-with-the-process/index.html'),'utf8');
+ const slug='start-with-the-process', page={...matchEditorialPath('/fa-ir/journal/'+slug+'/'),origin:'https://helloyasin.com'};
+ const record={...live,cover:'',coverAlt:'',localizations:{fa:{title:'عنوان فارسی',summary:'خلاصه فارسی'}}};
+ const html=journalShell(template,record,page);
+ const alt=journalCover(slug,'fa').alt;
+ assert.ok(html.includes('alt="'+alt+'"'));
+ assert.ok(html.includes('property="og:image:alt" content="'+alt+'"'));
+ assert.equal(record.localizations.fa.coverAlt,undefined);
+ const authored=journalShell(template,{...record,localizations:{fa:{title:'عنوان فارسی',cover:live.cover,coverAlt:'شرح تصویر انتخابی نویسنده'}}},page);
+ assert.match(authored,/alt="شرح تصویر انتخابی نویسنده"/);
+ assert.doesNotMatch(authored,/سه شخصیت ابری نمودار گردش/);
+});
