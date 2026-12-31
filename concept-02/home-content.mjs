@@ -3,7 +3,7 @@ import {servicePlanPrice,formatServicePlanPrice} from './service-pricing.mjs?v=s
 import {homeFaq} from './home-faq-copy.mjs';
 import {mountClearGlass} from './clear-glass.mjs?v=3';
 import {whenHomeReady} from './home-ready.mjs?v=1';
-import {editorialImage, editorialText} from './cms-editorial.js?v=media-alt-1';
+import {editorialImage, editorialText, recentJournalEntries} from './cms-editorial.js?v=media-alt-1';
 import {journalCover,journalCoverVariants} from '../journal/cover-art.mjs';
 import {homeJournalCopy} from './home-journal-data.mjs?v=1';
 
@@ -183,22 +183,29 @@ function journalLanguage() {
 }
 function journalDetails(note) {
   const code=journalLanguage(), data=homeJournalCopy[code]??homeJournalCopy.en;
-  const record=note.index<3?window.YasinCMS?.document('articles',note.slug):null;
-  const browse=note.index===3 || record?.enabled===false;
-  const base=browse?data.browse:data.entries[note.index];
-  const art=journalCover(browse?'ai-workflow-automation-pilot':note.slug,code);
+  const published=window.YasinCMS?.list('articles')??[];
+  // The existing three slots and browse CTA stay intact. Unknown, coverless
+  // articles still appear in Journal; never borrow another article's artwork.
+  const recent=recentJournalEntries(Object.values(notes).slice(0,3),published)
+    .filter(item=>editorialImage(item.cover)||journalCover(item.slug,code));
+  const selected=note.index<3?recent[note.index]:null;
+  const record=selected?window.YasinCMS?.document('articles',selected.slug):null;
+  const browse=!selected;
+  const fallbackIndex=selected?notes[selected.slug]?.index:undefined;
+  const base=browse?data.browse:data.entries[fallbackIndex]??{title:'',summary:'',category:data.categories[3]};
+  const art=journalCover(browse?'ai-workflow-automation-pilot':selected.slug,code);
   const ownCover=browse?'':editorialImage(record?.cover);
-  const title=browse?base.title:editorialText(record,'title')||base.title;
-  const summary=browse?base.summary:editorialText(record,'summary')||base.summary;
+  const title=browse?base.title:editorialText(record,'title',fallbackIndex===undefined)||base.title;
+  const summary=browse?base.summary:editorialText(record,'summary',fallbackIndex===undefined)||base.summary;
   const topicKey=value=>String(value??'').trim().toLowerCase().replace(/[\s_]+/g,'-');
   const rawCategory=String(record?.category??'').trim();
   const topic=journalTopicAliases[topicKey(rawCategory)] ||
-    (record?.tags??[]).map(tag=>journalTopicAliases[topicKey(tag)]).find(Boolean) || journalTopics[note.index];
+    (record?.tags??[]).map(tag=>journalTopicAliases[topicKey(tag)]).find(Boolean) || journalTopics[fallbackIndex];
   const topicIndex=journalTopics.indexOf(topic);
   const category=browse?base.category:rawCategory&&!journalTopicAliases[topicKey(rawCategory)]?rawCategory:
     topicIndex>=0?data.categories[topicIndex]:base.category;
-  return {title,summary,category,browse,href:browse?'/journal/':'/journal/'+note.slug+'/',
-    cover:ownCover||art.src,alt:record?.coverDecorative?'':ownCover?editorialText(record,'coverAlt',true):art.alt,
+  return {title,summary,category,browse,href:browse?'/journal/':'/journal/'+selected.slug+'/',
+    cover:ownCover||art?.src,alt:record?.coverDecorative?'':ownCover?editorialText(record,'coverAlt',true):art?.alt??'',
     action:data.actions[browse?0:1],author:editorialText(record,'byline',true)};
 }
 function journalArtwork(root,details,decorative=false) {

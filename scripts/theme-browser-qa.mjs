@@ -28,7 +28,7 @@ assert.equal(baselineEntrySha,'f70c57e20fd5815f241d6ceb68dc955ec3b21ac8ee88b1900
 
 const widths = [320,375,768,1440];
 const locales = ['en-us','fa-ir'];
-async function context(width, initial='dark', reducedMotion='no-preference', colorScheme='light', entryTest=null){
+async function context(width, initial='dark', reducedMotion='no-preference', colorScheme='light', entryTest=null, cmsFixture=null){
   const ctx=await browser.newContext({viewport:{width,height:width>900?900:844},deviceScaleFactor:1,colorScheme,reducedMotion,serviceWorkers:'block'});
   await ctx.addInitScript(()=>{
     window.__ysQaLocaleTrace=[];
@@ -86,7 +86,9 @@ async function context(width, initial='dark', reducedMotion='no-preference', col
       await wait(850);
       return route.continue();
     }
-    if(url.pathname==='/cms/content')return route.fulfill({json:{items:[]}});
+    if(url.pathname==='/cms/content')return route.fulfill({json:cmsFixture??{items:[]}});
+    if(cmsFixture&&/^\/(?:en-us|fa-ir)\/journal\/qa-(?:latest|older)-note\/$/.test(url.pathname))
+      return route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>Local synthetic target</title><h1>Local synthetic target</h1>'});
     if(url.pathname.startsWith('/api/')||url.pathname.startsWith('/cdn-cgi/'))return route.fulfill({status:404,contentType:'application/json',body:'{}'});
     return route.continue();
   });
@@ -280,6 +282,110 @@ async function regularAbortNonregression(){
   knownEntryIssues.push({route:'/en-us/services/',mode:'CSS abort',description:'Existing regular entry header incorrectly claims ready with unstyled block nav and no fallback; unchanged by Home-only candidate',baseline,candidate});
 }
 
+// Published-only, synthetic fixture. The existing localhost route interception
+// blocks every mutation and external request; no live article is created.
+const qaJournalRecords = [
+  {slug:'qa-latest-note',title:'QA newest note',fa:'جدیدترین یادداشت آزمایشی',date:'2026-12-31',category:'Workflow automation',cover:'/journal/assets/workflow-handoff.webp'},
+  {slug:'connect-with-intention',title:'QA updated note',fa:'یادداشت آزمایشی به‌روز',date:'2026-12-30',category:'Workflow automation',cover:'/journal/assets/ai-human-review.webp'},
+  {slug:'qa-older-note',title:'QA older note',fa:'یادداشت آزمایشی پیشین',date:'2026-12-29',category:'UI/UX design',cover:'/journal/assets/interface-next-step.webp'},
+  {slug:'qa-disabled-note',title:'QA disabled note',fa:'یادداشت آزمایشی غیرفعال',date:'2027-01-01',category:'Workflow automation',enabled:false},
+  {slug:'start-with-the-process',title:'QA disabled static override',fa:'یادداشت ثابت غیرفعال',enabled:false}
+];
+const qaJournalFixture={items:qaJournalRecords.map(({slug,fa,...data})=>({kind:'articles',slug,revision:1,data:{
+  enabled:true,summary:'Synthetic published-content fixture only.',coverAlt:'Fixture illustration of a workflow',
+  localizations:{fa:{title:fa,summary:'فقط دادهٔ آزمایشی انتشار',coverAlt:'تصویر آزمایشی گردش کار'}},...data
+}}))};
+async function exercisePublishedJournal(locale,width,theme){
+  const ctx=await context(width,theme,'no-preference',theme,null,qaJournalFixture);
+  const page=await ctx.newPage();
+  page.on('pageerror',e=>pages.push({url:page.url(),message:e.message}));
+  const root='/'+locale, first=['qa-latest-note','connect-with-intention','qa-older-note'];
+  const slugs=()=>page.locator('[data-cms-grid] > [data-cms-slug]:visible').evaluateAll(nodes=>nodes.map(node=>node.dataset.cmsSlug));
+  const cover='/journal/assets/workflow-handoff.webp';
+  async function checkList(path,expected){
+    await go(page,root+path);
+    await page.waitForFunction(()=>window.YasinCMS?.list('articles').length===5,null,{timeout:15000});
+    try {
+      await page.waitForFunction(slugs=>JSON.stringify([...document.querySelectorAll('[data-cms-grid] > [data-cms-slug]')].filter(node=>!node.hidden).map(node=>node.dataset.cmsSlug))===JSON.stringify(slugs),expected,{timeout:15000});
+    } catch(error) {
+      console.error('Journal placement diagnostic',path,expected,await page.locator('[data-cms-grid] > [data-cms-slug]').evaluateAll(nodes=>nodes.map(n=>({slug:n.dataset.cmsSlug,hidden:n.hidden,display:getComputedStyle(n).display}))));
+      throw error;
+    }
+    assert.deepEqual(await slugs(),expected);
+    assert.equal(new Set(expected).size,expected.length);
+    assert.ok((await state(page,theme)).overflow<=2);
+    await page.evaluate(()=>window.dispatchEvent(new Event('yasin-cms-ready')));
+    await page.waitForTimeout(150);
+    assert.deepEqual(await slugs(),expected,'repeat CMS refresh must not duplicate or reorder');
+  }
+  try{
+    await checkList('/journal/',first);
+    const newest=page.locator('[data-cms-grid] > [data-cms-slug="qa-latest-note"]');
+    assert.equal(await newest.locator('h3').textContent(),locale==='fa-ir'?'جدیدترین یادداشت آزمایشی':'QA newest note');
+    assert.equal(await newest.locator('.journal-cover img').getAttribute('src'),cover);
+    assert.equal(await newest.locator('.journal-cover img').getAttribute('alt'),locale==='fa-ir'?'تصویر آزمایشی گردش کار':'Fixture illustration of a workflow');
+    await checkList('/journal/all-posts/',[...first,'make-the-next-step-clear']);
+    await checkList('/journal/topics/automation/',first.slice(0,2));
+    await checkList('/journal/topics/interface-design/',['qa-older-note','make-the-next-step-clear']);
+    await go(page,root+'/');
+    // The original Spotlight shows one active feature at a time. Verify all
+    // destinations in the actual Stage, then activate each existing Queue row
+    // via real pointer input. Do not force visibility or edit carousel state.
+    const stage=page.locator('#story-stage');
+    const queue=page.locator('#story-queue');
+    const spotlight=page.locator('section[data-framer-name="Stories"] [data-kv-stories]');
+    const destinations=()=>stage.locator('a[data-home-action="note"]').evaluateAll(nodes=>[...new Set(nodes.map(node=>new URL(node.href).pathname))]);
+    const expected=[...first.map(slug=>root+'/journal/'+slug+'/'),root+'/journal/'];
+    await page.waitForFunction(paths=>JSON.stringify([...new Set([...document.querySelectorAll('#story-stage a[data-home-action="note"]')].map(node=>new URL(node.href).pathname))])===JSON.stringify(paths),expected,{timeout:15000});
+    assert.deepEqual(await destinations(),expected,'three Home recent Stage destinations and browse CTA in slot order');
+    assert.equal(await queue.locator(':scope > *').count(),4);
+    async function activate(i){
+      const row=queue.locator(':scope > *').nth(i);
+      await row.scrollIntoViewIfNeeded();
+      await row.click();
+      await page.waitForFunction(index=>document.querySelector('section[data-framer-name="Stories"] [data-kv-stories]')?.getAttribute('data-kv-stories')===String(index),i,{timeout:15000});
+      assert.equal(await spotlight.getAttribute('data-kv-stories'),String(i));
+      const slot=stage.locator(':scope > *').nth(i);
+      // home-actions replaces the legacy Framer link with the approved visible
+      // glass CTA; assert and click the actual improved control, not its hidden source.
+      const link=slot.locator('a.home-action');
+      await link.waitFor({state:'visible',timeout:15000});
+      await page.waitForFunction(index=>{const node=document.querySelector('#story-stage')?.children[index];return node&&getComputedStyle(node).pointerEvents!=='none'&&Number(getComputedStyle(node).opacity)>.9;},i,{timeout:15000});
+      assert.equal(await link.evaluate(node=>new URL(node.href).pathname),expected[i]);
+      return {link,slot};
+    }
+    for(let i=0;i<expected.length;i++){
+      const {slot}=await activate(i);
+      if(i===0){
+        assert.equal(await slot.locator('[data-framer-name="Title"] .framer-text').first().textContent(),locale==='fa-ir'?'جدیدترین یادداشت آزمایشی':'QA newest note');
+        assert.ok(await slot.locator('img').evaluateAll(nodes=>nodes.some(node=>node.getAttribute('src')==='/journal/assets/workflow-handoff.webp')));
+      }
+      if(i===2){
+        assert.equal(await slot.locator('[data-framer-name="Title"] .framer-text').first().textContent(),locale==='fa-ir'?'یادداشت آزمایشی پیشین':'QA older note');
+        assert.ok(await slot.locator('img').evaluateAll(nodes=>nodes.some(node=>node.getAttribute('src')==='/journal/assets/interface-next-step.webp')));
+      }
+    }
+    assert.ok((await state(page,theme)).overflow<=2);
+    await page.evaluate(()=>window.dispatchEvent(new Event('yasin-cms-ready')));
+    await page.waitForTimeout(400);
+    assert.deepEqual(await destinations(),expected,'repeat refresh leaves Home recent Stage links stable');
+    const other=theme==='dark'?'light':'dark';
+    assert.ok((await toggle(page,other,{motion:true})).overflow<=2);
+    assert.deepEqual(await destinations(),expected,'theme change retains all Home Stage destinations');
+    // Actual click must reach the correct local-only fixture destination for
+    // both newly published article links, not merely expose an href attribute.
+    for(const i of [0,2]){
+      const {link}=await activate(i);
+      const request=page.waitForRequest(r=>new URL(r.url()).origin===base&&new URL(r.url()).pathname===expected[i]&&r.method()==='GET',{timeout:15000});
+      await link.click({timeout:15000});
+      assert.equal(new URL((await request).url()).pathname,expected[i]);
+      await page.waitForURL(url=>url.pathname===expected[i],{timeout:15000});
+      await go(page,root+'/');
+      await page.waitForFunction(paths=>JSON.stringify([...new Set([...document.querySelectorAll('#story-stage a[data-home-action="note"]')].map(node=>new URL(node.href).pathname))])===JSON.stringify(paths),expected,{timeout:15000});
+    }
+  }finally{await ctx.close();}
+}
+
 async function run(label, fn){
   try{await fn();cases.push({label,pass:true});console.log('PASS',label);}
   catch(error){cases.push({label,pass:false,error:String(error.stack||error)});console.error('FAIL',label,String(error.stack||error));}
@@ -295,6 +401,7 @@ try{
    {route:'/fa-ir/',width:375,expectedPosition:'absolute',mode:'error'}
  ]) await run('entry CSS '+test.mode+' '+test.route+' '+test.width,()=>exerciseEntry(test));
  await run('regular CSS abort exact baseline vs candidate nonregression (known fallback defect)',regularAbortNonregression);
+ for(const [locale,width,theme] of [['en-us',1440,'light'],['fa-ir',375,'dark']]) await run(locale+' '+width+' published Journal latest/archive/category and Home recent, '+theme,()=>exercisePublishedJournal(locale,width,theme));
  for(const locale of locales)for(const width of widths){
   const ctx=await context(width);
   const page=await ctx.newPage();
