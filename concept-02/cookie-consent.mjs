@@ -3,15 +3,18 @@
 export const PURPOSE = 'tEtQ';
 export const COOKIE = 'zaraz-consent';
 const CSS = '/concept-02/cookie-consent.css?v=ys-cookie-v4';
+// A first-party essential preference, not a consent cookie or analytics identifier.
+// Only an explicit rejection may be remembered while Zaraz/cookies are unavailable.
+export const REJECT_PENDING = 'ys-cookie-reject-pending';
 
 export const COPY = {
-  en: {title:'We use cookies',intro:'We use optional analytics to understand visits and improve this website. Analytics are off until you choose.',accept:'Accept all',reject:'Reject all',privacy:'Privacy policy',settings:'Cookie settings',unavailable:'Cookie choices are temporarily unavailable. Please try again.'},
-  fa: {title:'ما از کوکی‌ها استفاده می‌کنیم',intro:'از تحلیل اختیاری برای شناخت بازدیدها و بهبود این وب‌سایت استفاده می‌کنیم. تحلیل داده‌ها تا انتخاب شما غیرفعال است.',accept:'پذیرش همه',reject:'رد همه',privacy:'سیاست حریم خصوصی',settings:'تنظیمات کوکی',unavailable:'انتخاب تنظیمات کوکی موقتاً در دسترس نیست. لطفاً دوباره تلاش کنید.'},
-  ar: {title:'نستخدم ملفات تعريف الارتباط',intro:'نستخدم التحليلات الاختيارية لفهم الزيارات وتحسين هذا الموقع. تبقى التحليلات معطّلة حتى تختار.',accept:'قبول الكل',reject:'رفض الكل',privacy:'سياسة الخصوصية',settings:'إعدادات ملفات الارتباط',unavailable:'خيارات ملفات تعريف الارتباط غير متاحة مؤقتاً. يرجى المحاولة مرة أخرى.'},
-  de: {title:'Wir verwenden Cookies',intro:'Wir verwenden optionale Analysen, um Besuche zu verstehen und diese Website zu verbessern. Analysen bleiben deaktiviert, bis Sie sich entscheiden.',accept:'Alle akzeptieren',reject:'Alle ablehnen',privacy:'Datenschutz',settings:'Cookie-Einstellungen',unavailable:'Cookie-Einstellungen sind vorübergehend nicht verfügbar. Bitte versuchen Sie es erneut.'},
-  es: {title:'Utilizamos cookies',intro:'Utilizamos analíticas opcionales para comprender las visitas y mejorar este sitio web. Permanecen desactivadas hasta que elijas.',accept:'Aceptar todas',reject:'Rechazar todas',privacy:'Privacidad',settings:'Ajustes de cookies',unavailable:'Las opciones de cookies no están disponibles temporalmente. Inténtalo de nuevo.'},
-  'zh-cn': {title:'我们使用 Cookie',intro:'我们使用可选的分析功能来了解访问情况并改进网站。在您作出选择之前，分析功能保持关闭。',accept:'全部接受',reject:'全部拒绝',privacy:'隐私政策',settings:'Cookie 设置',unavailable:'Cookie 选项暂时不可用，请重试。'},
-  'zh-tw': {title:'我們使用 Cookie',intro:'我們使用選用的分析功能來了解造訪情況並改善網站。在您作出選擇之前，分析功能保持關閉。',accept:'全部接受',reject:'全部拒絕',privacy:'隱私政策',settings:'Cookie 設定',unavailable:'Cookie 選項暫時無法使用，請重試。'},
+  en: {title:'We use cookies',intro:'We use optional analytics to understand visits and improve this website. Analytics are off until you choose.',accept:'Accept all',reject:'Reject all',privacy:'Privacy policy',settings:'Cookie settings',unavailable:'The analytics preference could not be saved yet. Please try again.'},
+  fa: {title:'ما از کوکی‌ها استفاده می‌کنیم',intro:'از تحلیل اختیاری برای شناخت بازدیدها و بهبود این وب‌سایت استفاده می‌کنیم. تحلیل داده‌ها تا انتخاب شما غیرفعال است.',accept:'پذیرش همه',reject:'رد همه',privacy:'سیاست حریم خصوصی',settings:'تنظیمات کوکی',unavailable:'ترجیح تحلیل داده هنوز ذخیره نشده است. لطفاً دوباره تلاش کنید.'},
+  ar: {title:'نستخدم ملفات تعريف الارتباط',intro:'نستخدم التحليلات الاختيارية لفهم الزيارات وتحسين هذا الموقع. تبقى التحليلات معطّلة حتى تختار.',accept:'قبول الكل',reject:'رفض الكل',privacy:'سياسة الخصوصية',settings:'إعدادات ملفات الارتباط',unavailable:'لم يتم حفظ تفضيل التحليلات بعد. يرجى المحاولة مرة أخرى.'},
+  de: {title:'Wir verwenden Cookies',intro:'Wir verwenden optionale Analysen, um Besuche zu verstehen und diese Website zu verbessern. Analysen bleiben deaktiviert, bis Sie sich entscheiden.',accept:'Alle akzeptieren',reject:'Alle ablehnen',privacy:'Datenschutz',settings:'Cookie-Einstellungen',unavailable:'Die Analytik-Einstellung konnte noch nicht gespeichert werden. Bitte versuchen Sie es erneut.'},
+  es: {title:'Utilizamos cookies',intro:'Utilizamos analíticas opcionales para comprender las visitas y mejorar este sitio web. Permanecen desactivadas hasta que elijas.',accept:'Aceptar todas',reject:'Rechazar todas',privacy:'Privacidad',settings:'Ajustes de cookies',unavailable:'Aún no se ha podido guardar la preferencia de analítica. Inténtalo de nuevo.'},
+  'zh-cn': {title:'我们使用 Cookie',intro:'我们使用可选的分析功能来了解访问情况并改进网站。在您作出选择之前，分析功能保持关闭。',accept:'全部接受',reject:'全部拒绝',privacy:'隐私政策',settings:'Cookie 设置',unavailable:'分析偏好暂时无法保存，请重试。'},
+  'zh-tw': {title:'我們使用 Cookie',intro:'我們使用選用的分析功能來了解造訪情況並改善網站。在您作出選擇之前，分析功能保持關閉。',accept:'全部接受',reject:'全部拒絕',privacy:'隱私政策',settings:'Cookie 設定',unavailable:'分析偏好暫時無法儲存，請重試。'},
 };
 
 export function languageFor(value = '') {
@@ -56,15 +59,47 @@ export function mountCookieConsent(win = window, doc = document) {
   if (win.top && win.top !== win.self) return;
   if (win.__ysCookieConsentMounted) return win.__ysCookieConsentMounted;
   const root = doc.documentElement;
-  let card, error, accept, reject, footerObserver, footerWaitObserver, nativeObserver;
+  let card, error, accept, reject, footerObserver, footerWaitObserver, nativeObserver, watchedFooter;
   let cssReady = false, cssFailed = false, pending = false, reopen = false, initialized = false;
   let raf = 0, launcherObserver, layoutObserver, launcherTargets = [];
-  let unavailable = false, lastLang = '';
+  let unavailable = false, lastLang = '', acceptedPending = false, rejectPending = false, rejectAttemptedEngine = null, rejectCompletionPending = false;
   let lastFocus = null;
   const locale = () => languageFor(lastFocus?.dataset?.ysCookieLang || (win.location.pathname.replace(/\/$/,'') === '/privacy' && win.location.hash === '#fa' ? 'fa' : '') || win.PortfolioRegional?.language || root.lang || root.dataset.market || win.location.pathname.split('/')[1]);
   const copy = () => COPY[locale()];
   const engine = () => win.zaraz?.consent;
-  const choice = () => readConsentChoice(doc.cookie);
+  const cookies = () => { try { return doc.cookie || ''; } catch { return ''; } };
+  const choice = () => readConsentChoice(cookies());
+  try { rejectPending=win.localStorage.getItem(REJECT_PENDING)==='1'; } catch {}
+  function rememberRejection() {
+    rejectPending=true;rejectAttemptedEngine=null;
+    try { win.localStorage.setItem(REJECT_PENDING,'1'); } catch {}
+  }
+  function clearRejection() {
+    rejectPending=false;rejectAttemptedEngine=null;
+    try { win.localStorage.removeItem(REJECT_PENDING); } catch {}
+  }
+  function persisted(api,value) {
+    try { return choice()===value && api.get(PURPOSE)===value; } catch { return false; }
+  }
+  function confirmAcceptance(api) {
+    if (!acceptedPending || !persisted(api,true)) return false;
+    acceptedPending=false;
+    clearRejection();
+    try { api.sendQueuedEvents(); } catch {}
+    return true;
+  }
+  // If an explicit reject happened before the engine loaded, reconcile it as
+  // soon as the real API becomes available. Never write the consent cookie.
+  function reconcileRejection(api) {
+    if (!rejectPending) return false;
+    try {
+      if (!persisted(api,false) && rejectAttemptedEngine!==api) {
+        rejectAttemptedEngine=api;api.set({[PURPOSE]:false});
+      }
+    } catch {}
+    if (persisted(api,false)) clearRejection();
+    try { return choice()!==true && api.get(PURPOSE)!==true; } catch { return false; }
+  }
   const el = (tag, cls, text) => {
     const node = doc.createElement(tag);
     if (cls) node.className = cls;
@@ -122,8 +157,11 @@ export function mountCookieConsent(win = window, doc = document) {
     unavailable=value;
     if (!card) return;
     error.hidden=!value;
-    const disabled = pending || !validEngine(engine());
-    accept.disabled=disabled;reject.disabled=disabled;
+    // A denied or temporarily blocked analytics script must never strand the
+    // user behind disabled buttons. Accept retries the genuine API; Reject can
+    // always decline optional analytics, even when storage is unavailable.
+    accept.disabled=pending;reject.disabled=pending;
+    card.setAttribute('aria-busy',String(pending));
   }
   function show({focus = false} = {}) {
     if (!cssReady || !doc.body) return false;
@@ -147,7 +185,7 @@ export function mountCookieConsent(win = window, doc = document) {
   }
   function fallback() {
     const api=engine();
-    const map=readConsentMap(doc.cookie);
+    const map=readConsentMap(cookies());
     const missing=Object.keys(api?.purposes || {[PURPOSE]:true}).some(id=>!map || !Object.hasOwn(map,id));
     if (api?.APIReady && (reopen || missing)) {
       if (card) card.hidden=true;
@@ -158,11 +196,22 @@ export function mountCookieConsent(win = window, doc = document) {
     if (!doc.body) return;
     const api=engine();
     if (!api?.APIReady) {
-      if (cssReady && (reopen || choice() === undefined) && unavailable) show();
+      if (cssReady && rejectPending && choice()!==true && !reopen) {hide();return;}
+      if (cssReady && (reopen || choice() === undefined || rejectPending) && unavailable) show();
       return;
     }
     if (!validEngine(api) || cssFailed) {fallback();return;}
     if (!cssReady || pending) return;
+    // A late persistence event after a real, explicit Accept can complete that
+    // same action; API-unavailable Accept is never queued or auto-applied.
+    if (confirmAcceptance(api)) {closeNative(api);setUnavailable(false);hide();return;}
+    if (acceptedPending) {setUnavailable(true);show();return;}
+    // Apply a remembered rejection before dismissing any native notice. Do not
+    // imply that an existing granted cookie was revoked if the API failed.
+    const hadRejection=rejectPending;
+    const declined=hadRejection && reconcileRejection(api);
+    if (declined && (!reopen || rejectCompletionPending)) {rejectCompletionPending=false;initialized=true;closeNative(api);setUnavailable(false);hide();return;}
+    if (hadRejection && !declined) {setUnavailable(true);show();return;}
     setUnavailable(false);
     // Zaraz dispatches Ready before creating its initial auto modal. A microtask
     // sees that native modal before the next paint and closes it only after the
@@ -178,25 +227,41 @@ export function mountCookieConsent(win = window, doc = document) {
   function scheduleSync() {win.queueMicrotask(sync);}
   function choose(value) {
     if (pending) return;
-    const api=engine();
-    if (!validEngine(api)) {setUnavailable(true);return;}
-    const previous=choice();
-    pending=true;setUnavailable(false);
-    let persisted=false;
-    try {
-      // Repeating an already stored choice does not dispatch another pageview.
-      if (previous !== value || api.get(PURPOSE) !== value) {
-        api.set({[PURPOSE]:value});
+    const api=engine(), previous=choice();
+    if (!value) {
+      // A reject only clears/denies optional analytics; it never grants
+      // permission or sends queued events.
+      acceptedPending=false;rejectCompletionPending=true;
+      rememberRejection();
+      let declined=choice()!==true;
+      if (validEngine(api)) {
+        pending=true;setUnavailable(false);
+        declined=reconcileRejection(api);
+        pending=false;
       }
-      persisted=choice()===value && api.get(PURPOSE)===value;
-      if (persisted && value===true && previous!==true) {
-        try { api.sendQueuedEvents(); } catch {}
+      if (declined) {
+        rejectCompletionPending=false;
+        closeNative(validEngine(api)?api:null);setUnavailable(false);hide();
+      } else {
+        // Previously granted permission: cannot claim successful revocation
+        // while the real cookie is still true. Keep an honest retry state.
+        setUnavailable(true);
       }
-    } catch {}
-    pending=false;
-    if (!persisted) {
-      setUnavailable(true);return;
+      return;
     }
+    if (!validEngine(api)) {setUnavailable(true);return;}
+    rejectCompletionPending=false;
+    pending=true;setUnavailable(false);
+    try {
+      // Repeating an already stored choice must not dispatch another pageview.
+      if (previous !== true || api.get(PURPOSE)!==true) {
+        acceptedPending=previous!==true;
+        api.set({[PURPOSE]:true});
+      }
+    } catch {acceptedPending=false;}
+    pending=false;
+    if (!persisted(api,true)) {setUnavailable(true);return;}
+    if (!confirmAcceptance(api)) clearRejection();
     closeNative(api);setUnavailable(false);hide();
   }
   function open(event) {
@@ -228,8 +293,9 @@ export function mountCookieConsent(win = window, doc = document) {
   }
   function watchFooter() {
     const target=footerTarget();
+    watchedFooter=target;
     if (target) {
-      footerWaitObserver?.disconnect();
+      footerWaitObserver?.disconnect();footerWaitObserver=null;
       placeSettings(target);
       footerObserver?.disconnect();
       footerObserver=new win.MutationObserver(() => placeSettings(target));
@@ -284,12 +350,19 @@ export function mountCookieConsent(win = window, doc = document) {
     watchFooter();
     nativeObserver=new win.MutationObserver(records => {
       if (records.some(record => [...record.addedNodes].some(node => node.nodeType===1 && node.matches?.('.cf_modal_container')))) scheduleSync();
+      // A server-rendered or hydrated footer can replace its entire host.
+      // Keep a single controller attached to the actual current footer.
+      if (footerTarget()!==watchedFooter) watchFooter();
+      // Dock/Kai hosts may mount after the first consent paint.
+      if (records.some(record => [...record.addedNodes].some(node => node.nodeType===1 && node.matches?.('#portfolio-navigation,#yasin-companion,.liquid-nav[data-dock]')))) scheduleClearance();
     });
     nativeObserver.observe(doc.body,{childList:true});
     launcherObserver=new win.MutationObserver(scheduleClearance);
     if(win.ResizeObserver)layoutObserver=new win.ResizeObserver(scheduleClearance);
     win.addEventListener('resize',scheduleClearance,{passive:true});
     win.addEventListener('scroll',scheduleClearance,{passive:true});
+    win.addEventListener('load',scheduleClearance,{once:true});
+    win.addEventListener('portfolio-context-change',scheduleClearance);
     win.visualViewport?.addEventListener('resize',scheduleClearance,{passive:true});
     new win.MutationObserver(updateCopy).observe(root,{attributes:true,attributeFilter:['lang','dir','data-market']});
     sync();
@@ -304,13 +377,14 @@ export function mountCookieConsent(win = window, doc = document) {
   // Load the approved styles before suppressing the native consent UI. If the
   // stylesheet fails, keep the genuine native engine as a safe fallback.
   const link=el('link');link.rel='stylesheet';link.href=CSS;link.dataset.ysCookieStyles='';
-  link.addEventListener('load',() => {cssReady=true;scheduleSync();if(unavailable&&(reopen||choice()===undefined))show();},{once:true});
+  link.addEventListener('load',() => {cssReady=true;scheduleSync();if(unavailable&&(reopen||choice()===undefined)&&!(rejectPending&&choice()!==true&&!reopen))show();},{once:true});
   link.addEventListener('error',() => {cssFailed=true;fallback();},{once:true});
   doc.head.append(link);
   if (doc.body) start();else doc.addEventListener('DOMContentLoaded',start,{once:true});
   win.setTimeout(() => {
-    if (!engine()?.APIReady && (reopen || choice()===undefined)) {
-      setUnavailable(true);if(cssReady)show();
+    if (!engine()?.APIReady && (reopen || choice()===undefined || rejectPending)) {
+      setUnavailable(true);
+      if(cssReady && !(rejectPending && choice()!==true && !reopen))show();
     }
   },8000);
   return controller;

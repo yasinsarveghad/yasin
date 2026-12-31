@@ -1,0 +1,33 @@
+name: Cookie consent browser QA
+on:
+  pull_request:
+    paths:
+      - 'concept-02/cookie-consent.mjs'
+      - 'concept-02/cookie-consent.css'
+      - 'scripts/cookie-browser-qa.mjs'
+      - '.github/workflows/cookie-browser-qa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Install pinned test-only browser dependencies
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ys-cookie-playwright" --no-package-lock --ignore-scripts playwright@1.62.1
+          "$RUNNER_TEMP/ys-cookie-playwright/node_modules/.bin/playwright" install --with-deps chromium firefox webkit
+      - name: Test private localhost with mocked consent engine
+        run: |
+          python3 -m http.server 4187 --bind 127.0.0.1 --directory dist >"$RUNNER_TEMP/ys-cookie-server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          curl --fail --silent --retry 5 --retry-connrefused http://127.0.0.1:4187/en-us/ -o /dev/null
+          YS_PLAYWRIGHT_PATH="$RUNNER_TEMP/ys-cookie-playwright/node_modules/playwright" node scripts/cookie-browser-qa.mjs
