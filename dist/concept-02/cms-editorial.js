@@ -3,6 +3,26 @@ const slugPattern = /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/;
 const reserved = new Set(['all-posts', 'topics', 'fa', 'assets', 'fonts', 'admin', 'index', 'product', 'request', 'checkout']);
 const topicKey = value => String(value ?? '').trim().toLowerCase().replace(/[\s_]+/g, '-');
 
+// Stable newest-first order for published cards. Static undated notes keep their
+// editorial order; missing/invalid dates never become fabricated publication dates.
+export function recentJournalEntries(staticNotes, published) {
+  const bySlug = new Map(staticNotes.map((note,index)=>[note.slug,{...note,order:index}]));
+  let order=staticNotes.length;
+  for (const entry of published) {
+    if (!entry || !slugPattern.test(entry.slug || '') || reserved.has(entry.slug)) continue;
+    const existing=bySlug.get(entry.slug);
+    if (entry.enabled===false) { bySlug.delete(entry.slug); continue; }
+    if (!String(entry.title??'').trim() && !existing) continue;
+    bySlug.set(entry.slug,{...existing,...entry,order:existing?.order??order++});
+  }
+  const date = value => {
+    if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return -Infinity;
+    const timestamp=Date.parse(value+'T00:00:00Z');
+    return Number.isFinite(timestamp)&&new Date(timestamp).toISOString().slice(0,10)===value?timestamp:-Infinity;
+  };
+  return [...bySlug.values()].sort((a,b)=>date(b.date)-date(a.date)||a.order-b.order);
+}
+
 function language() {
   const code = window.PortfolioRegional?.language ?? document.documentElement.lang;
   if (/^zh-(tw|hk|hant)/i.test(code)) return 'zh-tw';
@@ -227,6 +247,29 @@ function updateLibrary(library, entries, section) {
     const card = createLibraryCard(section, entry);
     updateLibraryCard(card, entry, labels, section);
     grid.append(card);
+  }
+  if (section === 'journal' && grid) {
+    const cards = [...grid.querySelectorAll(':scope > [data-cms-slug]')];
+    const bySlug = new Map();
+    for (const card of cards) {
+      if (bySlug.has(card.dataset.cmsSlug)) { card.remove(); continue; }
+      bySlug.set(card.dataset.cmsSlug,card);
+    }
+    const ordered = recentJournalEntries(
+      [...bySlug.values()].filter(card=>!card.hasAttribute('data-cms-added'))
+        .map(card=>({slug:card.dataset.cmsSlug})),entries);
+    // Move only if needed: retain actual card nodes, events and motion.
+    let previous = null;
+    let visibleCount=0;
+    const latestOnly=library.classList.contains('journal-home');
+    for (const note of ordered) {
+      const card=bySlug.get(note.slug);
+      if (!card || card.hidden) continue;
+      if(latestOnly && visibleCount++>=3){card.hidden=true;continue;}
+      const cursor=previous?previous.nextElementSibling:grid.firstElementChild;
+      if (cursor!==card) grid.insertBefore(card,cursor);
+      previous=card;
+    }
   }
 }
 
