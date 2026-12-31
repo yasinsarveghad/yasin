@@ -8,17 +8,22 @@ const source = readFileSync('concept-02/store-growth.mjs', 'utf8').replace(/^exp
 const uuid = '7be22df0-82d9-4ebf-bd14-d9bb9c80c7a9';
 const origin = 'https://store.example';
 
-function browse({path = '/templates/', referrer = '', device = 'desktop', storage = new Map(), privacy = {}, clock = {iso:'2026-12-06T12:00:00.000Z'}, status = []} = {}) {
+function browse({path = '/templates/', referrer = '', device = 'desktop', storage = new Map(), privacy = {}, clock = {iso:'2026-12-06T12:00:00.000Z'}, status = [], consent = true, engine = true} = {}) {
   const requests = [];
+  const listeners = new Map();
   const window = {
     location:new URL(path, origin),
-    document:{referrer, visibilityState:'visible', documentElement:{lang:'fa'}},
+    document:{referrer, visibilityState:'visible', documentElement:{lang:'fa'},
+      cookie:consent === undefined ? '' : 'zaraz-consent=' + encodeURIComponent(JSON.stringify({tEtQ:consent})),
+      addEventListener:(type,callback)=>listeners.set(type,callback)},
+    zaraz:{consent:{APIReady:engine,get:()=>consent}},
+    addEventListener:(type,callback)=>listeners.set(type,callback),
     crypto:{randomUUID:()=>uuid},
     PortfolioRegional:{code:'fa-IR'},
     navigator:{userAgent:'Mozilla test browser', maxTouchPoints:device === 'desktop' ? 0 : 5, ...privacy},
     innerWidth:device === 'mobile' ? 390 : device === 'tablet' ? 820 : 1440,
     matchMedia:()=>({matches:device !== 'desktop'}),
-    sessionStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)},
+    sessionStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)},
     async fetch(path, settings) {
       requests.push({path, settings, body:JSON.parse(settings.body)});
       return {ok:status.shift() ?? true};
@@ -26,7 +31,7 @@ function browse({path = '/templates/', referrer = '', device = 'desktop', storag
   };
   const Date = class { toISOString() { return clock.iso; } };
   vm.runInNewContext(source,{window, URL, URLSearchParams, Intl, Date});
-  return {window, api:window.growth, storage, requests};
+  return {window, api:window.growth, storage, requests,listeners};
 }
 
 test('Store landing acquisition survives product and checkout navigation with per-tab dedupe', async () => {
@@ -93,4 +98,35 @@ test('intake attribution keeps the landing page across locale and service naviga
   });
   assert.ok(![...entry.storage.values()].join().includes('private'));
   assert.deepEqual({...browse({privacy:{globalPrivacyControl:true}}).api.intakeGrowthDetails()}, {});
+});
+
+test('growth is consent gated, fails closed and clears former tracking state on revocation', async () => {
+  for (const options of [{consent:false},{consent:null},{engine:false}]) {
+    const visitor = browse(options);
+    visitor.api.rememberStoreArrival();
+    await visitor.api.recordProductGrowth('view','aspectly-pro');
+    await visitor.api.recordZeroSearch('blog');
+    assert.equal(visitor.requests.length,0);
+    assert.equal(visitor.storage.size,0);
+    assert.deepEqual({...visitor.api.intakeGrowthDetails()},{});
+  }
+  const visitor=browse();
+  visitor.window.document.cookie='';
+  visitor.api.rememberStoreArrival();
+  assert.equal(visitor.storage.size,0);
+  visitor.window.document.cookie='zaraz-consent=%7B%22tEtQ%22%3Atrue%7D';
+  visitor.window.zaraz.consent.get=()=>false;
+  await visitor.api.recordProductGrowth('view','aspectly-pro');
+  assert.equal(visitor.requests.length,0);
+  visitor.window.zaraz.consent.get=()=>true;
+  await visitor.api.recordProductGrowth('view','aspectly-pro');
+  assert.equal(visitor.requests.length,1);
+  assert.equal(visitor.storage.size,1);
+  visitor.window.document.cookie='zaraz-consent=%7B%22tEtQ%22%3Afalse%7D';
+  visitor.window.zaraz.consent.get=()=>false;
+  visitor.listeners.get('zarazConsentChoicesUpdated')();
+  assert.equal(visitor.storage.size,0);
+  await visitor.api.recordProductGrowth('start','aspectly-pro');
+  assert.equal(visitor.requests.length,1);
+  assert.deepEqual({...visitor.api.intakeGrowthDetails()},{});
 });

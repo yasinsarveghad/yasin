@@ -12,6 +12,57 @@ const topics = [
   ['software', /\b(?:saas|software|dashboard|app|application|aplicacion|anwendung|crm)\b|نرم[\s‌-]*افزار|داشبورد|برمجيات|软件|軟體/iu],
 ];
 let current;
+const watched = new WeakSet();
+
+function privacyDenied(page) {
+  if (!page?.navigator) return true;
+  const privacy = [page.navigator.doNotTrack, page.doNotTrack, page.navigator.msDoNotTrack];
+  return page.navigator.globalPrivacyControl === true || privacy.some(value => value === '1' || value === 'yes');
+}
+
+function consentChoice(page) {
+  try {
+    for (const raw of String(page?.document?.cookie ?? '').split(';')) {
+      const part = raw.trim();
+      if (!part.startsWith('zaraz-consent=')) continue;
+      let value = part.slice('zaraz-consent='.length);
+      if (value.includes('%')) value = decodeURIComponent(value);
+      const map = JSON.parse(value);
+      if (map && typeof map === 'object' && !Array.isArray(map) &&
+          Object.values(map).every(v => typeof v === 'boolean') && Object.hasOwn(map, 'tEtQ')) {
+        return map.tEtQ;
+      }
+    }
+  } catch {}
+  return undefined;
+}
+
+export function analyticsAllowed(page = globalThis.window) {
+  if (privacyDenied(page) || (page.top && page.self && page.top !== page.self)) return false;
+  if (consentChoice(page) !== true) return false;
+  try {
+    const api = page.zaraz?.consent;
+    return api?.APIReady === true && typeof api.get === 'function' && api.get('tEtQ') === true;
+  } catch { return false; }
+}
+
+function clearGrowth(page) {
+  current = undefined;
+  try { page.sessionStorage.removeItem(storageKey); } catch {}
+}
+
+function watchConsent(page) {
+  if (watched.has(page)) return;
+  watched.add(page);
+  const resetIfDenied = () => {
+    // An absent choice must not retain tracking state from the old implementation.
+    if (privacyDenied(page) || consentChoice(page) !== true) clearGrowth(page);
+    else if (!analyticsAllowed(page)) current = undefined;
+  };
+  page.document.addEventListener?.('zarazConsentChoicesUpdated', resetIfDenied);
+  page.document.addEventListener?.('visibilitychange', resetIfDenied);
+  page.addEventListener?.('pageshow', resetIfDenied);
+}
 
 function sourceFrom(page) {
   const parameters = new URLSearchParams(page.location.search);
@@ -42,8 +93,12 @@ function deviceFrom(page) {
 function state() {
   const page = globalThis.window;
   if (!page?.navigator || !page.document || !page.location) return null;
-  const privacy = [page.navigator.doNotTrack, page.doNotTrack, page.navigator.msDoNotTrack];
-  if (page.navigator.globalPrivacyControl === true || privacy.some(value => value === '1' || value === 'yes')) return null;
+  watchConsent(page);
+  if (privacyDenied(page) || consentChoice(page) !== true) {
+    clearGrowth(page);
+    return null;
+  }
+  if (!analyticsAllowed(page)) return null;
   if (current) return current;
   if (!page.crypto?.randomUUID || /bot\b|crawler|spider|headlesschrome|bingpreview|facebookexternalhit/i.test(page.navigator.userAgent)) return null;
   let saved;
@@ -66,6 +121,7 @@ function state() {
 }
 
 function remember(store) {
+  if (!analyticsAllowed(store.page) || current !== store) return;
   try {
     store.page.sessionStorage.setItem(storageKey, JSON.stringify({
       session:store.session, source:store.source, landing:store.landing, events:[...store.events].slice(-256),
