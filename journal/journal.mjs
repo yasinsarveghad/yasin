@@ -88,3 +88,7 @@ if (topicNav && !topicNav.classList.contains('ys-topic-cards')) {
     }
   }
 }
+
+// Deferred article runtime finishes first; then unify its automatic/native indexes.
+const mountContents=()=>{if(document.querySelector('.journal-main .journal-post .journal-prose'))import('./article-contents.mjs?v=1').then(({mountJournalContents})=>mountJournalContents(document)).catch(()=>{});};
+if(document.readyState==='complete')mountContents();else document.addEventListener('DOMContentLoaded',mountContents,{once:true});

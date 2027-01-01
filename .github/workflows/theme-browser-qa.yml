@@ -8,6 +8,9 @@ on:
       - 'kaviyan-concept/appearance.js'
       - 'kaviyan-concept/portfolio-nav.js'
       - 'scripts/theme-browser-qa.mjs'
+      - 'scripts/journal-contents-browser-qa.mjs'
+      - 'journal/journal.mjs'
+      - 'journal/article-contents.mjs'
       - '.github/workflows/theme-browser-qa.yml'
   workflow_dispatch:
 permissions:
@@ -33,4 +36,5 @@ jobs:
           server_pid=$!
           trap 'kill "$server_pid"' EXIT
           curl --fail --silent --retry 5 --retry-connrefused http://127.0.0.1:4186/en-us/ -o /dev/null
+          YS_PLAYWRIGHT_PATH="$RUNNER_TEMP/ys-theme-playwright/node_modules/playwright" node scripts/journal-contents-browser-qa.mjs
           YS_PLAYWRIGHT_PATH="$RUNNER_TEMP/ys-theme-playwright/node_modules/playwright" node scripts/theme-browser-qa.mjs
