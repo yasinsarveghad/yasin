@@ -40,7 +40,7 @@
   "cms-worker/drizzle/0003_growth.sql": "b4a98dda9b40b5b290bcc2f91c2d9070e33b6def7ec69f315b6ba2808eea7770",
   "cms-worker/drizzle/0004_telegram.sql": "dac5087be0a08511629adf7fc7ef630fbdc171663c04421f2d396dd272b70a39",
   "cms-worker/drizzle/0005_site_settings.sql": "39f97255ca12c44deea3b60559ca86469666244e5f1733f6aa5c935e3eb9ce8f",
-  "cms-worker/editorial.mjs": "b6fdc49dff43144d9752d3c7fdabc53eeff4827a14851d8f4bbbd4d5b10bc94c",
+  "cms-worker/editorial.mjs": "5fa74f42e4dc8777bf4f367d4c3f6097e29f903546bcf519afad9ea4159448d1",
   "cms-worker/growth.mjs": "9f28d4d0b9cd67260cdbe36bf504a5930fea52faae822719d548b62a663a2b0a",
   "cms-worker/index.mjs": "284fe0e8224a35f28fd187418d4f6cfa322d79c5987d0bf40057c663301613f3",
   "cms-worker/journal-cover-art.mjs": "a3195ae83cb35a667a9d960a063e47515a818a95938d112b50d53292ac5e10fb",
