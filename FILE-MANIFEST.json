@@ -1469,7 +1469,7 @@
   "tests/cms-worker.cjs": "dbc7c3cc9ca8e98bd6d1d968efa9228f01a760acce7ffc56740a4be1bcdce4dc",
   "tests/cookie-consent-v4.cjs": "8f26b56f6515eead4ca0e377e3d24090518a06244626564351f31b5ff3ca481b",
   "tests/dark-contrast.cjs": "634289deefd432994866fe0c138a4b5024ea0631096458a6c28953902a7fdb9c",
-  "tests/editorial-cms.cjs": "251827883f46a680f2c9559e885028e4dda60e686d4e335cbcf8c34bf98b4d9d",
+  "tests/editorial-cms.cjs": "0e617e26cb99940a4b0071a40a2facfccac245e646e3abfa3e5c16dff6e12dba",
   "tests/entry-navigation-readiness.cjs": "015cae973c8d9396e555d4bfbc744454a0a2fb8bf232a3e9123ab14f150727f8",
   "tests/growth.cjs": "f68a1b96a8823b17b3d794a4f88b236be29633667ce5c14ad08989015b6ce9a7",
   "tests/home-assistant-deck.cjs": "56551bb495aa2c885515d024e970848bd49c4b7e3943d5e935efc4df5a668822",
