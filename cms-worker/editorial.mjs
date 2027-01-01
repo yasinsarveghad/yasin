@@ -743,6 +743,23 @@ function journalArticle(data,page) {
  return '<article class="journal-post" lang="'+escape(languageTag(regions[bodyLanguage][0]))+'" dir="'+direction(bodyLanguage)+'"><header class="journal-post-intro">'+breadcrumb+'<h1>'+escape(copy.title||'')+'</h1>'+(nonempty(copy.summary)?'<p>'+escape(copy.summary)+'</p>':'')+byline+'</header>'+cover+'<div class="journal-prose"><div class="cms-editorial-copy">'+prose+galleryMarkup(copy.gallery,page)+'</div></div></article>';
 }
 
+// Reuse the region dictionary from the approved localized static shell, but
+// never inherit its article identity, SEO title or navigation destination.
+function journalRegionalHead(template, data, page) {
+ const source=/<script>window\.PortfolioRegional=(\{[\s\S]*?\});<\/script>/.exec(template)?.[1];
+ if(!source)return '';
+ try {
+  const original=JSON.parse(source), market=page.market||regions[page.lang][0], copy=copyFor(data,page.lang,false);
+  if(original.code?.toLowerCase()!==market||original.language!==page.lang)return '';
+  const context={code:languageTag(market),language:page.lang,dir:direction(page.lang),path:'journal/'+page.slug,route:'blog',title:copy.seoTitle||copy.title+' · '+localUI[page.lang][10]};
+  const asset=typeof original.stringsAsset==='string'&&/^\/locales\/shared-locale-copy\/[a-f0-9]+\.js$/.test(original.stringsAsset)?original.stringsAsset:'';
+  if(asset)context.stringsAsset=asset;
+  else if(original.strings&&typeof original.strings==='object'&&!Array.isArray(original.strings))context.strings=original.strings;
+  return '<script>window.PortfolioRegional='+safeJson(context)+';</script>'+(asset?'<script src="'+escape(asset)+'"></script>':'')+
+   '<script src="/locales/shared-locale-bootstrap.js?v=2"></script><script type="module" src="/locales/shared-locale-ui.mjs?v=5"></script>';
+ }catch{return '';}
+}
+
 // Compose CMS-created articles into the same trusted static shell used by the Journal.
 // Metadata and article content come exclusively from the new record, never the template.
 export function journalShell(template, data, page, related=[]) {
@@ -772,7 +789,7 @@ export function journalShell(template, data, page, related=[]) {
     (image?journalImageMarkup(image,coverDescription(copy,true),'card'):'')+'<div class="journal-card-copy"><div class="journal-tags"><span data-cms-category-label>'+escape(category)+'</span><small>'+escape(reading)+'</small></div><h3>'+escape(copy.title)+'</h3>'+
     (nonempty(copy.summary)?'<p>'+escape(copy.summary)+'</p>':'')+byline+'</div></a></article>';
   }).join('')+'</div></section>':'';
- let result=template.replace(/<head>[\s\S]*?<\/head>/,()=>'<head>'+head+extras+'<style>.journal-prose .cms-editorial-copy{font:inherit;max-inline-size:none}.journal-prose .cms-editorial-copy a{text-decoration:underline;text-underline-offset:.18em}</style></head>');
+ let result=template.replace(/<head>[\s\S]*?<\/head>/,()=>'<head>'+head+journalRegionalHead(template,data,page)+extras+'<style>.journal-prose .cms-editorial-copy{font:inherit;max-inline-size:none}.journal-prose .cms-editorial-copy a{text-decoration:underline;text-underline-offset:.18em}</style></head>');
  result=result.replace(/<html\b[^>]*>/,'<html lang="'+escape(languageTag(page.market||regions[page.lang][0]))+'" dir="'+direction(page.lang)+'">');
  result=result.replace(/<main id="journal-main"[^>]*>/,'<main id="journal-main" class="journal-main" lang="'+escape(languageTag(page.market||regions[page.lang][0]))+'" dir="'+direction(page.lang)+'">');
  const bodyPattern=/<article class="journal-post">[\s\S]*?<\/article>[\s\S]*?<\/main>/;
@@ -854,11 +871,15 @@ export async function editorialResponse(request, env, url = new URL(request.url)
     if (asset.ok && asset.headers.get('content-type')?.includes('text/html')) return rewriteExisting(asset, data, page, head);
     if (asset.status !== 404) return asset;
     if (page.kind==='articles') {
-      const shellURL=new URL('/journal/start-with-the-process/',url);
-      const shell=await env.ASSETS.fetch(assetRequest(request,shellURL.href));
-      if (shell.ok && shell.headers.get('content-type')?.includes('text/html')) {
-        const markup=journalShell(await shell.text(),data,page,await journalRelated(env,page));
-        if(markup)return htmlResponse(markup,head);
+      const market=page.market||regions[page.lang][0];
+      for(const path of ['/'+market+'/journal/start-with-the-process/','/journal/start-with-the-process/']) {
+        const shellURL=new URL(path,url);
+        const shell=await env.ASSETS.fetch(assetRequest(request,shellURL.href));
+        if (shell.ok && shell.headers.get('content-type')?.includes('text/html')) {
+          const template=await shell.text();
+          const markup=journalShell(template,data,page,await journalRelated(env,page));
+          if(markup)return htmlResponse(markup,head);
+        }
       }
     }
     return htmlResponse(newDocument(data, page), head);
