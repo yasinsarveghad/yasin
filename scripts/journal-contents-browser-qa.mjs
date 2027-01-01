@@ -46,7 +46,7 @@ try{
   await link.focus();await page.keyboard.press('Enter');
   await page.waitForFunction(id=>document.activeElement.id===id,targetId);
   assert.equal(await page.locator('#'+targetId).count(),1);
-  await page.waitForFunction(id=>Math.abs(document.getElementById(id).getBoundingClientRect().top-110)<15,targetId);
+  await page.waitForFunction(id=>{const h=document.getElementById(id),margin=parseFloat(getComputedStyle(h).scrollMarginBlockStart)||0,padding=parseFloat(getComputedStyle(document.documentElement).scrollPaddingBlockStart)||0;return Math.abs(h.getBoundingClientRect().top-margin-padding)<15;},targetId);
   assert.equal(await page.locator('.ys-reader-contents a[aria-current="location"]').count(),1);
   await page.evaluate(fn=>{(0,eval)('('+fn+')(document)')},mountJournalContents.toString());
   assert.equal(await nav.count(),1,'idempotent');

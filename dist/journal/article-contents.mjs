@@ -63,7 +63,7 @@ export function mountJournalContents(doc=document) {
  const wide=win.matchMedia('(min-width:1180px)');
  const adapt=()=>{details.open=wide.matches;};adapt();wide.addEventListener('change',adapt);
  let pending=false;
- function update(){pending=false;let active=-1;for(let i=0;i<headings.length;i++){if(headings[i].getBoundingClientRect().top>135)break;active=i;}select(active);}
+ function update(){pending=false;let active=-1;const padding=parseFloat(win.getComputedStyle(doc.documentElement).scrollPaddingBlockStart)||0;for(let i=0;i<headings.length;i++){const margin=parseFloat(win.getComputedStyle(headings[i]).scrollMarginBlockStart)||0;if(headings[i].getBoundingClientRect().top>padding+margin+25)break;active=i;}select(active);}
  function queue(){if(!pending){pending=true;win.requestAnimationFrame(update);}}
  win.addEventListener('scroll',queue,{passive:true});win.addEventListener('resize',queue);queue();
 }
