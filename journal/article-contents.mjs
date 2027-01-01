@@ -49,7 +49,22 @@ export function mountJournalContents(doc=document) {
   // Preserve old reader event handlers if the legacy auto index already exists.
   const link=oldLinks.find(a=>a.getAttribute('href')===fragment)||doc.createElement('a');
   link.href=fragment;link.textContent=h.textContent.trim();const item=doc.createElement('li');item.dataset.level=h.tagName==='H3'?'3':'2';item.append(link);list.append(item);links.push(link);
-  link.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;h.focus({preventScroll:true});select(i);});
+  link.addEventListener('click',e=>{
+   if(e.button!==0||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
+   // Own the fragment jump after the legacy analytics/focus handler. Native
+   // smooth anchor scrolling can be lost when a keyboard activation changes
+   // focus or while scrolling is in progress. Do not let the global
+   // smooth-anchor handler or a second browser default race this jump.
+   e.preventDefault();
+   const oldURL=win.location.href;
+   if(win.location.hash!==fragment)win.history.pushState(win.history.state,'',win.location.pathname+win.location.search+fragment);
+   h.focus({preventScroll:true});
+   h.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
+   // A real fragment change occurred via history.pushState (which does not
+   // emit hashchange); synchronize any shared scroll controller afterwards.
+   if(oldURL!==win.location.href)win.dispatchEvent(new win.HashChangeEvent('hashchange',{oldURL,newURL:win.location.href}));
+   select(i);
+  });
  });
  function select(index){links.forEach((a,i)=>{if(i===index)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});}
  details.replaceChildren(summary,list);nav.append(details);
