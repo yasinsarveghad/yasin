@@ -1368,7 +1368,7 @@
   "locales/store-collections.mjs": "0cf782816875da8a760bf34b38524737b13e80ca9e5f543a742452ce04d1e413",
   "privacy/index.html": "d2d046b7a3468cd83382609b5147e0182448de36e71893e7aedd61751daa4dfd",
   "robots.txt": "0d0843c9d5065c0de16f7ac6248bf8e25d3d4982c5d2b55bfef2489328aea18c",
-  "scripts/journal-contents-browser-qa.mjs": "7e10a1334f248f0df12dcd3932f28edde0dd7e262e766d4eb917a46dcb1524b9",
+  "scripts/journal-contents-browser-qa.mjs": "91e6c7885bf456e65348b918ec0eb8e8bf1aff570c24f997f456f13517f92dbf",
   "scripts/publish-qa.mjs": "0ce8994ad71e51d5ad3c545885d53f8e6e24e0953e2c60581cfb05ee8544082c",
   "scripts/rebuild-site.mjs": "51af7191a936d71e2b1caed45bda1dc168186be74112ee7f5c8b68fc5ee7ccc8",
   "scripts/theme-browser-qa.mjs": "ce7b12662b6e1c3d5440d9fde761f4dd6b7ad158dc48695d6cfc36b4a30f14fc",
