@@ -254,3 +254,39 @@ test('localized approved Journal fallback and social image description match the
  assert.match(authored,/alt="شرح تصویر انتخابی نویسنده"/);
  assert.doesNotMatch(authored,/سه شخصیت ابری نمودار گردش/);
 });
+
+test('fresh CMS article shell preserves the approved regional navigation, locale and current article identity', async () => {
+ const {readFileSync}=require('node:fs'), {join}=require('node:path'), {runInNewContext}=require('node:vm');
+ const {editorialResponse}=await modulePromise;
+ const read=path=>readFileSync(join(__dirname,'..',path),'utf8');
+ const cases=[['en-us','en','Work'],['fa-ir','fa','نمونه‌کارها'],['es-es','es','Proyectos'],['de-de','de','Projekte'],['ar-ae','ar','الأعمال'],['zh-cn','zh-cn','精选作品'],['zh-tw','zh-tw','精選作品'],['es-mx','es','Proyectos']];
+ const record={...live,title:'New CMS nav test',seoTitle:'New article SEO',localizations:Object.fromEntries(cases.filter(x=>x[1]!=='en').map(([,lang])=>[lang,{title:'Translated '+lang,body:'## Decision',seoTitle:'SEO '+lang}]))};
+ for (const [market,language,work] of cases) {
+  const path=(market==='en-us'?'':'/'+market)+'/journal/new-cms-nav-test/';
+  const expectedMarket=market.replace(/-([a-z]{2})$/,(_,part)=>'-'+part.toUpperCase());
+  const requests=[];
+  const template=read('dist/'+market+'/journal/start-with-the-process/index.html');
+  const env={SITE_ORIGIN:'https://helloyasin.com',DB:{prepare(){return{bind(){return{first:async()=>({data:JSON.stringify(record)})}},all:async()=>({results:[]})}}},ASSETS:{fetch:async req=>{const requested=new URL(req.url).pathname;requests.push(requested);return requested==='/'+market+'/journal/start-with-the-process/'?new Response(template,{headers:{'content-type':'text/html'}}):new Response(null,{status:404})}}};
+  const response=await editorialResponse(new Request('https://helloyasin.com'+path),env), html=await response.text();
+  assert.equal(response.status,200,market);assert.deepEqual(requests,[path,'/'+market+'/journal/start-with-the-process/']);
+  assert.match(html,new RegExp('<html lang="'+expectedMarket+'" dir="'+(['fa','ar'].includes(language)?'rtl':'ltr')+'"'));
+  const configScript=html.match(/<script>(window\.PortfolioRegional=\{[\s\S]*?\};)<\/script>/)[1];
+  assert.equal((html.match(/window\.PortfolioRegional=/g)||[]).length,1,market);
+  assert.ok(html.indexOf(configScript)<html.indexOf('/locales/shared-locale-bootstrap.js'),market);
+  assert.ok(html.indexOf('/locales/shared-locale-bootstrap.js')<html.indexOf('/concept-02/shell-context.js'),market);
+  assert.match(html,/\/locales\/shared-locale-ui\.mjs\?v=5/);
+  assert.doesNotMatch(configScript,/start-with-the-process/);
+  const context={window:{dispatchEvent(){}},document:{documentElement:{lang:expectedMarket,dir:['fa','ar'].includes(language)?'rtl':'ltr',dataset:{},style:{}},body:{classList:{toggle(){}}},querySelectorAll:()=>[],addEventListener(){}},location:{search:''},URLSearchParams,localStorage:{getItem:()=>null,setItem(){}},matchMedia:()=>({matches:false}),CustomEvent:class {}};
+  runInNewContext(configScript,context);
+  const regional=context.window.PortfolioRegional;
+  assert.equal(regional.code,expectedMarket);assert.equal(regional.language,language);assert.equal(regional.path,'journal/new-cms-nav-test');assert.equal(regional.route,'blog');assert.equal(regional.title,language==='en'?'New article SEO':'SEO '+language);
+  if(regional.stringsAsset)runInNewContext(read('dist'+regional.stringsAsset),context);
+  runInNewContext(read('locales/shared-locale-bootstrap.js'),context);
+  runInNewContext(read('concept-02/shell-context.js'),context);
+  assert.equal(context.document.documentElement.lang,language==='fa'?'fa':expectedMarket,market);
+  assert.equal(context.document.documentElement.dir,['fa','ar'].includes(language)?'rtl':'ltr',market);
+  assert.equal(regional.t('Work'),work,market);assert.equal(regional.href('journal'),'/'+market+'/journal/');
+  assert.equal(regional.href(regional.path),'/'+market+'/journal/new-cms-nav-test/');
+  assert.equal(context.window.PortfolioTheme.current,'light');
+ }
+});
